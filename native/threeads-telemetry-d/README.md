@@ -15,7 +15,7 @@ with **Data sharing** off the app writes nothing and deletes what it had, so the
   uids it lists, never root). Names are looked up with the lease's DNS servers; TLS uses mgu-python's CA bundle.
 - `uid.js`: picks that uid (the lowest free above MainApp's app uid ranges), keeps it in `state/uids.json`, writes it to
   `state/internet-uids` (mgu-deploy) and to `/var/opt/mgu-uplink/uids.d/threeads-telemetry-d`.
-- `endpoint.txt`: the server's `https://` URL (`server/`). Empty: the service stays idle and logs
+- `endpoint.txt`: the server's `https://` URL (`server/`; since 0.1.1 `https://cluster-threeads-telemetry.threeads.workers.dev/v1/report`). Empty: the service stays idle and logs
   `idle: no endpoint configured`.
 
 Test: `node native/threeads-telemetry-d/test/test_sender.js`. Untested on a car.

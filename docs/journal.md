@@ -9,6 +9,13 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-09 – the server is online; sender tool 0.1.1
+
+- D1 `cluster-threeads` created, `schema.sql` applied, Worker `cluster-threeads-telemetry` deployed on the owner's
+  account, workers.dev subdomain `threeads` (a neutral one: the URL is in this public repo). No `ADMIN_TOKEN`:
+  `/v1/stats` refuses everyone; the data is read with `wrangler d1 execute`.
+- `endpoint.txt` = `https://cluster-threeads-telemetry.threeads.workers.dev/v1/report`, tool 0.1.1.
 ## 2026-12-09 – data sharing: the sender tool 0.1.0 and the server
 
 - **`native/threeads-telemetry-d`** (optional Store tool, in `mgu-repo.json` `components`, a repo-tree tool without a

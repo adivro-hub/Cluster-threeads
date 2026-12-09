@@ -126,8 +126,7 @@ Never collected: your location or destinations, street names, music / radio, con
 The app only writes the data in its own folder on the head unit (at most 50 files; **No** deletes them). It is sent
 by a separate, optional Store tool, **Cluster Threeads data sharing** (same source, see the installation guide), which
 posts each file to the developer's server and then deletes it. Without that tool nothing leaves the car. The server
-keeps only the fields above, no IP address ([server/](server/README.md)). **The server is not online yet:** until it
-is, the tool stays idle and the files wait on the head unit.
+keeps only the fields above, no IP address ([server/](server/README.md)). The server is online since 0.1.1 of the tool.
 
 ## Radio station images
 

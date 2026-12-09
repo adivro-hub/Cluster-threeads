@@ -127,8 +127,7 @@ Nu se strâng niciodată: locația sau destinațiile, numele străzilor, muzica 
 Aplicația doar scrie datele în folderul ei pe unitate (cel mult 50 de fișiere; **No** le șterge). Le trimite un tool
 separat, opțional, din Store: **Cluster Threeads data sharing** (aceeași sursă, vezi ghidul de instalare), care
 trimite fiecare fișier la serverul dezvoltatorului și apoi îl șterge. Fără tool-ul acesta nimic nu iese din mașină.
-Serverul păstrează doar câmpurile de mai sus, fără adresa IP ([server/](server/README.md)). **Serverul nu e încă
-online:** până atunci tool-ul stă degeaba, iar fișierele așteaptă pe unitate.
+Serverul păstrează doar câmpurile de mai sus, fără adresa IP ([server/](server/README.md)). Serverul e online de la versiunea 0.1.1 a tool-ului.
 
 ## Imaginile posturilor de radio
 
