@@ -1,0 +1,85 @@
+# Journal
+
+Newest first. No personal data (the repo is becoming public).
+
+
+
+
+## 2026-12-09 – 0.10.0: "Cluster Threeads", everything in English, the car's clock, install guide
+
+- The app is called **Cluster Threeads** (the icon stays "CLUSTER. by threeads").
+- Everything in the repository is in English: code comments, log lines (e.g. `first raw`, `theme started`), error
+  messages, tests, preview shot names (`b8-warning-red`...), this journal (was `docs/jurnal.md`). The sign
+  sides in the log are now `L` / `R` / `up` (were `S` / `D` / `sus`). `README.ro.md` is the only Romanian file.
+- The date / time and the arrival time follow **the car's clock**: the kit reads the time the cluster shows
+  (`KombiIF.statusShowTimeDate`, `kit/runtime/carclock.js`) and keeps the UTC offset from iDrive's time zone and
+  summer time; `turn.js` uses it (`localOffsetMs`), Romanian time only until it is known (and in tests / preview).
+  New test (59). Untested in the car.
+- README / README.ro: a complete install guide (root SSH once, mgu Store, Maps on cluster + Map view, the source,
+  Start theme and the status lines, settings, updates, troubleshooting, uninstall).
+## 2026-12-09 – 0.9.3: the title "Cluster Threeads"
+
+The app is now called "Cluster Threeads" (Store, app list, app screen). The icon stays
+the one with "CLUSTER. by threeads".
+## 2026-12-09 – 0.9.2: everything in English
+
+The user's decision: the public theme is in English by default, all of it. The app is called "Cluster map", the button
+"Start theme" / "Stop theme", settings and options in English, the status screen in English. On the cluster: "Exit 2 - …",
+"Stop", "Destination", "then", "Volume 23", "PRESSURE", "CONSUMPTION / l/100 km average / instant / avg speed",
+"Connect your phone to CarPlay", the date with the weekday in English ("Tuesday, 08.12.2026 13:30"), "Warning" when the car
+hasn't yet given the message name. Check Control names come from the car, in the iDrive language. Logs and code comments
+stay in Romanian for now. Telemetry (planned): VIN, traffic signs with their position **relative to the car** (no GPS:
+the user doesn't want the GPS position), map / theme errors.
+## 2026-12-09 – av_cluster 0.9.1: ready for public
+
+- Pressure card: the car outline drawn by us (`art.carOutline`, 64x130, as in 0.8.1) instead of the picture from Figma
+  ("Top-Down Black BMW X5", probably from the internet); `car_img.js` deleted.
+- `LICENSE`: MIT. README (EN + RO): the warnings, and that this version sends nothing (a future version will ask for
+  consent and say exactly what it sends, maybe the VIN too).
+
+## 2026-12-09 – av_cluster 0.9.0: the car's warnings written on the theme
+
+While the theme is running, the panel covers the Check Control message and the triangle (seen in the car, x5-termene 0.6.2): a blocker
+for public. The first idea (theme hidden on a warning) was rejected by the user: the warning is written on the theme, discreetly
+(Figma 119:2 / 119:81 / 119:167): a row between the date and the bottom row, right-aligned (x <= 1824, y ~584), a triangle
+drawn by us (red / yellow, not the BMW icon) + the message name (no diacritics, cut with ...) + "+N".
+White = new message (15 s or until it goes out) or active red; grey = old yellow still active; informational messages only while
+they are new. `warn.js` reads `CheckControlMaster.basicList` and `KombiInterface_2.ccList` / `newCCMessage`, like the DTC scanner
+from idrive7-apps 22f120e; always read (also with the theme stopped), both `_optional`. Screen: the "Check Control" row; log:
+the first raw value of each signal, "warning: …" / "no warnings". New test `test/warn.test.js` (9), preview
+`b8-avertizare-*`. **Not tested in the car.** To check:
+1. do the signals start on the X5 (log: `check control: first raw`, `ccList: first raw`)?
+2. an open door: does the row appear (white) and disappear when the door is closed?
+3. the real shape of the data (activeState, cCColor, language of the names).
+
+## 2026-12-09 – new repo, started from x5-termene (av_cluster 0.8.36)
+
+Copied: `apps/av_cluster`, `kit/`, `deploy/`, `mgu-repo.json`, `scripts/` (check-node8, radio, bake-barlow),
+`test/cluster_tema.test.js`. Without the git history (it had the email, the VIN and locations in the journal; it stays in x5-termene).
+Without the radio station images (`radio_img.js` empty). 58 tests OK, the `--preview-only` build works.
+
+### To do before going public
+
+- [ ] Warnings on the theme (0.9.0): to be confirmed in the car.
+
+- [x] The car image on the pressure card: outline drawn by us (0.9.1).
+- [x] License of the theme code: MIT (0.9.1).
+- [ ] App id: still `av_cluster`, as in x5-termene. Do not add both sources to the Store at the same time.
+- [ ] Remove the test variants (A, B…B7), the slot diagnostics, the test ResetLogic subscription; B8 stays.
+- [x] On-screen texts in English, all of them (0.9.2): the app (now "Cluster Threeads"), settings, status, card, date, BC, volume.
+- [x] Time: the car's clock (0.10.0, kit `carclock.js`); Romanian time only as the fallback.
+- [x] Everything in English (0.10.0): code comments, logs, tests, docs; `README.ro.md` is the only Romanian file.
+
+### Phase 1: data from other cars (telemetry, with consent)
+
+- The theme (an OAP app) has no internet; a small native service sends via `mgu-uplink` (like `av-tvlive-d` from
+  x5-tvlive: a separate uid for internet). The user's car needs mgu-uplink.
+- The report: random id, model, engine, firmware, cluster-render, version; the control units
+  (`readonly-diag.js` → `discover()`, `22 F1 50`: cameras, hybrid, HUD...); the signals that respond (like Signal Hunter);
+  the log of map / theme problems (not the car's faults); the VIN (F190, with consent, requested by the user); **traffic
+  signs** read by the camera (type, value, plate, position relative to the car; no GPS), as many as possible, to build something with them.
+  The limit shown by BMW is looked for only on the user's car (av_semnale in x5-termene), not in telemetry.
+  Blocked: serial numbers, images, destinations, media, contacts.
+- Server: to be chosen (proposed Cloudflare Worker + D1, the user's account).
+- Offline fallback: the kit's QR log (`kit/runtime/qrlog.js`, `kit/tools/qrlog_decode.py`).
+- Hybrid / electric: the "Engine" setting (diesel / petrol / PHEV / electric); the battery signals are found from the reports.

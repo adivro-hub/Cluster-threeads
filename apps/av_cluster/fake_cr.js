@@ -1,8 +1,8 @@
 'use strict';
 /**
- * fake_cr.js - un ClusterRender fals pentru teste si preview: acelasi API ca cluster_render_client.js (cat
- * foloseste theme.js), tine minte layerele, uniformele, pixelii si host-urile, si numara octetii pe care
- * clientul adevarat i-ar trimite (JSON + cadre F), ca sa putem verifica bugetul.
+ * fake_cr.js - a fake ClusterRender for tests and preview: the same API as cluster_render_client.js (as much as
+ * theme.js uses), remembers layers, uniforms, pixels and hosts, and counts the bytes the real client
+ * would send (JSON + F frames), so we can check the budget.
  *
  * Node 8.
  */
@@ -43,7 +43,7 @@ class FakeCR extends EventEmitter {
         const ref = this.nextRef++, glyphs = {};
         o.glyphs.split(' ').forEach((e) => {
             const p = e.split(':'), v = p[1].split(',').map(Number);
-            if (v[0] < 0 || v[1] < 0 || v[0] + v[2] > a.opts.w || v[1] + v[3] > a.opts.h) throw new Error('glifa ' + p[0] + ' in afara atlasului');
+            if (v[0] < 0 || v[1] < 0 || v[0] + v[2] > a.opts.w || v[1] + v[3] > a.opts.h) throw new Error('glyph ' + p[0] + ' outside the atlas');
             glyphs[p[0]] = v;
         });
         this.layers.set(ref, { kind: 'font', opts: { asset: asset, line: o.line }, glyphs: glyphs });
@@ -73,7 +73,7 @@ class FakeCR extends EventEmitter {
     }
     set(ref, o) {
         const l = this.layers.get(ref);
-        if (!l) throw new Error('set refuzat: ' + ref);
+        if (!l) throw new Error('set refused: ' + ref);
         Object.keys(o).forEach((k) => { l.opts[k] = o[k]; });
         const m = { op: 'set', ref: ref };
         Object.keys(o).forEach((k) => { m[k] = o[k]; });
@@ -81,20 +81,20 @@ class FakeCR extends EventEmitter {
     }
     uniform(ref, name, v) {
         const l = this.layers.get(ref);
-        if (!l || l.kind !== 'effect' || !v.length || v.length > 4) throw new Error('uniform refuzat: ' + ref + ' ' + name);
+        if (!l || l.kind !== 'effect' || !v.length || v.length > 4) throw new Error('uniform refused: ' + ref + ' ' + name);
         l.uniforms[name] = v.slice();
         this._msg({ op: 'uniform', ref: ref, name: name, v: v.join(' ') });
     }
     bind(ref, sampler, asset) {
         const l = this.layers.get(ref), a = this.layers.get(asset);
-        if (!l || !a || a.kind !== 'asset') throw new Error('bind refuzat');
+        if (!l || !a || a.kind !== 'asset') throw new Error('bind refused');
         l.binds[sampler] = asset;
         this._msg({ op: 'bind', ref: ref, sampler: sampler, asset: asset });
     }
     pixels(ref, rects, px) {
         const l = this.layers.get(ref);
         const o = l.opts, bpp = o.format === 'r8' ? 1 : 4, w = o.iw || o.w, h = o.ih || o.h;
-        if (rects || px.length !== w * h * bpp) throw new Error('pixeli gresiti pentru ' + ref);
+        if (rects || px.length !== w * h * bpp) throw new Error('wrong pixels for ' + ref);
         l.pixels = Buffer.from(px);
         this._msg({ op: 'F', ref: ref }, 16 + px.length);
         return true;
@@ -115,7 +115,7 @@ class FakeCR extends EventEmitter {
     unhost(target) { this.hosts.delete(target); this._msg({ op: 'unhost', target: target }); }
     close() { this.closed = true; }
     connect() {}
-    /** Ce ar spune serviciul: harta e (sau nu mai e) in panel. */
+    /** What the service would say: the map is (or is no longer) in the panel. */
     serviceHost(into) {
         const h = this.hosts.get('map');
         const o = h ? h.opts : {};

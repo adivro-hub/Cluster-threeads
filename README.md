@@ -13,14 +13,84 @@ circle with tyre pressures and consumption.
 
 ## Requirements
 
-- iDrive 7 head unit (HU_MGU) with the **mgu Store** installed.
-- **cluster-render** ≥ 0.8.19, which comes with **Maps on cluster** (source `robertnisipeanu/idrive-apps`).
+- A BMW with the **iDrive 7** head unit (HU_MGU). Developed on a G05 X5 xDrive30d (diesel).
+- **Root SSH access** to the head unit and root's private key, needed once, to install the mgu Store. The
+  [mgu Store page](https://github.com/robertnisipeanu/mgu-store) links the tool that sets this up (idrive7-8-ssh-root,
+  over an ENET cable).
+- A computer (Windows, macOS or Linux) with the OpenSSH client.
+- **Apple CarPlay** (Waze, Apple Maps or Google Maps) or **Android Auto** (Google Maps) for the map.
+- The car parked, ignition on, ideally with a battery charger connected, while you install.
 
-## Install
+## Installation guide
 
-In the car: Store → Settings → Add source → `adivro-hub/Cluster-adivro`, branch `main` → install
-**Cluster Threeads**, then **Start theme**. The Store builds the app on the head unit with the car's own SDK; nothing proprietary is
-in this repository.
+### 1. Install the mgu Store (once, from a computer)
+
+Follow the [mgu Store instructions](https://github.com/robertnisipeanu/mgu-store): connect to the car's Wi-Fi
+hotspot (the head unit is usually `172.16.222.97`) or use ENET, run the installer with root's key
+(`first-install --identity <your key>`), and answer `y` when it asks to restart the head unit. Afterwards the
+**Store** tile is in the car's apps. From here on everything is done in the car.
+
+### 2. Install Maps on cluster (gives you cluster-render)
+
+1. Store → **Store** → source `robertnisipeanu/idrive-apps` (a default source; add it under Settings →
+   **Add source** if it is missing) → install **Maps on cluster**. This also installs **cluster-render**
+   (version 0.8.19 or newer is needed), waze-on-cluster and mgu-deploy.
+2. Restart the head unit when the Store asks (Settings → **Restart head unit**).
+3. On the car: **Instrument cluster → Central display area → Map view**.
+4. Connect the phone (CarPlay or Android Auto) and start navigation: the map should appear on the cluster.
+   If it doesn't, fix that first (see the Maps on cluster page): the theme draws around that map.
+
+### 3. Install Cluster Threeads
+
+1. Store → Settings → **Add source** → `adivro-hub/Cluster-adivro` → choose the branch **main**.
+2. Settings → **Check now**, then install **Cluster Threeads**. The Store builds the app on the head unit with
+   the car's own SDK (a few minutes); nothing proprietary is in this repository.
+3. The **Cluster Threeads** tile appears in the car's apps.
+
+### 4. Start the theme
+
+Open **Cluster Threeads** and press **Start theme**. The theme does not start by itself with the car: press
+**Start theme** after each start (it stays on while the app runs, even with its screen closed). The app's
+screen shows the status:
+
+| Line | Good | If not |
+|---|---|---|
+| cluster-render | `connected` | `missing`: install Maps on cluster (step 2) |
+| Map | `in panel` | `waiting for Maps on cluster`: set Map view, connect the phone, start navigation |
+| Loop guard | `ok` | `STOPPED BY SERVICE`: cluster-render stopped the theme; it can be started again after the next ignition |
+
+**Stop theme** gives the cluster back to BMW at once (as does the kit's "Stop all").
+
+### 5. Settings
+
+In the app: **Settings**. The defaults are the recommended ones.
+
+- **Variant**: the layout. **B8** is the current one; the others are older test layouts.
+- **BC button (B8)**: the BC button on the indicator stalk cycles music → tyre pressure → consumption → hidden.
+- **Speed limit (B8)**: the limit read by the front camera, next to the speed (cars with the camera only).
+- **Map**: full width (cropped) or the whole map (dark edges).
+- **Screen**: the theme status, or cluster-render diagnostics.
+- **Demo data**: for trying the theme without driving.
+
+The clock on the theme follows the car's clock (the time zone and summer time set in iDrive).
+
+### 6. Updates
+
+Updates never install on their own: Store → Settings → **Check now** → **Installed** → **Update**.
+
+### 7. If something goes wrong
+
+- **The cluster goes dark and comes back in a loop:** press **Stop theme**; if you can't, uninstall
+  Cluster Threeads from the Store (**Installed**). Never kill the app's process: the head unit then deletes the
+  app's data and, on a second crash, uninstalls it.
+- **The build fails in the Store:** open an issue with the Store's error message.
+- **Logs:** the app's log is `av_cluster.log` in the app's data folder on the head unit; the Store's phone page
+  (Settings → **Phone access**) shows installs, errors and logs.
+- The app id is `av_cluster`: don't install it from two different sources at the same time.
+
+### Uninstall
+
+Store → **Installed** → Cluster Threeads → uninstall. The cluster is BMW's again.
 
 ## Language
 

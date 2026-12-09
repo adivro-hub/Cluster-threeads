@@ -15,18 +15,18 @@
       "statusEngineTemperature": "rs"
     },
     "de.bmw.infrastructure.EnvironmentalInformation": {
-      "_optional": "temperatura exterioara (B6), doar citita",
+      "_optional": "outside temperature (B6), read-only",
       "ExteriorTemperature": "s"
     },
     "de.bmw.infotainment.vehicle.Vehicle2": {
       "statusCarSpeed2": "rs"
     },
     "de.bmw.infrastructure.VehicleCondition": {
-      "_optional": "starea masinii: fara READY (motor oprit, iesit din masina) fereastra hartii se inchide, doar ascultata",
+      "_optional": "car state: without READY (engine off, driver out of the car) the map window closes, listen-only",
       "VehicleCondition": "s"
     },
     "de.bmw.infotainment.navigation.guiding.Guidance": {
-      "_optional": "cardul de viraj: starea rutei, virajele navigatiei BMW, benzile, timpul ramas pana la destinatie",
+      "_optional": "turn card: route state, BMW navigation turns, lanes, time remaining to the destination",
       "_instances": "Main_Instance",
       "guidanceState": "rs",
       "guidingProvider": "rs",
@@ -35,77 +35,77 @@
       "finalDestinationInfo": "rs"
     },
     "de.bmw.infotainment.resetlogic.ResetLogic": {
-      "_optional": "abonare ca in 0.2.1 (test pentru patratul negru), valorile nu se afiseaza",
+      "_optional": "subscription as in 0.2.1 (black square test), values are not shown",
       "averageConsumption": "rs",
       "currentConsumption": "rs"
     },
     "de.bmw.infotainment.KombiIF": {
-      "_optional": "consumul mediu (B4) si autonomia (B5) din computerul de bord, doar citite",
+      "_optional": "average consumption (B4) and range (B5) from the on-board computer, read-only",
       "statusBordcomputerAverage": "rs",
       "statusRangeTankStatus": "rs"
     },
     "de.bmw.body.Light": {
-      "_optional": "butonul BC de pe maneta (operationColumnStalks, bitul 64): cercul cu presiunea / consumul (B8)",
+      "_optional": "the BC button on the stalk (operationColumnStalks, bit 64): the pressure / consumption circle (B8)",
       "IndicatorSteeringColumn": "rs"
     },
     "de.bmw.environmentalmodel.SignRecognitionFrontCamera": {
-      "_optional": "limita de viteza de pe indicatoare, citita de camera (B8), doar ascultata",
+      "_optional": "speed limit from road signs, read by the camera (B8), listen-only",
       "_broadcasts": [
         "TrafficSignRecognitionFrontCamera"
       ]
     },
     "de.bmw.infotainment.vehicle.CDS2": {
-      "_optional": "consumul instantaneu din cercul BC (B8): contorul de injectie, ca in Live Data, doar citit",
+      "_optional": "instant consumption in the BC circle (B8): the injection counter, as in Live Data, read-only",
       "statusInjectionVolume": "rs"
     },
     "de.bmw.infotainment.vehicle.TPMS": {
-      "_optional": "presiunea in pneuri, in cercul de la butonul BC (B8), doar citita",
+      "_optional": "tyre pressure, in the BC button circle (B8), read-only",
       "statusTyrePressure": "rs",
       "statusTargetTyrePressure": "rs"
     },
     "de.bmw.infotainment.navigation.guiding.GuidanceEventList": {
-      "_optional": "cardul de viraj: virajele telefonului (CarPlay, Android Auto)",
+      "_optional": "turn card: the phone's turns (CarPlay, Android Auto)",
       "_instances": "Main_Instance",
       "_methods": [
         "queryContent"
       ]
     },
     "de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding": {
-      "_optional": "cardul de viraj: benzile telefonului",
+      "_optional": "turn card: the phone's lanes",
       "_instances": "Main_Instance",
       "currentLaneGuiding": "rs"
     },
     "de.bmw.infotainment.a4a.carplay.CarPlayManager": {
-      "_optional": "cardul de viraj: daca CarPlay ghideaza; telefonul conectat (entryButtonSetup)",
+      "_optional": "turn card: whether CarPlay is guiding; phone connected (entryButtonSetup)",
       "_instances": "CarPlayManagerInst1",
       "projectedGuidanceActive": "rs",
       "entryButtonSetup": "rs"
     },
     "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
-      "_optional": "cardul de viraj: daca Android Auto ghideaza",
+      "_optional": "turn card: whether Android Auto is guiding",
       "_instances": "AndroidAutoProjectedManagerInst1",
       "projectedGuidanceActive": "rs"
     },
     "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
-      "_optional": "ce ruleaza acum (textele de pe iDrive, progresul), doar citite",
+      "_optional": "now playing (the iDrive texts, progress), read-only",
       "_instances": "*",
       "mainMenuMetadata": "rs",
       "playerMetadata": "rs",
       "trackProgress": "rs"
     },
     "org.genivi.am.commandinterface.CommandControl": {
-      "_optional": "nivelul volumului (volumeChanged), doar ascultat",
+      "_optional": "volume level (volumeChanged), listen-only",
       "_instances": "*",
       "_broadcasts": [
         "volumeChanged"
       ]
     },
     "de.bmw.infotainment.checkcontrol.CheckControlMaster": {
-      "_optional": "avertizarile masinii (Check Control) scrise pe tema, discret, doar citite",
+      "_optional": "the car's warnings (Check Control) drawn on the theme, discreetly, read-only",
       "basicList": "rs"
     },
     "de.bmw.infotainment.KombiInterface_2": {
-      "_optional": "numele si culoarea mesajelor Check Control, doar citite",
+      "_optional": "name and colour of Check Control messages, read-only",
       "ccList": "rs",
       "newCCMessage": "rs"
     }

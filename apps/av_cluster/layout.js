@@ -1,34 +1,34 @@
 'use strict';
 /**
- * layout.js - unde sta fiecare lucru pe tinta `panel` a lui cluster-render (1920x720, tot clusterul, peste
- * ceasurile BMW, sub martorii de avarie). Doar numere si calcule, fara I/O: le folosesc theme.js (pe unitate),
- * preview.js (PNG pe PC) si testele.
+ * layout.js - where everything sits on cluster-render's `panel` target (1920x720, the whole cluster, over
+ * the BMW gauges, under the warning lights). Only numbers and maths, no I/O: used by theme.js (on the unit),
+ * preview.js (PNGs on the PC) and the tests.
  *
- * Masuratori preluate (MIT) din bimmer-lab/apps shared/visible.js, facute pe un X3 G01 cu acelasi cluster
- * de 12.3" (fotografii 05.11.2026): HOOD = cozorocul ascunde colturile de sus; BELT = martorul de centura,
- * desenat de BMW peste tema, in banda de jos. De verificat pe X5 (pasii de test din README).
+ * Measurements taken (MIT) from bimmer-lab/apps shared/visible.js, made on an X3 G01 with the same
+ * 12.3" cluster (photos 05.11.2026): HOOD = the cowl hides the top corners; BELT = the seatbelt warning light,
+ * drawn by BMW over the theme, in the bottom strip. To be checked on the X5 (test steps in the README).
  *
- * Node 8: fara ?. / ?? / spread de obiecte.
+ * Node 8: no ?. / ?? / object spread.
  */
 
 const PANEL = { w: 1920, h: 720 };
-/** Harta lui Maps on cluster (tinta `map`, 1088x480): sursa pe care o decupam (src_*). */
+/** The Maps on cluster map (target `map`, 1088x480): the source we crop (src_*). */
 const MAP_SRC = { w: 1088, h: 480 };
-/** De aici in jos e banda BMW (ceas, autonomie, temperatura, litera treptei): o lasam TRANSPARENTA. */
+/** From here down is the BMW strip (clock, range, temperature, gear letter): we leave it TRANSPARENT. */
 const STRIP_Y = 652;
-/** Martorul de centura (G01): BMW il deseneaza peste noi, in banda. [x0, y0, x1, y1] */
+/** Seatbelt warning light (G01): BMW draws it over us, in the strip. [x0, y0, x1, y1] */
 const BELT = [587, 663, 626, 700];
-/** Primul y vizibil pe verticala x (cozorocul ascunde ce e deasupra). */
+/** First visible y on vertical x (the cowl hides what is above). */
 const HOOD = [
     [0, 273], [100, 138], [200, 85], [300, 57], [400, 36], [500, 21], [600, 18], [700, 12], [800, 3], [900, 2],
     [1000, 1], [1100, 2], [1200, 5], [1300, 10], [1400, 19], [1500, 37], [1600, 67], [1700, 84], [1800, 128],
     [1900, 196], [1920, 240],
 ];
-/** Camera de atentie a soferului (X5 G05, pozele cu tema oprita din 07.12.2026): carcasa sus la mijloc ascunde
- *  ce e sub ea. Pornim de la bimmer-lab shared/visible.js (MIT, [760, 0, 1160, 110]), largit dupa poze. BMW isi pune
- *  propriul card de navigatie imediat sub ea (y ~130). [x0, y0, x1, y1] */
+/** Driver attention camera (X5 G05, photos with the theme off from 07.12.2026): its housing at the top centre hides
+ *  what is under it. Based on bimmer-lab shared/visible.js (MIT, [760, 0, 1160, 110]), widened from the photos. BMW puts
+ *  its own navigation card right below it (y ~130). [x0, y0, x1, y1] */
 const CAMERA = [740, 0, 1180, 112];
-/** Cea mai mica parte de harta pe care o deseneaza producatorul (PROTOCOL.md "Hosting from layers"). */
+/** The smallest map area the producer draws (PROTOCOL.md "Hosting from layers"). */
 const MIN_HOST = { w: 64, h: 32 };
 
 function hoodY(x) {
@@ -43,9 +43,9 @@ function hoodY(x) {
 const even = (v) => 2 * Math.round(v / 2);
 
 /**
- * Partea din harta (src_x, src_y, src_w, src_h) cu acelasi raport ca dreptunghiul (w x h), cat mai mare,
- * asezata pe verticala la `biasY` (0 = sus, 0.5 = centru, 1 = jos) si pe orizontala la `biasX` (implicit 0.5).
- * Numere pare.
+ * The largest part of the map (src_x, src_y, src_w, src_h) with the same aspect as the rectangle (w x h),
+ * placed vertically at `biasY` (0 = top, 0.5 = centre, 1 = bottom) and horizontally at `biasX` (default 0.5).
+ * Even numbers.
  */
 function srcCrop(w, h, biasY, biasX) {
     const by = biasY == null ? 0.5 : biasY, bx = biasX == null ? 0.5 : biasX;
@@ -57,22 +57,22 @@ function srcCrop(w, h, biasY, biasX) {
 }
 
 /*
- * Variantele (aceleasi ca in Figma). Fiecare: map = fereastra hartii (r = raza colturilor, `vig` = cat de lata e
- * vigneta pe margini, in px), gauges = cele doua indicatoare. kind 'ring' = dial mic cu arc (A), 'chip' = eticheta
- * cu bara (B). num = unde sta numarul, label = textul mic de sub el.
+ * The variants (same as in Figma). Each: map = the map window (r = corner radius, `vig` = how wide the
+ * edge vignette is, in px), gauges = the two gauges. kind 'ring' = small dial with an arc (A), 'chip' = label
+ * with a bar (B). num = where the number sits, label = the small text under it.
  */
 /*
- * Masurate din pozele cu tema oprita (X5, 07.12.2026). Computerul de bord BMW (muzica, Nm/kW, km totali / trip)
- * il deseneaza masina in mijlocul turometrului, la ~x 1150-1460, y 200-500, NU jos in dreapta (acolo, in 0.1.0,
- * fereastra arata turometrul). Cardul de viraj sta sub camera, ca al BMW, putin spre stanga, langa fereastra.
+ * Measured from the photos with the theme off (X5, 07.12.2026). The car draws the BMW on-board computer (music, Nm/kW,
+ * total km / trip) in the middle of the rev counter, at ~x 1150-1460, y 200-500, NOT bottom right (there, in 0.1.0,
+ * the window showed the rev counter). The turn card sits under the camera, like BMW's, slightly left, next to the window.
  */
 const BMW_TRIP = { x: 1150, y: 190, w: 320, h: 320, r: 22 };
 const TURN_RECT = { x: 620, y: 120, w: 520, h: 150 };
 
 const VARIANTS = {
     a: {
-        name: 'A - harta mare, dialuri mici',
-        map: { x: 280, y: 76, w: 1360, h: 560, r: 28, vig: 110, biasY: 0.5 },   // y 76: sub cozoroc si in colturi
+        name: 'A - big map, small dials',
+        map: { x: 280, y: 76, w: 1360, h: 560, r: 28, vig: 110, biasY: 0.5 },   // y 76: below the cowl, also in the corners
         gauges: {
             speed: { kind: 'ring', box: { x: 30, y: 200, w: 240, h: 240 }, num: { x: 50, y: 276, w: 200, h: 68 },
                 label: { x: 50, y: 350, w: 200, h: 26, text: 'km/h' }, max: 260, red: null, color: [0.31, 0.64, 1, 1] },
@@ -81,7 +81,7 @@ const VARIANTS = {
         },
     },
     b: {
-        name: 'B - harta pe toata latimea, etichete',
+        name: 'B - full-width map, labels',
         map: { x: 0, y: 0, w: 1920, h: 640, r: 0, vig: 160, biasY: 0.6 },
         gauges: {
             speed: { kind: 'chip', box: { x: 40, y: 470, w: 300, h: 140 }, num: { x: 60, y: 484, w: 170, h: 84 },
@@ -90,12 +90,12 @@ const VARIANTS = {
                 label: { x: 1750, y: 498, w: 110, h: 26, text: 'x1000' }, max: 5000, red: 4400, color: [0.95, 0.96, 0.97, 1] },
         },
     },
-    /* B2 (a placut utilizatorului, 07.12.2026): ca B, viteza si turatia in stanga, iar in dreapta o fereastra
-     * (`bmw`) prin care se vede computerul de bord BMW exact cum il deseneaza masina cand treci prin el: un `cutout`
-     * prin toate layerele panelului, harta inclusiv. Autonomia ramane in banda BMW de jos (transparenta).
-     * POZITIA ferestrei: BMW_TRIP (masurata din poze), reglabila din setari. */
+    /* B2 (the user liked it, 07.12.2026): like B, speed and rpm on the left, and on the right a window
+     * (`bmw`) showing the BMW on-board computer exactly as the car draws it when you cycle through it: a `cutout`
+     * through all panel layers, map included. Range stays in the bottom BMW strip (transparent).
+     * Window POSITION: BMW_TRIP (measured from photos), adjustable in the settings. */
     b2: {
-        name: 'B2 - harta pe toata latimea + computerul de bord BMW',
+        name: 'B2 - full-width map + BMW on-board computer',
         map: { x: 0, y: 0, w: 1920, h: 640, r: 0, vig: 160, biasY: 0.6 },
         bmw: BMW_TRIP,
         turn: TURN_RECT,
@@ -106,10 +106,10 @@ const VARIANTS = {
                 label: { x: 510, y: 498, w: 100, h: 26, text: 'x1000' }, max: 5000, red: 4400, color: [0.95, 0.96, 0.97, 1] },
         },
     },
-    /* B3 (07.12.2026): B2 cu modificarile utilizatorului din Figma - viteza mare si turatia (cifra + bara) intr-o
-     * singura eticheta, fara "km/h". Fara combustibil: autonomia e deja in banda BMW. */
+    /* B3 (07.12.2026): B2 with the user's Figma changes - big speed and rpm (number + bar) in a
+     * single label, no "km/h". No fuel: range is already in the BMW strip. */
     b3: {
-        name: 'B3 - viteza + turatia intr-o eticheta, computerul de bord BMW',
+        name: 'B3 - speed + rpm in one label, BMW on-board computer',
         map: { x: 0, y: 0, w: 1920, h: 640, r: 0, vig: 160, biasY: 0.6 },
         bmw: BMW_TRIP,
         turn: TURN_RECT,
@@ -120,10 +120,10 @@ const VARIANTS = {
                 num: { x: 290, y: 466, w: 110, h: 60, align: 0 }, max: 5000, red: 4400, color: [0.95, 0.96, 0.97, 1] },
         },
     },
-    /* B4 (07.12.2026, desenata de utilizator in Figma dupa prima proba in masina): fara etichete si fara fereastra
-     * BMW. Stanga: viteza (aliniata la dreapta, langa turatie), turatia cu bara si sub ele consumul "mediu / instant"
-     * (computerul de bord). Dreapta: cardul de viraj fara fundal, benzile deasupra. Harta se opreste la y 568: de acolo in jos
-     * e al masinii (limita de viteza, mesajele Check Control, avertizarile, banda). Nimic sub camera soferului. */
+    /* B4 (07.12.2026, drawn by the user in Figma after the first in-car test): no labels and no BMW
+     * window. Left: speed (right-aligned, next to rpm), rpm with bar and below them the "average / instant" consumption
+     * (on-board computer). Right: the turn card without background, lanes above. The map stops at y 568: from there down
+     * belongs to the car (speed limit, Check Control messages, warnings, the strip). Nothing under the driver camera. */
     b4: {
         name: 'B4 - speed and consumption left, navigation right, BMW bottom area free',
         map: { x: 0, y: 0, w: 1920, h: 568, r: 0, vig: 120, biasY: 0.6 },
@@ -131,7 +131,7 @@ const VARIANTS = {
         bmw: null,
         turn: { x: 1516, y: 270, w: 288, h: 150 },
         card: 'right',
-        // umbra discreta sub navigatie (ca in Figma), doar pentru lizibilitate peste harta
+        // subtle shade under the navigation (as in Figma), only for readability over the map
         shade: { x: 1300, y: 120, w: 620, h: 448, a: 0.75 },
         cons: {
             value: { x: 23, y: 397, w: 250, em: 25, align: 'right', color: [1, 1, 1, 1] },
@@ -144,40 +144,40 @@ const VARIANTS = {
                 num: { x: 276, y: 264, w: 104, h: 60, align: 0.5 }, max: 5000, red: 4400, color: [0.95, 0.96, 0.97, 1] },
         },
     },
-    /* B5 (07.12.2026, dupa a doua proba in masina): in B4 drumul (mijlocul hartii) cadea sub camera soferului si se
-     * vedea ingust. Harta pe ~2/3 din stanga, pe TOT ecranul (fara zona BMW de jos, cerut de utilizator), taiata in
-     * dreapta de o margine inclinata la 25 de grade (ca "/") cu dungile M. Fluxul e decupat spre dreapta (biasX 1),
-     * ca masina (mijlocul fluxului) sa ajunga la x ~620, la stanga camerei. Cardul de viraj sus in stanga hartii,
-     * benzile sub el. In dreapta, pe negru: viteza, turatia cu bara, treapta si modul de condus, autonomia. Fara
-     * vigneta si contur pe marginile panelului (stanga, jos). */
+    /* B5 (07.12.2026, after the second in-car test): in B4 the road (map centre) fell under the driver camera and
+     * looked narrow. Map on the left ~2/3, on the WHOLE screen (no bottom BMW area, requested by the user), cut on the
+     * right by an edge slanted at 25 degrees (like "/") with the M stripes. The stream is cropped to the right (biasX 1),
+     * so the car (stream centre) lands at x ~620, left of the camera. Turn card top left of the map,
+     * lanes under it. On the right, on black: speed, rpm with bar, gear and driving mode, range. No
+     * vignette or outline on the panel edges (left, bottom). */
     b5: {
         name: 'B5 - map on the left 2/3 with navigation, slanted M edge, speed and rpm right',
         map: { x: 0, y: 0, w: 1440, h: 720, r: 0, vig: 110, biasY: 0.5, biasX: 1 },
         stripY: 720,
         slant: { x: 1440, deg: 25, band: 11 },
         bmw: null,
-        turn: { x: 58, y: 304, w: 460, h: 112 },           // centrat sus-jos; sageata la ~100 px de margine, ca viteza de dreapta
+        turn: { x: 58, y: 304, w: 460, h: 112 },           // vertically centred; arrow ~100 px from the edge, like the speed on the right
         card: 'left',
         shade: { x: 0, y: 100, w: 820, h: 560, a: 0.7 },
-        // fara treapta si fara mod: BMW deseneaza P / D (si modul) jos, peste tema
-        // autonomia ramasa (cerut in locul consumului mediu): banda BMW de jos, unde o arata masina, e acoperita
-        // randul de jos din dreapta, ca cel cu ora sosirii din stanga: pompa + autonomia, turatia, consumul mediu;
-        // aliniat la dreapta la `right` (aceeasi margine ca viteza)
+        // no gear and no mode: BMW draws P / D (and the mode) at the bottom, over the theme
+        // remaining range (requested instead of average consumption): the bottom BMW strip, where the car shows it, is covered
+        // bottom row on the right, like the arrival-time row on the left: pump + range, rpm, average consumption;
+        // right-aligned at `right` (same edge as the speed)
         info: { right: 1815, y: 657, em: 40, color: [1, 1, 1, 1] },
         gauges: {
             speed: { kind: 'chip', bg: 0, box: { x: 1440, y: 280, w: 380, h: 160 }, bar: null,
                 num: { x: 1440, y: 280, w: 380, h: 160, align: 0.5 }, max: 260, red: null, color: [0.31, 0.64, 1, 1] },
-            // turatia: cifra si linia alba de pe marginea hartii (slant = grosimea ei, px), plina de jos in sus
+            // rpm: number and the white line on the map edge (slant = its thickness, px), filling bottom to top
             rpm: { kind: 'chip', bg: 0, box: { x: 1470, y: 400, w: 8, h: 8 }, bar: null, slant: 10, num: null,
                 max: 5000, red: 4400, color: [0.95, 0.96, 0.97, 1] },
         },
     },
 };
 
-/* B6 (08.12.2026, macheta aprobata): B5 cu viteza coborata, aliniata la dreapta pe marginea randului de jos (x 1810),
- * cifrele la 40 px deasupra lui (y ~498-628): nu mai sta pe locul patratului negru (y 270-445). Deasupra vitezei,
- * pe un rand: temperatura exterioara (doar cifra si gradul) si linia temperaturii uleiului (12 px, plina din stanga
- * intre `min` si `max` grade: albastra sub `cold`, alba, rosie de la `hot`). */
+/* B6 (08.12.2026, approved mockup): B5 with the speed lowered, right-aligned on the bottom row's edge (x 1810),
+ * the digits 40 px above it (y ~498-628): no longer where the black square appears (y 270-445). Above the speed,
+ * on one row: outside temperature (number and degree sign only) and the oil temperature line (12 px, filling from the
+ * left between `min` and `max` degrees: blue below `cold`, white, red from `hot`). */
 VARIANTS.b6 = Object.assign({}, VARIANTS.b5, {
     name: 'B6 - like B5, speed bottom right, outside and oil temperature above',
     gauges: {
@@ -189,103 +189,103 @@ VARIANTS.b6 = Object.assign({}, VARIANTS.b5, {
         oil: { x: 1630, w: 180, h: 12, min: 40, max: 150, cold: 70, hot: 130 } },
 });
 
-/* B7 (08.12.2026, macheta aprobata): B4 cu harta in stanga (x 0-1288, fluxul pe inaltime, masina la x ~644, in stanga
- * camerei), pe tot ecranul ca B5 (fara zona BMW de jos), conturul hartii negru, fara vigneta pe marginea panelului.
- * Pe harta: cardul de viraj, benzile si randul cu ora sosirii din B5. In dreapta, pe negru: viteza, turatia cu bara
- * si consumul din B4, mutate cu 1397 px. */
-/* B8 (08.12.2026, macheta aprobata): fixul patratului negru. Testele din masina (0.5.2-0.5.3): clusterul deseneaza
- * patratul (x ~1420-1630, y 270-445) cand panelul acopera banda BMW de jos in zona x 960-1440; cu zona libera, nu.
- * B8 = B6 cu zona `free` lasata libera (gaura in fundal + cutout peste harta: se vede banda BMW, COMFORT / P),
- * marginea M mutata spre stanga (0.6.0: x 1225 la y 0, 25 grade; 0.6.1: x 1145, 18 grade) ca la y 568 sa cada exact la x 960 (zona sta in negrul din
- * dreapta, nu pare decupata), viteza aliniata la dreapta si centrata sus-jos, temperaturile deasupra ei. */
+/* B7 (08.12.2026, approved mockup): B4 with the map on the left (x 0-1288, stream at full height, car at x ~644, left
+ * of the camera), full screen like B5 (no bottom BMW area), black map outline, no vignette on the panel edge.
+ * On the map: the turn card, lanes and the arrival-time row from B5. On the right, on black: speed, rpm with bar
+ * and consumption from B4, shifted by 1397 px. */
+/* B8 (08.12.2026, approved mockup): the black square fix. In-car tests (0.5.2-0.5.3): the cluster draws
+ * the square (x ~1420-1630, y 270-445) when the panel covers the bottom BMW strip in the area x 960-1440; with the area free, it doesn't.
+ * B8 = B6 with the `free` zone left free (hole in the background + cutout over the map: the BMW strip shows, COMFORT / P),
+ * the M edge moved left (0.6.0: x 1225 at y 0, 25 degrees; 0.6.1: x 1145, 18 degrees) so at y 568 it lands exactly at x 960 (the zone sits in the black on the
+ * right, doesn't look cut out), speed right-aligned and vertically centred, temperatures above it. */
 VARIANTS.b8 = Object.assign({}, VARIANTS.b6, {
     name: 'B8 - like B6, centred speed, BMW strip free at COMFORT / P (no square)',
-    // 0.6.1 (dupa proba din masina): marginea mai dreapta (18 grade); cardul de viraj mai spre stanga.
-    // 0.6.3: in masina (0.6.2) e de ajuns sa ramana libera doar linia COMFORT / P (x 1080-1440, y 660-720), ca la
-    // aplicatia amicului: fara patrat. Marginea M ajunge la x 1080 pe y 660 (mai multa harta), harta cat sa
-    // ajunga la margine, masina (ruta) la mijlocul hartii vizibile (x ~570)
-    // 0.6.4: in masina (0.6.3) merge si zona mai mica, x 1200-1440, y 672-720 (modul si P, fara dreptunghiul gri);
-    // marginea M ajunge la x 1200 pe y 672, harta 1420 lata, ruta la x ~635
-    // 0.6.5: marginea cu 40 px mai spre stanga (cerut dupa poza din masina): x 1160 la y 672
+    // 0.6.1 (after the in-car test): edge more upright (18 degrees); turn card further left.
+    // 0.6.3: in the car (0.6.2) it is enough to keep only the COMFORT / P line free (x 1080-1440, y 660-720), as in
+    // the friend's app: no square. The M edge reaches x 1080 at y 660 (more map), the map wide enough to
+    // reach the edge, the car (route) in the middle of the visible map (x ~570)
+    // 0.6.4: in the car (0.6.3) the smaller area works too, x 1200-1440, y 672-720 (mode and P, without the grey rectangle);
+    // the M edge reaches x 1200 at y 672, map 1420 wide, route at x ~635
+    // 0.6.5: edge 40 px further left (requested after the in-car photo): x 1160 at y 672
     slant: Object.assign({}, VARIANTS.b6.slant, { x: 1378, deg: 18 }),
     map: Object.assign({}, VARIANTS.b6.map, { w: 1420, biasX: 0.85 }),
     turn: Object.assign({}, VARIANTS.b6.turn, { x: 28, y: 270 }),
-    // 0.7.0 (macheta din Figma, nodul 30:2): randul cu ora sosirii aliniat cu sageata (x 78)
+    // 0.7.0 (Figma mockup, node 30:2): the arrival-time row aligned with the arrow (x 78)
     trip: { x: 78 },
-    // 0.8.15: umbra centrata pe cardul de viraj (continutul x ~78-470, y ~285-465), doar cand e cardul (cu Waze nu e:
-    // umbra ramanea pe harta fara nimic peste ea); era x 0-820, y 100-660, cu centrul la dreapta cardului
+    // 0.8.15: shade centred on the turn card (content x ~78-470, y ~285-465), only when the card is shown (with Waze it isn't:
+    // the shade stayed on the map with nothing over it); was x 0-820, y 100-660, centred right of the card
     shade: { x: 0, y: 145, w: 660, h: 460, a: 0.7, withCard: true },
-    // 0.7.4: zona libera mai mare (x 1190-1450, y 660-720): pentru test, daca patratul a revenit pentru ca modul / P
-    // erau acoperite putin
+    // 0.7.4: larger free zone (x 1190-1450, y 660-720): a test of whether the square came back because mode / P
+    // were slightly covered
     free: { x: 1190, y: 660, w: 260, h: 60 },
-    // 0.7.5 (Figma 45:2): toata coloana din dreapta cu 40 px mai jos (cifrele vitezei 303-432, aceleasi distante).
-    // 0.7.4: linia turatiei inapoi la y 432 (in 0.7.2 patratul negru BMW, ~x 1440-1630, y 270-446, i-a taiat
-    // stanga; testul: cu zona libera mai mare nu mai apare). 0.7.2: temperaturile la 40 px de cifrele vitezei (263-392); bordul e curbat sus, stanga si
-    // dreapta: coltul x 1775+, y < 125 nu se vede (taia "-1 °C"). 0.7.0 (Figma): viteza mai sus; turatia nu mai e pe marginea M, ci o linie sub viteza (rpmBar, alba, rosie
-    // de la `red`); deasupra vitezei temperatura exterioara ("-2 °C") si sub ea linia uleiului (verde = normal),
-    // aliniate la dreapta; sub turatie data si ora; randul de jos: turatia, autonomia, consumul
+    // 0.7.5 (Figma 45:2): the whole right column 40 px lower (speed digits 303-432, same spacing).
+    // 0.7.4: rpm line back at y 432 (in 0.7.2 the BMW black square, ~x 1440-1630, y 270-446, cut off its
+    // left part; the test: with the larger free zone it no longer appears). 0.7.2: temperatures 40 px from the speed digits (263-392); the dash is curved at the top, left and
+    // right: the corner x 1775+, y < 125 is not visible (it cut "-1 °C"). 0.7.0 (Figma): speed higher; rpm no longer on the M edge but a line under the speed (rpmBar, white, red
+    // from `red`); above the speed the outside temperature ("-2 °C") and under it the oil line (green = normal),
+    // right-aligned; under the rpm the date and time; bottom row: rpm, range, consumption
     gauges: {
-        // 0.8.2: cifrele cu 20% mai mici (cerut dupa drum): caseta 128 in loc de 160, acelasi centru (y ~365)
+        // 0.8.2: digits 20% smaller (requested after a drive): box 128 instead of 160, same centre (y ~365)
         speed: Object.assign({}, VARIANTS.b6.gauges.speed, { box: { x: 1443, y: 301, w: 380, h: 128 },
             num: { x: 1443, y: 301, w: 380, h: 128, align: 1 },
-            // 0.8.3: "km/h" sub cifre (~419), mic si gri, aliniat la dreapta cu ele
+            // 0.8.3: "km/h" under the digits (~419), small and grey, right-aligned with them
             label: { x: 1623, y: 427, w: 200, h: 26, text: 'km/h', align: 'right', color: '#808080' },
-            // 0.8.31 (Figma 115:2): fara viteza (masina oprita) "Let's Go" in locul cifrelor si al "km/h"; cifrele
-            // ("--") ieseau ciudat pe cluster
+            // 0.8.31 (Figma 115:2): with no speed (car stopped) "Let's Go" instead of the digits and "km/h"; the digits
+            // ("--") looked odd on the cluster
             idle: { x: 1443, y: 320, w: 380, em: 64, text: "Let's Go", color: [1, 1, 1, 1] } }),
         rpm: { kind: 'chip', bg: 0, box: { x: 1525, y: 473, w: 8, h: 8 }, bar: null, num: null, max: 5000, red: 4400,
             color: [1, 1, 1, 1] },
     },
-    rpmBar: { x: 1525, y: 473, w: 298, h: 12, fromRight: true },   // se umple de la dreapta (sub cifrele vitezei)
+    rpmBar: { x: 1525, y: 473, w: 298, h: 12, fromRight: true },   // fills from the right (under the speed digits)
     temps: { ext: { right: 1823, y: 209, w: 200, em: 40, unit: ' \u00b0C', color: [1, 1, 1, 1] },
         oil: { x: 1643, y: 263, w: 180, h: 12, min: 40, max: 150, cold: 70, hot: 130, normal: [0.53, 0.84, 0.52, 1],
-            fromRight: true } },   // 0.8.4: se umple de la dreapta, ca linia turatiei
+            fromRight: true } },   // 0.8.4: fills from the right, like the rpm line
     clock: { right: 1824, y: 502, w: 420, em: 30, color: [1, 1, 1, 1] },
-    // 0.9.0 (Figma 119:2): avertizarile masinii (Check Control), discret: triunghi + mesaj intre data si randul de jos,
-    // aliniat la dreapta; alb = nou / rosu activ, gri = galben vechi inca activ; "+N" = alte mesaje active
+    // 0.9.0 (Figma 119:2): the car's warnings (Check Control), subtle: triangle + message between the date and the bottom row,
+    // right-aligned; white = new / red active, grey = old yellow still active; "+N" = other active messages
     warn: { right: 1824, cy: 584, em: 24, moreEm: 20, tri: { w: 32, h: 28 }, gap: 10, maxW: 365,
         white: [1, 1, 1, 1], dim: [0.62, 0.64, 0.68, 1], red: '#dc211c', yellow: '#fab81a' },
-    // 0.8.6: 34 px (era 40), sa incapa si rezervorul fara sa intre in zona BMW libera (x < 1450)
-    // 0.8.14: autonomia galbena sub 100 km, rosie sub 50 (rangeWarn: culorile)
+    // 0.8.6: 34 px (was 40), so the tank fits too without entering the free BMW zone (x < 1450)
+    // 0.8.14: range yellow below 100 km, red below 50 (rangeWarn: the colors)
     info: Object.assign({}, VARIANTS.b6.info, { right: 1823, order: 'rpm', em: 34, y: 662,
         rangeWarn: { yellow: [1, 0.80, 0.10, 1], red: [0.93, 0.18, 0.15, 1] } }),
-    // 0.8.0 (Figma 37:2 / 37:73, aprobate): cercul de la butonul BC de pe maneta, peste marginea M; coltul cercului
-    // de 346 px din Figma (layerul are 358, cu 6 px in jur pentru cercul consumului)
-    // 0.8.19: ecranele butonului BC = un card ca cel media, in acelasi loc (Figma 82:687 presiunea, 82:797 consumul)
+    // 0.8.0 (Figma 37:2 / 37:73, approved): the circle from the BC button on the stalk, over the M edge; corner of the
+    // 346 px circle from Figma (the layer is 358, with 6 px around for the consumption circle)
+    // 0.8.19: the BC button screens = a card like the media one, in the same place (Figma 82:687 pressure, 82:797 consumption)
     bc: { card: { x: 1051, y: 224, w: 324, h: 318, r: 20, color: [10, 13, 18, 255] },
         dots: [[1128, 367], [1288, 367], [1128, 478], [1288, 478]], car: { x: 1138, y: 310, w: 150, h: 200 } },
-    // 0.8.7: limita de viteza citita de camera (semn rotund), in stanga cifrelor vitezei, centrat pe ele (y ~365)
+    // 0.8.7: speed limit read by the camera (round sign), left of the speed digits, centred on them (y ~365)
     limit: { x: 1462, y: 317, d: 100, em: 40,
-        // 0.8.13: cifra cu 4 px mai jos (in masina, 0.8.12, statea ~4 px peste centrul cercului)
+        // 0.8.13: number 4 px lower (in the car, 0.8.12, it sat ~4 px above the circle centre)
         dy: 4,
-        // 0.8.9: culoarea cifrelor vitezei peste limita (L.overLimit)
+        // 0.8.9: speed digit color above the limit (L.overLimit)
         yellow: [1, 0.80, 0.10, 1], red: [0.93, 0.18, 0.15, 1],
-        // 0.8.33: scoasa de pe ecran (cerut: camera nu citeste bine); fara semn nici cifrele colorate. off: false o aduce inapoi
+        // 0.8.33: removed from the screen (requested: the camera doesn't read well); no sign, no colored digits either. off: false brings it back
         off: true },
-    // 0.8.16 (Figma 68:2): depasirea interzisa in stanga limitei, `noPass: { x: 1343, y: 317, d: 100 }`;
-    // 0.8.32: scoasa (cerut). Fara `noPass` tema nu o mai deseneaza; semnalul camerei ramane doar in log
-        // 0.8.17: fara CarPlay, fereastra hartii ramane inchisa (negru) si scrie asta (Figma 77:2)
+    // 0.8.16 (Figma 68:2): no overtaking left of the limit, `noPass: { x: 1343, y: 317, d: 100 }`;
+    // 0.8.32: removed (requested). Without `noPass` the theme no longer draws it; the camera signal stays only in the log
+        // 0.8.17: without CarPlay, the map window stays closed (black) and says so (Figma 77:2)
         noPhone: { x: 100, y: 312, w: 1000, em: 34, color: [0.56, 0.59, 0.63, 1], text: 'Connect your phone to CarPlay' },
-        // 0.8.18: ce ruleaza acum (Figma 82:376): cardul la pasul 0 al butonului BC, coperta estompata pe panoul negru;
-        // 0.8.19: volumul lipit de stanga cardului, 5 s
+        // 0.8.18: now playing (Figma 82:376): the card at step 0 of the BC button, blurred cover art on the black panel;
+        // 0.8.19: volume attached to the left of the card, 5 s
         media: {
             card: { x: 1051, y: 224, w: 324, h: 318, r: 20, color: [10, 13, 18, 255] },
             cover: { x: 34, y: 28, w: 256, h: 144, r: 6 },
             title: { x: 34, y: 186, w: 256, em: 25, lh: 30, color: [1, 1, 1, 1] },
-            // 0.8.30 (Figma 112:2): la muzica piesa pe un rand (titlul), artistul dedesubt, gri
+            // 0.8.30 (Figma 112:2): for music the track on one line (title), the artist below, grey
             artist: { y: 218, em: 20, color: [0.6, 0.6, 0.6, 1] },
             time: { right: 290, y: 255, em: 20, color: [0.85, 0.87, 0.90, 1] },
             bar: { x: 34, y: 284, w: 256, h: 6, color: [0.95, 0.33, 0.12, 1] },
-            // pana la y 656: zona BMW libera (modul si P, y 660-720) ramane neatinsa
-            // 0.8.22 (Figma 82:376): pe tot panoul; plina pana la x 1400, apoi scade la 45% pana la x 1700 (si in spatele vitezei)
+            // down to y 656: the free BMW zone (mode and P, y 660-720) stays untouched
+            // 0.8.22 (Figma 82:376): across the whole panel; full up to x 1400, then fades to 45% by x 1700 (also behind the speed)
             bg: { x: 1144, y: 0, w: 776, h: 656, iw: 776, ih: 656, fadeFrom: 1400, fadeTo: 1700, floor: 0.45, bottom: 540, dim: 0.75, alpha: 0.9,
-                grid: [100, 85], soft: 1 },   // 0.8.24: coperta redusa la 100x85 (nu 6x5): usor estompata, se vede ce e pe ea
-            // 0.8.21: radio (coordonate fata de card). Cu logo (Figma 92:1149): logo-ul patrat, titlul mai jos, "90.8 MHz";
-            // cu o poza lata (0.8.25): ca la muzica, "90.8 MHz" pe randul timpului
+                grid: [100, 85], soft: 1 },   // 0.8.24: cover scaled down to 100x85 (not 6x5): slightly blurred, you can still see what is on it
+            // 0.8.21: radio (coordinates relative to the card). With a logo (Figma 92:1149): square logo, title lower, "90.8 MHz";
+            // with a wide picture (0.8.25): like music, "90.8 MHz" on the time row
             radio: { logo: { x: 90, y: 47, w: 144, h: 144, r: 10 }, titleY: 205, wideLabelY: 262, label: { y: 245, em: 20 }, grey: [0.6, 0.6, 0.6, 1] },
-            // 0.8.26: orice fara imagine (radio fara logo, emisiuni, piese fara coperta) = imaginea de artist din Figma 82:376
-            // (portocaliu -> maro -> mov, pe diagonala) pe locul copertei si estompata in dreapta. Muzica si emisiunile: abia
-            // dupa wait ms fara coperta (a unei piese vine in ~2 s); radioul: imediat
+            // 0.8.26: anything without an image (radio without a logo, shows, tracks without cover art) = the artist image from Figma 82:376
+            // (orange -> brown -> purple, diagonal) in place of the cover and faded on the right. Music and shows: only
+            // after wait ms without a cover (a track's arrives in ~2 s); radio: immediately
             placeholder: { wait: 4000, w: 256, h: 144, kx: 1, ky: 0.4, stops: [[0, [217, 115, 51]], [0.55, [140, 77, 64]], [1, [51, 41, 77]]] },
             vol: { x: 858, y: 360, w: 196, h: 56, em: 30, textX: 66, textY: 10, color: [10, 13, 18, 224], ms: 5000 },
         },
@@ -312,9 +312,9 @@ VARIANTS.b7 = (function () {
 })();
 
 /*
- * Cardul de viraj + ETA (B2, B3: in dreptunghiul `turn`, 520x150), ca in Figma. Coordonate fata de coltul cardului.
- * arrow: sageata (ARROW_FS); restul: layere text (PROTOCOL.md "Text") cu font `big` sau `small` (art.js) la
- * marimea `em` (px, ca in Figma) si culoarea lor.
+ * The turn + ETA card (B2, B3: in the `turn` rectangle, 520x150), as in Figma. Coordinates relative to the card corner.
+ * arrow: the arrow (ARROW_FS); the rest: text layers (PROTOCOL.md "Text") with font `big` or `small` (art.js) at
+ * size `em` (px, as in Figma) and their color.
  */
 const TURN_CARD = {
     arrow: { x: 24, y: 30, w: 90, h: 90 },
@@ -325,15 +325,15 @@ const TURN_CARD = {
         left: { x: 400, y: 64, w: 104, em: 22, font: 'small', color: [0.54, 0.59, 0.66, 1] },
         km: { x: 400, y: 96, w: 104, em: 22, font: 'small', color: [0.54, 0.59, 0.66, 1] },
     },
-    /* Randul de sub card (doar cand sunt benzi sau un "apoi"): y fata de card, inaltimea; benzile in celule de
-     * `cell` px; grupul "apoi": textul, sageata mica si distanta pana la al doilea viraj. Latimea randului se
-     * strange dupa cate benzi sunt (theme.js _strip). */
+    /* The row under the card (only when there are lanes or a "then"): y relative to the card, height; lanes in
+     * `cell` px cells; the "then" group: the text, the small arrow and the distance to the second turn. The row width
+     * shrinks to the number of lanes (theme.js _strip). */
     strip: { y: 156, h: 56, pad: 16, cell: 42,
         then: { text: { em: 22, w: 46, y: 15 }, arrow: { dx: 48, y: 8, w: 40, h: 40 }, gap: { dx: 94, em: 22, w: 70, y: 15 } } },
 };
 
-/* Cardul de viraj din B4 (dreapta, fara fundal, ca in Figma): sageata, distanta si strada; dedesubt pe un rand ora
- * sosirii, timpul si km ramasi, toate albe. Benzile (si "apoi") deasupra cardului, centrate pe el. */
+/* The B4 turn card (right, no background, as in Figma): arrow, distance and street; below, on one row, arrival
+ * time, remaining time and km, all white. Lanes (and "then") above the card, centred on it. */
 const TURN_CARD_RIGHT = {
     bg: false,
     arrow: { x: 0, y: 0, w: 90, h: 90 },
@@ -348,38 +348,38 @@ const TURN_CARD_RIGHT = {
         then: { text: { em: 22, w: 46, y: 15 }, arrow: { dx: 48, y: 8, w: 40, h: 40 }, gap: { dx: 94, em: 22, w: 70, y: 15 } } },
 };
 
-/* Cardul din B5 (sus in stanga hartii): ca cel din B4, cu ~25% mai mare (cerut dupa proba), benzile sub el,
- * aliniate la stanga (deasupra e cozorocul). */
+/* The B5 card (top left of the map): like the B4 one, ~25% larger (requested after the test), lanes under it,
+ * left-aligned (the cowl is above). */
 const TURN_CARD_LEFT = {
     bg: false,
-    center: true,     // randurile centrate intre ele (theme.js _center), benzile centrate sub ele
-    anchor: 'left',   // blocul incepe la turn.x
+    center: true,     // rows centred on each other (theme.js _center), lanes centred under them
+    anchor: 'left',   // the block starts at turn.x
     arrow: { x: 0, y: 0, w: 112, h: 112 },
     texts: {
         dist: { x: 138, y: 2, w: 300, em: 60, font: 'big', color: [1, 1, 1, 1] },
         road: { x: 140, y: 76, w: 320, em: 32, font: 'small', color: [0.79, 0.82, 0.86, 1] },
     },
-    // ora sosirii, timpul si km ramasi: un rand jos, acelasi font si aceeasi culoare (coordonate pe panel)
+    // arrival time, remaining time and km: one row at the bottom, same font and color (panel coordinates)
     trip: { x: 105, y: 657, w: 600, em: 40, font: 'small', color: [1, 1, 1, 1] },
     strip: { y: 132, h: 66, pad: 18, cell: 50, maxW: 460, center: true,
         then: { text: { em: 27, w: 56, y: 18 }, arrow: { dx: 58, y: 10, w: 46, h: 46 }, gap: { dx: 110, em: 27, w: 84, y: 18 } } },
 };
 
-/** Cardul de viraj al variantei. */
+/** The variant's turn card. */
 function turnCard(v) {
     const c = v.card === 'right' ? TURN_CARD_RIGHT : v.card === 'left' ? TURN_CARD_LEFT : TURN_CARD;
-    // varianta poate muta randul cu ora sosirii (B8: trip.x)
+    // the variant can move the arrival-time row (B8: trip.x)
     return v.trip && c.trip ? Object.assign({}, c, { trip: Object.assign({}, c.trip, v.trip) }) : c;
 }
 
-/** De unde incepe zona BMW de jos (transparenta) in varianta. */
+/** Where the bottom BMW area (transparent) starts in the variant. */
 function stripY(v) { return v && v.stripY ? v.stripY : STRIP_Y; }
 
 /*
- * Consumul mediu: computerul de bord al masinii (KombiIF . statusBordcomputerAverage . consumptionAverage1BC1, in
- * zecimi, 65535 = fara date), la fel ca aplicatia Live Data a kitului; e media "de la plecare" de pe cluster.
- * In 0.2.x citeam ResetLogic averageConsumption / currentConsumption: in masina venea 0 (07.12.2026).
- * Intoarce l/100 km sau null (fara date, 0, alta unitate decat l/100 km).
+ * Average consumption: the car's on-board computer (KombiIF . statusBordcomputerAverage . consumptionAverage1BC1, in
+ * tenths, 65535 = no data), same as the kit's Live Data app; it is the "since start" average shown on the cluster.
+ * In 0.2.x we read ResetLogic averageConsumption / currentConsumption: in the car it came as 0 (07.12.2026).
+ * Returns l/100 km or null (no data, 0, a unit other than l/100 km).
  */
 function bcAvgOf(v) {
     if (!v || typeof v !== 'object') return null;
@@ -391,15 +391,15 @@ function bcAvgOf(v) {
     return l < 100 ? l : null;
 }
 
-/** Autonomia (KombiIF . statusRangeTankStatus . range, km, ca Live Data; 4095 = fara date): km sau null. */
+/** Range (KombiIF . statusRangeTankStatus . range, km, like Live Data; 4095 = no data): km or null. */
 function rangeOf(v) {
     const x = v && typeof v === 'object' ? v.range : null;
     const n = typeof x === 'string' ? Number(x) : x;
     return typeof n === 'number' && isFinite(n) && n >= 0 && n < 4095 ? n : null;
 }
 
-/** Rezervorul (KombiIF . statusRangeTankStatus . fluidLevelFuelTank, litri, ca Live Data; 255 = fara date) in procente
- *  din TANK_L (X5 G05 30d: 80 l): 0-100 sau null. */
+/** Fuel tank (KombiIF . statusRangeTankStatus . fluidLevelFuelTank, litres, like Live Data; 255 = no data) as a percentage
+ *  of TANK_L (X5 G05 30d: 80 l): 0-100 or null. */
 const TANK_L = 80;
 function tankOf(v) {
     const x = v && typeof v === 'object' ? v.fluidLevelFuelTank : null;
@@ -407,15 +407,15 @@ function tankOf(v) {
     return typeof n === 'number' && isFinite(n) && n >= 0 && n < 255 ? Math.min(100, n / TANK_L * 100) : null;
 }
 
-/** Viteza medie (KombiIF . statusBordcomputerAverage . speedAverage1BC1, x0.1 km/h, 65535 = fara date): km/h sau null. */
+/** Average speed (KombiIF . statusBordcomputerAverage . speedAverage1BC1, x0.1 km/h, 65535 = no data): km/h or null. */
 function avgSpeedOf(v) {
     const x = v && typeof v === 'object' ? v.speedAverage1BC1 : null;
     const n = typeof x === 'string' ? Number(x) : x;
     return typeof n === 'number' && isFinite(n) && n > 0 && n < 65535 ? n / 10 : null;
 }
 
-/** Presiunea in pneuri (TPMS . statusTyrePressure / statusTargetTyrePressure, x0.1 bar, 65535 = fara date):
- *  [FS, FD, SS, SD] in bar (null = necunoscuta). pre = 'actualValuePressureTyre' sau 'targetPressureTyre'. */
+/** Tyre pressure (TPMS . statusTyrePressure / statusTargetTyrePressure, x0.1 bar, 65535 = no data):
+ *  [FL, FR, RL, RR] in bar (null = unknown). pre = 'actualValuePressureTyre' or 'targetPressureTyre'. */
 function tyresOf(v, pre) {
     return ['FLH', 'FRH', 'RLH', 'RRH'].map((k) => {
         const x = v && typeof v === 'object' ? v[pre + k] : null;
@@ -425,9 +425,9 @@ function tyresOf(v, pre) {
 }
 
 /**
- * Culoarea punctului unei roti (0.8.20): 0 gri (nu se stie), 1 verde, 2 galben = alta decat cea recomandata (cu 0.2 bar
- * sau mai mult, sub sau peste; 0.1 e doar zgomotul senzorului), 3 rosu = alarma: cu 0.4 bar sau mai mult sub cea
- * recomandata (BMW avertizeaza pe la 20% pierdere, ~0.5 bar; aici putin mai devreme). Fara tinta: verde.
+ * Color of a wheel's dot (0.8.20): 0 grey (unknown), 1 green, 2 yellow = different from the recommended one (by 0.2 bar
+ * or more, below or above; 0.1 is just sensor noise), 3 red = alarm: 0.4 bar or more below the
+ * recommended one (BMW warns at about 20% loss, ~0.5 bar; here a bit earlier). No target: green.
  */
 function tyreState(p, target) {
     if (p == null) return 0;
@@ -437,9 +437,9 @@ function tyreState(p, target) {
 }
 
 /**
- * Starea celor patru roti [FS, FD, SS, SD]. Pe langa tyreState: "scade" = o roata cu 0.3 bar sau mai mult sub cealalta
- * de pe aceeasi axa si sub cea recomandata -> rosu. Temperatura (drum, soare, frig) schimba presiunea la toate rotile
- * deodata; o roata care pierde aer ramane in urma perechii ei.
+ * State of the four wheels [FL, FR, RL, RR]. Besides tyreState: "dropping" = a wheel 0.3 bar or more below the other one
+ * on the same axle and below the recommended one -> red. Temperature (driving, sun, cold) changes the pressure of all wheels
+ * at once; a wheel losing air falls behind its pair.
  */
 function tyreStates(ps, targets) {
     ps = ps || []; targets = targets || [];
@@ -451,31 +451,31 @@ function tyreStates(ps, targets) {
     });
 }
 
-/** "7.2" (doar mediu) sau "7.2 / 27.4" (mediu / instant); "--" pentru ce lipseste; '' daca lipsesc amandoua. */
+/** "7.2" (average only) or "7.2 / 27.4" (average / instant); "--" for what is missing; '' if both are missing. */
 function fmtCons(avg, cur) {
     if (avg == null && cur == null) return '';
     const f = (x) => (x == null ? '--' : (Math.round(Math.min(99.9, x) * 10) / 10).toFixed(1));
     return cur == null ? f(avg) : f(avg) + ' / ' + f(cur);
 }
 
-/** B5, randul de jos din dreapta: "COMFORT     611 km     2.2     7.4 l" (modul, autonomia, turatia in mii cu o
- *  zecimala, consumul mediu); ce lipseste e sarit, '' daca lipsesc toate. Treapta nu: o arata masina chiar acolo, peste tema. */
+/** B5, bottom row on the right: "COMFORT     611 km     2.2     7.4 l" (mode, range, rpm in thousands with one
+ *  decimal, average consumption); what is missing is skipped, '' if all are missing. Not the gear: the car shows it right there, over the theme. */
 function bottomText(range, rpm, cons, mode, order, tank) {
     const p = bottomParts(range, rpm, cons, mode, order, tank);
     return p.mid ? p.pre + p.preSep + p.mid + p.postSep + p.post : p.pre;
 }
 
 /**
- * 0.8.14: randul de jos in trei bucati, ca autonomia ("126 km") sa aiba culoarea ei: { pre, preSep, mid, postSep, post }.
- * Fara autonomie: tot textul in `pre`, restul ''. Separatorii stau separat (fara spatii la capetele textelor).
+ * 0.8.14: the bottom row in three pieces, so the range ("126 km") can have its own color: { pre, preSep, mid, postSep, post }.
+ * No range: all the text in `pre`, the rest ''. Separators are kept apart (no spaces at the ends of the texts).
  */
 function bottomParts(range, rpm, cons, mode, order, tank) {
     const before = [], after = [], r = rpm != null ? (Math.round(rpm / 100) / 10).toFixed(1) : null;
-    const sep = order === 'rpm' ? '   ' : '     ';   // B8 (cu rezervorul): mai strans, sa nu intre in zona BMW libera (x < 1450)
+    const sep = order === 'rpm' ? '   ' : '     ';   // B8 (with the tank): tighter, so it stays out of the free BMW zone (x < 1450)
     if (mode) before.push(String(mode).slice(0, 16));
-    // order 'rpm' (B8): turatia prima
+    // order 'rpm' (B8): rpm first
     if (r != null && order === 'rpm') before.push(r);
-    // 0.8.6: rezervorul in procente langa autonomie ("611 km  52%"); fara autonomie, singur
+    // 0.8.6: tank percentage next to the range ("611 km  52%"); without range, on its own
     const tk = tank != null ? Math.round(tank) + '%' : null;
     const mid = range != null ? Math.round(range) + ' km' : '';
     if (range != null) { if (tk) after.push(tk); } else if (tk) before.push(tk);
@@ -488,25 +488,25 @@ function bottomParts(range, rpm, cons, mode, order, tank) {
         postSep: post ? (tk ? '  ' : sep) : '', post: post };
 }
 
-/** 0.8.14: autonomia: 0 = normala, 1 = galbena (sub 100 km), 2 = rosie (sub 50 km). */
+/** 0.8.14: range: 0 = normal, 1 = yellow (below 100 km), 2 = red (below 50 km). */
 function rangeWarn(km) {
     if (km == null || !isFinite(km)) return 0;
     const n = Math.round(km);
     return n < 50 ? 2 : n < 100 ? 1 : 0;
 }
 
-/** Marginea inclinata a variantei ca u_slant [x la y 0, dx/dy, latimea dungii, 1] sau zero. "/": x scade in jos. */
+/** The variant's slanted edge as u_slant [x at y 0, dx/dy, stripe width, 1] or zero. "/": x decreases downwards. */
 function slantU(v) {
     const k = v.slant;
     if (!k) return [0, 0, 0, 0];
     return [k.x, -Math.tan(k.deg * Math.PI / 180), k.band || 0, 1];
 }
-/** x-ul marginii inclinate la y (sau latimea panelului fara margine). */
+/** x of the slanted edge at y (or the panel width without an edge). */
 function slantX(v, y) { const u = slantU(v); return u[3] ? u[0] + u[1] * y : PANEL.w; }
 
 /*
- * Treapta (VehicleInformation, ca in aplicatia Live Data a kitului): statusGearboxDrive (stage P=1 R=2 N=3 D=4, gear
- * G1=3 ... G10=12) sau DataPowerTrain2.statusGearSelectionDrive (N=1 R=2 P=3 NP=4, _1=5 ... _9=13). "D4", "P", null.
+ * Gear (VehicleInformation, as in the kit's Live Data app): statusGearboxDrive (stage P=1 R=2 N=3 D=4, gear
+ * G1=3 ... G10=12) or DataPowerTrain2.statusGearSelectionDrive (N=1 R=2 P=3 NP=4, _1=5 ... _9=13). "D4", "P", null.
  */
 function gearOf(gbx, dpt2) {
     if (gbx && typeof gbx === 'object') {
@@ -526,7 +526,7 @@ function gearOf(gbx, dpt2) {
     return null;
 }
 
-/* Modul de condus (FES . statusFESVehicleDynamicSwitchHMI . actualValueModeDrivingExperience, ca Live Data). */
+/* Driving mode (FES . statusFESVehicleDynamicSwitchHMI . actualValueModeDrivingExperience, like Live Data). */
 const MODES = { SPORT_DYNAMIC: 'SPORT', SPORT_EXPERT: 'SPORT+', ECO_PRO_EFFICIENT: 'ECO PRO', 1: 'SPORT', 2: 'SPORT+',
     3: 'SPORT IND.', 4: 'COMFORT', 5: 'COMFORT+', 6: 'COMFORT IND.', 7: 'ECO PRO', 8: 'ECO PRO+', 9: 'ECO PRO IND.', 10: 'ADAPTIVE' };
 function modeOf(v) {
@@ -539,34 +539,34 @@ function modeOf(v) {
 
 function variant(id) {
     const v = VARIANTS[id || 'a'];
-    if (!v) throw new Error('varianta necunoscuta: ' + id);
+    if (!v) throw new Error('unknown variant: ' + id);
     return v;
 }
 
 /*
- * Cum incape harta (setarea "Harta"): 'fill' = pe toata latimea dreptunghiului variantei, decupata sus si jos si
- * intinsa (lățimea hărții, 1088 px, pe 1920); 'full' = toata harta trimisa de telefon (1088x480), la inaltimea
- * dreptunghiului, centrata, cu margini intunecate pe laterale: se vede mai mult si e mai putin intinsa.
- * Zoom-ul in sine il alege telefonul (cu CarPlay, iOS). Doar pentru variantele cu harta pe toata latimea.
+ * How the map fits (the "Map" setting): 'fill' = across the full width of the variant's rectangle, cropped top and bottom and
+ * stretched (the map's 1088 px width over 1920); 'full' = the whole map sent by the phone (1088x480), at the rectangle's
+ * height, centred, with dark margins on the sides: you see more and it is less stretched.
+ * The zoom itself is chosen by the phone (with CarPlay, iOS). Only for the variants with a full-width map.
  */
 const MAP_FITS = ['fill', 'full'];
 function withFit(v, fit) {
     const m = v.map;
     if (fit !== 'full' || m.w < PANEL.w) return v;
     const w = Math.min(m.w, even(MAP_SRC.w * m.h / MAP_SRC.h));
-    // vigneta mai lata: marginile hartii se topesc in negru
+    // wider vignette: the map edges fade into black
     const map = Object.assign({}, m, { x: m.x + even((m.w - w) / 2), w: w, vig: Math.max(m.vig, 200) });
     return Object.assign({}, v, { map: map, fit: 'full' });
 }
 
-/** Mesajul `host` pentru varianta (cr.host('panel', ...)): unde intra harta si ce parte din ea. */
+/** The `host` message for the variant (cr.host('panel', ...)): where the map goes and which part of it. */
 function hostOpts(v, shown) {
     const m = v.map, c = srcCrop(m.w, m.h, m.biasY, m.biasX);
     return { target: 'map', x: m.x, y: m.y, w: m.w, h: m.h, src_x: c.src_x, src_y: c.src_y, src_w: c.src_w, src_h: c.src_h,
         shown: shown !== false };
 }
 
-/** Fereastra BMW a variantei, cu reglajul din setari (bmwRect {x,y,w,h}) daca e dat si incape in harta; altfel null. */
+/** The variant's BMW window, with the settings adjustment (bmwRect {x,y,w,h}) if given and it fits the map; otherwise null. */
 function bmwWindow(v, override) {
     if (!v.bmw) return null;
     const r = { x: v.bmw.x, y: v.bmw.y, w: v.bmw.w, h: v.bmw.h, r: v.bmw.r };
@@ -577,25 +577,25 @@ function bmwWindow(v, override) {
     return r;
 }
 
-/** Temperatura exterioara (EnvironmentalInformation . ExteriorTemperature . temperatureExterior: brut / 2 - 40,
- *  ca Live Data din kit; 255 = fara date): grade C sau null. */
+/** Outside temperature (EnvironmentalInformation . ExteriorTemperature . temperatureExterior: raw / 2 - 40,
+ *  like the kit's Live Data; 255 = no data): degrees C or null. */
 function outsideOf(v) {
     const x = v && typeof v === 'object' ? v.temperatureExterior : v;
     const n = typeof x === 'string' ? Number(x) : x;
     if (typeof n !== 'number' || !isFinite(n) || n < 0 || n >= 255) return null;
     return n / 2 - 40;
 }
-/** Temperatura uleiului (CDS . statusEngineTemperature . temperatureEngineOilDrive: brut - 48, ca kit/car.js; 255 = fara
- *  date): grade C sau null. */
+/** Oil temperature (CDS . statusEngineTemperature . temperatureEngineOilDrive: raw - 48, like kit/car.js; 255 = no
+ *  data): degrees C or null. */
 function oilOf(v) {
     const x = v && typeof v === 'object' ? v.temperatureEngineOilDrive : v;
     const n = typeof x === 'string' ? Number(x) : x;
     if (typeof n !== 'number' || !isFinite(n) || n < 0 || n >= 255) return null;
     return n - 48;
 }
-/** "4°", "-3°" sau '' (necunoscuta). */
+/** "4°", "-3°" or '' (unknown). */
 function fmtTemp(c, unit) { return c == null || !isFinite(c) ? '' : Math.round(c) + (unit || '°'); }
-/** Linia uleiului: { frac (0..1), color } pentru `oil` (T.oil al variantei); frac 0 / null cand nu se stie. */
+/** The oil line: { frac (0..1), color } for `oil` (the variant's T.oil); frac 0 / null when unknown. */
 function oilBar(c, O) {
     if (c == null || !isFinite(c)) return { frac: 0, known: false, color: [0.31, 0.64, 1, 1] };
     const f = Math.max(0, Math.min(1, (c - O.min) / (O.max - O.min)));
@@ -603,15 +603,15 @@ function oilBar(c, O) {
     return { frac: f, known: true, color: color };
 }
 
-/** Viteza / turatia afisate: numar intreg km/h; turatia in mii cu o zecimala ("1.8"). */
+/** Displayed speed / rpm: whole number km/h; rpm in thousands with one decimal ("1.8"). */
 function fmtSpeed(kmh) { return kmh == null || !(kmh >= 0) ? '--' : String(Math.min(399, Math.round(kmh))); }
 function fmtRpm(rpm) { return rpm == null || !(rpm >= 0) ? '-.-' : (Math.round(Math.min(9900, rpm) / 100) / 10).toFixed(1); }
 
 /*
- * Consumul instantaneu (0.8.5), ca in aplicatia Live Data a kitului: CDS2 . statusInjectionVolume .
- * injectionVolumeFuelEngine e un contor de 16 biti al motorinei injectate (se intoarce la 0). Ritmul lui (pasi / s,
- * pe cel putin o secunda) x FUEL_K = l/h. Kitul invata FUEL_K din diagnoza motorului; aici e scara din demo-ul
- * kitului (1 pas = 1 microlitru), de verificat cu consumul mediu din BC (logul: "consum instant").
+ * Instant consumption (0.8.5), as in the kit's Live Data app: CDS2 . statusInjectionVolume .
+ * injectionVolumeFuelEngine is a 16-bit counter of injected diesel (wraps to 0). Its rate (steps / s,
+ * over at least one second) x FUEL_K = l/h. The kit learns FUEL_K from engine diagnostics; here it is the scale from the
+ * kit's demo (1 step = 1 microlitre), to be checked against the BC average consumption (the log: "instant consumption").
  */
 const FUEL_K = 0.0036;
 class FuelFlow {
@@ -621,7 +621,7 @@ class FuelFlow {
         if (typeof n !== 'number' || !isFinite(n)) return;
         if (this.last && t > this.last.t) {
             const d = (n - this.last.raw + 65536) % 65536, dt = t - this.last.t;
-            if (dt > 5000 || d > 40000) { this.acc = 0; this.accT = 0; }          // o pauza sau un reset: de la capat
+            if (dt > 5000 || d > 40000) { this.acc = 0; this.accT = 0; }          // a pause or a reset: start over
             else {
                 this.acc += d; this.accT += dt; this.total += d;
                 if (this.accT >= 1000) { this.rate = this.acc / this.accT * 1000; this.acc = 0; this.accT = 0; }
@@ -629,29 +629,29 @@ class FuelFlow {
         }
         this.last = { raw: n, t: t };
     }
-    /** pasi / s acum (0 daca semnalul nu s-a mai schimbat de 3 s: motorul oprit) */
+    /** steps / s now (0 if the signal hasn't changed for 3 s: engine off) */
     rateAt(now) { return !this.last ? null : now - this.last.t > 3000 ? 0 : this.rate; }
     lph(now) { const r = this.rateAt(now); return r == null ? null : r * this.k; }
 }
-/** Ce arata cercul: { n, u: 'l/100' } in mers, { n, u: 'l/h' } sub 5 km/h; null = fara date. */
+/** What the circle shows: { n, u: 'l/100' } when moving, { n, u: 'l/h' } below 5 km/h; null = no data. */
 function instCons(lph, speed) {
     if (lph == null || !isFinite(lph) || lph < 0) return null;
     if (speed == null || speed < 5) return { n: Math.min(lph, 99.9), u: 'l/h' };
     return { n: Math.min(lph / speed * 100, 99.9), u: 'l/100' };
 }
-/** "8.4" (l/100 km) sau "0.9 l/h"; "--" fara date. */
+/** "8.4" (l/100 km) or "0.9 l/h"; "--" with no data. */
 function fmtInst(c) { return !c ? '--' : (Math.round(c.n * 10) / 10).toFixed(1) + (c.u === 'l/h' ? ' l/h' : ''); }
 
 /*
- * Limita de viteza citita de camera (0.8.7, aflat in masina 09.12.2026 cu av_semnale 0.2.0):
- * de.bmw.environmentalmodel.SignRecognitionFrontCamera, evenimentul TrafficSignRecognitionFrontCamera, vine doar cand
- * camera vede un semn: { extendedQualifier, trafficSignRecognition: { speedLimitUnit: 'KM_H', numberSigns, ... },
+ * Speed limit read by the camera (0.8.7, found in the car 09.12.2026 with av_semnale 0.2.0):
+ * de.bmw.environmentalmodel.SignRecognitionFrontCamera, event TrafficSignRecognitionFrontCamera, arrives only when
+ * the camera sees a sign: { extendedQualifier, trafficSignRecognition: { speedLimitUnit: 'KM_H', numberSigns, ... },
  * trafficSign: [{ timestamp, timestampSec, value: 50, type: 'SPEED_LIMIT', firstSupplementalType, location: { x }, ... }] }.
- * Lista are TOATE semnele vazute (GIVE_WAY, ROUNDABOUT_SIGN, MANDATORY_PASSING_RIGHT...), 20 de locuri, cele goale
- * 'SIGNAL_UNFILLED' cu value 255. firstSupplementalType != SIGNAL_UNFILLED = placuta sub semn (doar camioane, pe ud...):
- * limita aceea nu e luata. Dintre limite: cea mai recenta (timestampSec), apoi cea mai apropiata (location.x).
- * Intoarce km/h (5-150), 0 daca semnul anuleaza limita (tip cu END / CANCEL / ENDE, de ex. sfarsitul tuturor
- * restrictiilor), undefined daca nu e nimic de folosit (ramane limita de dinainte).
+ * The list has ALL signs seen (GIVE_WAY, ROUNDABOUT_SIGN, MANDATORY_PASSING_RIGHT...), 20 slots, the empty ones
+ * 'SIGNAL_UNFILLED' with value 255. firstSupplementalType != SIGNAL_UNFILLED = a plate under the sign (trucks only, when wet...):
+ * that limit is not used. Among limits: the most recent (timestampSec), then the closest (location.x).
+ * Returns km/h (5-150), 0 if the sign cancels the limit (type with END / CANCEL / ENDE, e.g. end of all
+ * restrictions), undefined if there is nothing usable (the previous limit stays).
  */
 const FREE = (x) => x == null || x === 'SIGNAL_UNFILLED' || x === 'NONE';
 function limitOf(v) {
@@ -662,12 +662,12 @@ function limitOf(v) {
     list.forEach((s) => {
         s = s || {};
         const t = String(s.type || ''), n = Number(s.value);
-        // 0.8.10: sfarsitul limitei vine ca WITHDRAWAL_SPEED_LIMIT_3_DIGITS (vazut in masina)
+        // 0.8.10: the end of a limit arrives as WITHDRAWAL_SPEED_LIMIT_3_DIGITS (seen in the car)
         if (!/SPEED_LIMIT|END|CANCEL|ENDE|WITHDRAWAL/.test(t) || t === 'SIGNAL_UNFILLED' || !FREE(s.firstSupplementalType)) return;
         const end = /END|CANCEL|ENDE|WITHDRAWAL/.test(t);
-        // 0.8.12: de la 20 in sus (5 / 10 km/h = curti, parcari; in Otopeni a ramas 5 pe un drum cu 70)
+        // 0.8.12: from 20 up (5 / 10 km/h = yards, car parks; once a 5 stuck on a 70 road)
         if (!end && !(t === 'SPEED_LIMIT' && n >= 20 && n <= 150)) return;
-        // 0.8.11: GENERAL_WITHDRAWAL (sfarsitul tuturor restrictiilor, vazut in masina dupa o limita de santier)
+        // 0.8.11: GENERAL_WITHDRAWAL (end of all restrictions, seen in the car after a roadworks limit)
         if (end && !/SPEED|LIMIT|RESTRICTION|ALL|GENERAL/.test(t)) return;
         const at = Number(s.timestampSec) || 0, x = s.location && isFinite(s.location.x) ? s.location.x : 1e9;
         if (!best || at > best.at || (at === best.at && x < best.x)) best = { n: end ? 0 : n, at, x };
@@ -675,10 +675,10 @@ function limitOf(v) {
     return best ? best.n : undefined;
 }
 /**
- * 0.8.16: depasirea interzisa din acelasi eveniment al camerei: true = inceput (NO_PASSING..., fara placuta, nu pentru
- * camioane), false = sfarsit (NO_PASSING..._END, GENERAL_WITHDRAWAL, END_OF_ALL_RESTRICTIONS), undefined = nimic despre ea.
- * Ca la limita: cel mai recent semn, apoi cel mai apropiat. Numele inceputului e ghicit (in masina s-a vazut doar
- * NO_PASSING_SIGN_END); logul scrie evenimentele cu PASSING.
+ * 0.8.16: no overtaking, from the same camera event: true = start (NO_PASSING..., no plate, not for
+ * trucks), false = end (NO_PASSING..._END, GENERAL_WITHDRAWAL, END_OF_ALL_RESTRICTIONS), undefined = nothing about it.
+ * As for the limit: the most recent sign, then the closest. The start name is a guess (only
+ * NO_PASSING_SIGN_END was seen in the car); the log records the events with PASSING.
  */
 function noPassOf(v) {
     const list = v && typeof v === 'object' && Array.isArray(v.trafficSign) ? v.trafficSign : [];
@@ -695,24 +695,24 @@ function noPassOf(v) {
     });
     return best ? best.on : undefined;
 }
-/** Viteza fata de limita, pe cifra afisata: 0 = pana la limita (sau necunoscut), 1 = 1-10 km/h peste, 2 = 11+ peste. */
+/** Speed vs the limit, on the displayed number: 0 = up to the limit (or unknown), 1 = 1-10 km/h over, 2 = 11+ over. */
 function overLimit(speed, limit) {
     if (speed == null || !(limit > 0)) return 0;
     const d = Math.round(speed) - limit;
     return d > 10 ? 2 : d > 0 ? 1 : 0;
 }
-/** Pentru log: semnele reale din eveniment, scurt (tip, valoare, partea, x in fata / y lateral (+ stanga) in m, placuta). */
+/** For the log: the real signs in the event, short (type, value, side (L = left, R = right, up = overhead), x ahead / y lateral (+ left) in m, plate). */
 function signsBrief(v) {
     const list = v && typeof v === 'object' && Array.isArray(v.trafficSign) ? v.trafficSign : [];
     const r1 = (n) => (typeof n === 'number' && isFinite(n) ? Math.round(n * 10) / 10 : '-');
     return list.filter((s) => s && s.type && s.type !== 'SIGNAL_UNFILLED').map((s) => {
-        const p = s.position || {}, side = (p.left ? 'S' : '') + (p.right ? 'D' : '') + (p.overhead ? 'sus' : '');
+        const p = s.position || {}, side = (p.left ? 'L' : '') + (p.right ? 'R' : '') + (p.overhead ? 'up' : '');
         const l = s.location || {};
         return s.type + (s.value ? ' ' + s.value : '') + ' [' + side + ' x' + r1(l.x) + ' y' + r1(l.y) + ' t' + s.timestampSec +
             (FREE(s.firstSupplementalType) ? '' : ' +' + s.firstSupplementalType) + (s.additionalInfo && s.additionalInfo !== 'NO_ADDITIONAL_RESTRICTION' ? ' ' + s.additionalInfo : '') + ']';
     }).join('; ');
 }
-/** Tipurile semnelor din eveniment (pentru log: cele noi o data). */
+/** The sign types in the event (for the log: new ones once). */
 function signTypesOf(v) {
     const list = v && typeof v === 'object' && Array.isArray(v.trafficSign) ? v.trafficSign : [];
     return list.map((s) => String((s && s.type) || '?'));

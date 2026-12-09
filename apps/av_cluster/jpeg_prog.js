@@ -1,6 +1,6 @@
-// jpeg-js (Apache-2.0), decoder.js copiat din x5-antenaplay/native/av-antenaplay-d/vendor/jpeg-js (versiunea din VERSION acolo).
-// Singura schimbare: Object.assign in loc de object spread (Node 8). Licenta jpeg-js: BSD (Eugene Ware) + Apache-2.0 (mai jos).
-// Folosit de jpeg.js doar pentru ce nu stie el (JPEG progresiv, 0.8.23).
+// jpeg-js (Apache-2.0), decoder.js copied from x5-antenaplay/native/av-antenaplay-d/vendor/jpeg-js (version as in VERSION there).
+// Only change: Object.assign instead of object spread (Node 8). jpeg-js license: BSD (Eugene Ware) + Apache-2.0 (below).
+// Used by jpeg.js only for what it cannot handle itself (progressive JPEG, 0.8.23).
 /* -*- tab-width: 2; indent-tabs-mode: nil; c-basic-offset: 2 -*- /
 /* vim: set shiftwidth=2 tabstop=2 autoindent cindent expandtab: */
 /*

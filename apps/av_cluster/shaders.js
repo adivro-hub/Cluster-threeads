@@ -1,28 +1,28 @@
 'use strict';
 /**
- * shaders.js - ce deseneaza tema, ca shadere GLSL ES 1.00 (layere `effect` ale lui cluster-render: zero pixeli
- * trimisi, o actualizare = un mesaj `uniform` de cativa zeci de octeti) si, pentru fiecare, geamanul lui in JS
- * cu aceeasi formula, ca preview.js sa poata face PNG-uri pe PC. Cand schimbi una, schimba-le pe amandoua.
+ * shaders.js - what the theme draws, as GLSL ES 1.00 shaders (cluster-render `effect` layers: zero pixels
+ * sent, an update = a `uniform` message of a few dozen bytes) and, for each one, its JS twin
+ * with the same formula, so preview.js can make PNGs on the PC. When you change one, change both.
  *
- * Shaderele sunt mici intentionat: KOMBI-ul le compileaza in bucla lui de randare (watchdog 1.2 s) si un
- * strat prea greu il face sa reporneasca (README cluster-render, "Shader pacing", "Loss guard"). 4 shadere noi
+ * The shaders are deliberately small: the KOMBI compiles them in its render loop (1.2 s watchdog) and a
+ * layer that is too heavy makes it restart (cluster-render README, "Shader pacing", "Loss guard"). 4 new shaders
  * << `shader_burst` (16).
  *
  * Node 8.
  */
 
-/* ---------- utilitare comune (GLSL) ---------- */
+/* ---------- shared helpers (GLSL) ---------- */
 const COMMON = `#version 100
 precision mediump float;
 varying vec2 v_uv;
 `;
 
-/* ---------- fundalul: negru, cu fereastra hartii si banda BMW transparente ----------
- * u_size  : marimea panelului (1920, 720)
- * u_rect  : fereastra hartii x, y, w, h (px)
- * u_shape : raza colturilor, latimea vignetei, y-ul benzii BMW, deschis (1 = harta se vede, 0 = fereastra plina)
- * u_hole  : fereastra BMW (computerul de bord) x, y, w, h; w = 0: fara. Golul il face `cutout`; aici doar rama ei.
- * u_holer : raza colturilor ferestrei BMW
+/* ---------- background: black, with the map window and the BMW strip transparent ----------
+ * u_size  : panel size (1920, 720)
+ * u_rect  : map window x, y, w, h (px)
+ * u_shape : corner radius, vignette width, y of the BMW strip, open (1 = map visible, 0 = window filled)
+ * u_hole  : BMW window (on-board computer) x, y, w, h; w = 0: none. The hole is made by `cutout`; here only its frame.
+ * u_holer : BMW window corner radius
  */
 const BG_FS = COMMON + `
 uniform vec2 u_size;
@@ -88,25 +88,25 @@ void main() {
             a = max(a, on);
         }
     }
-    // u_hole2 (B8, zona free): gaura transparenta peste tot, si peste marginea inclinata (banda BMW se vede)
+    // u_hole2 (B8, free zone): transparent hole through everything, including the slanted edge (BMW strip shows through)
     if (u_hole2.z > 0.0) a *= clamp(rr(p, u_hole2, 8.0) + 0.5, 0.0, 1.0);
     gl_FragColor = vec4(col, a);
 }`;
 
-/* u_slant (B5): marginea inclinata a hartii: x = x-ul liniei la y 0, y = dx/dy (tan unghiului fata de verticala, cu
- * semn), z = latimea unei dungi M (px, perpendicular; 0 = fara dungi), w = 1 pornit. In dreapta liniei: negru opac;
- * dungile (si linia turatiei, u_rev) stau in stanga ei, pe harta.
- * u_rev (B5): turatia ca linie de-a lungul marginii, pe partea hartii, plina de jos in sus: x = cat e plina (0..1),
- * y = de unde e zona rosie, z = 1 valoare cunoscuta, w = grosimea liniei (px; 0 = fara).
- * Cu u_slant pornit, marginea din stanga a panelului nu mai are vigneta; harta pana jos (u_rect pana la 720) nici jos.
- * Linia subtire de contur nu se deseneaza pe marginile panelului.
- * u_opt (B7): x = 1 conturul hartii negru (nu gri), y = 1 fara vigneta pe marginea din stanga a panelului (harta de la x 0). */
+/* u_slant (B5): the map's slanted edge: x = x of the line at y 0, y = dx/dy (signed tangent of the angle from vertical),
+ * z = width of one M stripe (px, perpendicular; 0 = no stripes), w = 1 on. Right of the line: opaque black;
+ * the stripes (and the rpm line, u_rev) sit left of it, on the map.
+ * u_rev (B5): rpm as a line along the edge, on the map side, filling bottom to top: x = fill (0..1),
+ * y = where the red zone starts, z = 1 value known, w = line thickness (px; 0 = none).
+ * With u_slant on, the panel's left edge has no vignette; a map reaching the bottom (u_rect down to 720) has none there either.
+ * The thin outline is not drawn on the panel edges.
+ * u_opt (B7): x = 1 black map outline (not grey), y = 1 no vignette on the panel's left edge (map from x 0). */
 
-/* ---------- dialul mic (varianta A) ----------
- * u_px    : jumatate din latura cutiei, in px (120)
- * u_val   : x = cat e plin (0..1), y = de unde incepe zona rosie (0..1; > 1: fara), z = 1 daca valoarea e cunoscuta,
- *           w = pana unde e zona rosie de jos (0: fara)
- * u_color : culoarea arcului
+/* ---------- small dial (variant A) ----------
+ * u_px    : half the box side, in px (120)
+ * u_val   : x = fill (0..1), y = where the red zone starts (0..1; > 1: none), z = 1 if the value is known,
+ *           w = where the low red zone ends (0: none)
+ * u_color : arc color
  */
 const RING_FS = COMMON + `
 uniform float u_px;
@@ -134,12 +134,12 @@ void main() {
     gl_FragColor = c;
 }`;
 
-/* ---------- eticheta cu bara (variantele B) ----------
- * u_size  : marimea cutiei (px)
- * u_bar   : bara x, y, w, h in cutie (px); w = 0: fara bara
- * (in rezerva - sub u_val.w - sau peste zona rosie - de la u_val.y - bara plina e rosie)
- * u_bg    : 1 = fundalul rotunjit al etichetei, 0 = doar bara (de ex. turatia din eticheta vitezei, B3)
- * u_val, u_color: ca la dial
+/* ---------- chip with bar (B variants) ----------
+ * u_size  : box size (px)
+ * u_bar   : bar x, y, w, h within the box (px); w = 0: no bar
+ * (in reserve - below u_val.w - or past the red zone - from u_val.y - the filled bar is red)
+ * u_bg    : 1 = the chip's rounded background, 0 = bar only (e.g. the rpm in the speed chip, B3)
+ * u_val, u_color: as for the dial
  */
 const CHIP_FS = COMMON + `
 uniform vec2 u_size;
@@ -169,9 +169,9 @@ void main() {
     gl_FragColor = c;
 }`;
 
-/* ---------- umbra discreta (B4): o elipsa inchisa, moale, sub textele de peste harta ----------
- * u_size  : marimea layer-ului (px)
- * u_alpha : opacitatea in centru
+/* ---------- subtle shade (B4): a soft dark ellipse under the texts over the map ----------
+ * u_size  : layer size (px)
+ * u_alpha : opacity at the centre
  */
 const SHADE_FS = COMMON + `
 uniform vec2 u_size;
@@ -182,16 +182,16 @@ void main() {
     gl_FragColor = vec4(0.02, 0.03, 0.05, a);
 }`;
 
-/* ---------- cifrele: un atlas r8 cu CHARS in celule egale, codurile in u_text ----------
- * u_size  : marimea layer-ului (px); textul are inaltimea layer-ului
- * u_text  : pana la 4 coduri (index in CHARS; 99 = gol)
- * u_fmt   : x = cate caractere, y = alinierea (0 stanga, 0.5 centru, 1 dreapta), z = latime celula / inaltime
- * u_color : culoarea textului
+/* ---------- digits: an r8 atlas with CHARS in equal cells, the codes in u_text ----------
+ * u_size  : layer size (px); the text is as tall as the layer
+ * u_text  : up to 4 codes (index into CHARS; 99 = empty)
+ * u_fmt   : x = number of characters, y = alignment (0 left, 0.5 centre, 1 right), z = cell width / height
+ * u_color : text color
  */
-/* ---------- linia temperaturii uleiului (B6): bara rotunjita, plina din stanga ----------
- * u_size  : marimea layer-ului (px) = bara
- * u_val   : x = cat e plina (0..1), y = 1 valoare cunoscuta
- * u_color : culoarea partii pline (albastru rece, alb normal, rosu prea cald); restul gri inchis
+/* ---------- oil temperature line (B6): rounded bar, filling from the left ----------
+ * u_size  : layer size (px) = the bar
+ * u_val   : x = fill (0..1), y = 1 value known
+ * u_color : color of the filled part (blue cold, white normal, red too hot); the rest dark grey
  */
 const BAR_FS = COMMON + `
 uniform vec2 u_size;
@@ -203,7 +203,7 @@ void main() {
     vec2 q = abs(p - u_size * 0.5) - (u_size * 0.5 - vec2(r));
     float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
     float fx = u_val.x * u_size.x;
-    // u_val.z = 1: plina de la dreapta spre stanga (turatia din B8)
+    // u_val.z = 1: fills from right to left (the rpm in B8)
     vec2 pf = vec2(mix(p.x, u_size.x - p.x, step(0.5, u_val.z)), p.y);
     vec2 qf = abs(pf - vec2(fx * 0.5, r)) - (vec2(fx * 0.5, r) - vec2(r));
     float df = length(max(qf, 0.0)) + min(max(qf.x, qf.y), 0.0) - r;
@@ -230,13 +230,13 @@ void main() {
     gl_FragColor = vec4(u_color.rgb, u_color.a * ink);
 }`;
 
-/* ---------- sageata de viraj (cardul viraj + ETA) ----------
- * Desenata in coordonate de 90x90 (scalata la cutie). Fara bucle, doar distante la segmente.
- * u_size  : marimea cutiei (px)
- * u_arrow : x = modul (0 nimic, 1 sageata, 2 sens giratoriu, 3 intoarcere, 4 destinatie, 5 punct "urmeaza ruta"),
- *           y = unghiul (grade, sensul acelor de ceas de la "inainte"; la giratoriu > 360: iesire necunoscuta),
- *           z = partea (-1 stanga, +1 dreapta: intoarcerea; la giratoriu sensul de circulatie), w = nefolosit
- * u_color : culoarea
+/* ---------- turn arrow (turn + ETA card) ----------
+ * Drawn in 90x90 coordinates (scaled to the box). No loops, only distances to segments.
+ * u_size  : box size (px)
+ * u_arrow : x = mode (0 nothing, 1 arrow, 2 roundabout, 3 U-turn, 4 destination, 5 "follow route" dot),
+ *           y = angle (degrees, clockwise from "straight ahead"; for a roundabout > 360: unknown exit),
+ *           z = side (-1 left, +1 right: the U-turn; for a roundabout the direction of traffic), w = unused
+ * u_color : color
  */
 const ARROW_FS = COMMON + `
 uniform vec2 u_size;
@@ -289,14 +289,14 @@ void main() {
     gl_FragColor = vec4(u_color.rgb, u_color.a * max(ink, fa));
 }`;
 
-/* ---------- benzile (randul de sub cardul de viraj) ----------
- * Pana la 8 benzi in celule egale; in fiecare sageata benzii (alba = de urmat, gri = alta), intre ele linii pline
- * sau intrerupte, doua puncte pe o parte unde mai sunt benzi nearatate.
- * u_size  : marimea layer-ului (px)
- * u_l0/1  : codurile benzilor 0-3 / 4-7 (turn.js lanesOf: directia 0-8, +10 = de urmat, 9 = fara sageata)
- * u_meta  : x = cate benzi, y = masca liniilor pline (bitul i = linia din stanga benzii i), z / w = mai sunt benzi
- *           in stanga / dreapta
- * u_cell  : x = latimea unei benzi (px), y = alinierea (0 stanga, 0.5 centru)
+/* ---------- lanes (the row under the turn card) ----------
+ * Up to 8 lanes in equal cells; in each the lane arrow (white = to follow, grey = other), between them solid
+ * or dashed lines, two dots on a side where there are more lanes not shown.
+ * u_size  : layer size (px)
+ * u_l0/1  : codes of lanes 0-3 / 4-7 (turn.js lanesOf: direction 0-8, +10 = to follow, 9 = no arrow)
+ * u_meta  : x = number of lanes, y = solid line mask (bit i = the line left of lane i), z / w = more lanes
+ *           on the left / right
+ * u_cell  : x = lane width (px), y = alignment (0 left, 0.5 centre)
  */
 const LANES_FS = COMMON + `
 uniform vec2 u_size;
@@ -343,7 +343,7 @@ void main() {
     gl_FragColor = vec4(col, al);
 }`;
 
-/* ---------- geamanii JS (aceleasi formule) ---------- */
+/* ---------- JS twins (same formulas) ---------- */
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const mix = (a, b, t) => a + (b - a) * t;
 const step = (e, x) => (x < e ? 0 : 1);
@@ -466,7 +466,7 @@ function shade(u) {
     };
 }
 
-/** atlas: { w, h, d (Uint8Array r8) } cu CHARS.length celule pe orizontala. */
+/** atlas: { w, h, d (Uint8Array r8) } with CHARS.length cells horizontally. */
 function digits(u, atlas) {
     const S = u.u_size, T = u.u_text, F = u.u_fmt, C = u.u_color, n = CHARS.length;
     return (px, py) => {
@@ -557,7 +557,7 @@ function lanes(u) {
     };
 }
 
-/** Codurile pentru u_text si u_fmt.x dintr-un sir ("1.8" -> [1, 10, 8, 99], 3). */
+/** The codes for u_text and u_fmt.x from a string ("1.8" -> [1, 10, 8, 99], 3). */
 function encode(s) {
     const out = [99, 99, 99, 99];
     const str = String(s).slice(0, 4);

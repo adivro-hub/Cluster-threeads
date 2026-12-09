@@ -1,15 +1,15 @@
 'use strict';
 /**
- * 0.8.25: imaginile predefinite pentru posturile de radio (data/radio/, puse in radio_img.js de scripts/radio.js).
- * Postul se recunoaste intai dupa nume (numele de pe iDrive contine numele fisierului: "GUERILLA" -> "RADIO GUERILLA";
- * fara diacritice, spatii, semne, litere mari/mici), apoi dupa frecventa (fisierul "94.8"; doar in orasul acela).
+ * 0.8.25: the predefined images for radio stations (data/radio/, put into radio_img.js by scripts/radio.js).
+ * A station is matched first by name (the name on iDrive contains the file name: "GUERILLA" -> "RADIO GUERILLA";
+ * ignoring diacritics, spaces, punctuation, case), then by frequency (file "94.8"; only valid in that city).
  */
 const T = require('./turn');
 
 const norm = (s) => T.ascii(String(s || '')).toUpperCase().replace(/[^A-Z0-9]/g, '');
 const normFreq = (s) => { const m = /(\d+)(?:[.,](\d+))?/.exec(String(s || '')); return m ? String(Number(m[1] + '.' + (m[2] || '0'))) : ''; };
 
-/** Numele fisierului (fara extensie) -> { name } sau { freq }. */
+/** The file name (without extension) -> { name } or { freq }. */
 function keyOf(base) {
     if (/^\d+([.,]\d+)?$/.test(base.trim())) return { freq: normFreq(base) };
     const n = norm(base);
@@ -17,9 +17,9 @@ function keyOf(base) {
 }
 
 /**
- * Cat de bine se potriveste numele fisierului (normalizat) cu titlul: lungimea potrivirii, 0 = deloc. Numele de sub 4
- * caractere ("ZU") doar ca un cuvant intreg (nu in "BUZAU"); "...FM" se potriveste si fara FM ("DIGI24FM" -> "DIGI 24",
- * "ROMANTICFM" -> "ROMANTIC"), daca raman macar 4 caractere.
+ * How well the (normalized) file name matches the title: the match length, 0 = no match. Names under 4
+ * characters ("ZU") only as a whole word (not inside "BUZAU"); "...FM" also matches without the FM ("DIGI24FM" -> "DIGI 24",
+ * "ROMANTICFM" -> "ROMANTIC"), if at least 4 characters remain.
  */
 function score(name, title) {
     const t = norm(title), words = ' ' + T.ascii(String(title || '')).toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim() + ' ';
@@ -29,7 +29,7 @@ function score(name, title) {
     return bare !== name && bare.length >= 4 && has(bare) ? bare.length : 0;
 }
 
-/** list = [{ name | freq, ... }]; titlul postului (de pe iDrive) si frecventa ("94.8"). Cea mai lunga potrivire castiga. */
+/** list = [{ name | freq, ... }]; the station title (from iDrive) and the frequency ("94.8"). The longest match wins. */
 function find(list, title, freq) {
     let best = null, bs = 0;
     (list || []).forEach((e) => { const sc = e.name ? score(e.name, title) : 0; if (sc > bs) { bs = sc; best = e; } });

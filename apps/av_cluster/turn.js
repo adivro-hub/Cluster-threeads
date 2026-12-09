@@ -1,27 +1,27 @@
 'use strict';
 /**
- * turn.js - ce arata cardul de viraj + ETA, din ce spune masina. Doar calcule, fara I/O (le testam pe PC).
+ * turn.js - what the turn + ETA card shows, from what the car says. Pure computation, no I/O (tested on the PC).
  *
- * De unde vin datele (pe unitate, main.js):
- *   - virajul urmator (tipul, directia, distanta "300 m", strada, distanta pana la destinatie): nav.js, copiat
- *     neschimbat din bimmer-lab/apps shared/nav.js (MIT), portat din Redline (idrive7-apps, MIT). Citeste
- *     GuidanceEventList.queryContent o data pe secunda cat merge o ruta. Apple Maps / Google Maps prin CarPlay
- *     trimit virajele; Waze prin CarPlay NU (cardul nu apare).
- *   - timpul ramas: Guidance.finalDestinationInfo.travelTime (secunde; 0xffffffff = fara ruta), aceeasi sursa ca
- *     cardul lui waze-on-cluster (src/arrival.h). Ora sosirii o calculam NOI: ora Romaniei + timpul ramas, ca sa nu
- *     depindem de fusul orar al telefonului (CarPlay trimite uneori ora in UTC, vezi arrival.h).
- *   - km ramasi: distanta din finalDestinationInfo daca vine (numele campului nu e confirmat pe X5), altfel
- *     distanceToDestination de la virajul urmator (aproximativ). De confirmat in masina.
+ * Where the data comes from (on the unit, main.js):
+ *   - the next turn (type, direction, distance "300 m", street, distance to destination): nav.js, copied
+ *     unchanged from bimmer-lab/apps shared/nav.js (MIT), ported from Redline (idrive7-apps, MIT). It reads
+ *     GuidanceEventList.queryContent once a second while a route runs. Apple Maps / Google Maps over CarPlay
+ *     send the turns; Waze over CarPlay does NOT (the card doesn't appear).
+ *   - time left: Guidance.finalDestinationInfo.travelTime (seconds; 0xffffffff = no route), the same source as
+ *     waze-on-cluster's card (src/arrival.h). WE compute the arrival time: Romanian time + time left, so we don't
+ *     depend on the phone's time zone (CarPlay sometimes sends the time in UTC, see arrival.h).
+ *   - km left: the distance from finalDestinationInfo if present (field name not confirmed on the X5), otherwise
+ *     distanceToDestination from the next turn (approximate). To be confirmed in the car.
  *
- * Fonturile kitului nu au diacritice: strada trece prin ascii() si e scurtata cu "..." la latimea cardului.
+ * The kit's fonts have no diacritics: the street goes through ascii() and is shortened with "..." to the card width.
  *
  * Node 8.
  */
 
-/* Modurile sagetii (u_arrow.x in ARROW_FS). */
+/* Arrow modes (u_arrow.x in ARROW_FS). */
 const MODE = { NONE: 0, ARROW: 1, ROUNDABOUT: 2, UTURN: 3, DESTINATION: 4, DOT: 5 };
 
-/* Unghiul sagetii (grade, in sensul acelor de ceas de la "inainte") dupa directia data de masina. */
+/* Arrow angle (degrees, clockwise from "straight ahead") for the direction the car gives. */
 const TURN_DEG = { STRAIGHT_ON: 0, SLIGHT_LEFT: -45, LEFT: -90, HARD_LEFT: -135, SLIGHT_RIGHT: 45, RIGHT: 90, HARD_RIGHT: 135 };
 function branchDeg(dir) {
     if (!dir) return null;
@@ -31,7 +31,7 @@ function branchDeg(dir) {
     return null;
 }
 
-/** Sageata pentru manevra m (obiectul lui nav.js): { mode, angle, side }. side: -1 stanga / +1 dreapta (U-turn). */
+/** Arrow for manoeuvre m (nav.js's object): { mode, angle, side }. side: -1 left / +1 right (U-turn). */
 function arrowOf(m) {
     if (!m) return { mode: MODE.NONE, angle: 0, side: 0 };
     switch (m.kind) {
@@ -51,24 +51,24 @@ function arrowOf(m) {
         if (m.dir === 'RIGHT') return { mode: MODE.ARROW, angle: 25, side: 0 };
         break;
     case 'roundabout':
-        // fara unghiul iesirii: doar sensul giratoriu (numarul iesirii apare in text)
+        // without the exit angle: only the roundabout direction (the exit number appears in the text)
         return { mode: MODE.ROUNDABOUT, angle: typeof m.exitAngle === 'number' ? (m.exitAngle > 180 ? m.exitAngle - 360 : m.exitAngle) : 999,
             side: m.side === 'left' ? -1 : 1 };
     case 'destination':
         return { mode: MODE.DESTINATION, angle: 0, side: 0 };
     default:
     }
-    // o directie pe care catalogul n-o numeste: punctul "urmeaza ruta", niciodata o sageata ghicita (ca Redline)
+    // a direction the catalog doesn't name: the "follow the route" dot, never a guessed arrow (like Redline)
     return { mode: MODE.DOT, angle: 0, side: 0 };
 }
 
-/* ---------- benzile (rindul de sub card) ---------- */
-/* Codul directiei unei benzi (LANES_FS): indexul de aici; +10 = banda de urmat (alb), altfel gri. 9 = fara sageata. */
+/* ---------- lanes (the row under the card) ---------- */
+/* A lane's direction code (LANES_FS): the index here; +10 = lane to follow (white), otherwise grey. 9 = no arrow. */
 const LANE_DIRS = ['STRAIGHT_ON', 'SLIGHT_LEFT', 'LEFT', 'HARD_LEFT', 'UTURN_LEFT', 'SLIGHT_RIGHT', 'RIGHT', 'HARD_RIGHT', 'UTURN_RIGHT'];
 const LANES_MAX = 8;
 /**
- * Cel mult LANES_MAX benzi din L (nav.js decodeLanes): benzile de urmat daca incap, altfel in jurul celei
- * recomandate (dupa laneWindow din bimmer-lab shared/hud_nav.js, MIT). cutL / cutR: mai sunt benzi pe acea parte.
+ * At most LANES_MAX lanes from L (nav.js decodeLanes): the lanes to follow if they fit, otherwise around the
+ * recommended one (after laneWindow in bimmer-lab shared/hud_nav.js, MIT). cutL / cutR: more lanes on that side.
  */
 function laneWindow(L) {
     const n = L.lanes.length;
@@ -85,9 +85,9 @@ function laneWindow(L) {
         cutL: from > 0, cutR: from + LANES_MAX < n };
 }
 /**
- * Benzile pentru LANES_FS: { codes: [8 numere], n, solid (masca de biti: liniile pline dintre benzi, n + 1),
- * cutL, cutR } sau null. Banda de urmat: sageata ei (alba daca e evidentiata; fara evidentiere, orice banda pentru
- * ruta); celelalte: prima lor sageata, gri.
+ * Lanes for LANES_FS: { codes: [8 numbers], n, solid (bit mask: the solid lines between lanes, n + 1),
+ * cutL, cutR } or null. A lane to follow: its arrow (white if highlighted; with no highlight, any lane for the
+ * route); the others: their first arrow, grey.
  */
 function lanesOf(L) {
     if (!L || !Array.isArray(L.lanes) || !L.lanes.length) return null;
@@ -104,7 +104,7 @@ function lanesOf(L) {
     return { codes: codes, n: W.lanes.length, solid: solid, cutL: W.cutL, cutR: W.cutR };
 }
 
-/* ---------- ora Romaniei, fara Intl (aceeasi regula ca apps/av_termene/termene.js) ---------- */
+/* ---------- Romanian time, without Intl (same rule as apps/av_termene/termene.js) ---------- */
 function lastSunday(y, m) {
     const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
     return last - new Date(Date.UTC(y, m - 1, last)).getUTCDay();
@@ -115,27 +115,41 @@ function bucharestOffset(ms) {
     return ms >= start && ms < end ? 3 : 2;
 }
 const pad2 = (n) => (n < 10 ? '0' : '') + n;
-/** "HH:MM" in Romania la momentul ms. */
+/*
+ * 0.10.0: the car's own time (the clock on the instrument cluster). The kit reads the time the cluster shows
+ * (KombiIF.statusShowTimeDate, kit/runtime/carclock.js) and keeps the offset from UTC that iDrive's time zone and
+ * summer time give. Romanian time is only the fallback, until the cluster has told us (and in tests / preview).
+ */
+let carOffset = null;
+try { const cc = require('./kit/carclock'); carOffset = () => cc.offset(); } catch (e) { carOffset = null; }
+/** Replace the source of the car's offset (minutes east of UTC, or null): for tests. */
+function setCarClock(fn) { carOffset = fn || null; }
+/** ms to add to UTC for the car's local time at time ms. */
+function localOffsetMs(ms) {
+    const m = carOffset ? carOffset() : null;
+    return (typeof m === 'number' && isFinite(m) ? m / 60 : bucharestOffset(ms)) * 3600000;
+}
+/** "HH:MM" in the car's time at time ms. */
 function clockRO(ms) {
-    const d = new Date(ms + bucharestOffset(ms) * 3600000);
+    const d = new Date(ms + localOffsetMs(ms));
     return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
 }
 
 const ZILE = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-/** "Luni, 08.12.2026 13:30" in Romania la momentul ms (fara diacritice: fonturile nu le au). */
+/** "Monday, 08.12.2026 13:30" in the car's time at time ms. */
 function dateRO(ms) {
-    const d = new Date(ms + bucharestOffset(ms) * 3600000);
+    const d = new Date(ms + localOffsetMs(ms));
     return ZILE[d.getUTCDay()] + ', ' + pad2(d.getUTCDate()) + '.' + pad2(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear() + ' ' +
         pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
 }
 
 /* ---------- Guidance.finalDestinationInfo ---------- */
-const MAX_TRAVEL_S = 4 * 24 * 3600;    // ca arrival.h: peste cateva zile nu e o valoare de crezut
+const MAX_TRAVEL_S = 4 * 24 * 3600;    // like arrival.h: more than a few days is not a believable value
 const NONE_U32 = 4294967295;
 /**
- * { travelS, distM } din finalDestinationInfo (structura asa cum o da signals.watch); null-uri unde nu se stie.
- * travelTime in secunde (fara ruta: 0xffffffff). Distanta: primul camp numeric dintre cele cu nume de distanta
- * (metri), daca e de crezut. (Numele exact pe X5 il aflam din log: main.js scrie o data cheile, fara valori.)
+ * { travelS, distM } from finalDestinationInfo (the structure as signals.watch gives it); nulls where unknown.
+ * travelTime in seconds (no route: 0xffffffff). Distance: the first numeric field among the distance-named ones
+ * (metres), if believable. (The exact name on the X5 comes from the log: main.js writes the keys once, no values.)
  */
 function destinationOf(v) {
     const out = { travelS: null, distM: null };
@@ -152,7 +166,7 @@ function destinationOf(v) {
     return out;
 }
 
-/** "26 min", "1 h 05" (ca waze-on-cluster). */
+/** "26 min", "1 h 05" (like waze-on-cluster). */
 function fmtLeft(s) {
     if (s == null) return '';
     const min = Math.max(1, Math.round(s / 60));
@@ -167,11 +181,11 @@ function fmtKm(m) {
 }
 
 const ASCII = { 'ă': 'a', 'â': 'a', 'î': 'i', 'ș': 's', 'ş': 's', 'ț': 't', 'ţ': 't', 'Ă': 'A', 'Â': 'A', 'Î': 'I', 'Ș': 'S', 'Ş': 'S', 'Ț': 'T', 'Ţ': 'T' };
-/** Text pe care fonturile kitului il au: diacriticele romanesti fara sedile, restul in afara ASCII scos. */
+/** Text the kit's fonts can show: Romanian diacritics without the cedillas, everything else outside ASCII removed. */
 function ascii(s) {
     return String(s == null ? '' : s).replace(/[ăâîșşțţĂÂÎȘŞȚŢ]/g, (c) => ASCII[c]).replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
 }
-/** s scurtat cu "..." pana incape in maxW, dupa width(str). */
+/** s shortened with "..." until it fits in maxW, per width(str). */
 function fit(s, maxW, width) {
     if (width(s) <= maxW) return s;
     let t = s;
@@ -180,24 +194,24 @@ function fit(s, maxW, width) {
 }
 
 /**
- * Ce arata cardul: null = ascuns (nicio manevra de aratat: fara ruta, Waze, date vechi), altfel
- * { arrow, dist, road, eta, left, km } (texte gata de desenat; '' = gol).
- *   m       : manevra (nav.js view().show) sau null
- *   dest    : destinationOf(finalDestinationInfo) sau null
- *   now     : ms (ceasul unitatii, UTC)
- *   width   : (text) => latimea strazii in px, pentru "..."; roadW: latimea maxima
+ * What the card shows: null = hidden (no manoeuvre to show: no route, Waze, stale data), otherwise
+ * { arrow, dist, road, eta, left, km } (texts ready to draw; '' = empty).
+ *   m       : the manoeuvre (nav.js view().show) or null
+ *   dest    : destinationOf(finalDestinationInfo) or null
+ *   now     : ms (the unit's clock, UTC)
+ *   width   : (text) => street width in px, for "..."; roadW: the maximum width
  */
 function cardView(m, dest, now, width, roadW) {
     if (!m) return null;
     const d = dest || { travelS: null, distM: null };
-    // distanta: doar cifre si unitati (fontul ei mare are doar atat, art.js DIST_CHARS)
+    // distance: only digits and units (its big font has only those, art.js DIST_CHARS)
     const dist = m.dist ? ascii(m.dist).replace(/[^0-9.,]/g, '') + ' ' + m.unit : '';
     let road = ascii(m.road || '');
     if (m.kind === 'roundabout' && m.exit) road = 'Exit ' + m.exit + (road ? ' - ' + road : '');
     if (m.kind === 'destination') road = road || (m.flag === false ? 'Stop' + (m.stop ? ' ' + m.stop : '') : 'Destination');
-    // 0.8.35: in masina (09.12.2026) finalDestinationInfo a dat 0 m cu 9 min ramase (dupa o recalculare): 0 cu mai
-    // mult de un minut de mers nu e de crezut. Atunci distanta manevrei pana la destinatie, apoi (cand manevra e chiar
-    // destinatia) distanta ei; altfel nimic, nu "0 m"
+    // 0.8.35: in the car (09.12.2026) finalDestinationInfo gave 0 m with 9 min left (after a recalculation): 0 with more
+    // than a minute to go is not believable. Then the manoeuvre's distance to destination, then (when the manoeuvre is
+    // the destination itself) its own distance; otherwise nothing, not "0 m"
     const sure = (x) => typeof x === 'number' && x >= 0 && !(x < 50 && d.travelS > 60);
     const own = m.kind === 'destination' && m.dist ? Number(String(m.dist).replace(',', '.')) * ({ km: 1000, m: 1 }[m.unit] || NaN) : null;
     const distM = [d.distM, m.dtd, own].filter(sure)[0];
@@ -209,9 +223,9 @@ function cardView(m, dest, now, width, roadW) {
         left: fmtLeft(d.travelS),
         km: fmtKm(distM),
         lanes: lanesOf(m.lanes),
-        // virajul de dupa, cand vine aproape (nav.js thenOf); gap: metrii dintre ele, doar cand se stiu exact
+        // the turn after, when it comes close (nav.js thenOf); gap: the metres between them, only when known exactly
         then: m.then ? { arrow: arrowOf(m.then), gap: m.then.gap != null ? fmtKm(m.then.gap) : '' } : null,
     };
 }
 
-module.exports = { MODE, LANE_DIRS, LANES_MAX, laneWindow, lanesOf, arrowOf, clockRO, dateRO, bucharestOffset, destinationOf, fmtLeft, fmtKm, ascii, fit, cardView };
+module.exports = { MODE, LANE_DIRS, LANES_MAX, laneWindow, lanesOf, arrowOf, clockRO, dateRO, bucharestOffset, setCarClock, destinationOf, fmtLeft, fmtKm, ascii, fit, cardView };

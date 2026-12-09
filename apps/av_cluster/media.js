@@ -1,15 +1,15 @@
 'use strict';
 /**
- * Ce ruleaza acum (0.8.18): cardul cu coperta, titlul, timpul si progresul (Figma 82:376), plus volumul.
+ * Now playing (0.8.18): the card with cover art, title, time and progress (Figma 82:376), plus the volume.
  *
- * Din masina (av_semnale 0.6-0.7.2, 09.12.2026):
- *   de.bmw.infotainment.hmi.hmimediastate.HmiMediaState, instanta HMI_CID (ecranul central):
- *     mainMenuMetadata { firstLineText, secondLineText, thirdLineText }: muzica "Artist - Piesa" / "Piesa" + artistul,
- *       radio "90.8 MHz" + "MAGIC FM BUCUREST"; fara sursa "Media/Radio" + "Niciun dispozitiv"
- *     playerMetadata { uiType: TWO_LINES (muzica) / THREE_ROWS_TEXT (radio) / UNDEFINED (nimic), ... }
- *     trackProgress { elapsed, total (secunde), hasProgress }
- *     coverArt: vine gol; coperta e fisierul /var/cache/mediaramdisk/covers/cover_<sursa>_<n>.jpg (doar ultima)
- *   org.genivi.am.commandinterface.CommandControl instanta 1, evenimentul volumeChanged { sinkID, volume }
+ * From the car (av_semnale 0.6-0.7.2, 09.12.2026):
+ *   de.bmw.infotainment.hmi.hmimediastate.HmiMediaState, instance HMI_CID (the central display):
+ *     mainMenuMetadata { firstLineText, secondLineText, thirdLineText }: music "Artist - Song" / "Song" + the artist,
+ *       radio "90.8 MHz" + "MAGIC FM BUCUREST"; no source: "Media/Radio" + "Niciun dispozitiv" ("No device")
+ *     playerMetadata { uiType: TWO_LINES (music) / THREE_ROWS_TEXT (radio) / UNDEFINED (nothing), ... }
+ *     trackProgress { elapsed, total (seconds), hasProgress }
+ *     coverArt: comes empty; the cover is the file /var/cache/mediaramdisk/covers/cover_<source>_<n>.jpg (latest only)
+ *   org.genivi.am.commandinterface.CommandControl instance 1, the volumeChanged event { sinkID, volume }
  */
 const COVERS = '/var/cache/mediaramdisk/covers';
 const T = require('./turn');
@@ -17,23 +17,23 @@ const T = require('./turn');
 const str = (o, k) => (o && typeof o === 'object' && o[k] !== undefined && o[k] !== null ? String(o[k]) : '');
 
 /**
- * Ce arata cardul, din mainMenuMetadata si playerMetadata: { show, title, radio }.
- * show = false cand nu ruleaza nimic (uiType UNDEFINED, "Niciun dispozitiv", fara text).
+ * What the card shows, from mainMenuMetadata and playerMetadata: { show, title, radio }.
+ * show = false when nothing is playing (uiType UNDEFINED, "Niciun dispozitiv", no text).
  */
 function metaOf(menu, player) {
     const first = T.ascii(str(menu, 'firstLineText')), second = T.ascii(str(menu, 'secondLineText'));
     const ui = str(player, 'uiType');
     const radio = ui === 'THREE_ROWS_TEXT' || /\b\d+([.,]\d+)?\s*(MHz|kHz)\b/i.test(first);
-    // 0.8.25: la radio numele postului e primul rand care nu e doar frecventa (Guerilla: "94.8 MHz" pe al doilea, numele
-    // pe al treilea); fara nume, frecventa
+    // 0.8.25: on radio the station name is the first line that isn't just the frequency (Guerilla: "94.8 MHz" on the second,
+    // the name on the third); with no name, the frequency
     const third = T.ascii(str(menu, 'thirdLineText')), FQ = /^\D{0,20}\d+([.,]\d+)?\s*(MHz|kHz)\s*$/i;
     const station = [second, third].filter((x) => x && !FQ.test(x))[0];
     const title = radio ? (station || second || first) : first;
     const none = !title || ui === 'UNDEFINED' || /niciun dispozitiv|no device/i.test(second);
-    // 0.8.21: frecventa ("90.8" + "MHz"), pentru cardul radio fara logo
+    // 0.8.21: the frequency ("90.8" + "MHz"), for the radio card without a logo
     const fm = radio ? /(\d+(?:[.,]\d+)?)\s*(MHz|kHz)/i.exec(first) : null;
-    // 0.8.30: piesa si artistul separat (Figma 112:2): "Artist - Piesa" + artistul pe al doilea rand, piesa + artistul,
-    // sau doar "Artist - Piesa" (desparte la primul " - "); altfel doar titlul (emisiuni: "S18 E11 | ...")
+    // 0.8.30: song and artist separately (Figma 112:2): "Artist - Song" + the artist on the second line, song + artist,
+    // or just "Artist - Song" (split at the first " - "); otherwise just the title (shows: "S18 E11 | ...")
     let song = title, artist = '';
     if (!radio && !none) {
         const dash = first.indexOf(' - ');
@@ -44,7 +44,7 @@ function metaOf(menu, player) {
     return { song: none ? '' : song.trim(), artist: artist.trim(), show: !none, title: none ? '' : title, radio: radio, freq: fm ? fm[1].replace(',', '.') : '', unit: fm ? (fm[2].toLowerCase() === 'khz' ? 'kHz' : 'MHz') : '' };
 }
 
-/** trackProgress -> { elapsed, total } in secunde (null daca nu are progres). */
+/** trackProgress -> { elapsed, total } in seconds (null if there's no progress). */
 function progressOf(v) {
     if (!v || typeof v !== 'object' || v.hasProgress === false) return null;
     const e = Number(v.elapsed), t = Number(v.total);
@@ -61,8 +61,8 @@ function fmtTime(s) {
 }
 
 /**
- * Titlul pe cel mult doua randuri de latime maxW (width(str) = latimea in pixeli): rupt intre cuvinte; ce nu
- * incape pe al doilea rand se termina cu "...". Un cuvant prea lung pentru un rand e taiat si el.
+ * The title on at most two lines of width maxW (width(str) = width in pixels): broken between words; whatever
+ * doesn't fit on the second line ends with "...". A word too long for one line is cut too.
  */
 function wrap2(s, maxW, width) {
     s = String(s || '').replace(/\s+/g, ' ').trim();
@@ -80,7 +80,7 @@ function wrap2(s, maxW, width) {
     return [line, T.fit(words.slice(i).join(' '), maxW, width)];
 }
 
-/** Volumul din volumeChanged: numarul (doar sinkID 1, difuzoarele din fata) sau null. */
+/** The volume from volumeChanged: the number (sinkID 1 only, the front speakers) or null. */
 function volumeOf(v) {
     if (!v || typeof v !== 'object') return null;
     if (v.sinkID !== undefined && Number(v.sinkID) !== 1) return null;
@@ -88,10 +88,10 @@ function volumeOf(v) {
     return isFinite(n) ? Math.round(n) : null;
 }
 
-/** Cel mai nou jpg (any: orice fisier) din dosarul copertilor: { path, mtime, size } sau null. fsMod = require('fs') (sau unul fals). */
+/** The newest jpg (any: any file) in the covers folder: { path, mtime, size } or null. fsMod = require('fs') (or a fake one). */
 /**
- * 0.8.25: fisierele din /var/cache/mediaramdisk (pana la 2 niveluri, fara covers/) mai noi decat since: cautam unde pune
- * iDrive imaginea postului de radio (pe CID se vede, in covers/ nu vine). [{ path, mtime, size }], cele mai noi primele.
+ * 0.8.25: files in /var/cache/mediaramdisk (up to 2 levels, excluding covers/) newer than since: looking for where
+ * iDrive puts the radio station image (shown on the CID, never lands in covers/). [{ path, mtime, size }], newest first.
  */
 function newFiles(fsMod, root, since, depth) {
     const out = [];
@@ -104,7 +104,7 @@ function newFiles(fsMod, root, since, depth) {
             try {
                 const st = fsMod.statSync(p), t = st.mtime instanceof Date ? st.mtime.getTime() : Number(st.mtimeMs || st.mtime);
                 if (st.isDirectory()) { if (d > 0) walk(p, d - 1); } else if (t >= since) out.push({ path: p, mtime: t, size: st.size });
-            } catch (e) { /* sters intre timp */ }
+            } catch (e) { /* deleted meanwhile */ }
         });
     })(root, depth == null ? 2 : depth);
     return out.sort((a, b) => b.mtime - a.mtime);
@@ -121,20 +121,20 @@ function newestCover(fsMod, dir, any) {
             const st = fsMod.statSync(dir + '/' + n);
             const t = st.mtime instanceof Date ? st.mtime.getTime() : Number(st.mtimeMs || st.mtime);
             if (!best || t > best.mtime) best = { path: dir + '/' + n, mtime: t, size: st.size };
-        } catch (e) { /* sters intre timp */ }
+        } catch (e) { /* deleted meanwhile */ }
     });
     return best;
 }
 
 /**
- * Coperta pentru card: w x h, colturile rotunjite (raza r) transparente. img = jpeg.decode(...).
+ * The cover for the card: w x h, rounded corners (radius r) transparent. img = jpeg.decode(...).
  */
 function coverPixels(img, w, h, r, scaleCrop, bg) {
     let px;
     const a = img.width / img.height, t = w / h;
     if (!bg || Math.abs(a / t - 1) < 0.15) px = scaleCrop(img, w, h);
     else {
-        // 0.8.21: alte proportii (logo-ul unui post, de obicei patrat): incadrat intreg, centrat, pe culoarea bg
+        // 0.8.21: other aspect ratios (a station logo, usually square): fitted whole, centred, on the bg colour
         const fw = a > t ? w : Math.max(1, Math.round(h * a)), fh = a > t ? Math.max(1, Math.round(w / a)) : h;
         const inner = scaleCrop(img, fw, fh), ox = Math.floor((w - fw) / 2), oy = Math.floor((h - fh) / 2);
         px = Buffer.alloc(w * h * 4);
@@ -162,17 +162,17 @@ function roundCorners(px, w, h, r) {
 }
 
 /**
- * Fundalul din dreapta: coperta foarte estompata pe panoul negru, de la dungile M spre viteza, unde devine negru
- * (transparenta: dedesubt e panoul negru). Imagine mica (iw x ih) intinsa pe B.w x B.h la B.x, B.y.
- * B = { x, y, w, h, iw, ih, fadeFrom (x de unde incepe sa se stinga; implicit dupa dungi), fadeTo (x de unde ramane doar
- * floor), floor (0 = negru), bottom (de unde se stinge in jos), dim, alpha, grid ([w, h] la care se reduce coperta;
- * implicit [6, 5] = foarte estompat), soft (de cate ori se netezeste 3x3 la rezolutia redusa) }.
- * edgeX(y) = marginea dreapta a dungilor la inaltimea y (layout.slantX).
+ * The right-hand background: the cover heavily blurred on the black panel, from the M stripes towards the speed, where
+ * it turns black (transparency: the black panel is underneath). A small image (iw x ih) stretched to B.w x B.h at B.x, B.y.
+ * B = { x, y, w, h, iw, ih, fadeFrom (x where fading starts; default just after the stripes), fadeTo (x from which only
+ * floor remains), floor (0 = black), bottom (where it fades downward), dim, alpha, grid ([w, h] the cover is reduced to;
+ * default [6, 5] = heavily blurred), soft (how many 3x3 smoothing passes at the reduced resolution) }.
+ * edgeX(y) = the right edge of the stripes at height y (layout.slantX).
  */
 function blurBg(img, B, edgeX, scaleCrop) {
-    // estompare: coperta redusa la cativa pixeli, apoi marita lin (biliniar) pe imaginea fundalului
+    // blur: the cover reduced to a few pixels, then scaled up smoothly (bilinear) onto the background image
     const g = B.grid || [6, 5], sw = g[0], sh = g[1], small = scaleCrop(img, sw, sh);
-    // 0.8.24: netezire 3x3 la rezolutia redusa (fara treptele maririi biliniare)
+    // 0.8.24: 3x3 smoothing at the reduced resolution (removes the steps of the bilinear upscale)
     for (let n = 0; n < (B.soft || 0); n++) {
         const src = Buffer.from(small);
         for (let y = 0; y < sh; y++) {
@@ -208,8 +208,8 @@ function blurBg(img, B, edgeX, scaleCrop) {
                 const v = (p(y0, x0) * (1 - ax) + p(y0, x1) * ax) * (1 - ay) + (p(y1, x0) * (1 - ax) + p(y1, x1) * ax) * ay;
                 out[o + k] = Math.round(v * B.dim);
             }
-            // intra lin dupa dungi (fara margine dura peste rosu), se stinge spre viteza si in jos
-            // 0.8.22: fadeFrom (absolut) si floor = cat ramane dupa fadeTo (coperta se vede si in spatele vitezei)
+            // fades in smoothly after the stripes (no hard edge over the red), fades out towards the speed and downward
+            // 0.8.22: fadeFrom (absolute) and floor = how much remains after fadeTo (the cover shows behind the speed too)
             const f0 = B.fadeFrom != null ? B.fadeFrom : edge + 10, fl = B.floor || 0;
             const a = smooth(edge - 4, edge + 26, X) * (1 - (1 - fl) * smooth(f0, B.fadeTo, X)) * down;
             out[o + 3] = Math.round(255 * B.alpha * a);
@@ -219,9 +219,9 @@ function blurBg(img, B, edgeX, scaleCrop) {
 }
 
 /**
- * 0.8.21: o imagine mica (w x h) cu un gradient liniar, pentru fundalul radioului fara logo (Figma 94:2).
- * G = { w, h, kx, ky, stops: [[pozitie 0..1, [r, g, b]], ...], win: [x0, y0, x1, y1] }; pozitia = min(1, kx * x + ky * y),
- * x si y in 0..1 pe dreptunghiul gradientului din Figma; win = ce parte din el acopera imaginea (implicit tot).
+ * 0.8.21: a small image (w x h) with a linear gradient, for the radio background without a logo (Figma 94:2).
+ * G = { w, h, kx, ky, stops: [[position 0..1, [r, g, b]], ...], win: [x0, y0, x1, y1] }; position = min(1, kx * x + ky * y),
+ * x and y in 0..1 over the Figma gradient rectangle; win = the part of it the image covers (default: all).
  */
 function gradientImg(G) {
     const data = Buffer.alloc(G.w * G.h * 4), st = G.stops, W = G.win || [0, 0, 1, 1];

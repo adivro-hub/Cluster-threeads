@@ -13,13 +13,84 @@ butonul BC cu presiunea în pneuri și consumul.
 
 ## Cerințe
 
-- Head unit iDrive 7 (HU_MGU) cu **mgu Store** instalat.
-- **cluster-render** ≥ 0.8.19, vine cu **Maps on cluster** (sursa `robertnisipeanu/idrive-apps`).
+- Un BMW cu head unit **iDrive 7** (HU_MGU). Făcută pe un G05 X5 xDrive30d (diesel).
+- **Acces root prin SSH** la unitate și cheia privată root, o singură dată, pentru instalarea mgu Store. Pagina
+  [mgu Store](https://github.com/robertnisipeanu/mgu-store) trimite la unealta care face asta (idrive7-8-ssh-root,
+  prin cablu ENET).
+- Un calculator (Windows, macOS sau Linux) cu clientul OpenSSH.
+- **Apple CarPlay** (Waze, Apple Maps sau Google Maps) sau **Android Auto** (Google Maps) pentru hartă.
+- Mașina parcată, contactul pus, ideal cu încărcător pe baterie, cât timp instalezi.
 
-## Instalare
+## Ghid de instalare
 
-În mașină: Store → Settings → Add source → `adivro-hub/Cluster-adivro`, branch `main` → instalezi
-**Cluster Threeads**, apoi **Start theme**. Store-ul construiește aplicația pe unitate cu SDK-ul mașinii; în repo nu e nimic proprietar.
+### 1. Instalezi mgu Store (o dată, de pe calculator)
+
+Urmezi [instrucțiunile mgu Store](https://github.com/robertnisipeanu/mgu-store): te conectezi la hotspotul Wi-Fi al
+mașinii (unitatea e de obicei `172.16.222.97`) sau prin ENET, rulezi instalatorul cu cheia root
+(`first-install --identity <cheia ta>`) și răspunzi `y` când întreabă dacă repornește unitatea. După aceea tile-ul
+**Store** e în aplicațiile mașinii. De aici încolo totul se face în mașină.
+
+### 2. Instalezi Maps on cluster (aduce cluster-render)
+
+1. Store → **Store** → sursa `robertnisipeanu/idrive-apps` (e sursă implicită; dacă lipsește, o adaugi din
+   Settings → **Add source**) → instalezi **Maps on cluster**. Instalează și **cluster-render** (trebuie 0.8.19
+   sau mai nou), waze-on-cluster și mgu-deploy.
+2. Repornești unitatea când îți cere Store-ul (Settings → **Restart head unit**).
+3. În mașină: **Instrument cluster → Central display area → Map view**.
+4. Conectezi telefonul (CarPlay sau Android Auto) și pornești navigația: harta trebuie să apară pe cluster.
+   Dacă nu apare, rezolvi întâi asta (vezi pagina Maps on cluster): tema se desenează în jurul hărții.
+
+### 3. Instalezi Cluster Threeads
+
+1. Store → Settings → **Add source** → `adivro-hub/Cluster-adivro` → alegi branch-ul **main**.
+2. Settings → **Check now**, apoi instalezi **Cluster Threeads**. Store-ul construiește aplicația pe unitate cu
+   SDK-ul mașinii (câteva minute); în repo nu e nimic proprietar.
+3. Tile-ul **Cluster Threeads** apare în aplicațiile mașinii.
+
+### 4. Pornești tema
+
+Deschizi **Cluster Threeads** și apeși **Start theme**. Tema nu pornește singură cu mașina: apeși **Start theme**
+după fiecare pornire (rămâne pornită cât rulează aplicația, chiar cu ecranul ei închis). Ecranul aplicației arată
+starea:
+
+| Rândul | Bine | Dacă nu |
+|---|---|---|
+| cluster-render | `connected` | `missing`: instalezi Maps on cluster (pasul 2) |
+| Map | `in panel` | `waiting for Maps on cluster`: Map view, telefonul conectat, navigația pornită |
+| Loop guard | `ok` | `STOPPED BY SERVICE`: cluster-render a oprit tema; se poate porni din nou după următorul contact |
+
+**Stop theme** dă imediat clusterul înapoi lui BMW (la fel „Stop all” din kit).
+
+### 5. Setări
+
+În aplicație: **Settings**. Valorile implicite sunt cele recomandate.
+
+- **Variant**: aranjamentul. **B8** e cel curent; celelalte sunt variante de test mai vechi.
+- **BC button (B8)**: butonul BC de pe maneta semnalizării trece prin muzică → presiunea în pneuri → consum → ascuns.
+- **Speed limit (B8)**: limita citită de camera din față, lângă viteză (doar la mașinile cu cameră).
+- **Map**: pe toată lățimea (decupată) sau toată harta (margini întunecate).
+- **Screen**: starea temei sau diagnosticul cluster-render.
+- **Demo data**: ca să încerci tema fără să mergi.
+
+Ceasul temei urmează ceasul mașinii (fusul orar și ora de vară setate în iDrive).
+
+### 6. Actualizări
+
+Actualizările nu se instalează singure: Store → Settings → **Check now** → **Installed** → **Update**.
+
+### 7. Dacă ceva nu merge
+
+- **Clusterul se stinge și revine în buclă:** apeși **Stop theme**; dacă nu poți, dezinstalezi Cluster Threeads
+  din Store (**Installed**). Nu omorî niciodată procesul aplicației: unitatea șterge atunci datele aplicației și,
+  la al doilea crash, o dezinstalează.
+- **Build-ul eșuează în Store:** deschide un issue cu mesajul de eroare al Store-ului.
+- **Loguri:** logul aplicației e `av_cluster.log` în folderul de date al aplicației pe unitate; pagina de telefon a
+  Store-ului (Settings → **Phone access**) arată instalările, erorile și logurile.
+- Id-ul aplicației e `av_cluster`: nu o instala din două surse diferite în același timp.
+
+### Dezinstalare
+
+Store → **Installed** → Cluster Threeads → dezinstalezi. Clusterul e din nou al lui BMW.
 
 ## Limba
 

@@ -1,17 +1,17 @@
 'use strict';
 /**
- * Decodor JPEG baseline (0.8.18), pentru coperta pe care iDrive o scrie in /var/cache/mediaramdisk/covers
- * (in masina: 600x337, SOF0 baseline, 3 componente). Fara dependinte, Node 8.
+ * Baseline JPEG decoder (0.8.18), for the cover iDrive writes to /var/cache/mediaramdisk/covers
+ * (in the car: 600x337, SOF0 baseline, 3 components). No dependencies, Node 8.
  *
- * Suporta: SOF0 / SOF1 (Huffman, 8 biti), 1 sau 3 componente, orice esantionare (4:4:4, 4:2:2, 4:2:0...),
- * markerii de restart (DRI / RSTn), tabele de cuantizare de 8 si 16 biti. Progressive / aritmetic / lossless:
- * eroare (coperta nu se mai arata, restul merge).
+ * Supports: SOF0 / SOF1 (Huffman, 8 bits), 1 or 3 components, any sampling (4:4:4, 4:2:2, 4:2:0...),
+ * restart markers (DRI / RSTn), 8- and 16-bit quantization tables. Progressive / arithmetic / lossless:
+ * error (the cover is not shown, everything else works).
  *
  * decode(buf) -> { width, height, data: Buffer RGBA }.
- * Plus scaleCrop(img, w, h): imaginea redusa la w x h, taiata la centru ca sa pastreze proportiile.
+ * Plus scaleCrop(img, w, h): the image reduced to w x h, center-cropped to keep the aspect ratio.
  */
 
-// indicele natural (rand * 8 + coloana) pentru al i-lea coeficient in ordinea zig-zag
+// natural index (row * 8 + column) of the i-th coefficient in zig-zag order
 const ZZ = [0, 1, 8, 16, 9, 2, 3, 10, 17, 24, 32, 25, 18, 11, 4, 5, 12, 19, 26, 33, 40, 48, 41, 34, 27, 20, 13, 6, 7, 14, 21, 28,
     35, 42, 49, 56, 57, 50, 43, 36, 29, 22, 15, 23, 30, 37, 44, 51, 58, 59, 52, 45, 38, 31, 39, 46, 53, 60, 61, 54, 47, 55, 62, 63];
 
@@ -33,7 +33,7 @@ function huffTable(counts, symbols) {
 }
 
 function idct(blk, out, stride, ox, oy, tmp) {
-    // randuri: tmp[y][x] = sum_u COS[x][u] * blk[y][u]
+    // rows: tmp[y][x] = sum_u COS[x][u] * blk[y][u]
     for (let y = 0; y < 8; y++) {
         const r = y * 8;
         for (let x = 0; x < 8; x++) {
@@ -43,7 +43,7 @@ function idct(blk, out, stride, ox, oy, tmp) {
             tmp[r + x] = s;
         }
     }
-    // coloane
+    // columns
     for (let x = 0; x < 8; x++) {
         for (let y = 0; y < 8; y++) {
             let s = 0;
@@ -56,7 +56,7 @@ function idct(blk, out, stride, ox, oy, tmp) {
 }
 
 function decodeBaseline(buf) {
-    if (!buf || buf.length < 4 || buf[0] !== 0xFF || buf[1] !== 0xD8) throw new Error('nu e JPEG');
+    if (!buf || buf.length < 4 || buf[0] !== 0xFF || buf[1] !== 0xD8) throw new Error('not a JPEG');
     let pos = 2;
     const u16 = () => { const v = (buf[pos] << 8) | buf[pos + 1]; pos += 2; return v; };
     const qt = [], hd = [[], []];
@@ -89,25 +89,25 @@ function decodeBaseline(buf) {
                 pos += n;
             }
         } else if (m === 0xC0 || m === 0xC1) {
-            if (buf[pos] !== 8) throw new Error('JPEG cu ' + buf[pos] + ' biti');
+            if (buf[pos] !== 8) throw new Error('JPEG with ' + buf[pos] + ' bits');
             const H = (buf[pos + 1] << 8) | buf[pos + 2], W = (buf[pos + 3] << 8) | buf[pos + 4], nc = buf[pos + 5];
             pos += 6;
             const comps = [];
             for (let i = 0; i < nc; i++) { comps.push({ id: buf[pos], h: buf[pos + 1] >> 4, v: buf[pos + 1] & 15, tq: buf[pos + 2] }); pos += 3; }
-            if (!W || !H || (nc !== 1 && nc !== 3)) throw new Error('JPEG ' + W + 'x' + H + ', ' + nc + ' componente');
+            if (!W || !H || (nc !== 1 && nc !== 3)) throw new Error('JPEG ' + W + 'x' + H + ', ' + nc + ' components');
             frame = { W: W, H: H, comps: comps };
         } else if (m >= 0xC2 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) {
-            throw new Error('JPEG nesuportat (SOF' + (m - 0xC0) + ')');
+            throw new Error('unsupported JPEG (SOF' + (m - 0xC0) + ')');
         } else if (m === 0xDD) {
             restart = u16();
         } else if (m === 0xDA) {
-            if (!frame) throw new Error('JPEG fara SOF');
+            if (!frame) throw new Error('JPEG without SOF');
             scan(buf, pos, frame, qt, hd, restart);
             return toRGBA(frame);
         }
         pos = end;
     }
-    throw new Error('JPEG fara date');
+    throw new Error('JPEG without data');
 }
 
 function scan(buf, pos, frame, qt, hd, restart) {
@@ -117,18 +117,18 @@ function scan(buf, pos, frame, qt, hd, restart) {
         const id = buf[pos], td = buf[pos + 1] >> 4, ta = buf[pos + 1] & 15;
         pos += 2;
         const c = frame.comps.filter((x) => x.id === id)[0];
-        if (!c) throw new Error('JPEG: componenta ' + id + ' necunoscuta');
+        if (!c) throw new Error('JPEG: component ' + id + ' unknown');
         c.dc = hd[0][td]; c.ac = hd[1][ta];
-        if (!c.dc || !c.ac) throw new Error('JPEG: tabela Huffman lipsa');
+        if (!c.dc || !c.ac) throw new Error('JPEG: missing Huffman table');
         sc.push(c);
     }
     pos += 3;   // Ss, Se, Ah/Al (baseline: 0, 63, 0)
-    if (ns !== frame.comps.length) throw new Error('JPEG cu scanari separate');
+    if (ns !== frame.comps.length) throw new Error('JPEG with separate scans');
     const comps = frame.comps;
     let hmax = 1, vmax = 1;
     comps.forEach((c) => { hmax = Math.max(hmax, c.h); vmax = Math.max(vmax, c.v); });
     frame.hmax = hmax; frame.vmax = vmax;
-    // o singura componenta: MCU = un bloc, fara completare la multiplul de esantionare
+    // a single component: MCU = one block, no padding to the sampling multiple
     const single = comps.length === 1;
     const mx = single ? Math.ceil(frame.W / 8) : Math.ceil(frame.W / (8 * hmax));
     const my = single ? Math.ceil(frame.H / 8) : Math.ceil(frame.H / (8 * vmax));
@@ -139,7 +139,7 @@ function scan(buf, pos, frame, qt, hd, restart) {
         c.out = new Uint8Array(c.stride * c.bh * 8);
         c.pred = 0;
         c.q = qt[c.tq];
-        if (!c.q) throw new Error('JPEG: tabela de cuantizare lipsa');
+        if (!c.q) throw new Error('JPEG: missing quantization table');
     });
 
     let bitBuf = 0, bitCnt = 0;
@@ -152,7 +152,7 @@ function scan(buf, pos, frame, qt, hd, restart) {
                 if (b === 0xFF) {
                     const n = buf[pos + 1];
                     if (n === 0) pos += 2;
-                    else b = 0;   // un marker: zerouri, pozitia ramane pe el
+                    else b = 0;   // a marker: zeros, the position stays on it
                 } else pos++;
             }
             bitBuf = ((bitBuf << 8) | b) >>> 0;
@@ -170,7 +170,7 @@ function scan(buf, pos, frame, qt, hd, restart) {
             code = (code << 1) | bits(1);
             if (code <= h.maxcode[l]) return h.vals[h.valptr[l] + code - h.mincode[l]];
         }
-        throw new Error('JPEG: cod Huffman gresit');
+        throw new Error('JPEG: bad Huffman code');
     };
     const extend = (v, t) => (v < (1 << (t - 1)) ? v - (1 << t) + 1 : v);
 
@@ -203,7 +203,7 @@ function scan(buf, pos, frame, qt, hd, restart) {
             }
             n++;
             if (restart && n % restart === 0 && n < total) {
-                // la marker: bitii ramasi se arunca, predictiile DC de la zero
+                // at the marker: leftover bits are dropped, DC predictions restart from zero
                 bitBuf = 0; bitCnt = 0;
                 while (pos + 1 < len && !(buf[pos] === 0xFF && buf[pos + 1] >= 0xD0 && buf[pos + 1] <= 0xD7)) pos++;
                 pos += 2;
@@ -216,7 +216,7 @@ function scan(buf, pos, frame, qt, hd, restart) {
 function toRGBA(f) {
     const W = f.W, H = f.H, out = Buffer.alloc(W * H * 4);
     const cs = f.comps;
-    // culoarea la rezolutie mai mica: interpolata liniar intre esantioane (ca libjpeg), Y direct
+    // chroma at lower resolution: linearly interpolated between samples (like libjpeg), Y direct
     const at = (c, x, y) => {
         if (c.h === f.hmax && c.v === f.vmax) return c.out[y * c.stride + x];
         const maxX = Math.ceil(W * c.h / f.hmax) - 1, maxY = Math.ceil(H * c.v / f.vmax) - 1;
@@ -247,8 +247,8 @@ function toRGBA(f) {
 }
 
 /**
- * Imaginea redusa la w x h (media pe zona fiecarui pixel), taiata la centru ca sa aiba proportiile w:h.
- * img = { width, height, data RGBA }. Intoarce un Buffer RGBA.
+ * The image reduced to w x h (averaged over each pixel's area), center-cropped to the w:h aspect ratio.
+ * img = { width, height, data RGBA }. Returns an RGBA Buffer.
  */
 function scaleCrop(img, w, h) {
     const sw = img.width, sh = img.height, src = img.data;
@@ -276,14 +276,14 @@ function scaleCrop(img, w, h) {
 }
 
 /**
- * 0.8.23: orice coperta: PNG (png.js), JPEG baseline (mai sus), iar ce nu stie acesta (progresiv, aritmetic...) prin
- * jpeg-js (jpeg_prog.js). AntenaPlay pune imaginea episodului in fisierul audio asa cum o da site-ul.
+ * 0.8.23: any cover: PNG (png.js), baseline JPEG (above), and what that cannot handle (progressive, arithmetic...) via
+ * jpeg-js (jpeg_prog.js). AntenaPlay puts the episode image in the audio file as the website provides it.
  */
 function decode(buf) {
     const P = require('./png');
     if (P.isPng(buf)) return P.decode(buf);
     try { return decodeBaseline(buf); } catch (e) {
-        if (!/nesuportat/.test(e.message)) throw e;
+        if (!/unsupported/.test(e.message)) throw e;
         const img = require('./jpeg_prog')(buf, { formatAsRGBA: true, useTArray: false, maxResolutionInMP: 4, maxMemoryUsageInMB: 64 });
         return { width: img.width, height: img.height, data: img.data };
     }

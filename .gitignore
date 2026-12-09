@@ -1,4 +1,4 @@
-# --- Secrete: cheia root NU intra niciodata in repo ---
+# --- Secrets: the root key NEVER goes into the repo ---
 id_rsa*
 *.pem
 *.ppk
@@ -7,14 +7,14 @@ connect.txt
 fingerprints.txt
 metadata.json
 
-# Arhivele de la service (contin cheia si backup-ul codarii)
+# Archives from the service shop (they contain the key and the coding backup)
 *.rar
 Folder nou*/
 *.ncd
 FA_*.xml
 SVT_*.xml
 
-# --- SDK-ul BMW (cod proprietar, extras din unitate) si tot ce il contine ---
+# --- The BMW SDK (proprietary code, extracted from the unit) and everything that contains it ---
 oap-sdk/
 x_call*/
 x_call*.tgz
@@ -32,7 +32,7 @@ node_modules/
 .DS_Store
 Thumbs.db
 
-# Cache-uri ale kitului
+# Kit caches
 __pycache__/
 *.pyc
 kit/tools/.font-cache/

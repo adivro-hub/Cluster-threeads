@@ -1,24 +1,24 @@
 'use strict';
 /**
- * warn.js (0.9.0) - avertizarile masinii (Check Control) scrise pe tema.
+ * warn.js (0.9.0) - the car's warnings (Check Control) written on the theme.
  *
- * Cat e tema pornita, panoul nostru acopera mesajul Check Control si triunghiul de pe cluster (vazut in masina, 0.6.2).
- * De aceea il scriem noi, discret: un rand cu un triunghi colorat si numele mesajului, intre data si randul de jos
- * (Figma 119:2 / 119:81 / 119:167). view() alege ce se arata:
- *   - un mesaj ROSU activ: alb, cat timp e activ (cel mai nou daca sunt mai multe);
- *   - un mesaj NOU (aparut acum sau anuntat de newCCMessage): alb, HOLD_MS (sau pana se stinge);
- *   - altfel un mesaj galben / portocaliu inca activ (de ex. vazut deja): gri, cat e activ;
- *   - "more": cate alte mesaje rosii / galbene sunt active.
- * Mesajele albe / verzi (informatii) apar doar cat sunt noi.
+ * While the theme is on, our panel covers the Check Control message and the triangle on the cluster (seen in the car, 0.6.2).
+ * So we write it ourselves, discreetly: a row with a coloured triangle and the message name, between the date and the
+ * bottom row (Figma 119:2 / 119:81 / 119:167). view() picks what to show:
+ *   - an active RED message: white, as long as it's active (the newest if there are several);
+ *   - a NEW message (just appeared or announced by newCCMessage): white, for HOLD_MS (or until it clears);
+ *   - otherwise a yellow / orange message still active (e.g. already seen): grey, while active;
+ *   - "more": how many other red / yellow messages are active.
+ * White / green messages (information) show only while new.
  *
- * Semnalele, ca in aplicatia DTC scanner din idrive7-apps (22f120e, MIT):
- *   CheckControlMaster.basicList: lista mesajelor, { ccmId, activeState ('AKTIV' / 0 = activ), requestorDiagAddr, reason }
- *   KombiInterface_2.ccList / newCCMessage: numele si culoarea: { cCIdentifer|cCIdentifier, cCShortName|cCName, cCColor }
- * Forma exacta pe unitate nu e verificata la noi: totul trece prin walk() (orice imbricare) si logul arata primul brut.
+ * The signals, as in the DTC scanner app in idrive7-apps (22f120e, MIT):
+ *   CheckControlMaster.basicList: the message list, { ccmId, activeState ('AKTIV' / 0 = active), requestorDiagAddr, reason }
+ *   KombiInterface_2.ccList / newCCMessage: name and colour: { cCIdentifer|cCIdentifier, cCShortName|cCName, cCColor }
+ * The exact shape on the unit isn't verified here: everything goes through walk() (any nesting) and the log shows the first raw one.
  *
  *   const w = new Warn();
  *   w.basicList(v); w.ccList(v); w.newMessage(v);
- *   w.view()   // null sau { level: 'red' | 'yellow', text, fresh, more }
+ *   w.view()   // null or { level: 'red' | 'yellow', text, fresh, more }
  */
 const HOLD_MS = 15000;
 const FALLBACK = 'Warning';
@@ -30,7 +30,7 @@ function walk(o, fn) {
     Object.keys(o).forEach((k) => { if (o[k] && typeof o[k] === 'object') walk(o[k], fn); });
 }
 
-/** Culoarea mesajului (cCColor: text sau numar, ca CBS: 1 rosu, 2 galben, 4 portocaliu) -> 'red' | 'yellow' | 'info'. */
+/** The message colour (cCColor: text or number, like CBS: 1 red, 2 yellow, 4 orange) -> 'red' | 'yellow' | 'info'. */
 function levelOf(c) {
     const s = String(c).toUpperCase();
     if (c === 1 || s === 'RED') return 'red';
@@ -47,11 +47,11 @@ class Warn {
         this.hold = opts.holdMs || HOLD_MS;
         this.active = new Map();    // ccmId -> { since }
         this.names = new Map();     // cc id -> { name, color }
-        this.fresh = null;          // ultimul mesaj nou: { id, at }
-        this.primed = false;        // prima lista = ce era deja activ la pornire (nu e "nou")
+        this.fresh = null;          // the latest new message: { id, at }
+        this.primed = false;        // the first list = what was already active at startup (not "new")
     }
 
-    /** CheckControlMaster.basicList: mesajele; unul care devine activ (dupa prima lista) e nou. Intoarce cate a vazut. */
+    /** CheckControlMaster.basicList: the messages; one that becomes active (after the first list) is new. Returns how many it saw. */
     basicList(v) {
         let seen = 0;
         walk(v, (o) => {
@@ -63,14 +63,14 @@ class Warn {
                 if (this.primed) this.fresh = { id: o.ccmId, at: this.now() };
             } else if (!act && this.active.has(o.ccmId)) {
                 this.active.delete(o.ccmId);
-                if (this.fresh && this.fresh.id === o.ccmId) this.fresh = null;     // stins (usa inchisa): randul pleaca
+                if (this.fresh && this.fresh.id === o.ccmId) this.fresh = null;     // cleared (door closed): the row goes away
             }
         });
         this.primed = true;
         return seen;
     }
 
-    /** KombiInterface_2.ccList: numele si culorile. */
+    /** KombiInterface_2.ccList: names and colours. */
     ccList(v) {
         walk(v, (o) => {
             const id = idOf(o), nm = o.cCShortName || o.cCName;
@@ -80,7 +80,7 @@ class Warn {
         });
     }
 
-    /** KombiInterface_2.newCCMessage: clusterul anunta un mesaj nou (oricand, si la pornire). */
+    /** KombiInterface_2.newCCMessage: the cluster announces a new message (any time, including at startup). */
     newMessage(v) {
         let id;
         walk(v, (o) => { if (id === undefined && idOf(o) !== undefined) id = idOf(o); });

@@ -1,23 +1,23 @@
 'use strict';
 /**
- * theme.js - tema pe tinta `panel` a lui cluster-render, peste un client ClusterRender (cluster_render_client.js,
- * MPL-2.0, copiat neschimbat) sau unul fals in teste / preview.
+ * theme.js - theme on cluster-render's `panel` target, on top of a ClusterRender client (cluster_render_client.js,
+ * MPL-2.0, copied unchanged) or a fake one in tests / preview.
  *
- * Ce trimite:
- *   - fundalul: layer `effect` (BG_FS) peste tot panelul: negru, fereastra hartii si banda BMW de jos transparente;
- *   - pentru viteza si turatie: un `effect` (dial sau eticheta cu bara), un `effect` cu cifrele (atlas r8 trimis o
- *     data) si o imagine mica statica cu unitatea;
- *   - B4: o umbra discreta (SHADE_FS) sub navigatie si consumul mediu ca text (computerul de bord, setCons); B5: harta pe 2/3 in stanga;
- *   - `host` al tintei `map` in `panel` (PROTOCOL.md "Hosting from layers"): harta o deseneaza Maps on cluster
- *     (waze-on-cluster), noi doar ii spunem unde. Fundalul nostru e peste dreptunghi, deci e "ancora": harta e
- *     desenata chiar sub el, iar vigneta si rama lui raman peste harta.
+ * What it sends:
+ *   - the background: an `effect` layer (BG_FS) over the whole panel: black, with the map window and the bottom BMW strip transparent;
+ *   - for speed and rpm: an `effect` (dial or label with bar), an `effect` with the digits (r8 atlas sent
+ *     once) and a small static image with the unit;
+ *   - B4: a subtle shade (SHADE_FS) under the navigation and the average consumption as text (trip computer, setCons); B5: map on the left 2/3;
+ *   - `host` of the `map` target in `panel` (PROTOCOL.md "Hosting from layers"): Maps on cluster draws the map
+ *     (waze-on-cluster), we only tell it where. Our background sits over the rectangle, so it is the "anchor": the map is
+ *     drawn right beneath it, and its vignette and frame stay on top of the map.
  *
- * Fereastra se deschide (u_shape.w = 1) doar cand evenimentul `host` spune ca harta e in `panel`; pana atunci e
- * plina (gri inchis), ca sa nu se vada prin ea ceasurile BMW de sub panel. Dupa ce harta pleaca, fereastra mai sta
- * deschisa GRACE_MS (o reconstruire scurta a producatorului), ca la Cluster Themes.
+ * The window opens (u_shape.w = 1) only when the `host` event says the map is in `panel`; until then it is
+ * solid (dark grey), so the BMW gauges under the panel don't show through. After the map leaves, the window stays
+ * open for GRACE_MS (a short rebuild by the producer), as in Cluster Themes.
  *
- * Costul pe drum: o schimbare de viteza = 2 mesaje `uniform` (~150 octeti). Pixeli: doar atlasul (~13 KB) si
- * etichetele (~30 KB), o data pe scena. Harta: costul ei obisnuit (max 1088x480 pe cadru), nu al panelului.
+ * Cost while driving: a speed change = 2 `uniform` messages (~150 bytes). Pixels: only the atlas (~13 KB) and
+ * the labels (~30 KB), once per scene. The map: its usual cost (max 1088x480 per frame), not the panel's.
  *
  * Node 8.
  */
@@ -29,15 +29,15 @@ const M = require('./media');
 const J = require('./jpeg');
 
 const GRACE_MS = 8000;
-/** Cel mult atatea actualizari de valori pe secunda (restul se aduna in ultima). */
+/** At most this many value updates per second (the rest are folded into the last one). */
 const MAX_HZ = 10;
 
 class Theme extends EventEmitter {
     /**
-     * cr   : ClusterRender (sau fals) - inca neconectat
+     * cr   : ClusterRender (or fake) - not yet connected
      * opts : { variant: 'a'|'b'|'b2', art: { digitAtlas, label } (art.js), log, now: () => ms,
-     *          bmwRect: {x,y,w,h} - reglajul ferestrei computerului de bord (B2), din setari,
-     *          mapFit: 'fill' | 'full' - cum incape harta (L.withFit), din setari }
+     *          bmwRect: {x,y,w,h} - trip computer window adjustment (B2), from settings,
+     *          mapFit: 'fill' | 'full' - how the map fits (L.withFit), from settings }
      */
     constructor(cr, opts) {
         super();
@@ -74,15 +74,15 @@ class Theme extends EventEmitter {
         const h = this.bmw;
         cr.uniform(bg, 'u_hole', h ? [h.x, h.y, h.w, h.h] : [0, 0, 0, 0]);
         cr.uniform(bg, 'u_holer', [h ? h.r : 0]);
-        // B5: marginea inclinata a hartii cu dungile M; in dreapta ei negru
+        // B5: slanted map edge with the M stripes; black to its right
         cr.uniform(bg, 'u_slant', L.slantU(v));
         cr.uniform(bg, 'u_rev', [0, 0, 0, 0]);
-        // B8: zona `free` a benzii BMW ramane libera (fundal transparent; harta o scoate cutout-ul de mai jos)
+        // B8: the `free` zone of the BMW strip stays clear (transparent background; the cutout below removes the map)
         const f = v.free;
         cr.uniform(bg, 'u_hole2', f ? [f.x, f.y, f.w, f.h] : [0, 0, 0, 0]);
-        // B7: conturul hartii negru, fara vigneta pe marginea din stanga a panelului
+        // B7: black map outline, no vignette on the panel's left edge
         cr.uniform(bg, 'u_opt', [v.edge === 'black' ? 1 : 0, v.edge === 'black' ? 1 : 0, 0, 0]);
-        // computerul de bord BMW se vede prin toate layerele panelului (harta gazduita inclusiv): PROTOCOL.md "Cut-outs"
+        // the BMW trip computer shows through all panel layers (hosted map included): PROTOCOL.md "Cut-outs"
         if (h) cr.cutout('panel', { x: h.x, y: h.y, w: h.w, h: h.h }, 1);
         if (v.free) cr.cutout('panel', { x: v.free.x, y: v.free.y, w: v.free.w, h: v.free.h }, 2);
         this.refs.bg = bg;
@@ -94,11 +94,11 @@ class Theme extends EventEmitter {
                 r.box = cr.effect({ target: 'panel', klass: 'overlay', z: 0, x: b.x, y: b.y, w: b.w, h: b.h, fs: S.RING_FS });
                 cr.uniform(r.box, 'u_px', [b.w / 2]);
             } else if (g.bg === 0 && g.bar === null) {
-                // fara fundal si fara bara chip-ul nu deseneaza nimic: niciun layer (B5; in masina, 07.12.2026, in
-                // dreptul casetei vitezei a ramas un dreptunghi negru care taia cifrele, de verificat daca era el)
+                // with no background and no bar the chip draws nothing: no layer (B5; in the car, 07.12.2026, a black
+                // rectangle stayed over the speed box cutting the digits, to check whether it was this)
                 r.box = 0;
             } else {
-                // un indicator fara fundal (bg 0) sta peste eticheta altuia: z mai mare
+                // a gauge without background (bg 0) sits over another's label: higher z
                 r.box = cr.effect({ target: 'panel', klass: 'overlay', z: g.bg === 0 ? 1 : 0, x: b.x, y: b.y, w: b.w, h: b.h, fs: S.CHIP_FS });
                 cr.uniform(r.box, 'u_size', [b.w, b.h]);
                 const bar = g.bar === null ? [0, 0, 0, 0] : g.bar ? [g.bar.x, g.bar.y, g.bar.w, g.bar.h] : [22, b.h - 36, b.w - 44, 10];
@@ -106,7 +106,7 @@ class Theme extends EventEmitter {
                 cr.uniform(r.box, 'u_bg', [g.bg === 0 ? 0 : 1]);
             }
             if (r.box) cr.uniform(r.box, 'u_color', g.color);
-            // numerele: `num` (valoarea) si `num2` (un al doilea numar mic, optional)
+            // the numbers: `num` (the value) and `num2` (a second small number, optional)
             ['num', 'num2'].forEach((nk) => {
                 const n = g[nk];
                 if (!n) return;
@@ -117,7 +117,7 @@ class Theme extends EventEmitter {
                 r.nums[nk] = ref;
             });
             r.num = r.nums.num;
-            // etichetele statice ("km/h", "COMB."): imagini mici trimise o data
+            // static labels ("km/h", "COMB."): small images sent once
             r.labels = (g.labels || (g.label ? [g.label] : [])).map((lb) => {
                 const ref = cr.image({ target: 'panel', klass: 'overlay', z: 2, x: lb.x, y: lb.y, w: lb.w, h: lb.h, iw: lb.w, ih: lb.h, fps: 1 });
                 cr.pixels(ref, null, this.art.label(lb.text, lb.w, lb.h, lb.color, lb.align));
@@ -158,23 +158,23 @@ class Theme extends EventEmitter {
         cr.on('hosting', (target, ev) => {
             if (target !== 'map') return;
             this.hosting = { state: ev.state, reason: ev.reason || '' };
-            if (ev.state !== 'live') this.log.info('harta: hostul nostru asteapta: ' + (ev.reason || '?'));
+            if (ev.state !== 'live') this.log.info('map: our host is waiting: ' + (ev.reason || '?'));
             this.emit('hosting', this.hosting);
         });
         cr.on('quarantine', (reason) => {
             this.quarantine = reason || '';
-            if (reason) this.log.warn('cluster-render ne tine deoparte (loss guard): ' + reason);
+            if (reason) this.log.warn('cluster-render is keeping us aside (loss guard): ' + reason);
             this.emit('quarantine', this.quarantine);
         });
         return this;
     }
 
     /*
-     * Cardul de viraj + ETA (B2, B3): fundal (CHIP_FS fara bara), sageata (ARROW_FS) si 5 layere text (PROTOCOL.md
-     * "Text", cluster-render >= 0.8.11): fonturile se trimit o data (~85 KB), apoi o schimbare = doar sirul (~60 B).
-     * Ascuns pana vine o manevra. Fara fonturi (art fara turnFonts): fara card.
+     * Turn card + ETA (B2, B3): background (CHIP_FS without bar), arrow (ARROW_FS) and 5 text layers (PROTOCOL.md
+     * "Text", cluster-render >= 0.8.11): fonts are sent once (~85 KB), then a change = just the string (~60 B).
+     * Hidden until a maneuver arrives. No fonts (art without turnFonts): no card.
      */
-    /** Fonturile de text (art.turnFonts), trimise o data si folosite de card si de consum. null fara fonturi. */
+    /** Text fonts (art.turnFonts), sent once and used by the card and the consumption. null without fonts. */
     _fonts() {
         if (this.fontRefs !== undefined) return this.fontRefs;
         this.fontRefs = null;
@@ -191,8 +191,8 @@ class Theme extends EventEmitter {
         return refs;
     }
 
-    /** O valoare cu unitate (consumul in B4, autonomia in B5): text mare aliniat si unitatea mica; ascunse pana vine
-     *  o valoare. key = 'cons' | 'range' (campul variantei si refs[key]). */
+    /** A value with unit (consumption in B4, range in B5): large aligned text and the small unit; hidden until
+     *  a value arrives. key = 'cons' | 'range' (the variant field and refs[key]). */
     _buildInfo(key) {
         const fr = this._fonts();
         if (!fr) return;
@@ -223,15 +223,15 @@ class Theme extends EventEmitter {
         return t;
     }
 
-    /** Consumul mediu si instant (l/100 km, null = necunoscut). Trimite doar la schimbare. */
+    /** Average and instant consumption (l/100 km, null = unknown). Sends only on change. */
     setCons(avg, cur) {
         this._bottom({ cons: avg });
         if (this.bcState) { this.bcState.cons = avg; this._bcTexts(); }
         return this._setInfo('cons', L.fmtCons(avg, cur));
     }
 
-    /** B5: randul de jos din dreapta (autonomia, turatia in mii, consumul mediu), un layer text aliniat la dreapta,
-     *  in fontul si culoarea randului din stanga (ETA, timpul si km ramasi). */
+    /** B5: the bottom-right row (range, rpm in thousands, average consumption), one right-aligned text layer,
+     *  in the font and color of the left row (ETA, time and km remaining). */
     _buildBottom() {
         const fr = this._fonts();
         if (!fr) return;
@@ -239,8 +239,8 @@ class Theme extends EventEmitter {
         const mk = (color) => this.cr.text({ target: 'panel', klass: 'overlay', z: 2, x: K.right - 700, y: K.y, w: 700, h: h,
             font: fr.small, size: h, color: color || K.color, align: 'right', max: 48, text: '', visible: false });
         this.refs.info = { text: mk() };
-        // 0.8.14: autonomia si ce e dupa ea in layere proprii (aliniate la dreapta, puse una langa alta); autonomia in
-        // trei layere (alb, galben, rosu), se vede doar cel potrivit (fara schimbare de culoare pe layer)
+        // 0.8.14: the range and what follows it in their own layers (right-aligned, side by side); the range in
+        // three layers (white, yellow, red), only the matching one is visible (no color change on a layer)
         if (K.rangeWarn) {
             this.refs.info.mid = [mk(), mk(K.rangeWarn.yellow), mk(K.rangeWarn.red)];
             this.refs.info.post = mk();
@@ -248,7 +248,7 @@ class Theme extends EventEmitter {
         this.bot = { mode: null, range: null, rpm: null, cons: null, tank: null, text: '', parts: null, warn: null };
     }
 
-    /** 0.8.14: randul de jos in trei bucati (pre, autonomia, post), aliniate la dreapta la K.right. */
+    /** 0.8.14: the bottom row in three pieces (pre, range, post), right-aligned at K.right. */
     _bottomSplit(p, warn) {
         const r = this.refs.info, b = this.bot, K = this.v.info, f = this.fonts.small;
         const old = b.parts || { pre: '', mid: '', post: '', warn: 0 }, wd = (s) => (s ? f.width(s, K.em) : 0);
@@ -265,7 +265,7 @@ class Theme extends EventEmitter {
         b.parts = { pre: p.pre, mid: p.mid, post: p.post, warn: warn };
     }
 
-    /** Textul randului de jos din ce s-a primit (o = { range | rpm | cons }); trimite doar la schimbare. */
+    /** The bottom row text from what was received (o = { range | rpm | cons }); sends only on change. */
     _bottom(o) {
         const r = this.refs.info, b = this.bot;
         if (!r) return;
@@ -285,32 +285,32 @@ class Theme extends EventEmitter {
         if (t) this.cr.setText(r.text, t);
     }
 
-    /** Rezervorul (procente, null = necunoscut): langa autonomie, pe randul de jos. */
+    /** Fuel tank (percent, null = unknown): next to the range, on the bottom row. */
     setTank(pct) { this._bottom({ tank: pct == null ? null : pct }); }
 
-    /** Autonomia ramasa (km, null = necunoscuta). Trimite doar la schimbare. */
+    /** Remaining range (km, null = unknown). Sends only on change. */
     setRange(km) {
         this._bottom({ range: km == null ? null : km });
         if (this.bcState) { this.bcState.range = km == null ? null : km; this._bcTexts(); }
         const t = this._setInfo('range', km == null ? '' : String(Math.round(km)));
         const r = this.refs.range, K = this.v.range;
         if (t && r && r.icon && K.value.cx) {
-            // pompa + cifra centrate pe cx (B5)
+            // pump + number centered on cx (B5)
             const w = this.fonts.big.width(t, K.value.em), x0 = Math.round(K.value.cx - (K.icon.w + K.value.gap + w) / 2);
             if (this.rangeX !== x0) { this.rangeX = x0; this.cr.set(r.icon, { x: x0 }); this.cr.set(r.value, { x: x0 + K.icon.w + K.value.gap }); }
         }
         return t;
     }
 
-    /** B6: temperatura exterioara (text, fontul randului de jos) si linia uleiului (BAR_FS), pe un rand centrat pe
-     *  temps.cy; ascunse pana vine o valoare. */
+    /** B6: outside temperature (text, bottom row font) and the oil line (BAR_FS), on a row centered on
+     *  temps.cy; hidden until a value arrives. */
     _buildTemps() {
         const fr = this._fonts();
         const cr = this.cr, T = this.v.temps, O = T.oil, refs = {};
         if (fr) {
             const E = T.ext, h = this.fonts.small.px(E.em);
-            // linia de baza la 1 em sub `top`, cifrele ~0.7 em inalte: centrate pe cy la top + 0.65 em
-            // B8: `y` (sus) si `right` (aliniata la dreapta) date direct
+            // baseline 1 em below `top`, digits ~0.7 em tall: centered on cy at top + 0.65 em
+            // B8: `y` (top) and `right` (right-aligned) given directly
             const top = E.y != null ? E.y : Math.round(T.cy - E.em * 0.65);
             refs.ext = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: E.right != null ? E.right - E.w : E.x, y: top, w: E.w, h: h,
                 font: fr.small, size: h, color: E.color, align: E.right != null ? 'right' : 'left', max: 8, text: '', visible: false });
@@ -324,7 +324,7 @@ class Theme extends EventEmitter {
         this.tempShown = { ext: '', oil: '' };
     }
 
-    /** Temperaturile (grade C, null = necunoscuta): exterioara si uleiul. Trimite doar ce se schimba. */
+    /** Temperatures (degrees C, null = unknown): outside and oil. Sends only what changes. */
     setTemps(ext, oil) {
         const r = this.refs.temps;
         if (!r) return;
@@ -342,7 +342,7 @@ class Theme extends EventEmitter {
         }
     }
 
-    /** B8: turatia ca linie orizontala sub viteza (BAR_FS): alba, rosie de la `red`; ascunsa cat nu se stie. */
+    /** B8: rpm as a horizontal line under the speed (BAR_FS): white, red from `red`; hidden while unknown. */
     _buildRpmBar() {
         const R = this.v.rpmBar, ref = this.cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x, y: R.y, w: R.w, h: R.h,
             fs: S.BAR_FS, visible: false });
@@ -363,7 +363,7 @@ class Theme extends EventEmitter {
         this.rpmBarShown = k;
     }
 
-    /** B8: data si ora (ora Romaniei, "Luni, 08.12.2026 13:30"), text aliniat la dreapta; tick() o tine la zi. */
+    /** B8: date and time (the car's time, "Tuesday, 08.12.2026 13:30"), right-aligned text; tick() keeps it current. */
     _buildClock() {
         const fr = this._fonts();
         if (!fr) return;
@@ -382,11 +382,11 @@ class Theme extends EventEmitter {
     }
 
     /*
-     * B8: cercul de la butonul BC (Figma 37:2 presiunea, 37:73 consumul) si textele fiecarui ecran; totul ascuns pana
-     * la prima apasare. setBc(0|1|2).
-     * 0.8.1: fara shader nou (in masina, 0.8.0: "effect did not compile" pe GPU-ul clusterului, desi WebGL il accepta):
-     * doar shaderul liniei uleiului (BAR_FS, merge in masina) - inelul = un disc alb si unul negru peste el, punctele
-     * rotilor = discuri mici, separatorul = o linie; conturul masinii = o imagine mica (ca etichetele), trimisa o data.
+     * B8: the BC button circle (Figma 37:2 pressure, 37:73 consumption) and each screen's texts; all hidden until
+     * the first press. setBc(0|1|2).
+     * 0.8.1: no new shader (in the car, 0.8.0: "effect did not compile" on the cluster GPU, although WebGL accepted it):
+     * only the oil line shader (BAR_FS, works in the car) - the ring = a white disc with a black one on top, the wheel
+     * dots = small discs, the separator = a line; the car outline = a small image (like the labels), sent once.
      */
     _bar(x, y, w, h, z, color) {
         const ref = this.cr.effect({ target: 'panel', klass: 'overlay', z: z, x: x, y: y, w: w, h: h, fs: S.BAR_FS, visible: false });
@@ -396,7 +396,7 @@ class Theme extends EventEmitter {
         return ref;
     }
 
-    /** 0.8.7: semnul de limita (imagine trimisa o data) si cifra (text negru); ascunse pana vine o limita. */
+    /** 0.8.7: the limit sign (image sent once) and the number (black text); hidden until a limit arrives. */
     _buildLimit() {
         const cr = this.cr, K = this.v.limit, fr = this._fonts(), r = {};
         r.sign = cr.image({ target: 'panel', klass: 'overlay', z: 2, x: K.x, y: K.y, w: K.d, h: K.d, iw: K.d, ih: K.d, fps: 1, visible: false });
@@ -410,7 +410,7 @@ class Theme extends EventEmitter {
         this.limitShown = null;
     }
 
-    /** 0.8.16: semnul "depasirea interzisa" (imagine), ascuns pana vine. */
+    /** 0.8.16: the "no overtaking" sign (image), hidden until it arrives. */
     _buildNoPass() {
         const N = this.v.noPass;
         this.refs.noPass = this.cr.image({ target: 'panel', klass: 'overlay', z: 2, x: N.x, y: N.y, w: N.d, h: N.d, iw: N.d, ih: N.d, fps: 1, visible: false });
@@ -419,8 +419,8 @@ class Theme extends EventEmitter {
     }
 
     /**
-     * 0.9.0 (Figma 119:2): avertizarea masinii (Check Control), un rand discret aliniat la dreapta: triunghiul (rosu /
-     * galben, imagini trimise o data), mesajul (alb sau gri: doua layere text, ca autonomia) si "+N". Fara shader nou.
+     * 0.9.0 (Figma 119:2): the car's warning (Check Control), a subtle right-aligned row: the triangle (red /
+     * yellow, images sent once), the message (white or grey: two text layers, like the range) and "+N". No new shader.
      */
     _buildWarn() {
         const fr = this._fonts();
@@ -439,7 +439,7 @@ class Theme extends EventEmitter {
         this.warnShown = { key: '' };
     }
 
-    /** 0.9.0: ce avertizare se vede (warn.js view(): null sau { level, text, fresh, more }). */
+    /** 0.9.0: which warning is shown (warn.js view(): null or { level, text, fresh, more }). */
     setWarn(w) {
         const r = this.refs.warn;
         if (!r) return;
@@ -473,8 +473,8 @@ class Theme extends EventEmitter {
     }
 
     /**
-     * 0.8.17: telefonul conectat la CarPlay (true / false; undefined = nu se stie, ca inainte). Fara el fereastra
-     * hartii ramane inchisa (Maps on cluster pune harta in panel si fara telefon: se vedea tema BMW) si apare textul.
+     * 0.8.17: phone connected to CarPlay (true / false; undefined = unknown, as before). Without it the map window
+     * stays closed (Maps on cluster puts the map in the panel even without a phone: the BMW theme showed) and the text appears.
      */
     setPhone(on) {
         if (!this.v.noPhone) return;
@@ -488,9 +488,9 @@ class Theme extends EventEmitter {
     _noPhoneVis() { if (this.refs.noPhone) this._vis(this.refs.noPhone, this.phone === false && this.ready !== false && !this.cardVis); }
 
     /**
-     * 0.8.36: masina gata de drum (VehicleCondition 8 / 10; true / false; undefined = nu se stie, ca inainte). Dupa oprirea
-     * motorului Maps on cluster poate tine harta in panel fara sa mai deseneze: se vedea clusterul BMW prin fereastra.
-     * Fara drum, fereastra se inchide pe loc (fara GRACE_MS) si textul despre telefon nu apare.
+     * 0.8.36: car ready to drive (VehicleCondition 8 / 10; true / false; undefined = unknown, as before). After the engine
+     * stops, Maps on cluster may keep the map in the panel without drawing: the BMW cluster showed through the window.
+     * When not ready, the window closes immediately (no GRACE_MS) and the phone text does not appear.
      */
     setReady(on) {
         const was = this.ready;
@@ -501,10 +501,10 @@ class Theme extends EventEmitter {
     }
 
     /*
-     * 0.8.18: ce ruleaza acum (Figma 82:376). Cardul (coperta, titlul pe doua randuri, timpul, progresul) sta in locul
-     * cercului BC, permanent cat ruleaza ceva, ascuns cat e cercul. In spatele lui, pe panoul negru, coperta estompata
-     * care se stinge spre viteza. Volumul: o pastila in stanga, ~3 s dupa ultima schimbare. Fara shader nou: imagini
-     * (Canvas / pixeli), texte si BAR_FS (bara progresului). Layerele se fac la prima melodie (nu la pornire).
+     * 0.8.18: now playing (Figma 82:376). The card (cover, two-line title, time, progress) takes the place of the
+     * BC circle, shown as long as something plays, hidden while the circle is up. Behind it, on the black panel, the blurred
+     * cover fading out toward the speed. Volume: a pill on the left, ~3 s after the last change. No new shader: images
+     * (Canvas / pixels), texts and BAR_FS (the progress bar). The layers are created on the first song (not at startup).
      */
     _buildMedia() {
         const fr = this._fonts();
@@ -527,26 +527,26 @@ class Theme extends EventEmitter {
             font: fr.small, size: hm, color: tm.color, align: 'right', max: 12, text: '', visible: false });
         const bk = K.bar;
         r.bar = this._bar(C.x + bk.x, C.y + bk.y, bk.w, bk.h, 3, bk.color);
-        // 0.8.21: radio cu logo (Figma 92:1149): logo-ul patrat sus, postul, "90.8 MHz", fundalul estompat
+        // 0.8.21: radio with logo (Figma 92:1149): square logo on top, the station, "90.8 MHz", the blurred background
         const RK = K.radio, LG = RK.logo;
         r.logo = img(C.x + LG.x, C.y + LG.y, LG.w, LG.h, LG.w, LG.h, 3);
         r.label = cr.text({ target: 'panel', klass: 'overlay', z: 3, x: C.x, y: C.y + RK.label.y, w: C.w, h: this.fonts.small.px(RK.label.em),
             font: fr.small, size: this.fonts.small.px(RK.label.em), color: RK.grey, align: 'center', max: 24, text: '', visible: false });
-        // 0.8.26: fara imagine: imaginea de artist din Figma (portocaliu), pe locul copertei si estompata in dreapta
+        // 0.8.26: no image: the artist placeholder from Figma (orange), in the cover's place and blurred on the right
         const PH = M.gradientImg(K.placeholder);
         r.phCover = img(C.x + CV.x, C.y + CV.y, CV.w, CV.h, CV.w, CV.h, 3);
         cr.pixels(r.phCover, null, M.coverPixels(PH, CV.w, CV.h, CV.r, J.scaleCrop));
         r.phBg = img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
         cr.pixels(r.phBg, null, M.blurBg(PH, Bg, (y) => L.slantX(this.v, y), J.scaleCrop));
-        // volumul
+        // the volume
         const V = K.vol;
-        // 0.8.19: lipita de stanga cardului (Figma 82:981), rotunjita doar in stanga, sub card
+        // 0.8.19: attached to the card's left side (Figma 82:981), rounded only on the left, under the card
         r.vol = img(V.x, V.y, V.w, V.h, V.w, V.h, 1);
         const vc = new Canvas(V.w, V.h);
         vc.clear([0, 0, 0, 0]);
         vc.roundRect(0, 0, V.w, V.h, V.h / 2, V.color);
         vc.fillRect(V.w - V.h, 0, V.h, V.h, V.color);
-        // difuzorul: un dreptunghi, conul si o unda (Figma: x 24, y 14, 16 x 26)
+        // the speaker: a rectangle, the cone and a wave (Figma: x 24, y 14, 16 x 26)
         vc.fillRect(24, 23, 7, 10, '#ffffff');
         vc.convex([[30, 23], [40, 15], [40, 41], [30, 33]], '#ffffff');
         vc.arc(42, 28, 7, 9.5, -50, 50, '#ffffff');
@@ -559,7 +559,7 @@ class Theme extends EventEmitter {
         return r;
     }
 
-    /** Ce ruleaza: { show, title, radio } (media.metaOf); null = nimic. */
+    /** What is playing: { show, title, radio } (media.metaOf); null = nothing. */
     setMedia(m) {
         if (!this.v.media) return;
         const show = !!(m && m.show && m.title);
@@ -572,7 +572,7 @@ class Theme extends EventEmitter {
         if (show && (m.title !== s.title || song !== s.song || artist !== s.artist || radio !== s.radio)) {
             s.title = m.title; s.song = song;
             const tk = this.v.media.title, small = this.fonts.small, wf = (x) => small.width(x, tk.em);
-            // 0.8.30: cu artist: piesa pe un rand + artistul; fara (radio, emisiuni): titlul pe doua randuri
+            // 0.8.30: with artist: the track on one line + the artist; without (radio, shows): the title on two lines
             const lines = artist ? [T.fit(song, tk.w, wf), ''] : M.wrap2(m.title, tk.w, wf);
             if (artist !== s.artist) {
                 s.artist = artist;
@@ -587,7 +587,7 @@ class Theme extends EventEmitter {
         this._mediaVis(true);
     }
 
-    /** Progresul: { elapsed, total } (media.progressOf) sau null. */
+    /** Progress: { elapsed, total } (media.progressOf) or null. */
     setProgress(p) {
         const r = this.refs.media, s = this.media;
         if (!r) return;
@@ -602,9 +602,9 @@ class Theme extends EventEmitter {
         }
     }
 
-    /** Coperta decodata (jpeg.decode) sau null: in card si, estompata, pe panoul negru. */
+    /** Decoded cover (jpeg.decode) or null: in the card and, blurred, on the black panel. */
     setCover(img, logo) {
-        // 0.8.27: logo (radio, imagini predefinite): logo-ul pe card, fundalul din dreapta din coperta (img), daca e
+        // 0.8.27: logo (radio, predefined images): the logo on the card, the right-hand background from the cover (img), if any
         const r = this.refs.media || (img || logo ? this._buildMedia() : null);
         if (!r) return;
         const K = this.v.media, s = this.media;
@@ -615,7 +615,7 @@ class Theme extends EventEmitter {
             this.cr.pixels(r.bg, null, M.blurBg(img || logo, K.bg, (y) => L.slantX(this.v, y), J.scaleCrop));
         }
         s.hasCover = !!(img || logo);
-        // 0.8.25: imaginea lata a unui post (Guerilla: o poza, nu un logo) = ca la muzica; patrata (sau un logo) = logo-ul
+        // 0.8.25: a station's wide image (Guerilla: a photo, not a logo) = like music; square (or a logo) = the logo
         s.wide = !logo && !!img && img.width / img.height > 1.3;
         this._mediaVis(true);
     }
@@ -623,11 +623,11 @@ class Theme extends EventEmitter {
     _mediaVis(force) {
         const r = this.refs.media, s = this.media, K = this.v.media;
         if (!r) return;
-        const on = s.show && !(this.bcState && this.bcState.mode);   // doar la pasul 0 al butonului BC
+        const on = s.show && !(this.bcState && this.bcState.mode);   // only at step 0 of the BC button
         const radio = on && s.radio, music = on && !s.radio;
-        // radio: logo patrat / poza lata (ca la muzica); muzica si emisiunile: coperta
+        // radio: square logo / wide photo (like music); music and shows: the cover
         const logo = radio && s.hasCover && !s.wide, cover = on && s.hasCover && !logo;
-        // 0.8.26: fara imagine = imaginea de artist (portocaliu); la muzica / emisiuni abia dupa cateva secunde
+        // 0.8.26: no image = the artist placeholder (orange); for music / shows only after a few seconds
         const ph = on && !s.hasCover && (radio || this.now() - s.titleAt >= K.placeholder.wait);
         const key = [on, cover, logo, ph, radio, s.time !== '', s.frac >= 0].join(',');
         if (key === s.vis && !force) return;
@@ -639,14 +639,14 @@ class Theme extends EventEmitter {
         set(r.card, on);
         set(r.cover, cover); set(r.bg, cover || logo); set(r.logo, logo);
         set(r.phCover, ph); set(r.phBg, ph);
-        // radio: "90.8 MHz" sub logo, sau pe randul timpului (radioul nu are progres)
-        // 0.8.28: sub logo, un nume pe doua randuri ("RADIO ROMANIA / ACTUALITATI") coboara frecventa un rand
+        // radio: "90.8 MHz" under the logo, or on the time row (radio has no progress)
+        // 0.8.28: under the logo, a two-line name ("RADIO ROMANIA / ACTUALITATI") moves the frequency down a row
         const ly = logo ? K.radio.label.y + (s.lines[1] ? K.title.lh : 0) : K.radio.wideLabelY;
         this.cr.set(r.label, { y: K.card.y + ly, visible: radio && s.label !== '' });
         set(r.time, music && s.time !== ''); set(r.bar, music && s.frac >= 0);
     }
 
-    /** Volumul (numar): pastila "Volum N" 5 s dupa ultima schimbare. */
+    /** Volume (number): the "Volume N" pill for 5 s after the last change. */
     setVolume(n) {
         if (!this.v.media || n === null || n === undefined) return;
         const r = this._buildMedia();
@@ -664,7 +664,7 @@ class Theme extends EventEmitter {
         this.cr.set(r.vol, { visible: false }); this.cr.set(r.volText, { visible: false });
     }
 
-    /** Depasirea interzisa (true / false). In stanga limitei; fara limita, pe locul ei (langa viteza). */
+    /** No overtaking (true / false). Left of the limit; with no limit, in its place (next to the speed). */
     setNoPass(on) {
         if (!this.refs.noPass) return;
         this.noPassOn = !!on;
@@ -679,7 +679,7 @@ class Theme extends EventEmitter {
         if (this.noPassOn !== this.noPassVis) { this.noPassVis = this.noPassOn; this.cr.set(ref, { visible: this.noPassOn }); }
     }
 
-    /** Limita de viteza (km/h; null / 0 = fara limita: semnul ascuns). Trimite doar la schimbare. */
+    /** Speed limit (km/h; null / 0 = no limit: sign hidden). Sends only on change. */
     setLimit(kmh) {
         const r = this.refs.limit;
         if (!r) return;
@@ -696,7 +696,7 @@ class Theme extends EventEmitter {
         this._placeNoPass();
     }
 
-    /** 0.8.9: cifrele vitezei fata de limita: normale pana la limita, galbene pana la 10 km/h peste, rosii de la 11 peste. */
+    /** 0.8.9: speed digits relative to the limit: normal up to the limit, yellow up to 10 km/h over, red from 11 over. */
     _speedTint() {
         const r = this.refs.speed, n = r && r.nums && r.nums.num, K = this.v.limit;
         if (!n || !K || !this.refs.limit) return;
@@ -712,17 +712,17 @@ class Theme extends EventEmitter {
         const fr = this._fonts();
         const cr = this.cr, B = this.v.bc, C = B.card;
         const r = { t: { 1: {}, 2: {} } };
-        // 0.8.19 (Figma 82:687 presiunea, 82:797 consumul): un card ca cel media, in locul cercului, acelasi loc
+        // 0.8.19 (Figma 82:687 pressure, 82:797 consumption): a card like the media one, replacing the circle, same place
         r.card = this._cardImage(C, 5);
-        // punctele rotilor (FS, FD, SS, SD): discuri BAR_FS; masina vazuta de sus = o imagine trimisa o data
+        // wheel dots (FS, FD, SS, SD): BAR_FS discs; the car seen from above = an image sent once
         r.dots = B.dots.map((d) => this._bar(d[0], d[1], 10, 10, 6, [0.6, 0.6, 0.6, 1]));
-        // 0.9.1 (repo public): conturul masinii desenat de noi (art.carOutline, ca in 0.8.1), nu o poza; centrat in locul ei
+        // 0.9.1 (public repo): the car outline drawn by us (art.carOutline, as in 0.8.1), not a photo; centered in its place
         const K = B.car, CW = 64, CH = 130;
         r.car = cr.image({ target: 'panel', klass: 'overlay', z: 6, x: K.x + (K.w - CW) / 2, y: K.y + (K.h - CH) / 2, w: CW, h: CH, iw: CW, ih: CH, fps: 1, visible: false });
         cr.pixels(r.car, null, this.art.carOutline ? this.art.carOutline(CW, CH) : Buffer.alloc(CW * CH * 4));
         r.parts = { 1: r.dots.concat([r.car]), 2: [] };
         const grey = [0.6, 0.6, 0.6, 1], white = [1, 1, 1, 1];
-        // [ecran, cheie, mijloc x, sus y, latime, marime, culoare, font, text] - absolute, din Figma
+        // [screen, key, center x, top y, width, size, color, font, text] - absolute, from Figma
         const TX = [
             [1, 'title', 1213, 275, 220, 22, grey, 'small', 'PRESSURE'],
             [1, 'fl', 1133, 327, 80, 30, white, 'small', ''], [1, 'fr', 1293, 327, 80, 30, white, 'small', ''],
@@ -744,7 +744,7 @@ class Theme extends EventEmitter {
         this.bcState = { mode: 0, tyres: [null, null, null, null], target: [null, null, null, null], cons: null, range: null, inst: null, speed: null, shown: {}, ty: '' };
     }
 
-    /** Fundalul unui card (dreptunghi rotunjit, culoare plina): o imagine trimisa o data. C = { x, y, w, h, r, color }. */
+    /** A card's background (rounded rectangle, solid color): an image sent once. C = { x, y, w, h, r, color }. */
     _cardImage(C, z) {
         const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: z, x: C.x, y: C.y, w: C.w, h: C.h, iw: C.w, ih: C.h, fps: 1, visible: false });
         const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(C.w, C.h);
@@ -755,7 +755,7 @@ class Theme extends EventEmitter {
     }
 
     /**
-     * Butonul BC (0.8.19, 4 apasari): 0 cardul media (daca ruleaza ceva), 1 presiunea in pneuri, 2 consumul, 3 nimic.
+     * The BC button (0.8.19, 4 presses): 0 the media card (if something is playing), 1 tyre pressure, 2 consumption, 3 nothing.
      */
     setBc(mode) {
         const r = this.refs.bc, b = this.bcState;
@@ -779,7 +779,7 @@ class Theme extends EventEmitter {
         }
     }
 
-    /** Presiunea (bar) si tinta, [FS, FD, SS, SD], null = necunoscuta. */
+    /** Pressure (bar) and target, [FS, FD, SS, SD], null = unknown. */
     setTyres(p, target) {
         const b = this.bcState;
         if (!b) return;
@@ -788,13 +788,13 @@ class Theme extends EventEmitter {
         this._bcTexts();
     }
 
-    /** Consumul instantaneu (L.instCons: { n, u } sau null), in locul autonomiei din cerc (0.8.5). */
+    /** Instant consumption (L.instCons: { n, u } or null), replacing the range in the circle (0.8.5). */
     setInstCons(c) { if (this.bcState) { this.bcState.inst = c; this._bcTexts(); } }
 
-    /** Viteza medie din computerul de bord (km/h, null = necunoscuta). */
+    /** Average speed from the trip computer (km/h, null = unknown). */
     setAvgSpeed(kmh) { if (this.bcState) { this.bcState.speed = kmh; this._bcTexts(); } }
 
-    /** Textele ecranului curent al cercului; trimite doar ce s-a schimbat. */
+    /** Texts of the circle's current screen; sends only what changed. */
     _bcTexts() {
         const r = this.refs.bc, b = this.bcState;
         if (!r || !(b.mode === 1 || b.mode === 2)) return;
@@ -818,7 +818,7 @@ class Theme extends EventEmitter {
         }
     }
 
-    /** Treapta (text mare, "D4") si modul de condus ("COMFORT") - B5; ascunse cat nu se stiu. */
+    /** Gear (large text, "D4") and drive mode ("COMFORT") - B5; hidden while unknown. */
     _buildDrive() {
         const fr = this._fonts();
         if (!fr) return;
@@ -841,7 +841,7 @@ class Theme extends EventEmitter {
         this.driveShown = { gear: { text: '', visible: false }, mode: { text: '', visible: false } };
     }
 
-    /** Treapta si modul (siruri sau null). Trimite doar ce se schimba. */
+    /** Gear and mode (strings or null). Sends only what changes. */
     setDrive(gear, mode) {
         const r = this.refs.drive;
         if (!r) return;
@@ -850,7 +850,7 @@ class Theme extends EventEmitter {
             if (vis !== sh.visible) { sh.visible = vis; this.cr.set(r[k], { visible: vis }); }
             if (vis && t !== sh.text) { sh.text = t; this.cr.setText(r[k], t); }
         };
-        // B5: modul pe randul de jos, in fata autonomiei; treapta o arata masina (P / D jos, peste tema)
+        // B5: the mode on the bottom row, before the range; the car shows the gear itself (P / D at the bottom, over the theme)
         if (r.bottom) { this._bottom({ mode: mode || null }); return; }
         if (r.line) { one('line', [gear, mode].filter(Boolean).map((x) => String(x).slice(0, 16)).join('   ')); return; }
         one('gear', gear ? String(gear).slice(0, 4) : '');
@@ -881,13 +881,13 @@ class Theme extends EventEmitter {
             refs.texts[k] = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + t.x, y: R.y + t.y, w: t.w, h: h,
                 font: refs['font_' + t.font], size: h, color: t.color, align: 'left', max: 48, text: '', visible: false });
         });
-        // B5: ora sosirii, timpul si km ramasi pe un singur rand, jos (C.trip, coordonate pe panel)
+        // B5: arrival time, time and km remaining on a single row at the bottom (C.trip, panel coordinates)
         if (C.trip) {
             const P = C.trip, h = fonts[P.font].px(P.em);
             refs.trip = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: P.x, y: P.y, w: P.w, h: h,
                 font: refs['font_' + P.font], size: h, color: P.color, align: 'left', max: 48, text: '', visible: false });
         }
-        // randul de sub (B4: deasupra) card: fundal, benzile, "apoi" + sageata mica + distanta
+        // the row below (B4: above) the card: background, lanes, "then" + small arrow + distance
         const St = C.strip, Th = St.then, y = R.y + St.y, small = fonts.small;
         refs.strip = cr.effect({ target: 'panel', klass: 'overlay', z: 0, x: R.x, y: y, w: R.w, h: St.h, fs: S.CHIP_FS, visible: false });
         cr.uniform(refs.strip, 'u_size', [R.w, St.h]);
@@ -895,7 +895,7 @@ class Theme extends EventEmitter {
         cr.uniform(refs.strip, 'u_bg', [1]);
         cr.uniform(refs.strip, 'u_val', [0, 2, 0, 0]);
         cr.uniform(refs.strip, 'u_color', [1, 1, 1, 1]);
-        // cu 10 px in plus pe fiecare parte, pentru punctele "mai sunt benzi" (benzile centrate in layer)
+        // with 10 px extra on each side, for the "more lanes" dots (lanes centered in the layer)
         refs.lanes = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x + St.pad - 10, y: y, w: St.cell + 20, h: St.h, fs: S.LANES_FS, visible: false });
         cr.uniform(refs.lanes, 'u_size', [St.cell + 20, St.h]);
         cr.uniform(refs.lanes, 'u_cell', [St.cell, 0.5]);
@@ -908,12 +908,12 @@ class Theme extends EventEmitter {
             font: refs.font_small, size: small.px(Th.gap.em), color: [0.54, 0.59, 0.66, 1], align: 'left', max: 16, text: '', visible: false });
         this.refs.turn = refs;
         this.turnShown = { visible: false, arrow: '', texts: {}, strip: '', lanes: '', thenArrow: '', gap: '', vis: {} };
-        // toate se nasc ascunse
+        // all start hidden
         [refs.bg, refs.arrow, refs.strip, refs.lanes, refs.thenText, refs.thenArrow, refs.thenGap]
             .concat(Object.keys(refs.texts).map((k) => refs.texts[k])).filter((ref) => ref).forEach((ref) => { this.turnShown.vis[ref] = false; });
     }
 
-    /** Arata / ascunde un layer al cardului, doar la schimbare. */
+    /** Shows / hides a card layer, only on change. */
     _vis(ref, on) {
         if (!ref) return;
         const v = this.turnShown.vis;
@@ -923,8 +923,8 @@ class Theme extends EventEmitter {
     }
 
     /**
-     * Randul de sub card pentru n benzi (0: fara) si "apoi" (da / nu): latimea lui si unde stau benzile si grupul
-     * "apoi". Trimis doar cand se schimba forma (rar: alt numar de benzi, "apoi" apare / dispare).
+     * The row under the card for n lanes (0: none) and "then" (yes / no): its width and where the lanes and the "then"
+     * group go. Sent only when the shape changes (rarely: a different lane count, "then" appears / disappears).
      */
     _strip(card) {
         const r = this.refs.turn, sh = this.turnShown, R = this.v.turn, St = this.C.strip, Th = St.then;
@@ -935,7 +935,7 @@ class Theme extends EventEmitter {
         if (!on) return;
         const lw = n * St.cell, tx = St.pad + (n ? lw + St.pad : 0);
         const w = Math.min(St.maxW || R.w, then ? tx + Th.gap.dx + Th.gap.w : tx);
-        // centrat pe card (B4, B5: mijlocul se muta cu latimea textelor) sau lipit de marginea lui din stanga
+        // centered on the card (B4, B5: the center moves with the text width) or stuck to its left edge
         const x0 = St.center ? Math.round(this._turnCx(card) - w / 2) : R.x;
         const key = n + '|' + then + '|' + x0;
         if (key !== sh.strip) {
@@ -967,8 +967,8 @@ class Theme extends EventEmitter {
     }
 
     /**
-     * Manevra urmatoare (nav.js view().show, null = nimic de aratat) si destinatia (turn.destinationOf), la ~1-2 Hz.
-     * Trimite doar ce s-a schimbat: vizibilitatea, sageata (un uniform), sirurile.
+     * The next maneuver (nav.js view().show, null = nothing to show) and the destination (turn.destinationOf), at ~1-2 Hz.
+     * Sends only what changed: visibility, the arrow (one uniform), the strings.
      */
     setTurn(m, dest) {
         const r = this.refs.turn;
@@ -978,8 +978,8 @@ class Theme extends EventEmitter {
         const sh = this.turnShown, vis = !!card;
         sh.visible = vis;
         [r.bg, r.arrow, r.trip].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
-        if (this.refs.shade && this.v.shade.withCard) this._vis(this.refs.shade, vis);   // 0.8.15: umbra doar sub card
-        this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: textul fara CarPlay nu sta sub card
+        if (this.refs.shade && this.v.shade.withCard) this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
+        this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card
         this._strip(card);
         if (!card) return null;
         const a = card.arrow, ak = [a.mode, a.angle, a.side].join(',');
@@ -997,10 +997,10 @@ class Theme extends EventEmitter {
         return card;
     }
 
-    /* Cardul centrat (B5): randul de sus (sageata + distanta / strada) si randul de jos (ora sosirii, timpul, km)
-     * fiecare centrat pe mijlocul cardului, dupa latimea textelor; trimite doar pozitiile schimbate. */
-    /* Mijlocul blocului: cu `anchor: 'left'` (B5) blocul incepe la R.x (aceeasi distanta de margine ca viteza de
-     * cealalta margine), randurile centrate intre ele; altfel mijlocul cardului. */
+    /* Centered card (B5): the top row (arrow + distance / street) and the bottom row (arrival time, time, km)
+     * each centered on the card's middle, by text width; sends only the changed positions. */
+    /* Center of the block: with `anchor: 'left'` (B5) the block starts at R.x (same edge distance as the speed from
+     * the other edge), rows centered relative to each other; otherwise the card's middle. */
     _turnCx(card) {
         const R = this.v.turn, C = this.C, T = C.texts;
         if (!card || C.anchor !== 'left') return R.x + R.w / 2;
@@ -1038,7 +1038,7 @@ class Theme extends EventEmitter {
         this.tick();
     }
 
-    /** De chemat la ~1 s (si la fiecare eveniment): inchide fereastra dupa GRACE_MS fara harta. */
+    /** Call every ~1 s (and on every event): closes the window after GRACE_MS without a map. */
     tick() {
         const want = this.phone !== false && this.ready !== false && (this.mapIn || (this.open && this.now() - this.leftAt < GRACE_MS));
         if (want !== this.open) {
@@ -1059,7 +1059,7 @@ class Theme extends EventEmitter {
     }
 
     /**
-     * Valorile masinii: km/h, rpm (null = necunoscut). Trimite doar ce se vede schimbat, cel mult MAX_HZ/s.
+     * The car's values: km/h, rpm (null = unknown). Sends only visible changes, at most MAX_HZ/s.
      */
     setValues(speed, rpm) {
         this.pending = { speed: speed, rpm: rpm };
@@ -1074,11 +1074,11 @@ class Theme extends EventEmitter {
         this._gauge('rpm', p.rpm);
     }
 
-    /** Ce arata indicatorul k pentru valoare: { txt, txt2, frac, known }. */
+    /** What gauge k shows for the value: { txt, txt2, frac, known }. */
     _view(k, value) {
         const g = this.v.gauges[k];
         const known = value != null && value >= 0;
-        // pasul afisat (km/h intreg, 100 rpm), ca bara sa nu se miste fara ca cifra sa se schimbe
+        // the displayed step (whole km/h, 100 rpm), so the bar doesn't move without the number changing
         const q = !known ? 0 : k === 'speed' ? Math.round(value) : Math.round(value / 100) * 100;
         return { txt: k === 'speed' ? L.fmtSpeed(value) : L.fmtRpm(value), frac: Math.max(0, Math.min(1, q / g.max)), known: known };
     }
@@ -1091,11 +1091,11 @@ class Theme extends EventEmitter {
         this.shown[k] = key;
         const red = g.red == null ? 2 : g.red / g.max;
         if (r.box) this.cr.uniform(r.box, 'u_val', [w.frac, red, w.known ? 1 : 0, g.redBelow || 0]);
-        // B5: turatia e si linia alba de pe marginea inclinata a hartii (u_rev in BG_FS)
+        // B5: rpm is also the white line on the slanted map edge (u_rev in BG_FS)
         if (g.slant && this.v.slant) this.cr.uniform(this.refs.bg, 'u_rev', [w.frac, red, w.known ? 1 : 0, g.slant]);
         if (k === 'rpm') this._rpmBar(w, red);
         if (k === 'speed') { this.speedVal = w.known ? value : null; this._speedTint(); }
-        // 0.8.31: fara valoare, "Let's Go" in locul cifrelor si al etichetei
+        // 0.8.31: with no value, "Let's Go" replaces the digits and the label
         const idle = !!r.idle && !w.known;
         if (r.idle && this.idleShown !== idle) {
             this.idleShown = idle;

@@ -1,8 +1,8 @@
 'use strict';
 /**
- * art.js - pixelii trimisi O SINGURA DATA: atlasul de cifre (r8, Barlow Medium, OFL, din barlow.js) si
- * etichetele mici ("km/h", "x1000 rpm") ca imagini RGBA. Desenate cu canvas.js din kit, deci la fel pe unitate
- * si in preview.
+ * art.js - pixels sent ONLY ONCE: the digit atlas (r8, Barlow Medium, OFL, from barlow.js) and
+ * the small labels ("km/h", "x1000 rpm") as RGBA images. Drawn with the kit's canvas.js, so identical on the unit
+ * and in the preview.
  *
  * Node 8.
  */
@@ -14,10 +14,10 @@ const zlib = require('zlib');
 const BARLOW = require('./barlow');
 
 /*
- * Fontul temei: Barlow Medium (OFL, apropiat de fontul BMW de pe cluster, ales de utilizator 07.12.2026), copt de
- * scripts/bake-barlow.py in barlow.js. Kitul are doar Ubuntu; glifele noastre le desenam cu _blit-ul canvasului kitului.
+ * Theme font: Barlow Medium (OFL, close to the BMW cluster font, chosen by the user 07.12.2026), baked by
+ * scripts/bake-barlow.py into barlow.js. The kit only has Ubuntu; we draw our glyphs with the kit canvas's _blit.
  */
-/** Cea mai mica marime coapta >= size (micsorarea arata mai bine), altfel cea mai mare; doar cu toate caracterele. */
+/** The smallest baked size >= size (downscaling looks better), else the largest; only sizes with all the characters. */
 function bfont(size, chars) {
     const ok = BARLOW.sizes.filter((f) => !chars || Array.from(chars).every((ch) => f.glyphs[ch.codePointAt(0)]));
     if (!ok.length) return null;
@@ -28,7 +28,7 @@ function bfont(size, chars) {
 }
 BARLOW.sizes.forEach((f) => { if (typeof f.alpha === 'string') { f.alpha0 = f.alpha; f.alpha = null; } });
 
-/** Textul s cu Barlow pe canvas (y = linia de baza, align left / center / right, culoarea '#rrggbb'). */
+/** Text s in Barlow on the canvas (y = baseline, align left / center / right, color '#rrggbb'). */
 function drawText(cv, s, x, y, size, color, align) {
     const str = String(s), f = bfont(size, str);
     const k = size / f.size, c = canvasMod.rgba(color);
@@ -44,15 +44,15 @@ function drawText(cv, s, x, y, size, color, align) {
     return w;
 }
 
-/** Inaltimea celulei in atlas si raportul latime/inaltime (u_fmt.z). */
+/** Atlas cell height and width/height ratio (u_fmt.z). */
 const CELL_H = 96;
-const CELL_ASPECT = 0.66;   // cifrele Barlow sunt mai late decat Ubuntu
+const CELL_ASPECT = 0.66;   // Barlow digits are wider than Ubuntu
 
-/** { w, h, d (r8), aspect }: CHARS in celule egale, albe pe transparent, centrate. */
+/** { w, h, d (r8), aspect }: CHARS in equal cells, white on transparent, centred. */
 function digitAtlas(cellH) {
-    // 0.8.34: celula multiplu de 4 px, ca latimea atlasului (r8, 1 octet / pixel) sa fie multiplu de 4: GL-ul
-    // clusterului citeste randurile aliniate la 4 octeti (UNPACK_ALIGNMENT), iar la 819 px fiecare rand aluneca
-    // cu un pixel = cifre inclinate si stricate in masina ("--" iesea "_(_(", 122 strambat). Pe PC nu se vede
+    // 0.8.34: cell width a multiple of 4 px, so the atlas width (r8, 1 byte / pixel) is a multiple of 4: the cluster's
+    // GL reads rows aligned to 4 bytes (UNPACK_ALIGNMENT), and at 819 px every row shifted
+    // by one pixel = slanted, broken digits in the car ("--" came out "_(_(", 122 skewed). Not visible on the PC
     const ch = cellH || CELL_H, cw = Math.round(ch * CELL_ASPECT / 4) * 4, n = CHARS.length;
     const cv = new Canvas(cw * n, ch);
     cv.clear([0, 0, 0, 0]);
@@ -64,17 +64,17 @@ function digitAtlas(cellH) {
     return { w: cv.w, h: cv.h, d: d, aspect: cw / ch };
 }
 
-/** RGBA (Buffer) w x h cu textul centrat, gri. (y-ul lui canvas.text e linia de baza.) */
+/** RGBA (Buffer) w x h with the text centred, grey. (canvas.text's y is the baseline.) */
 function label(text, w, h, color, align) {
     const cv = new Canvas(w, h);
     cv.clear([0, 0, 0, 0]);
-    // align 'right': lipit de marginea dreapta a casetei (eticheta de sub o cifra aliniata la dreapta)
+    // align 'right': flush with the box's right edge (the label under a right-aligned number)
     if (align === 'right') drawText(cv, text, w - 1, Math.round(h * 0.82), Math.round(h * 0.95), color || '#8a96a8', 'right');
     else drawText(cv, text, w / 2, Math.round(h * 0.82), Math.round(h * 0.95), color || '#8a96a8', 'center');
     return Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
 }
 
-/** Conturul masinii din cercul presiunii (Figma 37:62): dreptunghi rotunjit (raza 26), linie de 3 px alba 70%. RGBA. */
+/** Car outline in the tyre pressure circle (Figma 37:62): rounded rectangle (radius 26), 3 px line, 70% white. RGBA. */
 function carOutline(w, h) {
     const cv = new Canvas(w, h);
     cv.clear([0, 0, 0, 0]);
@@ -82,17 +82,17 @@ function carOutline(w, h) {
     return Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
 }
 
-/* Ce caractere are fiecare font de text al cardului de viraj (PROTOCOL.md "Text": un atlas r8 + tabelul glifelor). */
-const ASCII_CHARS = (() => { let s = ''; for (let c = 32; c < 127; c++) s += String.fromCharCode(c); return s + '°'; })();   // + gradul
-/** Distanta, ora sosirii, consumul ("7.2") si treapta ("D4"): cifre, unitati (km, m, mi, yd, ft) si P R N D S M, deci un atlas mic la marime mare. */
+/* Which characters each text font of the turn card has (PROTOCOL.md "Text": an r8 atlas + the glyph table). */
+const ASCII_CHARS = (() => { let s = ''; for (let c = 32; c < 127; c++) s += String.fromCharCode(c); return s + '°'; })();   // + the degree sign
+/** Distance, arrival time, consumption ("7.2") and gear ("D4"): digits, units (km, m, mi, yd, ft) and P R N D S M, so a small atlas at a large size. */
 const DIST_CHARS = '0123456789.,: kmiydft/-PRNDSM';
 
 /**
- * Un font pentru stratul de text al lui cluster-render, din atlasele Barlow (bfont; `family` ramane pentru compatibilitate), doar cu
- * caracterele `chars`, reimpachetate pe rafturi intr-un atlas r8 cat mai mic.
- * Intoarce { w, h, pixels (Buffer r8), line, glyphs ('cod:x,y,w,h,left,top,advance ...'), size (marimea fontului),
- *   width(str, em) (latimea in px la marimea em), px(em) (inaltimea liniei la em: `size`-ul layer-ului text) }.
- * Glifele fara pixeli (spatiul) primesc o cutie de 1x1 pe un pixel gol (0, 0).
+ * A font for cluster-render's text layer, from the Barlow atlases (bfont; `family` is kept for compatibility), with only
+ * the characters `chars`, repacked on shelves into the smallest possible r8 atlas.
+ * Returns { w, h, pixels (Buffer r8), line, glyphs ('code:x,y,w,h,left,top,advance ...'), size (font size),
+ *   width(str, em) (width in px at size em), px(em) (line height at em: the text layer's `size`) }.
+ * Glyphs without pixels (space) get a 1x1 box on an empty pixel (0, 0).
  */
 function textFont(family, size, chars) {
     const f = bfont(size, chars);
@@ -131,12 +131,12 @@ function textFont(family, size, chars) {
     };
 }
 
-/** Fonturile cardului: `big` (distanta, ora sosirii) si `small` (strada, timpul si km ramasi). */
+/** Card fonts: `big` (distance, arrival time) and `small` (street, remaining time and km). */
 function turnFonts() {
     return { big: textFont('bold', 64, DIST_CHARS), small: textFont('label', 32, ASCII_CHARS) };
 }
 
-/** Semnul de limita (0.8.7): disc alb cu margine rosie (ca indicatorul), d x d, RGBA; cifra e un layer text peste. */
+/** Speed limit sign (0.8.7): white disc with a red rim (like the road sign), d x d, RGBA; the number is a text layer on top. */
 function limitSign(d) {
     const cv = new Canvas(d, d), r = d / 2;
     cv.clear([0, 0, 0, 0]);
@@ -145,7 +145,7 @@ function limitSign(d) {
     return Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
 }
 
-/** 0.8.16: semnul "depasirea interzisa" (Figma 68:67): disc alb, margine rosie, doua masini din spate (rosie stanga, neagra dreapta). */
+/** 0.8.16: the "no overtaking" sign (Figma 68:67): white disc, red rim, two cars from behind (red left, black right). */
 function noPassSign(d) {
     const cv = new Canvas(d, d), r = d / 2, k = d / 100;
     cv.clear([0, 0, 0, 0]);
@@ -154,15 +154,15 @@ function noPassSign(d) {
     const rr = (x, y, w, h, rad, c) => cv.roundRect(x * k, y * k, w * k, h * k, rad * k, c);
     [[32, '#dd211c'], [68, '#141414']].forEach((m) => {
         const cx = m[0], c = m[1];
-        rr(cx - 10, 37, 20, 12, 4, c);   // acoperisul
-        rr(cx - 14, 47, 28, 16, 4, c);   // caroseria
-        rr(cx - 12, 62, 6, 7, 2, c); rr(cx + 6, 62, 6, 7, 2, c);   // rotile
-        rr(cx - 7, 40, 14, 6, 2, '#ffffff');   // luneta
+        rr(cx - 10, 37, 20, 12, 4, c);   // roof
+        rr(cx - 14, 47, 28, 16, 4, c);   // body
+        rr(cx - 12, 62, 6, 7, 2, c); rr(cx + 6, 62, 6, 7, 2, c);   // wheels
+        rr(cx - 7, 40, 14, 6, 2, '#ffffff');   // rear window
     });
     return Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
 }
 
-/** 0.9.0: triunghiul de avertizare (Figma 119:2), desenat de noi (nu pictograma BMW): colorat, semnul exclamarii decupat. */
+/** 0.9.0: the warning triangle (Figma 119:2), drawn by us (not the BMW icon): coloured, exclamation mark cut out. */
 function warnSign(w, h, color) {
     const cv = new Canvas(w, h);
     cv.clear([0, 0, 0, 0]);
