@@ -1,10 +1,13 @@
 'use strict';
-// 0.9.0: avertizarile masinii (Check Control) ascund tema. Fara SDK si fara masina; Node 8:
+// 0.9.0: avertizarile masinii (Check Control) scrise pe tema, discret (Figma 119:2). Fara SDK si fara masina; Node 8:
 //   node test/warn.test.js
 const assert = require('assert');
 const path = require('path');
 const Module = require('module');
-const { Warn, HOLD_MS } = require('../apps/av_cluster/warn');
+const { Warn, HOLD_MS, levelOf } = require('../apps/av_cluster/warn');
+const { Theme } = require('../apps/av_cluster/theme');
+const { FakeCR } = require('../apps/av_cluster/fake_cr');
+const L = require('../apps/av_cluster/layout');
 
 let n = 0;
 const tests = [];
@@ -12,55 +15,108 @@ function test(name, fn) { tests.push([name, fn]); }
 
 // forma din aplicatia DTC scanner (idrive7-apps): basicList cu ccmId / activeState, ccList cu cCIdentifer / cCColor
 const basic = (...ms) => ({ basicList: ms.map(([id, act]) => ({ ccmId: id, activeState: act ? 'AKTIV' : 'PASSIV', requestorDiagAddr: 0x60, reason: 1 })) });
-const names = { ccList: [{ cCIdentifer: 34, cCShortName: 'Usa deschisa', cCColor: 'YELLOW' }, { cCIdentifer: 220, cCShortName: 'Frana', cCColor: 'RED' }] };
+const names = { ccList: [{ cCIdentifer: 34, cCShortName: 'Usa sofer deschisa', cCColor: 'YELLOW' }, { cCIdentifer: 220, cCShortName: 'Presiune ulei motor scazuta', cCColor: 'RED' },
+    { cCIdentifer: 35, cCShortName: 'Portbagaj deschis', cCColor: 'YELLOW' }, { cCIdentifer: 50, cCShortName: 'Info', cCColor: 'WHITE' }] };
 
-test('ce era activ la pornire nu ascunde tema (nu e nou), un mesaj aparut dupa da, 15 s', () => {
+test('culorile: text sau numar', () => {
+    assert.strictEqual(levelOf('RED'), 'red'); assert.strictEqual(levelOf(1), 'red');
+    assert.strictEqual(levelOf('YELLOW'), 'yellow'); assert.strictEqual(levelOf(4), 'yellow'); assert.strictEqual(levelOf('ORANGE'), 'yellow');
+    assert.strictEqual(levelOf('WHITE'), 'info'); assert.strictEqual(levelOf(undefined), 'info');
+});
+test('galben activ de la pornire: gri, permanent; un mesaj nou: alb 15 s, apoi gri cu +1', () => {
     let t = 0;
     const w = new Warn({ now: () => t });
     w.ccList(names);
+    assert.strictEqual(w.view(), null, 'nimic activ');
     w.basicList(basic([34, true]));
-    assert.strictEqual(w.hide(), false, 'usa deschisa deja la pornire');
-    w.basicList(basic([34, true], [35, true]));
-    assert.strictEqual(w.hide(), true, 'mesaj nou');
-    assert.ok(/mesaj nou: id 35/.test(w.reason()), w.reason());
-    t = HOLD_MS - 1; assert.strictEqual(w.hide(), true);
-    t = HOLD_MS + 1; assert.strictEqual(w.hide(), false, 'dupa 15 s tema revine');
+    assert.deepStrictEqual(w.view(), { level: 'yellow', text: 'Usa sofer deschisa', fresh: false, more: 0 }, 'vechi: gri');
+    t = 1000; w.basicList(basic([34, true], [35, true]));
+    assert.deepStrictEqual(w.view(), { level: 'yellow', text: 'Portbagaj deschis', fresh: true, more: 1 }, 'nou: alb, +1');
+    t = 1000 + HOLD_MS + 1;
+    assert.deepStrictEqual(w.view(), { level: 'yellow', text: 'Portbagaj deschis', fresh: false, more: 1 }, 'dupa 15 s: gri, cel mai nou');
+    w.basicList(basic([34, false], [35, false]));
+    assert.strictEqual(w.view(), null, 'stinse: randul dispare');
 });
-test('rosu activ: ascunsa cat timp e activ, si daca era activ de la pornire', () => {
+test('rosu activ: alb cat e activ, peste un galben nou', () => {
     let t = 0;
     const w = new Warn({ now: () => t });
     w.ccList(names);
     w.basicList(basic([220, true]));
     t = 60000;
-    assert.strictEqual(w.hide(), true);
-    assert.ok(/rosie activa: Frana/.test(w.reason()), w.reason());
-    w.basicList(basic([220, false]));
-    assert.strictEqual(w.hide(), false, 'stins: tema revine');
+    assert.deepStrictEqual(w.view(), { level: 'red', text: 'Presiune ulei motor scazuta', fresh: true, more: 0 });
+    w.basicList(basic([220, true], [34, true]));
+    assert.deepStrictEqual(w.view(), { level: 'red', text: 'Presiune ulei motor scazuta', fresh: true, more: 1 }, 'rosul ramane primul');
+    w.basicList(basic([220, false], [34, true]));
+    assert.deepStrictEqual(w.view(), { level: 'yellow', text: 'Usa sofer deschisa', fresh: true, more: 0 }, 'usa e inca noua');
 });
-test('culoarea ca numar (1 = rosu) si numele venite dupa lista', () => {
-    const w = new Warn({ now: () => 100000 });
-    w.basicList(basic([7, true]));
-    assert.strictEqual(w.hide(), false, 'fara nume / culoare inca');
-    w.ccList({ list: { items: [{ cCIdentifier: 7, cCName: 'Presiune ulei', cCColor: 1 }] } });
-    assert.strictEqual(w.hide(), true, 'imbricat oricum, cCIdentifier scris corect');
-});
-test('newCCMessage: ascunde 15 s, cu numele mesajului', () => {
+test('mesaj informativ (alb): doar cat e nou; newCCMessage fara lista', () => {
     let t = 0;
     const w = new Warn({ now: () => t });
-    w.newMessage({ cCIdentifer: 34, cCShortName: 'Usa deschisa', cCColor: 'YELLOW' });
-    assert.ok(w.hide() && /Usa deschisa/.test(w.reason()), w.reason());
-    t = HOLD_MS + 1; assert.strictEqual(w.hide(), false);
+    w.ccList(names);
+    w.basicList(basic());
+    t = 10; w.basicList(basic([50, true]));
+    assert.deepStrictEqual(w.view(), { level: 'yellow', text: 'Info', fresh: true, more: 0 });
+    t = 10 + HOLD_MS + 1; assert.strictEqual(w.view(), null, 'informatia nu ramane');
+    w.newMessage({ cCIdentifer: 77, cCName: '  Verificati   presiunea ', cCColor: 2 });
+    assert.deepStrictEqual(w.view(), { level: 'yellow', text: 'Verificati presiunea', fresh: true, more: 0 });
+});
+test('fara nume inca: "Avertizare"; nume imbricat, cCIdentifier scris corect', () => {
+    const w = new Warn({ now: () => 0 });
+    w.basicList(basic([7, true]));
+    assert.strictEqual(w.view(), null, 'fara culoare inca: nu stim daca e galben');
+    w.ccList({ list: { items: [{ cCIdentifier: 7, cCColor: 1 }] } });
+    assert.deepStrictEqual(w.view(), { level: 'red', text: 'Avertizare', fresh: true, more: 0 });
+    w.ccList({ cCIdentifier: 7, cCName: 'Frana' });
+    assert.strictEqual(w.view().text, 'Frana', 'culoarea ramane, vine numele');
 });
 test('valori ciudate nu arunca', () => {
     const w = new Warn();
     [null, undefined, 3, 'x', [], {}, { basicList: null }, [[{ ccmId: 1 }]]].forEach((v) => { w.basicList(v); w.ccList(v); w.newMessage(v); });
-    assert.strictEqual(typeof w.hide(), 'boolean');
+    w.view();
 });
 
-// aplicatia intreaga (main.js) pe o masina falsa: semnalele, cluster-render fals, butonul
-test('main.js: tema pornita, avertizarea o opreste (layerele inchise), apoi revine singura; oprita de om nu revine', async () => {
+// tema: randul discret, aliniat la dreapta, intre data (y 502) si randul de jos (y 656)
+test('tema B8: randul de avertizare (triunghi + text + "+N"), ascuns fara avertizare', () => {
+    const cr = new FakeCR(), th = new Theme(cr, { variant: 'b8', now: () => 0 }).build();
+    const r = th.refs.warn, K = L.variant('b8').warn;
+    const o = (k) => { const l = cr.layers.get(r[k]); return Object.assign({}, l.opts, l.text !== undefined ? { text: l.text } : {}); };
+    ['red', 'yellow', 'white', 'dim', 'more'].forEach((k) => assert.strictEqual(o(k).visible, false, k + ' ascuns la pornire'));
+    th.setWarn({ level: 'red', text: 'Presiune ulei motor scăzută', fresh: true, more: 1 });
+    assert.strictEqual(o('red').visible, true); assert.strictEqual(o('yellow').visible, false);
+    assert.strictEqual(o('white').visible, true); assert.strictEqual(o('dim').visible, false);
+    assert.strictEqual(o('white').text, 'Presiune ulei motor scazuta', 'fara diacritice');
+    assert.strictEqual(o('more').text, '+1');
+    const f = th.fonts.small, wm = f.width('+1', K.moreEm), wt = f.width(o('white').text, K.em);
+    assert.strictEqual(o('more').x, Math.round(K.right - wm), '+1 la dreapta');
+    assert.strictEqual(o('white').x, Math.round(K.right - wm - K.gap - wt), 'textul langa +1');
+    assert.strictEqual(o('red').x, Math.round(K.right - wm - K.gap - wt - K.gap - K.tri.w), 'triunghiul in stanga textului');
+    assert.ok(o('red').x >= K.right - K.maxW && o('red').y > 538 && o('red').y + K.tri.h < 656, 'intre data si randul de jos');
+    assert.ok(o('red').x >= 1450 || o('red').y + K.tri.h < 660, 'nu intra in zona BMW libera');
+    th.setWarn({ level: 'yellow', text: 'Usa sofer deschisa', fresh: false, more: 0 });
+    assert.strictEqual(o('yellow').visible, true); assert.strictEqual(o('red').visible, false);
+    assert.strictEqual(o('dim').visible, true); assert.strictEqual(o('white').visible, false); assert.strictEqual(o('more').visible, false);
+    th.setWarn({ level: 'yellow', text: 'Un mesaj foarte lung care nu incape deloc pe randul acesta discret', fresh: true, more: 3 });
+    const tl = o('white').text;
+    assert.ok(/\.\.\.$/.test(tl) && o('yellow').x >= K.right - K.maxW - 1, 'taiat cu ... si incape: ' + tl + ' x ' + o('yellow').x);
+    const msgs = cr.msgs.length;
+    th.setWarn({ level: 'yellow', text: 'Un mesaj foarte lung care nu incape deloc pe randul acesta discret', fresh: true, more: 3 });
+    assert.strictEqual(cr.msgs.length, msgs, 'acelasi lucru: nimic trimis');
+    th.setWarn(null);
+    ['red', 'yellow', 'white', 'dim', 'more'].forEach((k) => assert.strictEqual(o(k).visible, false, k + ' ascuns'));
+});
+test('triunghiul: imagine RGBA cu latimea multiplu de 4, transparent in colturi', () => {
+    const A = require('../apps/av_cluster/art'), K = L.variant('b8').warn;
+    const px = A.warnSign(K.tri.w, K.tri.h, K.red);
+    assert.strictEqual(px.length, K.tri.w * K.tri.h * 4);
+    assert.strictEqual(K.tri.w % 4, 0);
+    assert.strictEqual(px[3], 0, 'colt transparent');
+    const mid = ((K.tri.h - 4) * K.tri.w + 4) * 4;
+    assert.ok(px[mid + 3] > 0 && px[mid] > 150, 'baza rosie');
+});
+
+// aplicatia intreaga (main.js) pe o masina falsa: semnalele ajung pe tema, tema nu se opreste
+test('main.js: avertizarea ajunge pe tema (pornita si dupa), tema ramane pornita', async () => {
     const ROOT = path.join(__dirname, '..'), APP = path.join(ROOT, 'apps', 'av_cluster');
-    const { FakeCR } = require(path.join(APP, 'fake_cr'));
     let impl = null;
     const crs = [];
     class CR extends FakeCR { constructor() { super(); crs.push(this); } }
@@ -72,7 +128,7 @@ test('main.js: tema pornita, avertizarea o opreste (layerele inchise), apoi revi
         return load.call(this, req, parent, isMain);
     };
     try { require(path.join(APP, 'main.js')); } finally { Module._load = load; }
-    const handlers = {}, clicks = {}, texts = {}, timers = [];
+    const handlers = {}, clicks = {}, timers = [];
     const realSI = global.setInterval, realCI = global.clearInterval;
     global.setInterval = (fn) => { timers.push(fn); return timers.length; };
     global.clearInterval = (id) => { if (id) timers[id - 1] = () => {}; };
@@ -85,44 +141,31 @@ test('main.js: tema pornita, avertizarea o opreste (layerele inchise), apoi revi
             watch: async (iface, inst, fields) => { handlers[iface] = Object.assign(handlers[iface] || {}, fields); return { shutdown: async () => {} }; },
             proxy: async () => null, call: async () => null,
         },
-        ui: { text: (k, v) => { texts[k] = v; }, image: async () => {}, onClick: (k, f) => { clicks[k] = f; }, onVisible: () => {} },
+        ui: { text: () => {}, image: async () => {}, onClick: (k, f) => { clicks[k] = f; }, onVisible: () => {} },
         theme: () => ({ bg: '#000', text: '#fff', dim: '#888' }),
         canvas: () => { const c = { clear: () => c, text: () => c, fillRect: () => c, circle: () => c }; return c; },
         loop: () => ({ kick: () => {} }),
     };
     try {
         impl.start(ctx);
-        await new Promise((r) => setImmediate(r));
         await new Promise((r) => setTimeout(r, 10));
         const cc = handlers['de.bmw.infotainment.checkcontrol.CheckControlMaster'];
         const k2 = handlers['de.bmw.infotainment.KombiInterface_2'];
         assert.ok(cc && cc.basicList && k2 && k2.ccList && k2.newCCMessage, 'abonat la Check Control');
-        cc.basicList(basic([34, true]));            // usa deschisa de la pornire
+        k2.ccList(names);
+        cc.basicList(basic([34, true]));            // usa deschisa inainte de pornirea temei
         clicks.BTN_TOGGLE();
         assert.strictEqual(crs.length, 1, 'tema pornita');
-        assert.strictEqual(crs[0].closed, false);
-        k2.newCCMessage({ cCIdentifer: 220, cCShortName: 'Frana', cCColor: 'RED' });
+        const c = crs[0], th = () => c.layers;
+        const textOf = (s) => Array.from(th().values()).some((l) => l.kind === 'text' && l.opts.visible && l.text === s);
+        assert.ok(textOf('Usa sofer deschisa'), 'avertizarea de dinainte apare la pornire');
         cc.basicList(basic([34, true], [220, true]));
-        assert.strictEqual(crs[0].closed, true, 'avertizare: conexiunea inchisa = clusterul BMW intreg');
-        assert.strictEqual(texts.BTN_TOGGLE, 'Opreste tema', 'butonul ramane pe "opreste" (tema vrea sa revina)');
+        assert.ok(textOf('Presiune ulei motor scazuta') && textOf('+1'), 'rosu nou pe tema, cu +1');
+        assert.strictEqual(c.closed, false, 'tema nu se opreste');
+        cc.basicList(basic([34, false], [220, false]));
+        assert.ok(!textOf('Presiune ulei motor scazuta') && !textOf('Usa sofer deschisa'), 'stinse: randul dispare');
         timers.forEach((f) => f());
-        assert.strictEqual(crs.length, 1, 'rosu inca activ: nu revine');
-        cc.basicList(basic([34, true], [220, false]));
-        assert.strictEqual(crs.length, 1, 'stins, dar mesajul e nou inca (15 s)');
-        // dupa 15 s: timpul trece doar in Warn (Date.now), asa ca il mutam
-        const realNow = Date.now; Date.now = () => realNow() + HOLD_MS + 1000;
-        try { timers.forEach((f) => f()); } finally { Date.now = realNow; }
-        assert.strictEqual(crs.length, 2, 'tema a revenit singura');
-        clicks.BTN_TOGGLE();
-        assert.strictEqual(crs[1].closed, true, 'oprita de om');
-        k2.newCCMessage({ cCIdentifer: 34 });
-        Date.now = () => realNow() + 10 * HOLD_MS;
-        try { timers.forEach((f) => f()); } finally { Date.now = realNow; }
-        assert.strictEqual(crs.length, 2, 'oprita de om: nu porneste singura dupa avertizare');
-        clicks.BTN_TOGGLE();
-        k2.newCCMessage({ cCIdentifer: 99 });
-        assert.strictEqual(crs.length, 2, 'pornita in timpul unei avertizari: asteapta');
-        assert.strictEqual(texts.BTN_TOGGLE, 'Opreste tema');
+        assert.strictEqual(crs.length, 1);
     } finally { global.setInterval = realSI; global.clearInterval = realCI; }
 });
 

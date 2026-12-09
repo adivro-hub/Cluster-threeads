@@ -162,4 +162,15 @@ function noPassSign(d) {
     return Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
 }
 
-module.exports = { noPassSign, limitSign, digitAtlas, label, carOutline, textFont, turnFonts, ASCII_CHARS, DIST_CHARS, CELL_H, CELL_ASPECT, Canvas };
+/** 0.9.0: triunghiul de avertizare (Figma 119:2), desenat de noi (nu pictograma BMW): colorat, semnul exclamarii decupat. */
+function warnSign(w, h, color) {
+    const cv = new Canvas(w, h);
+    cv.clear([0, 0, 0, 0]);
+    const k = w / 100, kh = h / 88;
+    cv.triangle([[50 * k, 3 * kh], [98 * k, 85 * kh], [2 * k, 85 * kh]], color);
+    cv.roundRect(44.5 * k, 28 * kh, 11 * k, 33 * kh, 5 * k, '#000000');
+    cv.circle(50 * k, 72 * kh, 6.5 * k, '#000000');
+    return Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
+}
+
+module.exports = { warnSign, noPassSign, limitSign, digitAtlas, label, carOutline, textFont, turnFonts, ASCII_CHARS, DIST_CHARS, CELL_H, CELL_ASPECT, Canvas };

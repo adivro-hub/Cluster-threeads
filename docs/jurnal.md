@@ -2,18 +2,20 @@
 
 Cel mai nou sus. Fără date personale (repo-ul devine public).
 
-## 2026-12-09 – av_cluster 0.9.0: avertizarile masinii ascund tema
+## 2026-12-09 – av_cluster 0.9.0: avertizarile masinii scrise pe tema
 
 Cat e tema pornita, panoul acopera mesajul Check Control si triunghiul (vazut in masina, x5-termene 0.6.2): blocant
-pentru public. Acum `warn.js` asculta `CheckControlMaster.basicList` (mesajele active) si `KombiInterface_2.ccList` /
-`newCCMessage` (numele si culoarea), ca aplicatia DTC scanner din idrive7-apps 22f120e. Tema se opreste (conexiunea
-inchisa = clusterul BMW intreg) la un mesaj nou (15 s) si cat e activ un mesaj rosu; apoi porneste singura, doar daca a
-pornit-o omul. Ce era activ la pornire nu conteaza ca nou. Ecranul: „ASCUNSA (AVERTIZARE)” si randul Check Control; logul:
-primul brut al fiecarui semnal, „tema ascunsa: …”, „avertizarea a trecut”. Ambele semnale `_optional`.
-Test nou `test/warn.test.js` (logica + main.js pe o masina falsa). **Netestat in masina.** De verificat:
+pentru public. Prima idee (tema ascunsa la avertizare) respinsa de utilizator: avertizarea se scrie pe tema, discret
+(Figma 119:2 / 119:81 / 119:167): un rand intre data si randul de jos, aliniat la dreapta (x <= 1824, y ~584), triunghi
+desenat de noi (rosu / galben, nu pictograma BMW) + numele mesajului (fara diacritice, taiat cu ...) + „+N”.
+Alb = mesaj nou (15 s sau pana se stinge) sau rosu activ; gri = galben vechi inca activ; mesajele informative doar cat
+sunt noi. `warn.js` citeste `CheckControlMaster.basicList` si `KombiInterface_2.ccList` / `newCCMessage`, ca DTC scanner
+din idrive7-apps 22f120e; mereu citite (si cu tema oprita), ambele `_optional`. Ecranul: randul „Check Control”; logul:
+primul brut al fiecarui semnal, „avertizare: …” / „fara avertizari”. Test nou `test/warn.test.js` (9), preview
+`b8-avertizare-*`. **Netestat in masina.** De verificat:
 1. pornesc semnalele pe X5 (logul: `check control: primul brut`, `ccList: primul brut`)?
-2. o usa deschisa cu tema pornita: dispare tema si apare mesajul BMW? Revine dupa ~15 s?
-3. forma reala a datelor (activeState, cCColor) si cat tine clusterul mesajul in fata (poate HOLD_MS altul).
+2. o usa deschisa: apare randul (alb), dispare cand se inchide usa?
+3. forma reala a datelor (activeState, cCColor, limba numelor).
 
 ## 2026-12-09 – repo nou, pornit din x5-termene (av_cluster 0.8.36)
 
@@ -23,7 +25,7 @@ Fără imaginile posturilor de radio (`radio_img.js` gol). 58 de teste OK, build
 
 ### De făcut înainte de public
 
-- [ ] Avertizările (0.9.0): de confirmat în mașină.
+- [ ] Avertizările pe temă (0.9.0): de confirmat în mașină.
 
 - [ ] Imaginea mașinii de pe cardul presiunii (`car_img.js`, din Figma 90:986, „Top-Down Black BMW X5”) pare luată de
       pe internet: de înlocuit cu un contur desenat de noi.

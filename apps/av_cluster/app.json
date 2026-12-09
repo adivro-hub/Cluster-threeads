@@ -101,7 +101,7 @@
       ]
     },
     "de.bmw.infotainment.checkcontrol.CheckControlMaster": {
-      "_optional": "avertizarile masinii (Check Control): un mesaj nou sau unul rosu ascunde tema, doar citite",
+      "_optional": "avertizarile masinii (Check Control) scrise pe tema, discret, doar citite",
       "basicList": "rs"
     },
     "de.bmw.infotainment.KombiInterface_2": {

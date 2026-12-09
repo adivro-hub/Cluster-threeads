@@ -151,6 +151,7 @@ class Theme extends EventEmitter {
         if (v.limit && !v.limit.off) this._buildLimit();
         if (v.noPass && v.limit) this._buildNoPass();
         if (v.noPhone) this._buildNoPhone();
+        if (v.warn) this._buildWarn();
 
         cr.host('panel', L.hostOpts(v));
         cr.on('host', (target, ev) => this._onHost(target, ev));
@@ -415,6 +416,52 @@ class Theme extends EventEmitter {
         this.refs.noPass = this.cr.image({ target: 'panel', klass: 'overlay', z: 2, x: N.x, y: N.y, w: N.d, h: N.d, iw: N.d, ih: N.d, fps: 1, visible: false });
         this.cr.pixels(this.refs.noPass, null, this.art.noPassSign ? this.art.noPassSign(N.d) : Buffer.alloc(N.d * N.d * 4));
         this.noPassOn = false; this.noPassX = N.x; this.noPassVis = false;
+    }
+
+    /**
+     * 0.9.0 (Figma 119:2): avertizarea masinii (Check Control), un rand discret aliniat la dreapta: triunghiul (rosu /
+     * galben, imagini trimise o data), mesajul (alb sau gri: doua layere text, ca autonomia) si "+N". Fara shader nou.
+     */
+    _buildWarn() {
+        const fr = this._fonts();
+        if (!fr) return;
+        const K = this.v.warn, cr = this.cr, r = {}, f = this.fonts.small;
+        const h = f.px(K.em), hm = f.px(K.moreEm), y = Math.round(K.cy - h / 2), x0 = K.right - K.maxW;
+        ['red', 'yellow'].forEach((c) => {
+            r[c] = cr.image({ target: 'panel', klass: 'overlay', z: 2, x: x0, y: Math.round(K.cy - K.tri.h / 2), w: K.tri.w, h: K.tri.h,
+                iw: K.tri.w, ih: K.tri.h, fps: 1, visible: false });
+            cr.pixels(r[c], null, this.art.warnSign ? this.art.warnSign(K.tri.w, K.tri.h, K[c]) : Buffer.alloc(K.tri.w * K.tri.h * 4));
+        });
+        const txt = (color, hh, em) => cr.text({ target: 'panel', klass: 'overlay', z: 2, x: x0, y: Math.round(K.cy - hh / 2), w: K.maxW, h: hh,
+            font: fr.small, size: hh, color: color, align: 'left', max: 48, text: '', visible: false });
+        r.white = txt(K.white, h); r.dim = txt(K.dim, h); r.more = txt(K.dim, hm);
+        this.refs.warn = r;
+        this.warnShown = { key: '' };
+    }
+
+    /** 0.9.0: ce avertizare se vede (warn.js view(): null sau { level, text, fresh, more }). */
+    setWarn(w) {
+        const r = this.refs.warn;
+        if (!r) return;
+        const K = this.v.warn, f = this.fonts.small;
+        const key = w ? [w.level, w.text, w.fresh ? 1 : 0, w.more].join('|') : '';
+        if (key === this.warnShown.key) return;
+        const old = this.warnShown;
+        const vis = (ref, on) => { if (!!old[ref] !== on) this.cr.set(r[ref], { visible: on }); };
+        const now = { key: key };
+        if (w) {
+            const more = w.more ? '+' + w.more : '', wm = more ? f.width(more, K.moreEm) : 0;
+            const room = K.maxW - K.tri.w - K.gap - (more ? K.gap + wm : 0);
+            const text = T.fit(T.ascii(w.text), room, (x) => f.width(x, K.em));
+            const wt = f.width(text, K.em), tx = K.right - (more ? wm + K.gap : 0) - wt;
+            const tone = w.level === 'red' || w.fresh ? 'white' : 'dim', tri = w.level === 'red' ? 'red' : 'yellow';
+            this.cr.setText(r[tone], text); this.cr.set(r[tone], { x: Math.round(tx) });
+            this.cr.set(r[tri], { x: Math.round(tx - K.gap - K.tri.w) });
+            if (more) { this.cr.setText(r.more, more); this.cr.set(r.more, { x: Math.round(K.right - wm) }); }
+            now[tone] = true; now[tri] = true; now.more = !!more;
+        }
+        ['red', 'yellow', 'white', 'dim', 'more'].forEach((k) => vis(k, !!now[k]));
+        this.warnShown = now;
     }
 
     _buildNoPhone() {

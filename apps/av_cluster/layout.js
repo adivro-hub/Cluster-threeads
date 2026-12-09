@@ -241,6 +241,10 @@ VARIANTS.b8 = Object.assign({}, VARIANTS.b6, {
         oil: { x: 1643, y: 263, w: 180, h: 12, min: 40, max: 150, cold: 70, hot: 130, normal: [0.53, 0.84, 0.52, 1],
             fromRight: true } },   // 0.8.4: se umple de la dreapta, ca linia turatiei
     clock: { right: 1824, y: 502, w: 420, em: 30, color: [1, 1, 1, 1] },
+    // 0.9.0 (Figma 119:2): avertizarile masinii (Check Control), discret: triunghi + mesaj intre data si randul de jos,
+    // aliniat la dreapta; alb = nou / rosu activ, gri = galben vechi inca activ; "+N" = alte mesaje active
+    warn: { right: 1824, cy: 584, em: 24, moreEm: 20, tri: { w: 32, h: 28 }, gap: 10, maxW: 365,
+        white: [1, 1, 1, 1], dim: [0.62, 0.64, 0.68, 1], red: '#dc211c', yellow: '#fab81a' },
     // 0.8.6: 34 px (era 40), sa incapa si rezervorul fara sa intre in zona BMW libera (x < 1450)
     // 0.8.14: autonomia galbena sub 100 km, rosie sub 50 (rangeWarn: culorile)
     info: Object.assign({}, VARIANTS.b6.info, { right: 1823, order: 'rpm', em: 34, y: 662,

@@ -261,6 +261,11 @@ function main() {
     shots.push(
         { v: 'b8', name: 'b8-bc-presiune', map: true, tank: 52, limit: 50, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611, bc: 1, dest: { travelS: 1560, distM: 18200 },
             tyres: [[2.4, 2.4, 2.5, 2.2], [2.5, 2.5, 2.7, 2.7]], turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', lanes: benzi } },
+        { v: 'b8', name: 'b8-avertizare-rosie', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611,
+            warn: { level: 'red', text: 'Presiune ulei motor scazuta', fresh: true, more: 1 }, dest: { travelS: 1560, distM: 18200 },
+            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor' } },
+        { v: 'b8', name: 'b8-avertizare-galbena-veche', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611,
+            warn: { level: 'yellow', text: 'Usa sofer deschisa', fresh: false, more: 0 } },
         { v: 'b8', name: 'b8-bc-consum', map: true, limit: 130, inst: { n: 6.8, u: 'l/100' }, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611, bc: 2, avgSpeed: 58, dest: { travelS: 1560, distM: 18200 },
             turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', lanes: benzi } });
     shots.forEach((s) => {
@@ -280,6 +285,7 @@ function main() {
         if (s.temps) th.setTemps(s.temps[0], s.temps[1]);
         if (s.inst) th.setInstCons(s.inst);
         if (s.limit) th.setLimit(s.limit);
+        if (s.warn) th.setWarn(s.warn);
         if (s.turn) { t = Date.UTC(2026, 11, 7, 12, 32); th.setTurn(s.turn, s.dest); }
         const f = path.join(out, s.name + '.png');
         fs.writeFileSync(f, compose(cr, map, s.map, th.bmw).png());
