@@ -2,6 +2,13 @@
 
 Cel mai nou sus. Fără date personale (repo-ul devine public).
 
+## 2026-12-09 – av_cluster 0.9.1: pregătit pentru public
+
+- Cardul presiunii: conturul mașinii desenat de noi (`art.carOutline`, 64x130, ca în 0.8.1) în locul pozei din Figma
+  („Top-Down Black BMW X5”, probabil de pe internet); `car_img.js` șters.
+- `LICENSE`: MIT. README (EN + RO): avertizările, și că versiunea asta nu trimite nimic (o versiune viitoare va cere
+  acordul și va spune exact ce trimite, poate și VIN-ul).
+
 ## 2026-12-09 – av_cluster 0.9.0: avertizarile masinii scrise pe tema
 
 Cat e tema pornita, panoul acopera mesajul Check Control si triunghiul (vazut in masina, x5-termene 0.6.2): blocant
@@ -27,9 +34,8 @@ Fără imaginile posturilor de radio (`radio_img.js` gol). 58 de teste OK, build
 
 - [ ] Avertizările pe temă (0.9.0): de confirmat în mașină.
 
-- [ ] Imaginea mașinii de pe cardul presiunii (`car_img.js`, din Figma 90:986, „Top-Down Black BMW X5”) pare luată de
-      pe internet: de înlocuit cu un contur desenat de noi.
-- [ ] Licența codului temei (propus MIT) în `LICENSE`.
+- [x] Imaginea mașinii de pe cardul presiunii: contur desenat de noi (0.9.1).
+- [x] Licența codului temei: MIT (0.9.1).
 - [ ] Id-ul aplicației: tot `av_cluster`, ca în x5-termene. Nu adăuga ambele surse în Store în același timp.
 - [ ] Scoase variantele de test (A, B…B7), diagnosticul de sloturi, abonarea ResetLogic de test; rămâne B8.
 - [ ] Textele de pe ecran în engleză + română (localizarea kitului).

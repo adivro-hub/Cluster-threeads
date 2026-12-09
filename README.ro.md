@@ -21,13 +21,19 @@ butonul BC cu presiunea în pneuri și consumul.
 În mașină: Store → Settings → Add source → `adivro-hub/Cluster-adivro`, branch `main` → instalezi
 **Cluster harta**. Store-ul construiește aplicația pe unitate cu SDK-ul mașinii; în repo nu e nimic proprietar.
 
-## Ce date poate trimite tema (planificat, doar cu acordul tău)
+## Avertizările mașinii (Check Control)
 
-Nu se trimite nimic dacă nu răspunzi **Da** la prima pornire. Dacă da, se trimite un raport cu: un id aleator
-al instalării (nu VIN-ul), modelul și motorizarea, firmware-ul unității, versiunile cluster-render și ale temei,
-ce unități de control și semnale are mașina, și logul de erori al temei, fără destinații, titluri media și
-locație. VIN-ul, numerele de serie și imaginile de la camere nu se citesc și nu se trimit niciodată.
-*Încă neimplementat.*
+Panoul temei acoperă mesajul Check Control al mașinii, așa că tema îl scrie singură: un rând mic sub dată, cu un
+triunghi roșu sau galben și numele mesajului (alb cât e nou sau roșu, gri pentru unul galben mai vechi). Martorii
+mașinii (centură, frână, airbag...) îi desenează clusterul peste temă.
+
+## Date
+
+**Versiunea asta nu trimite nimic.** O versiune viitoare poate propune trimiterea unor date din mașină, ca să
+ajute la tema (modelul, motorul, versiunile software, VIN-ul, semnele de circulație citite de cameră cu poziția
+lor, limitele de viteză, viteza afișată, avertizările și erorile temei). La prima pornire va arăta exact ce
+trimite și nu va trimite nimic fără acordul tău; te poți răzgândi oricând din setări. Destinațiile din
+navigație, muzica, contactele și imaginile de la camere nu se trimit niciodată.
 
 ## Imaginile posturilor de radio
 
@@ -45,7 +51,7 @@ Pe unitate rulează Node.js 8: fără `?.`, `??`, `catch {}` fără parametru, `
 
 ## Licențe
 
-- Codul temei: vezi [LICENSE](LICENSE) *(de ales înainte de public)*.
+- Codul temei: MIT ([LICENSE](LICENSE)).
 - `kit/`, `deploy/`: [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) la 22f120e, MIT
   ([LICENSE-kit](LICENSE-kit)).
 - `apps/av_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/av_cluster/LICENSE-nav.txt)).

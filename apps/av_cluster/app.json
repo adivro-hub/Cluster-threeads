@@ -2,7 +2,7 @@
   "id": "av_cluster",
   "title": "Cluster harta",
   "description": "Tema de cluster pe panel (cluster-render): harta Maps on cluster pe 2/3 in stanga cu cardul de viraj + ETA si benzile (Apple / Google Maps prin CarPlay), margine inclinata cu dungi M, in dreapta viteza, turatia si autonomia; pe tot ecranul. Cere cluster-render >= 0.8.19 (Maps on cluster).",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "vendor": "custom",
   "loggingId": "OACH",
   "iconGlyph": "MAP",

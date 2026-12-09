@@ -716,9 +716,10 @@ class Theme extends EventEmitter {
         r.card = this._cardImage(C, 5);
         // punctele rotilor (FS, FD, SS, SD): discuri BAR_FS; masina vazuta de sus = o imagine trimisa o data
         r.dots = B.dots.map((d) => this._bar(d[0], d[1], 10, 10, 6, [0.6, 0.6, 0.6, 1]));
-        const K = B.car, img = require('./car_img');
-        r.car = cr.image({ target: 'panel', klass: 'overlay', z: 6, x: K.x, y: K.y, w: img.W, h: img.H, iw: img.W, ih: img.H, fps: 1, visible: false });
-        cr.pixels(r.car, null, img.pixels());
+        // 0.9.1 (repo public): conturul masinii desenat de noi (art.carOutline, ca in 0.8.1), nu o poza; centrat in locul ei
+        const K = B.car, CW = 64, CH = 130;
+        r.car = cr.image({ target: 'panel', klass: 'overlay', z: 6, x: K.x + (K.w - CW) / 2, y: K.y + (K.h - CH) / 2, w: CW, h: CH, iw: CW, ih: CH, fps: 1, visible: false });
+        cr.pixels(r.car, null, this.art.carOutline ? this.art.carOutline(CW, CH) : Buffer.alloc(CW * CH * 4));
         r.parts = { 1: r.dots.concat([r.car]), 2: [] };
         const grey = [0.6, 0.6, 0.6, 1], white = [1, 1, 1, 1];
         // [ecran, cheie, mijloc x, sus y, latime, marime, culoare, font, text] - absolute, din Figma

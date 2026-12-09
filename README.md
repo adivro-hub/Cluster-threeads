@@ -22,13 +22,19 @@ In the car: Store → Settings → Add source → `adivro-hub/Cluster-adivro`, b
 **Cluster harta**. The Store builds the app on the head unit with the car's own SDK; nothing proprietary is
 in this repository.
 
-## Data the theme may send (planned, opt-in)
+## Car warnings (Check Control)
 
-Nothing is sent unless you answer **Yes** on the first start. If you do, a report is sent with: a random
-install id (not the VIN), model and engine, head unit firmware, cluster-render and theme versions, which
-control units and signals the car has, and the theme's error log with destinations, media titles and
-location removed. The VIN, serial numbers and camera images are never read or sent.
-*Not implemented yet.*
+The theme's panel covers the car's own Check Control message, so the theme shows it itself: a small line under
+the date with a red or yellow triangle and the message name (white while new or red, grey for an older yellow
+one). The car's warning lights (seat belt, brakes, airbag...) are drawn by the cluster above the theme.
+
+## Data
+
+**This version sends nothing.** A later version may offer to send data from the car to help build the theme
+(model, engine, software versions, the VIN, traffic signs read by the camera with their position, speed limits,
+displayed speed, warnings and the theme's errors). It will list exactly what it sends on the first start and
+send nothing unless you agree; you can change your mind in the settings at any time. Navigation destinations,
+music, contacts and camera images are never sent.
 
 ## Radio station images
 
@@ -46,7 +52,7 @@ The head unit runs Node.js 8: no `?.`, `??`, `catch {}` without a parameter, `.f
 
 ## Licenses
 
-- Theme code: see [LICENSE](LICENSE) *(to be chosen before going public)*.
+- Theme code: MIT ([LICENSE](LICENSE)).
 - `kit/`, `deploy/`: [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) at 22f120e, MIT
   ([LICENSE-kit](LICENSE-kit)).
 - `apps/av_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/av_cluster/LICENSE-nav.txt)).

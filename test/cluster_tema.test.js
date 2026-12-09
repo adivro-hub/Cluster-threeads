@@ -797,7 +797,7 @@ test('B8 0.8.19: butonul BC - cardul presiunii, al consumului, nimic (doar BAR_F
     th.setBc(1);
     assert.deepStrictEqual([L_(r.card).opts.x, L_(r.card).opts.y, L_(r.card).opts.w, L_(r.card).opts.h, L_(r.card).opts.visible], [1051, 224, 324, 318, true], 'acelasi loc ca cardul media');
     assert.ok(L_(r.car).opts.visible && L_(r.dots[0]).opts.visible);
-    assert.strictEqual(L_(r.car).pixels.length, 150 * 200 * 4);
+    assert.strictEqual(L_(r.car).pixels.length, 64 * 130 * 4, 'conturul desenat de noi (repo public)');
     assert.deepStrictEqual(r.dots.map((d) => L_(d).uniforms.u_color[0]), [0.53, 0.53, 1, 0.9], 'verde, verde, galben (0.2 sub), rosu (0.6 sub)');
     assert.ok(vis(1));
     assert.strictEqual(L_(r.t[1].rr).text, '2.1');

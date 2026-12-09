@@ -253,7 +253,7 @@ VARIANTS.b8 = Object.assign({}, VARIANTS.b6, {
     // de 346 px din Figma (layerul are 358, cu 6 px in jur pentru cercul consumului)
     // 0.8.19: ecranele butonului BC = un card ca cel media, in acelasi loc (Figma 82:687 presiunea, 82:797 consumul)
     bc: { card: { x: 1051, y: 224, w: 324, h: 318, r: 20, color: [10, 13, 18, 255] },
-        dots: [[1128, 367], [1288, 367], [1128, 478], [1288, 478]], car: { x: 1138, y: 310 } },
+        dots: [[1128, 367], [1288, 367], [1128, 478], [1288, 478]], car: { x: 1138, y: 310, w: 150, h: 200 } },
     // 0.8.7: limita de viteza citita de camera (semn rotund), in stanga cifrelor vitezei, centrat pe ele (y ~365)
     limit: { x: 1462, y: 317, d: 100, em: 40,
         // 0.8.13: cifra cu 4 px mai jos (in masina, 0.8.12, statea ~4 px peste centrul cercului)
