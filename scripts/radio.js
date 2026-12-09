@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 'use strict';
 /**
- * radio.js - preset radio station images for Cluster Threeads (av_cluster, 0.8.25).
+ * radio.js - preset radio station images for Cluster Threeads (threeads_cluster, 0.8.25).
  *
- *   node scripts/radio.js           # after any change in data/radio/; writes apps/av_cluster/radio_img.js (COMMITTED)
+ *   node scripts/radio.js           # after any change in data/radio/; writes apps/threeads_cluster/radio_img.js (COMMITTED)
  *   node scripts/radio.js --check   # check only (used by the test): radio_img.js matches data/radio/
  *
  * Put JPEG or PNG images in data/radio/, named after the station: "GUERILLA.jpg", "KISS FM.png" (the name on iDrive must
@@ -16,12 +16,12 @@
 const fs = require('fs');
 const path = require('path');
 const zlib = require('zlib');
-const J = require('../apps/av_cluster/jpeg');
-const R = require('../apps/av_cluster/radio_find');
+const J = require('../apps/threeads_cluster/jpeg');
+const R = require('../apps/threeads_cluster/radio_find');
 
 const ROOT = path.join(__dirname, '..');
 const DIR = process.env.RADIO_DIR || path.join(ROOT, 'data', 'radio');                     // (the test: another folder)
-const OUT = process.env.RADIO_OUT || path.join(ROOT, 'apps', 'av_cluster', 'radio_img.js');
+const OUT = process.env.RADIO_OUT || path.join(ROOT, 'apps', 'threeads_cluster', 'radio_img.js');
 
 function fail(msg) { console.error('radio: ' + msg); process.exit(1); }
 
@@ -68,9 +68,9 @@ const text = build();
 if (process.argv.indexOf('--check') >= 0) {
     let cur = '';
     try { cur = fs.readFileSync(OUT, 'utf8').replace(/\r\n/g, '\n'); } catch (e) { /* missing */ }
-    if (cur !== text) fail('apps/av_cluster/radio_img.js does not match data/radio/: run node scripts/radio.js');
+    if (cur !== text) fail('apps/threeads_cluster/radio_img.js does not match data/radio/: run node scripts/radio.js');
     console.log('radio: OK (' + (text.match(/file: /g) || []).length + ' stations)');
 } else {
     fs.writeFileSync(OUT, text);
-    console.log('radio: ' + (text.match(/file: /g) || []).length + ' stations in apps/av_cluster/radio_img.js');
+    console.log('radio: ' + (text.match(/file: /g) || []).length + ' stations in apps/threeads_cluster/radio_img.js');
 }

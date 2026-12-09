@@ -6,6 +6,19 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-09 – 0.12.0: app id `threeads_cluster`, B8 only, units
+
+- **App id** `threeads_cluster` (folder `apps/threeads_cluster`, log `threeads_cluster.log`, log id `OATC`): it no
+  longer collides with the personal theme in x5-termene (`av_cluster`). Settings / data of a 0.11 install don't carry over.
+- **B8 only**: the Variant, Screen (slot diagnostics) and B2/B3 window settings are gone; the status screen's last row
+  shows the version. The old variants' code stays (B8 is built on B6 / B5) and their tests still run.
+- **Units** (setting): metric (default), UK (mph, miles, °C, mpg UK, psi), US (mph, miles, °F, mpg US, psi), in
+  `units.js`; conversion for display only (the speed, the "mph" label, range, the bottom row, the BC circle, the
+  outside temperature, the distance to go on the card). The camera's limit is the sign's number: not converted; the
+  over-limit color compares it with the displayed speed. In mpg the bottom row shows whole mpg with tighter spaces, so
+  the longest row still ends right of x 1450 (tested). The range warning colors still go by km. New test (60) and
+  preview `b8-units-us`. **Untested in the car.**
 ## 2026-12-09 – 0.11.0: the theme starts with the car
 
 Until now the theme started only with "Start theme" (a safety choice since 0.1.0: a theme that broke the cluster
@@ -75,8 +88,10 @@ Without the radio station images (`radio_img.js` empty). 58 tests OK, the `--pre
 
 - [x] The car image on the pressure card: outline drawn by us (0.9.1).
 - [x] License of the theme code: MIT (0.9.1).
-- [ ] App id: still `av_cluster`, as in x5-termene. Do not add both sources to the Store at the same time.
-- [ ] Remove the test variants (A, B…B7), the slot diagnostics, the test ResetLogic subscription; B8 stays.
+- [x] App id: `threeads_cluster` (0.12.0; was `av_cluster`, the same as x5-termene's theme), log id `OATC`.
+- [x] Test variants (A, B…B7), the slot diagnostics and the B2/B3 window settings removed from the app (0.12.0); B8 is fixed.
+  Their code stays in layout.js / theme.js (B8 builds on B6 / B5). The ResetLogic subscription stays: removing it in 0.3.0 brought the black square.
+- [x] Units (0.12.0): setting Metric / UK / US (`units.js`); no signal for the car's unit setting is known yet.
 - [x] On-screen texts in English, all of them (0.9.2): the app (now "Cluster Threeads"), settings, status, card, date, BC, volume.
 - [x] Time: the car's clock (0.10.0, kit `carclock.js`); Romanian time only as the fallback.
 - [x] Everything in English (0.10.0): code comments, logs, tests, docs; `README.ro.md` is the only Romanian file.

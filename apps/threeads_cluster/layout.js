@@ -460,8 +460,8 @@ function fmtCons(avg, cur) {
 
 /** B5, bottom row on the right: "COMFORT     611 km     2.2     7.4 l" (mode, range, rpm in thousands with one
  *  decimal, average consumption); what is missing is skipped, '' if all are missing. Not the gear: the car shows it right there, over the theme. */
-function bottomText(range, rpm, cons, mode, order, tank) {
-    const p = bottomParts(range, rpm, cons, mode, order, tank);
+function bottomText(range, rpm, cons, mode, order, tank, units) {
+    const p = bottomParts(range, rpm, cons, mode, order, tank, units);
     return p.mid ? p.pre + p.preSep + p.mid + p.postSep + p.post : p.pre;
 }
 
@@ -469,19 +469,22 @@ function bottomText(range, rpm, cons, mode, order, tank) {
  * 0.8.14: the bottom row in three pieces, so the range ("126 km") can have its own color: { pre, preSep, mid, postSep, post }.
  * No range: all the text in `pre`, the rest ''. Separators are kept apart (no spaces at the ends of the texts).
  */
-function bottomParts(range, rpm, cons, mode, order, tank) {
+function bottomParts(range, rpm, cons, mode, order, tank, units) {
+    const un = units || { dist: 'km', cons: 'l' };   // 0.12.0: already converted (units.js); these are the labels
     const before = [], after = [], r = rpm != null ? (Math.round(rpm / 100) / 10).toFixed(1) : null;
-    const sep = order === 'rpm' ? '   ' : '     ';   // B8 (with the tank): tighter, so it stays out of the free BMW zone (x < 1450)
+    // 0.12.0: mpg is longer than "l": whole mpg and tighter spaces, so the row still ends right of x 1450
+    const mpg = un.cons === 'mpg';
+    const sep = order === 'rpm' ? (mpg ? '  ' : '   ') : '     ';   // B8 (with the tank): tighter, so it stays out of the free BMW zone (x < 1450)
     if (mode) before.push(String(mode).slice(0, 16));
     // order 'rpm' (B8): rpm first
     if (r != null && order === 'rpm') before.push(r);
     // 0.8.6: tank percentage next to the range ("611 km  52%"); without range, on its own
     const tk = tank != null ? Math.round(tank) + '%' : null;
-    const mid = range != null ? Math.round(range) + ' km' : '';
+    const mid = range != null ? Math.round(range) + ' ' + un.dist : '';
     if (range != null) { if (tk) after.push(tk); } else if (tk) before.push(tk);
     const rest = [];
     if (r != null && order !== 'rpm') rest.push(r);
-    if (cons != null) rest.push(fmtCons(cons, null) + ' l');
+    if (cons != null) rest.push((mpg ? String(Math.round(Math.min(cons, 999))) : fmtCons(cons, null)) + ' ' + un.cons);
     if (!mid) return { pre: before.concat(rest).join(sep), preSep: '', mid: '', postSep: '', post: '' };
     const post = (tk ? tk + (rest.length ? sep : '') : '') + rest.join(sep);
     return { pre: before.join(sep), preSep: before.length ? sep : '', mid: mid,
@@ -640,7 +643,7 @@ function instCons(lph, speed) {
     return { n: Math.min(lph / speed * 100, 99.9), u: 'l/100' };
 }
 /** "8.4" (l/100 km) or "0.9 l/h"; "--" with no data. */
-function fmtInst(c) { return !c ? '--' : (Math.round(c.n * 10) / 10).toFixed(1) + (c.u === 'l/h' ? ' l/h' : ''); }
+function fmtInst(c) { return !c ? '--' : (Math.round(c.n * 10) / 10).toFixed(1) + (c.u === 'l/h' || c.u === 'gal/h' ? ' ' + c.u : ''); }
 
 /*
  * Speed limit read by the camera (0.8.7, found in the car 09.12.2026 with av_semnale 0.2.0):

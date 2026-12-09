@@ -3,7 +3,7 @@
 /**
  * preview.js - the theme on a PC, as 1920x720 PNGs, without the unit and without the SDK.
  *
- *   node apps/av_cluster/preview.js [folder]      (default preview/cluster_tema)
+ *   node apps/threeads_cluster/preview.js [folder]      (default preview/cluster_tema)
  *
  * Runs theme.js on top of FakeCR, then composes what the cluster would draw, bottom to top:
  *   1. "BMW under the panel": the stock gauges (striped grey, to show if anything is transparent where it should not be)
@@ -271,12 +271,15 @@ function main() {
         // media without a cover (radio with no station image): the orange placeholder, in the card and blurred on the right
         { v: 'b8', name: 'b8-media-no-cover', map: true, tank: 52, temps: [-2, 92], speed: 72, rpm: 1600, cons: [7.4, null], range: 611,
             media: { show: true, title: 'Radio Station', radio: true, freq: '90.8', unit: 'MHz' } },
+        // 0.12.0: US units (mph, miles, deg F, mpg), the consumption circle
+        { v: 'b8', name: 'b8-units-us', units: 'us', map: true, limit: 65, inst: { n: 6.8, u: 'l/100' }, temps: [-2, 92], speed: 105, rpm: 2200, cons: [7.4, null], range: 611, tank: 52, bc: 2, avgSpeed: 58, dest: { travelS: 1560, distM: 18200 },
+            turn: { kind: 'turn', dir: 'RIGHT', dist: '0.2', unit: 'mi', road: 'Main Street', lanes: benzi } },
         // the car not ready to drive (before the engine starts / after it stops): the map window closed
         { v: 'b8', name: 'b8-not-ready', map: true, ready: false, tank: 52, temps: [-2, 92], speed: 0, rpm: 0, cons: [7.4, null], range: 611 });
     shots.forEach((s) => {
         let t = 0;
         const cr = new FakeCR();
-        const th = new Theme(cr, { variant: s.v, now: () => t, mapFit: s.fit }).build();
+        const th = new Theme(cr, { variant: s.v, now: () => t, mapFit: s.fit, units: s.units }).build();
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);
@@ -303,7 +306,7 @@ function main() {
 /*
  * Simulation (B5): PNG frames at 10 per second from a made-up drive - pulling away, gear changes, SPORT with rpm in
  * the red, approaching a turn (lanes under 600 m), then the next turn and slowing down. From the frames: a GIF (see README).
- *   node apps/av_cluster/preview.js <folder> --sim
+ *   node apps/threeads_cluster/preview.js <folder> --sim
  */
 function sim(out) {
     if (!fs.existsSync(out)) fs.mkdirSync(out);

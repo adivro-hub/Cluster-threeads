@@ -1,10 +1,10 @@
 {
-  "id": "av_cluster",
+  "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render): the Maps on cluster map on the left 2/3 with the turn card, ETA and lanes (Apple / Google Maps via CarPlay), a slanted edge with M stripes, speed, rpm and range on the right; full screen. Needs cluster-render >= 0.8.19 (Maps on cluster).",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "vendor": "custom",
-  "loggingId": "OACH",
+  "loggingId": "OATC",
   "iconGlyph": "MAP",
   "mguHmi": [
     "ID7"
@@ -147,53 +147,8 @@
       ]
     },
     {
-      "key": "variant",
-      "label": "Variant",
-      "type": "choice",
-      "default": "b8",
-      "markDefault": true,
-      "options": [
-        [
-          "b8",
-          "B8 - like B6, centred speed, COMFORT / P free (no square)"
-        ],
-        [
-          "b6",
-          "B6 - like B5, speed at the bottom, outside temperature and oil"
-        ],
-        [
-          "b7",
-          "B7 - map left, speed and consumption right"
-        ],
-        [
-          "b5",
-          "B5 - map 2/3 left with navigation, speed + rpm right"
-        ],
-        [
-          "b4",
-          "B4 - speed and consumption left, navigation right"
-        ],
-        [
-          "b3",
-          "B3 - speed + rpm, trip computer"
-        ],
-        [
-          "b2",
-          "B2 - two labels, trip computer"
-        ],
-        [
-          "b",
-          "B - full-width map"
-        ],
-        [
-          "a",
-          "A - big map, dials"
-        ]
-      ]
-    },
-    {
       "key": "bc",
-      "label": "BC button (B8)",
+      "label": "BC button",
       "type": "choice",
       "default": "on",
       "markDefault": true,
@@ -210,7 +165,7 @@
     },
     {
       "key": "limit",
-      "label": "Speed limit (B8)",
+      "label": "Speed limit",
       "type": "choice",
       "default": "on",
       "markDefault": true,
@@ -226,19 +181,23 @@
       ]
     },
     {
-      "key": "diag",
-      "label": "Screen",
+      "key": "units",
+      "label": "Units",
       "type": "choice",
-      "default": "off",
+      "default": "metric",
       "markDefault": true,
       "options": [
         [
-          "off",
-          "Theme status"
+          "metric",
+          "Metric: km/h, km, °C, l/100 km, bar"
         ],
         [
-          "on",
-          "cluster-render diagnostics (slots)"
+          "uk",
+          "UK: mph, miles, °C, mpg, psi"
+        ],
+        [
+          "us",
+          "US: mph, miles, °F, mpg, psi"
         ]
       ]
     },
@@ -257,40 +216,6 @@
           "full",
           "Whole map (less stretched, dark edges)"
         ]
-      ]
-    },
-    {
-      "key": "bmwX",
-      "label": "Trip computer window (B2, B3): X",
-      "type": "number",
-      "unit": "px",
-      "default": 1150,
-      "steps": [
-        1090,
-        1110,
-        1130,
-        1150,
-        1170,
-        1190,
-        1210
-      ]
-    },
-    {
-      "key": "bmwY",
-      "label": "Trip computer window (B2, B3): Y",
-      "type": "number",
-      "unit": "px",
-      "default": 190,
-      "steps": [
-        150,
-        160,
-        170,
-        180,
-        190,
-        200,
-        210,
-        220,
-        230
       ]
     },
     {

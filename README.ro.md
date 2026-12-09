@@ -67,11 +67,11 @@ tema revine la următoarea pornire.
 În aplicație: **Settings**. Valorile implicite sunt cele recomandate.
 
 - **Start with the car**: activat = tema pornește singură; dezactivat = apeși **Start theme** de fiecare dată.
-- **Variant**: aranjamentul. **B8** e cel curent; celelalte sunt variante de test mai vechi.
-- **BC button (B8)**: butonul BC de pe maneta semnalizării trece prin muzică → presiunea în pneuri → consum → ascuns.
-- **Speed limit (B8)**: limita citită de camera din față, lângă viteză (doar la mașinile cu cameră).
+- **BC button**: butonul BC de pe maneta semnalizării trece prin muzică → presiunea în pneuri → consum → ascuns.
+- **Speed limit**: limita citită de camera din față, lângă viteză (doar la mașinile cu cameră).
+- **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, mile, °C, mpg, psi) sau US (mph, mile, °F, mpg, psi).
+  Limita de viteză e numărul de pe semn, deci nu se convertește niciodată.
 - **Map**: pe toată lățimea (decupată) sau toată harta (margini întunecate).
-- **Screen**: starea temei sau diagnosticul cluster-render.
 - **Demo data**: ca să încerci tema fără să mergi.
 
 Ceasul temei urmează ceasul mașinii (fusul orar și ora de vară setate în iDrive).
@@ -87,9 +87,8 @@ Actualizările nu se instalează singure: Store → Settings → **Check now** �
   din Store (**Installed**). Nu omorî niciodată procesul aplicației: unitatea șterge atunci datele aplicației și,
   la al doilea crash, o dezinstalează.
 - **Build-ul eșuează în Store:** deschide un issue cu mesajul de eroare al Store-ului.
-- **Loguri:** logul aplicației e `av_cluster.log` în folderul de date al aplicației pe unitate; pagina de telefon a
+- **Loguri:** logul aplicației e `threeads_cluster.log` în folderul de date al aplicației pe unitate; pagina de telefon a
   Store-ului (Settings → **Phone access**) arată instalările, erorile și logurile.
-- Id-ul aplicației e `av_cluster`: nu o instala din două surse diferite în același timp.
 
 ### Dezinstalare
 
@@ -123,7 +122,7 @@ Repo-ul nu are logo-uri de posturi (sunt ale posturilor). Le pui pe ale tale în
 
 ```sh
 node test/cluster_tema.test.js && node test/warn.test.js && node scripts/check-node8.js
-python3 kit/tools/build.py --preview-only av_cluster     # fără SDK
+python3 kit/tools/build.py --preview-only threeads_cluster     # fără SDK
 ```
 
 Pe unitate rulează Node.js 8: fără `?.`, `??`, `catch {}` fără parametru, `.flat()`, `Object.fromEntries`.
@@ -133,7 +132,7 @@ Pe unitate rulează Node.js 8: fără `?.`, `??`, `catch {}` fără parametru, `
 - Codul temei: MIT ([LICENSE](LICENSE)).
 - `kit/`, `deploy/`: [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) la 22f120e, MIT
   ([LICENSE-kit](LICENSE-kit)).
-- `apps/av_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/av_cluster/LICENSE-nav.txt)).
-- Fontul Barlow: SIL OFL ([OFL-Barlow.txt](apps/av_cluster/OFL-Barlow.txt)).
+- `apps/threeads_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/threeads_cluster/LICENSE-nav.txt)).
+- Fontul Barlow: SIL OFL ([OFL-Barlow.txt](apps/threeads_cluster/OFL-Barlow.txt)).
 
 Fără legătură cu BMW AG. BMW și iDrive sunt mărci ale BMW AG.

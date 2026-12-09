@@ -67,11 +67,11 @@ on, the theme comes back at the next start.
 In the app: **Settings**. The defaults are the recommended ones.
 
 - **Start with the car**: on = the theme starts by itself; off = press **Start theme** each time.
-- **Variant**: the layout. **B8** is the current one; the others are older test layouts.
-- **BC button (B8)**: the BC button on the indicator stalk cycles music → tyre pressure → consumption → hidden.
-- **Speed limit (B8)**: the limit read by the front camera, next to the speed (cars with the camera only).
+- **BC button**: the BC button on the indicator stalk cycles music → tyre pressure → consumption → hidden.
+- **Speed limit**: the limit read by the front camera, next to the speed (cars with the camera only).
+- **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, miles, °C, mpg, psi) or US (mph, miles, °F, mpg, psi).
+  The speed limit is the number on the sign, so it is never converted.
 - **Map**: full width (cropped) or the whole map (dark edges).
-- **Screen**: the theme status, or cluster-render diagnostics.
 - **Demo data**: for trying the theme without driving.
 
 The clock on the theme follows the car's clock (the time zone and summer time set in iDrive).
@@ -87,9 +87,8 @@ Updates never install on their own: Store → Settings → **Check now** → **I
   Cluster Threeads from the Store (**Installed**). Never kill the app's process: the head unit then deletes the
   app's data and, on a second crash, uninstalls it.
 - **The build fails in the Store:** open an issue with the Store's error message.
-- **Logs:** the app's log is `av_cluster.log` in the app's data folder on the head unit; the Store's phone page
+- **Logs:** the app's log is `threeads_cluster.log` in the app's data folder on the head unit; the Store's phone page
   (Settings → **Phone access**) shows installs, errors and logs.
-- The app id is `av_cluster`: don't install it from two different sources at the same time.
 
 ### Uninstall
 
@@ -123,7 +122,7 @@ and run `node scripts/radio.js`; see [data/radio/README.md](data/radio/README.md
 
 ```sh
 node test/cluster_tema.test.js && node test/warn.test.js && node scripts/check-node8.js
-python3 kit/tools/build.py --preview-only av_cluster     # no SDK needed
+python3 kit/tools/build.py --preview-only threeads_cluster     # no SDK needed
 ```
 
 The head unit runs Node.js 8: no `?.`, `??`, `catch {}` without a parameter, `.flat()`, `Object.fromEntries`.
@@ -133,7 +132,7 @@ The head unit runs Node.js 8: no `?.`, `??`, `catch {}` without a parameter, `.f
 - Theme code: MIT ([LICENSE](LICENSE)).
 - `kit/`, `deploy/`: [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) at 22f120e, MIT
   ([LICENSE-kit](LICENSE-kit)).
-- `apps/av_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/av_cluster/LICENSE-nav.txt)).
-- Barlow font: SIL OFL ([OFL-Barlow.txt](apps/av_cluster/OFL-Barlow.txt)).
+- `apps/threeads_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/threeads_cluster/LICENSE-nav.txt)).
+- Barlow font: SIL OFL ([OFL-Barlow.txt](apps/threeads_cluster/OFL-Barlow.txt)).
 
 Not affiliated with or endorsed by BMW AG. BMW and iDrive are trademarks of BMW AG.

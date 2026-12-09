@@ -4,10 +4,10 @@
 const assert = require('assert');
 const path = require('path');
 const Module = require('module');
-const { Warn, HOLD_MS, levelOf } = require('../apps/av_cluster/warn');
-const { Theme } = require('../apps/av_cluster/theme');
-const { FakeCR } = require('../apps/av_cluster/fake_cr');
-const L = require('../apps/av_cluster/layout');
+const { Warn, HOLD_MS, levelOf } = require('../apps/threeads_cluster/warn');
+const { Theme } = require('../apps/threeads_cluster/theme');
+const { FakeCR } = require('../apps/threeads_cluster/fake_cr');
+const L = require('../apps/threeads_cluster/layout');
 
 let n = 0;
 const tests = [];
@@ -105,7 +105,7 @@ test('B8 theme: the warning row (triangle + text + "+N"), hidden without a warni
     ['red', 'yellow', 'white', 'dim', 'more'].forEach((k) => assert.strictEqual(o(k).visible, false, k + ' hidden'));
 });
 test('triangle: RGBA image with a width that is a multiple of 4, transparent in the corners', () => {
-    const A = require('../apps/av_cluster/art'), K = L.variant('b8').warn;
+    const A = require('../apps/threeads_cluster/art'), K = L.variant('b8').warn;
     const px = A.warnSign(K.tri.w, K.tri.h, K.red);
     assert.strictEqual(px.length, K.tri.w * K.tri.h * 4);
     assert.strictEqual(K.tri.w % 4, 0);
@@ -116,7 +116,7 @@ test('triangle: RGBA image with a width that is a multiple of 4, transparent in 
 
 // the whole app (main.js) on a fake car: signals reach the theme, the theme does not stop
 test('main.js: the warning reaches the theme (started before and after), the theme stays running', async () => {
-    const ROOT = path.join(__dirname, '..'), APP = path.join(ROOT, 'apps', 'av_cluster');
+    const ROOT = path.join(__dirname, '..'), APP = path.join(ROOT, 'apps', 'threeads_cluster');
     let impl = null;
     const crs = [];
     class CR extends FakeCR { constructor() { super(); crs.push(this); } }
@@ -134,7 +134,7 @@ test('main.js: the warning reaches the theme (started before and after), the the
     global.clearInterval = (id) => { if (id) timers[id - 1] = () => {}; };
     const S = { variant: 'b8', bc: 'off', limit: 'off', diag: 'off', mapFit: 'fill', demo: 'off' };
     const ctx = {
-        spec: { id: 'av_cluster' },
+        spec: { id: 'threeads_cluster' },
         log: { info: () => {}, warn: () => {}, error: (e) => { throw new Error(String(e)); } },
         settings: { get: (k) => S[k], onChange: () => {} },
         signals: {
@@ -171,7 +171,7 @@ test('main.js: the warning reaches the theme (started before and after), the the
 
 // 0.11.0: the platform starts the app by itself (autostart): background() starts the theme without a screen
 test('main.js: start with the car (background), the screen attaches to the same theme; setting off = no theme', async () => {
-    const ROOT = path.join(__dirname, '..'), APP = path.join(ROOT, 'apps', 'av_cluster');
+    const ROOT = path.join(__dirname, '..'), APP = path.join(ROOT, 'apps', 'threeads_cluster');
     const crs = [];
     class CR extends FakeCR { constructor() { super(); crs.push(this); } }
     const loadMain = () => {
@@ -190,7 +190,7 @@ test('main.js: start with the car (background), the screen attaches to the same 
     const realSI = global.setInterval, realCI = global.clearInterval;
     global.setInterval = () => 1; global.clearInterval = () => {};
     const bgOf = (S) => ({
-        spec: { id: 'av_cluster' }, dataDir: '/tmp',
+        spec: { id: 'threeads_cluster' }, dataDir: '/tmp',
         log: { info: () => {}, warn: () => {}, error: (e) => { throw new Error(String(e)); } },
         settings: { get: (k) => S[k], onChange: () => {} },
         signals: { watch: async () => ({ shutdown: async () => {} }), proxy: async () => null, call: async () => null },

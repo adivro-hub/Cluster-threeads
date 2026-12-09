@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""bake-barlow.py - the cluster theme font (av_cluster): Barlow Medium (SIL OFL 1.1, The Barlow Project Authors,
+"""bake-barlow.py - the cluster theme font (threeads_cluster): Barlow Medium (SIL OFL 1.1, The Barlow Project Authors,
 https://github.com/google/fonts/tree/main/ofl/barlow), baked into glyph atlases like kit/tools/bake_fonts.py, but written
-as a .js module (apps/av_cluster/barlow.js): the build only packages the .js files in the app folder.
+as a .js module (apps/threeads_cluster/barlow.js): the build only packages the .js files in the app folder.
 
 The format of one size is the same as in kit/runtime/fonts/*.json: {size, ascent, descent, atlasW, atlasH,
 alpha: base64(zlib(8-bit alpha)), glyphs: {code: [x, y, w, h, ox, oy, advance]}} (ox / oy relative to the pen and the baseline).
@@ -12,7 +12,7 @@ import base64, os, sys, zlib
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OUT = os.path.join(HERE, '..', 'apps', 'av_cluster', 'barlow.js')
+OUT = os.path.join(HERE, '..', 'apps', 'threeads_cluster', 'barlow.js')
 TEXT = ''.join(chr(c) for c in range(32, 127)) + '°'   # + the degree sign (the B6 temperatures)
 DIGITS = '0123456789.-%'
 SIZES = [(32, TEXT), (64, TEXT), (110, DIGITS)]

@@ -47,7 +47,8 @@ const AUDIO_CMD = 'org.genivi.am.commandinterface.CommandControl';
 /** operationColumnStalks: the BC button bit (found with Stalk signals, 08.12.2026) */
 const BC_BIT = 64;
 const BC_NAMES = ['music', 'pressure', 'consumption', 'nothing'];
-const DEFAULT_VARIANT = 'b5';
+// 0.12.0: one layout, B8 (the test variants A...B7 are no longer offered; their code stays in layout.js / theme.js)
+const VARIANT = 'b8';
 
 /**
  * 0.11.0: the theme starts with the car. app.json "autostart": the platform starts the app by itself, without its
@@ -272,35 +273,6 @@ function engine(ctx) {
         // gear and mode are no longer read (0.3.4): not shown since 0.3.2, and since they were read (0.3.0) a black
         // square appeared on the right that disappears while the gear changes
 
-        // diagnostics (0.4.2, Screen setting): cluster-render status on the central display, every 3 s, even with the theme
-        // off: the targets and slots reported by the cluster (which BMW content is in each slot). A separate connection, no layers.
-        let dcr = null, statusTimer = null;
-        st.status = '';
-        const diagOn = () => settings.get('diag') === 'on';
-        function diagSync() {
-            if (diagOn() && !dcr) {
-                dcr = new ClusterRender(ctx.spec.id, SOCKET);
-                dcr.on('status', (text) => {
-                    const t = String(text || '');
-                    if (t !== st.status) { st.status = t; log.info('status: ' + t.replace(/\n/g, ' | ').slice(0, 2000)); }
-                    render();
-                });
-                dcr.on('ready', () => { try { dcr.status(); } catch (e) { /* next time */ } });
-                dcr.on('error', (e) => log.warn('diagnostic: ' + (e && e.message || e)));
-                dcr.connect();
-                statusTimer = setInterval(() => { try { if (dcr && dcr.ready) dcr.status(); } catch (e) { /* next time */ } }, 3000);
-            } else if (!diagOn() && dcr) {
-                clearInterval(statusTimer); statusTimer = null;
-                try { dcr.close(); } catch (e) { /* gone */ }
-                dcr = null; st.status = '';
-            }
-        }
-
-        function bmwRect() {
-            const v = L.variant(settings.get('variant') || DEFAULT_VARIANT);
-            if (!v.bmw) return null;
-            return { x: Number(settings.get('bmwX')) || v.bmw.x, y: Number(settings.get('bmwY')) || v.bmw.y, w: v.bmw.w, h: v.bmw.h };
-        }
 
         // 0.9.0: the car's warnings (Check Control) on the theme: our panel covers the BMW message, so we draw it ourselves,
         // discreetly, between the date and the bottom row (Figma 119:2). warn.js picks what is shown; always read (even with the theme off)
@@ -323,10 +295,10 @@ function engine(ctx) {
 
         function startTheme() {
             if (theme) return;
-            const variant = settings.get('variant') || DEFAULT_VARIANT;
+            const variant = VARIANT;
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
-                theme = new Theme(cr, { variant: variant, log: log, bmwRect: bmwRect(), mapFit: settings.get('mapFit') || 'fill' }).build();
+                theme = new Theme(cr, { variant: variant, log: log, units: settings.get('units') || 'metric', mapFit: settings.get('mapFit') || 'fill' }).build();
                 theme.setCons(st.consAvg, null);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -385,17 +357,16 @@ function engine(ctx) {
 
         function labels() { if (ui) ui.text('BTN_TOGGLE', st.on ? 'Stop theme' : 'Start theme'); render(); }
 
-        process.on('exit', () => { try { stopTheme(); } catch (e) { /* exiting anyway */ } try { if (dcr) dcr.close(); } catch (e) { /* exiting anyway */ } });
+        process.on('exit', () => { try { stopTheme(); } catch (e) { /* exiting anyway */ } });
         // "Stop all" from any kit app: the theme stops and the cluster goes back to the car
         if (ctx.onPanic) ctx.onPanic((on) => { if (on) stopTheme(); });
 
-        // variant / window / map changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => [settings.get('variant'), settings.get('bmwX'), settings.get('bmwY'), settings.get('mapFit')].join('|');
+        // map fit or units changed in settings: theme rebuilt (only if it is on)
+        const themeKey = () => [settings.get('mapFit'), settings.get('units')].join('|');
         let lastKey = themeKey();
         settings.onChange(() => {
             const k = themeKey();
             if (k !== lastKey) { lastKey = k; if (theme) { stopTheme(); startTheme(); } }
-            diagSync();
             bcSync();
             limitSync();
             render();
@@ -433,7 +404,6 @@ function engine(ctx) {
             }
         }
 
-        diagSync();
         bcSync();
         limitSync();
 
@@ -449,14 +419,6 @@ function engine(ctx) {
             const ok = '#45c46b', warn = '#e5b83a', bad = '#e5534b';
             cv.text('Cluster theme', 60, 70, 48, t.text || '#ffffff', { literal: true, font: 'bold' });
             cv.text(st.on ? 'ON' : 'OFF', W - 60, 70, 44, st.on ? ok : t.dim || '#8a96a8', { literal: true, font: 'bold', align: 'right' });
-            if (diagOn()) {
-                // diagnostics: the cluster-render status lines (targets, slots, guide), as many as fit
-                const ls = st.status ? st.status.split('\n').map((x) => x.trim()).filter(Boolean) : ['waiting for cluster-render status...'];
-                const want = ls.filter((x) => /slot|target|guide|hold|cutout|host/i.test(x));
-                (want.length ? want : ls).slice(0, 19).forEach((x, i) => cv.text(T.ascii(x).slice(0, 118), 40, 112 + i * 24, 20, t.text || '#ffffff', { literal: true }));
-                await ui.image('MAIN_GFX', cv);
-                return;
-            }
             const sock = (() => { try { return fs.existsSync(SOCKET); } catch (e) { return false; } })();
             line(cv, t, 140, 'cluster-render', !sock ? 'missing (install Maps on cluster)' : !st.on ? 'found' : st.ready ?
                 'connected' + (st.texts ? '' : ', NO text (card hidden)') + (st.cuts ? '' : ', NO cutout') : 'connecting...',
@@ -476,7 +438,7 @@ function engine(ctx) {
                 (st.tyres ? '   ' + st.tyres.map((x) => (x == null ? '--' : x.toFixed(1))).join(' ') + ' bar' : '') +
                 (bcOn() && flow.last ? '   instant ' + L.fmtInst(st.inst) : ''),
                 W - 60, 525, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 525, 'Variant', String(settings.get('variant') || DEFAULT_VARIANT).toUpperCase() + (st.err ? '   error: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);
+            line(cv, t, 525, 'Version', (ctx.spec.version || '-') + (st.err ? '   error: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);
             await ui.image('MAIN_GFX', cv);
         }
 

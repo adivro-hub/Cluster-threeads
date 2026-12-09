@@ -27,6 +27,7 @@ const S = require('./shaders');
 const T = require('./turn');
 const M = require('./media');
 const J = require('./jpeg');
+const U = require('./units');
 
 const GRACE_MS = 8000;
 /** At most this many value updates per second (the rest are folded into the last one). */
@@ -43,7 +44,10 @@ class Theme extends EventEmitter {
         super();
         const o = opts || {};
         this.cr = cr;
-        this.v = L.withFit(L.variant(o.variant), o.mapFit);
+        // 0.12.0: the units shown (setting "Units"): the car's metric values converted for display only
+        this.u = U.of(o.units);
+        T.setUnits(this.u.id);
+        this.v = U.labels(L.withFit(L.variant(o.variant), o.mapFit), this.u);
         this.C = L.turnCard(this.v);
         this.bmw = L.bmwWindow(this.v, o.bmwRect);
         this.art = o.art || require('./art');
@@ -227,7 +231,7 @@ class Theme extends EventEmitter {
     setCons(avg, cur) {
         this._bottom({ cons: avg });
         if (this.bcState) { this.bcState.cons = avg; this._bcTexts(); }
-        return this._setInfo('cons', L.fmtCons(avg, cur));
+        return this._setInfo('cons', L.fmtCons(U.cons(avg, this.u), U.cons(cur, this.u)));
     }
 
     /** B5: the bottom-right row (range, rpm in thousands, average consumption), one right-aligned text layer,
@@ -270,12 +274,13 @@ class Theme extends EventEmitter {
         const r = this.refs.info, b = this.bot;
         if (!r) return;
         Object.keys(o).forEach((k) => { b[k] = o[k]; });
-        const t = L.bottomText(b.range, b.rpm, b.cons, b.mode, this.v.info.order, b.tank);
+        const u = this.u, ru = U.dist(b.range, u), cu = U.cons(b.cons, u), un = { dist: u.dist, cons: u.cons };
+        const t = L.bottomText(ru, b.rpm, cu, b.mode, this.v.info.order, b.tank, un);
         if (r.mid) {
             const w = L.rangeWarn(b.range);
             if (t === b.text && w === b.warn) return;
             b.text = t; b.warn = w;
-            this._bottomSplit(L.bottomParts(b.range, b.rpm, b.cons, b.mode, this.v.info.order, b.tank), w);
+            this._bottomSplit(L.bottomParts(ru, b.rpm, cu, b.mode, this.v.info.order, b.tank, un), w);
             return;
         }
         if (t === b.text) return;
@@ -292,7 +297,7 @@ class Theme extends EventEmitter {
     setRange(km) {
         this._bottom({ range: km == null ? null : km });
         if (this.bcState) { this.bcState.range = km == null ? null : km; this._bcTexts(); }
-        const t = this._setInfo('range', km == null ? '' : String(Math.round(km)));
+        const t = this._setInfo('range', km == null ? '' : String(Math.round(U.dist(km, this.u))));
         const r = this.refs.range, K = this.v.range;
         if (t && r && r.icon && K.value.cx) {
             // pump + number centered on cx (B5)
@@ -328,7 +333,7 @@ class Theme extends EventEmitter {
     setTemps(ext, oil) {
         const r = this.refs.temps;
         if (!r) return;
-        const sh = this.tempShown, t = L.fmtTemp(ext, this.v.temps.ext && this.v.temps.ext.unit);
+        const sh = this.tempShown, t = L.fmtTemp(U.temp(ext, this.u), this.v.temps.ext && this.v.temps.ext.unit);
         if (r.ext && t !== sh.ext) {
             if ((t !== '') !== (sh.ext !== '')) this.cr.set(r.ext, { visible: t !== '' });
             if (t) this.cr.setText(r.ext, t);
@@ -729,7 +734,7 @@ class Theme extends EventEmitter {
             [1, 'rl', 1133, 438, 80, 30, white, 'small', ''], [1, 'rr', 1293, 438, 80, 30, white, 'small', ''],
             [2, 'title', 1213, 275, 300, 22, grey, 'small', 'CONSUMPTION'],
             [2, 'cons', 1213, 303, 300, 80, white, 'big', ''],
-            [2, 'consU', 1213, 388, 300, 24, grey, 'small', 'l/100 km average'],
+            [2, 'consU', 1213, 388, 300, 24, grey, 'small', this.u.consLabel],
             [2, 'inst', 1145, 445, 130, 30, white, 'small', ''], [2, 'speed', 1281, 445, 130, 30, white, 'small', ''],
             [2, 'instU', 1145, 479, 130, 18, grey, 'small', 'instant'], [2, 'speedU', 1281, 479, 130, 18, grey, 'small', 'avg speed'],
         ];
@@ -798,11 +803,11 @@ class Theme extends EventEmitter {
     _bcTexts() {
         const r = this.refs.bc, b = this.bcState;
         if (!r || !(b.mode === 1 || b.mode === 2)) return;
-        const f1 = (x) => (x == null ? '--' : (Math.round(x * 10) / 10).toFixed(1));
+        const u = this.u, f1 = (x) => U.pressText(x, u), cu = U.cons(b.cons, u);
         const vals = b.mode === 1
             ? { fl: f1(b.tyres[0]), fr: f1(b.tyres[1]), rl: f1(b.tyres[2]), rr: f1(b.tyres[3]) }
-            : { cons: b.cons == null ? '--' : L.fmtCons(b.cons, null), inst: L.fmtInst(b.inst),
-                speed: b.speed == null ? '-- km/h' : Math.round(b.speed) + ' km/h' };
+            : { cons: cu == null ? '--' : L.fmtCons(cu, null), inst: L.fmtInst(U.inst(b.inst, u)),
+                speed: (b.speed == null ? '--' : Math.round(U.speed(b.speed, u))) + ' ' + u.speed };
         Object.keys(vals).forEach((k) => {
             if (b.shown[k] === vals[k] || !r.t[b.mode][k]) return;
             b.shown[k] = vals[k];
@@ -1062,7 +1067,7 @@ class Theme extends EventEmitter {
      * The car's values: km/h, rpm (null = unknown). Sends only visible changes, at most MAX_HZ/s.
      */
     setValues(speed, rpm) {
-        this.pending = { speed: speed, rpm: rpm };
+        this.pending = { speed: U.speed(speed, this.u), rpm: rpm };
         if (this.now() - this.lastSend >= 1000 / MAX_HZ) this._flush();
     }
 

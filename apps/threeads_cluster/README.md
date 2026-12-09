@@ -1,4 +1,4 @@
-# Cluster Threeads (`av_cluster`) – "big map" cluster theme
+# Cluster Threeads (`threeads_cluster`) – "big map" cluster theme
 
 The X5 cluster redrawn on the `panel` target of **cluster-render** (1920x720, the whole cluster, over the BMW gauges,
 under the warning lights): the map from **Maps on cluster** shown big (we host it, we don't decode it), small speed and RPM,
@@ -61,12 +61,12 @@ Status: **v0.3.0, ready to install from the Store; B5 (the final design, approve
 The Store builds it like Termene, after a merge to `main` and a push.
 
 ```sh
-node apps/av_cluster/preview.js preview/sim --sim   # B5 simulation: 120 PNG frames (12 s, 10/s) from a made-up drive, to make a GIF from
-node apps/av_cluster/preview.js             # PNGs of the cluster in preview/cluster_tema/ (a-*, b-*, b2-*, b3-*, b4-*, b5-*, *-full-map)
-python kit/tools/build.py --preview-only av_cluster                                     # build without the SDK
-node kit/tools/preview.js dist/av_cluster preview/av_cluster BTN_TOGGLE wait=2 render   # the central screen
+node apps/threeads_cluster/preview.js preview/sim --sim   # B5 simulation: 120 PNG frames (12 s, 10/s) from a made-up drive, to make a GIF from
+node apps/threeads_cluster/preview.js             # PNGs of the cluster in preview/cluster_tema/ (a-*, b-*, b2-*, b3-*, b4-*, b5-*, *-full-map)
+python kit/tools/build.py --preview-only threeads_cluster                                     # build without the SDK
+node kit/tools/preview.js dist/threeads_cluster preview/threeads_cluster BTN_TOGGLE wait=2 render   # the central screen
 node test/cluster_tema.test.js              # 33 tests
-node scripts/check-node8.js                 # syntax for Node 8 (apps/av_termene + apps/av_cluster)
+node scripts/check-node8.js                 # syntax for Node 8 (apps/av_termene + apps/threeads_cluster)
 ```
 
 ## How it works
@@ -141,7 +141,7 @@ How it is drawn:
 
 ## Installation (via the Store, with your confirmation at every step that writes to the unit)
 
-The app lives in `apps/av_cluster/` of this repo: the Store sees it as an app of the source
+The app lives in `apps/threeads_cluster/` of this repo: the Store sees it as an app of the source
 `adivro-hub/Cluster-adivro`. It is installed and uninstalled separately.
 
 0. **cluster-render must be on the unit** ≥ 0.8.19, ideally ≥ 0.9.0 for the anti-loop guard. It comes with
@@ -174,7 +174,7 @@ Car parked, ignition on, ideally with a charger on the battery. You confirm ever
    `cat /run/waze-on-cluster/status.json`.
 2. **Install from the Store**, then in the app **Start theme**. The screen must show "cluster-render: connected",
    and the cluster the theme within 1–3 s. If it goes dark and comes back in a loop: **Stop theme** or "Stop all"; if that's not
-   possible, uninstall from the Store. Then send the app log (`av_cluster.log`) and the cluster-render log
+   possible, uninstall from the Store. Then send the app log (`threeads_cluster.log`) and the cluster-render log
    (`/var/opt/cluster-render/log/cluster-render.log`).
 3. **The map**: phone connected, CarPlay on. The window opens when the map arrives, and `status` shows the host
    `live`. Disconnect the phone: the window closes after ~8 s, without the BMW gauges showing through it.

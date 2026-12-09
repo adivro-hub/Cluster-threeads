@@ -502,7 +502,7 @@ const SOURCES = [
     // where CarPlay / Android Auto hand BMW their lanes (read only; the car's catalog has a getter and a notifier)
     { name: 'phone', iface: 'de.bmw.infotainment.navigation.projectedmodeguiding.ProjectedModeGuiding', inst: 'Main_Instance',
         fields: ['currentLaneGuiding'] },
-    // av_cluster 0.8.17: entryButtonSetup = 15 with the phone connected, 0 without (av_semnale, 09.12.2026)
+    // 0.8.17: entryButtonSetup = 15 with the phone connected, 0 without (av_semnale, 09.12.2026)
     { name: 'carplay', iface: 'de.bmw.infotainment.a4a.carplay.CarPlayManager', inst: 'CarPlayManagerInst1',
         fields: ['projectedGuidanceActive', 'entryButtonSetup'] },
     { name: 'androidauto', iface: 'de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager', inst: 'AndroidAutoProjectedManagerInst1',

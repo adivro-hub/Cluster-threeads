@@ -1,13 +1,13 @@
 'use strict';
 // Cluster theme prototype tests (no unit, no SDK):  node test/cluster_tema.test.js
 const assert = require('assert');
-const L = require('../apps/av_cluster/layout');
-const S = require('../apps/av_cluster/shaders');
-const { Theme, GRACE_MS } = require('../apps/av_cluster/theme');
-const { FakeCR } = require('../apps/av_cluster/fake_cr');
-const T = require('../apps/av_cluster/turn');
-const nav = require('../apps/av_cluster/nav');
-const realArt = require('../apps/av_cluster/art');
+const L = require('../apps/threeads_cluster/layout');
+const S = require('../apps/threeads_cluster/shaders');
+const { Theme, GRACE_MS } = require('../apps/threeads_cluster/theme');
+const { FakeCR } = require('../apps/threeads_cluster/fake_cr');
+const T = require('../apps/threeads_cluster/turn');
+const nav = require('../apps/threeads_cluster/nav');
+const realArt = require('../apps/threeads_cluster/art');
 
 let n = 0;
 function test(name, fn) { fn(); n++; console.log('ok  ' + name); }
@@ -676,7 +676,7 @@ test('B6: speed at the bottom right-aligned, below the square area; outside temp
     assert.strictEqual(cr.layers.get(r.ext).opts.visible, false);
     assert.strictEqual(cr.layers.get(r.oil).opts.visible, false);
     // the font has the degree sign; variants without temperatures have no row
-    assert.ok(require('../apps/av_cluster/barlow').sizes[0].glyphs[176]);
+    assert.ok(require('../apps/threeads_cluster/barlow').sizes[0].glyphs[176]);
     assert.ok(!new Theme(new FakeCR(), { variant: 'b5', now: () => 0 }).build().refs.temps);
     // the line: filled blue on the left, gray on the right, transparent outside
     const bar = S.js.bar({ u_size: [180, 12], u_val: [0.5, 1, 0, 0], u_color: [0.31, 0.64, 1, 1] });
@@ -742,8 +742,48 @@ test('B8 0.7.5: temperatures and rpm line 40 px from the speed, nothing in the c
     assert.ok(E.y >= 125 && O.y >= 125, 'temperature clears the curved corner');
 });
 
+test('0.12.0 units: metric unchanged; UK / US: mph, miles, mpg, psi, deg F; the bottom row stays out of the BMW zone', () => {
+    const U = require('../apps/threeads_cluster/units');
+    const us = U.of('us'), uk = U.of('uk'), m = U.of('nonsense');
+    assert.strictEqual(m.id, 'metric');
+    assert.strictEqual(U.speed(100, m), 100);
+    assert.strictEqual(Math.round(U.speed(100, us)), 62);
+    assert.strictEqual(Math.round(U.temp(-2, us)), 28);
+    assert.strictEqual(U.temp(-2, uk), -2, 'UK keeps Celsius');
+    assert.strictEqual(Math.round(U.cons(7.4, uk) * 10) / 10, 38.2, 'mpg UK');
+    assert.strictEqual(Math.round(U.cons(7.4, us) * 10) / 10, 31.8, 'mpg US');
+    assert.strictEqual(U.cons(0, us), null);
+    assert.strictEqual(U.pressText(2.4, us), '35');
+    assert.strictEqual(U.pressText(2.4, m), '2.4');
+    assert.deepStrictEqual(U.inst({ n: 3.785411784, u: 'l/h' }, us), { n: 1, u: 'gal/h' });
+    assert.strictEqual(U.fmtDist(18200, us), '11 mi');
+    assert.strictEqual(U.fmtDist(650, us), '0.4 mi');
+    assert.strictEqual(U.fmtDist(100, us), '330 ft');
+    assert.strictEqual(U.fmtDist(100, uk), '110 yd');
+    assert.strictEqual(U.fmtDist(650, m), '650 m');
+    const v = U.labels(L.variant('b8'), us);
+    assert.strictEqual(v.gauges.speed.label.text, 'mph');
+    assert.strictEqual(v.temps.ext.unit, ' \u00b0F');
+    assert.strictEqual(L.variant('b8').gauges.speed.label.text, 'km/h', 'the variant itself is not changed');
+    let now = 0;
+    const cr = new FakeCR(), th = new Theme(cr, { variant: 'b8', units: 'us', now: () => now }).build(), r = th.refs.info;
+    const txt = (ref) => cr.layers.get(ref).text, K = L.VARIANTS.b8.info, f = realArt.turnFonts().small;
+    now += 1000; th.setValues(100, 2200); th.setCons(7.4, null); th.setTank(52); th.setRange(611);
+    assert.deepStrictEqual([txt(r.text), txt(r.mid[0]), txt(r.post)], ['2.2', '380 mi', '52%  32 mpg']);
+    const row = L.bottomText(999, 2200, 99, null, 'rpm', 100, { dist: 'mi', cons: 'mpg' });
+    assert.ok(K.right - f.width(row, K.em) >= 1450, 'the longest bottom row stays right of x 1450: ' + (K.right - f.width(row, K.em)));
+    th.setRange(70);
+    assert.strictEqual(txt(r.mid[1]), '43 mi', 'the warning colors still go by km (70 km = yellow)');
+    th.setTemps(-2, 90);
+    assert.strictEqual(txt(th.refs.temps.ext), '28 \u00b0F');
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '0.2', unit: 'mi', road: 'Main St' }, { travelS: 1560, distM: 18200 });
+    assert.ok(Array.from(cr.layers.values()).some((l) => l.kind === 'text' && l.text && /11 mi/.test(l.text)), 'miles to go on the card');
+    new Theme(new FakeCR(), { variant: 'b8' });
+    assert.strictEqual(T.fmtKm(18200), '18 km', 'a metric theme puts the card back in km');
+});
+
 test('0.10.0: the clock follows the car (the offset the cluster shows); Romanian time only until it is known', () => {
-    const T = require('../apps/av_cluster/turn');
+    const T = require('../apps/threeads_cluster/turn');
     const at = Date.UTC(2026, 11, 8, 11, 30);
     try {
         T.setCarClock(() => 60);
@@ -759,7 +799,7 @@ test('0.10.0: the clock follows the car (the offset the cluster shows); Romanian
 });
 
 test('B8 0.7.0 (Figma): rpm as a line under the speed, date and time, "-2 °C", green oil, bottom row with rpm first', () => {
-    const T = require('../apps/av_cluster/turn');
+    const T = require('../apps/threeads_cluster/turn');
     assert.strictEqual(T.dateRO(Date.UTC(2026, 11, 8, 11, 30)), 'Tuesday, 08.12.2026 13:30');
     assert.strictEqual(T.dateRO(Date.UTC(2026, 6, 4, 21, 5)), 'Sunday, 05.07.2026 00:05', 'summer time, after midnight');
     assert.strictEqual(L.bottomText(611, 2200, 7.4, null, 'rpm'), '2.2   611 km   7.4 l');
@@ -1001,7 +1041,7 @@ test('B8 0.8.17: without CarPlay the window stays closed and the text appears', 
 });
 const TINY_JPG = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9IK+Z/wDgop/zJ/8A3EP/AG2r4jr5l/4KL/8AMnf9xD/22r+WOCPB/wD4yjD/AO3fz/8ALr+5L/p4f1F9KTwG/wCNE5v/AMKP/QP/AMuf+oqh/wBPT7eor8h6K/oH/iD/AP1Hf+Uv/uh/j/8A8QG/6mP/AJR/+6n/2Q==';
 test('0.8.18: media - texts, time, title on two lines, volume', () => {
-    const M = require('../apps/av_cluster/media');
+    const M = require('../apps/threeads_cluster/media');
     assert.deepStrictEqual(M.metaOf({ firstLineText: 'Mihail - Dorul', secondLineText: 'Mihail' }, { uiType: 'TWO_LINES' }), { song: 'Dorul', artist: 'Mihail', show: true, title: 'Mihail - Dorul', radio: false, freq: '', unit: '' });
     assert.deepStrictEqual(M.metaOf({ firstLineText: '90.8 MHz', secondLineText: 'MAGIC FM BUCUREST' }, { uiType: 'THREE_ROWS_TEXT' }), { song: 'MAGIC FM BUCUREST', artist: '', show: true, title: 'MAGIC FM BUCUREST', radio: true, freq: '90.8', unit: 'MHz' });
     assert.strictEqual(M.metaOf({ firstLineText: 'Media/Radio', secondLineText: 'Niciun dispozitiv' }, { uiType: 'UNDEFINED' }).show, false);
@@ -1024,7 +1064,7 @@ test('0.8.18: media - texts, time, title on two lines, volume', () => {
 });
 
 test('0.8.18: jpeg - decodes baseline 4:2:0, scales and crops', () => {
-    const J = require('../apps/av_cluster/jpeg');
+    const J = require('../apps/threeads_cluster/jpeg');
     // 24 x 16: left red-yellow, right dark blue; brighter at the top (PIL, quality 95, 4:2:0)
     const img = J.decode(Buffer.from(TINY_JPG, 'base64'));
     assert.strictEqual(img.width, 24); assert.strictEqual(img.height, 16); assert.strictEqual(img.data.length, 24 * 16 * 4);
@@ -1036,7 +1076,7 @@ test('0.8.18: jpeg - decodes baseline 4:2:0, scales and crops', () => {
     assert.strictEqual(s.length, 64);
     assert.ok(s[0] > 200 && s[12] < 40, 'left red, right without red');
     assert.throws(() => J.decode(Buffer.from('not a jpeg')), /not a JPEG/);
-    const M = require('../apps/av_cluster/media');
+    const M = require('../apps/threeads_cluster/media');
     const c = M.coverPixels(img, 32, 18, 6, J.scaleCrop);
     // 0.8.21: square logo -> fitted whole on the card color, not cropped
     const sq = { width: 10, height: 10, data: Buffer.alloc(400, 255) };
@@ -1048,7 +1088,7 @@ test('0.8.18: jpeg - decodes baseline 4:2:0, scales and crops', () => {
 });
 
 test('0.8.25: radio - station name from any line (not the frequency); new files in mediaramdisk (besides covers/)', () => {
-    const M = require('../apps/av_cluster/media');
+    const M = require('../apps/threeads_cluster/media');
     const g = M.metaOf({ firstLineText: '94.8 MHz', secondLineText: '94.8 MHz', thirdLineText: 'GUERILLA' }, { uiType: 'THREE_ROWS_TEXT' });
     assert.ok(g.radio && g.title === 'GUERILLA' && g.freq === '94.8', JSON.stringify(g));
     assert.strictEqual(M.metaOf({ firstLineText: '94.8 MHz', secondLineText: 'Ascultati 94.8 MHz', thirdLineText: 'GUERILLA' }, { uiType: 'THREE_ROWS_TEXT' }).title, 'GUERILLA');
@@ -1063,7 +1103,7 @@ test('0.8.25: radio - station name from any line (not the frequency); new files 
 });
 
 test('0.8.25: predefined station images (data/radio/): by name (contained), then frequency; radio_img.js is up to date', () => {
-    const R = require('../apps/av_cluster/radio_find');
+    const R = require('../apps/threeads_cluster/radio_find');
     assert.deepStrictEqual(R.keyOf('Kiss FM'), { name: 'KISSFM' });
     assert.deepStrictEqual(R.keyOf('94.8'), { freq: '94.8' });
     assert.deepStrictEqual(R.keyOf('104,20'), { freq: '104.2' });
@@ -1084,7 +1124,7 @@ test('0.8.25: predefined station images (data/radio/): by name (contained), then
     assert.strictEqual(R.find(l2, 'PRO FM', '1').file, 'PRO FM');
     const r = require('child_process').spawnSync(process.execPath, [require('path').join(__dirname, '..', 'scripts', 'radio.js'), '--check'], { encoding: 'utf8' });
     assert.strictEqual(r.status, 0, (r.stderr || '') + (r.stdout || ''));
-    assert.ok(Array.isArray(require('../apps/av_cluster/radio_img')));
+    assert.ok(Array.isArray(require('../apps/threeads_cluster/radio_img')));
 });
 
 test('0.8.27: radio with logo and cover: logo on the card, background from the cover; the script groups them per station', () => {
@@ -1128,7 +1168,7 @@ test('0.8.27: radio with logo and cover: logo on the card, background from the c
     const g = list.filter((e) => e.name === 'GUERILLA')[0];
     assert.ok(g && g.cover.w === 256 && g.cover.h === 144 && g.logo.w === 144 && g.logo.h === 144, JSON.stringify(g && [g.file, g.cover && g.cover.w]));
     assert.ok(list.filter((e) => e.freq === '94.8')[0].logo === null, 'cover only (square)');
-    const R = require('../apps/av_cluster/radio_find');
+    const R = require('../apps/threeads_cluster/radio_find');
     assert.strictEqual(R.find(list, 'RADIO GUERILLA', '94.8'), g, 'name beats frequency');
     fs.writeFileSync(path.join(d, 'GUERILLA_logo.png'), png(30, 30, [9, 9, 9]));
     const dup = require('child_process').spawnSync(process.execPath, [path.join(__dirname, '..', 'scripts', 'radio.js')],
@@ -1140,7 +1180,7 @@ test('0.8.27: radio with logo and cover: logo on the card, background from the c
 const PROG_JPG = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr/wgARCAAYACgDASIAAhEBAxEB/8QAGAABAQEBAQAAAAAAAAAAAAAAAAUHBAj/xAAWAQEBAQAAAAAAAAAAAAAAAAAHBgn/2gAMAwEAAhADEAAAAfL9XSarTI5vV0mqPNebNeFq301RazIq1gea6oLFv//EABYQAAMAAAAAAAAAAAAAAAAAAAADBf/aAAgBAQABBQJMUTFExRMUTFExRMUTFExRMUTFExRMUTFExT//xAAcEQACAgMBAQAAAAAAAAAAAAAEIQAFAQYxEyP/2gAIAQMBAT8Bodm45Q7NxwLZvhhyhPJTlCeSnAjyfDDn/8QAGxEAAgMBAQEAAAAAAAAAAAAAAAUEITEDEyP/2gAIAQIBAT8BdvtsdvtsmPvvo7md7sdzO92TJnf20//EABUQAQEAAAAAAAAAAAAAAAAAAAAy/9oACAEBAAY/AoSlKUISlKUISl//xAAXEAADAQAAAAAAAAAAAAAAAAAAAfAQ/9oACAEBAAE/IZImiaJrHJEkTRNE0TRJEkTRNH//2gAMAwEAAgADAAAAEFQvXYvv/8QAFBEBAAAAAAAAAAAAAAAAAAAAIP/aAAgBAwEBPxBXde/9/8QAFxEBAAMAAAAAAAAAAAAAAAAAEAARIf/aAAgBAgEBPxA2dzpSzj//xAAYEAEBAAMAAAAAAAAAAAAAAAAAMQEhwf/aAAgBAQABPxCYy6UVFT5RERFTUVFRExFTX//Z';
 const PAL_PNG = 'iVBORw0KGgoAAAANSUhEUgAAACgAAAAYBAMAAAB6qqLzAAAAMFBMVEXMyECNyGrMh0CNh2o216Q2tKRRh5IYh7jMS0CNS2rMFECNFGpRS5IYS7hRFJIYFLi2SxnyAAAAXUlEQVR4nGP8z8DA8P8DAwPD3wswFgMTAxbARJkgyz24RXAWTSxiwmr7LBp58z4WwX8M79FsZ2D494CB4b0gwz9kv4PEGBje/96ApB0ixsAAVgLTfh7K+Eu+O9EBAMcfJkVawApsAAAAAElFTkSuQmCC';
 test('0.8.23: progressive JPEG (jpeg-js) and PNG (also paletted) covers decode; the baseline decoder rejects progressive', () => {
-    const J = require('../apps/av_cluster/jpeg');
+    const J = require('../apps/threeads_cluster/jpeg');
     const err = (img) => { let e = 0; for (let y = 0; y < 24; y++) for (let x = 0; x < 40; x++) { const o = (y * 40 + x) * 4; e += Math.abs(img.data[o] - x * 6) + Math.abs(img.data[o + 1] - y * 10) + Math.abs(img.data[o + 2] - (200 - x * 4)); } return e / 960 / 3; };
     const pj = J.decode(Buffer.from(PROG_JPG, 'base64'));
     assert.ok(pj.width === 40 && pj.height === 24 && pj.data.length === 40 * 24 * 4 && err(pj) < 5, 'progressive: ' + err(pj));
@@ -1163,13 +1203,13 @@ test('B8 0.8.26: shows / tracks without a cover: after 4 s the artist image (ora
     const pc = cr.layers.get(r.phCover).pixels, o = (72 * 256 + 20) * 4;
     assert.ok(pc[o] > 150 && pc[o] > pc[o + 2] + 60, 'orange on the left of the image');
     // a cover arrives: the cover
-    th.setCover(require('../apps/av_cluster/jpeg').decode(Buffer.from(TINY_JPG, 'base64')));
+    th.setCover(require('../apps/threeads_cluster/jpeg').decode(Buffer.from(TINY_JPG, 'base64')));
     assert.ok(vis(r.cover) && vis(r.bg) && !vis(r.phCover) && !vis(r.phBg));
     th.setCover(null); th.setBc(1); assert.ok(!vis(r.phCover) && !vis(r.phBg));
 });
 
 test('B8 0.8.18/0.8.19: media card at BC button step 0, hidden at pressure, consumption and nothing', () => {
-    const J = require('../apps/av_cluster/jpeg');
+    const J = require('../apps/threeads_cluster/jpeg');
     let t = 0;
     const cr = new FakeCR(), th = new Theme(cr, { variant: 'b8', now: () => t }).build();
     assert.ok(!th.refs.media, 'layers only on the first song');
@@ -1232,7 +1272,7 @@ test('B8 0.8.18/0.8.19: media card at BC button step 0, hidden at pressure, cons
 });
 
 test('0.8.30: music - song and artist separately (Figma 112:2)', () => {
-    const M = require('../apps/av_cluster/media'), T2 = { uiType: 'TWO_LINES' };
+    const M = require('../apps/threeads_cluster/media'), T2 = { uiType: 'TWO_LINES' };
     const sa = (a, b) => { const m = M.metaOf({ firstLineText: a, secondLineText: b }, T2); return [m.song, m.artist]; };
     assert.deepStrictEqual(sa('Mihail - Dorul - End Of Summer Session', ''), ['Dorul - End Of Summer Session', 'Mihail'], 'one line: at the first " - "');
     assert.deepStrictEqual(sa('Mihail - Dorul', 'Mihail'), ['Dorul', 'Mihail'], 'artist repeated');
@@ -1263,7 +1303,7 @@ test("0.8.31: no speed (car off) - Let's Go instead of the digits (Figma 115:2)"
     assert.ok(!t6.refs.speed.idle, 'B8 only');
 });
 test('0.8.34: r8 textures (digit atlas, fonts) have a width that is a multiple of 4 (GL reads rows aligned to 4)', () => {
-    const A = require('../apps/av_cluster/art'), a = A.digitAtlas(), n = require('../apps/av_cluster/shaders').CHARS.length;
+    const A = require('../apps/threeads_cluster/art'), a = A.digitAtlas(), n = require('../apps/threeads_cluster/shaders').CHARS.length;
     assert.strictEqual(a.w % 4, 0, 'digit atlas: ' + a.w);
     assert.strictEqual(a.w % n, 0, 'equal cells');
     const f = A.turnFonts(); Object.keys(f).forEach((k) => assert.strictEqual(f[k].w % 4, 0, 'font ' + k));

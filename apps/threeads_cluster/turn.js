@@ -172,8 +172,12 @@ function fmtLeft(s) {
     const min = Math.max(1, Math.round(s / 60));
     return min < 60 ? min + ' min' : Math.floor(min / 60) + ' h ' + pad2(min % 60);
 }
-/** "650 m", "8.4 km", "18 km". */
+let units = null;
+/** 0.12.0: the distance units of the card (units.js id: metric / uk / us). */
+function setUnits(id) { units = id && id !== 'metric' ? require('./units').of(id) : null; }
+/** "650 m", "8.4 km", "18 km" (or miles / feet / yards with setUnits). */
 function fmtKm(m) {
+    if (units) return require('./units').fmtDist(m, units);
     if (m == null || !(m >= 0)) return '';
     if (m < 1000) return Math.round(m / 10) * 10 + ' m';
     if (m < 10000) return (Math.round(m / 100) / 10).toFixed(1) + ' km';
@@ -228,4 +232,4 @@ function cardView(m, dest, now, width, roadW) {
     };
 }
 
-module.exports = { MODE, LANE_DIRS, LANES_MAX, laneWindow, lanesOf, arrowOf, clockRO, dateRO, bucharestOffset, setCarClock, destinationOf, fmtLeft, fmtKm, ascii, fit, cardView };
+module.exports = { MODE, LANE_DIRS, LANES_MAX, laneWindow, lanesOf, arrowOf, clockRO, dateRO, bucharestOffset, setCarClock, setUnits, destinationOf, fmtLeft, fmtKm, ascii, fit, cardView };

@@ -24,7 +24,7 @@ iese negru, deci mai bine cu fundal plin.
 **După ce adaugi sau schimbi o imagine:**
 
 ```sh
-node scripts/radio.js        # scrie apps/av_cluster/radio_img.js (se comite)
+node scripts/radio.js        # scrie apps/threeads_cluster/radio_img.js (se comite)
 ```
 
-apoi crește `version` în `apps/av_cluster/app.json`, commit, push pe `main` și actualizezi din Store.
+apoi crește `version` în `apps/threeads_cluster/app.json`, commit, push pe `main` și actualizezi din Store.
