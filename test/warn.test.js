@@ -77,8 +77,8 @@ test('odd values do not throw', () => {
 
 // theme: the discreet row, right-aligned, between the date (y 502) and the bottom row (y 656)
 test('B8 theme: the warning row (triangle + text + "+N"), hidden without a warning', () => {
-    const cr = new FakeCR(), th = new Theme(cr, { variant: 'b8', now: () => 0 }).build();
-    const r = th.refs.warn, K = L.variant('b8').warn;
+    const cr = new FakeCR(), th = new Theme(cr, { now: () => 0 }).build();
+    const r = th.refs.warn, K = L.B8.warn;
     const o = (k) => { const l = cr.layers.get(r[k]); return Object.assign({}, l.opts, l.text !== undefined ? { text: l.text } : {}); };
     ['red', 'yellow', 'white', 'dim', 'more'].forEach((k) => assert.strictEqual(o(k).visible, false, k + ' hidden at startup'));
     th.setWarn({ level: 'red', text: 'Presiune ulei motor scăzută', fresh: true, more: 1 });
@@ -105,7 +105,7 @@ test('B8 theme: the warning row (triangle + text + "+N"), hidden without a warni
     ['red', 'yellow', 'white', 'dim', 'more'].forEach((k) => assert.strictEqual(o(k).visible, false, k + ' hidden'));
 });
 test('triangle: RGBA image with a width that is a multiple of 4, transparent in the corners', () => {
-    const A = require('../apps/threeads_cluster/art'), K = L.variant('b8').warn;
+    const A = require('../apps/threeads_cluster/art'), K = L.B8.warn;
     const px = A.warnSign(K.tri.w, K.tri.h, K.red);
     assert.strictEqual(px.length, K.tri.w * K.tri.h * 4);
     assert.strictEqual(K.tri.w % 4, 0);
@@ -132,7 +132,7 @@ test('main.js: the warning reaches the theme (started before and after), the the
     const realSI = global.setInterval, realCI = global.clearInterval;
     global.setInterval = (fn) => { timers.push(fn); return timers.length; };
     global.clearInterval = (id) => { if (id) timers[id - 1] = () => {}; };
-    const S = { variant: 'b8', bc: 'off', limit: 'off', diag: 'off', mapFit: 'fill', demo: 'off', telemetry: 'off' };
+    const S = { bc: 'off', demo: 'off', telemetry: 'off' };
     const ctx = {
         spec: { id: 'threeads_cluster' },
         log: { info: () => {}, warn: () => {}, error: (e) => { throw new Error(String(e)); } },
@@ -197,7 +197,7 @@ test('main.js: start with the car (background), the screen attaches to the same 
         onPanic: () => {},
     });
     try {
-        const S = { variant: 'b8', bc: 'off', limit: 'off', diag: 'off', mapFit: 'fill', telemetry: 'off' };
+        const S = { bc: 'off', telemetry: 'off' };
         let impl = loadMain();
         const e = await impl.background(bgOf(S));
         assert.strictEqual(crs.length, 1, 'the theme started with the car (default on), no screen');
@@ -240,7 +240,7 @@ test('main.js: data sharing - asked on the screen (Yes, share / No), the answer 
     try { require(path.join(APP, 'main.js')); } finally { Module._load = load; }
     const realSI = global.setInterval, realST = global.setTimeout;
     global.setInterval = () => ({ unref() {} });
-    const S = { bc: 'off', limit: 'off', mapFit: 'fill' }, changes = [], clicks = {}, texts = {}, drawn = [];
+    const S = { bc: 'off' }, changes = [], clicks = {}, texts = {}, drawn = [];
     const settings = { get: (k) => S[k], set: (k, v) => { S[k] = v; changes.forEach((f) => f()); }, onChange: (f) => changes.push(f) };
     const ctx = {
         spec: { id: 'threeads_cluster', version: '0.13.0' }, dataDir: require('fs').mkdtempSync(path.join(require('os').tmpdir(), 'tc-')),

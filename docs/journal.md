@@ -10,6 +10,18 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-09 – 0.14.0: one layout in the code, two settings without effect removed
+
+- The code of the earlier layouts (A, B, B2-B7) is gone: `layout.js` has one `B8` object (written out, no longer built on
+  B6 / B5) and one `TURN_CARD`; `theme.js` lost the dial gauges, the BMW trip-computer window, the consumption / range /
+  gear texts, the speed-limit and no-overtaking signs; `RING_FS` is out of `shaders.js`. `BG_FS` is unchanged (it is the
+  shader tried in the car): its options for the old layouts are still sent, as zeros.
+- Settings removed: **Map** (fill / whole map: B8's map is not full width, so it changed nothing since 0.6) and
+  **Speed limit** (the sign is not drawn since 0.8.33). The camera is still read, only with Data sharing on (signs for
+  telemetry, the limit events in the log).
+- Check: the 16 B8 preview shots (7 before + 9 added for the states the old variants' shots covered) are byte for byte
+  the same before and after. The simulation (`preview.js --sim`) now runs on B8.
 ## 2026-12-09 – the server is online; sender tool 0.1.1
 
 - D1 `cluster-threeads` created, `schema.sql` applied, Worker `cluster-threeads-telemetry` deployed on the owner's

@@ -102,38 +102,6 @@ void main() {
  * The thin outline is not drawn on the panel edges.
  * u_opt (B7): x = 1 black map outline (not grey), y = 1 no vignette on the panel's left edge (map from x 0). */
 
-/* ---------- small dial (variant A) ----------
- * u_px    : half the box side, in px (120)
- * u_val   : x = fill (0..1), y = where the red zone starts (0..1; > 1: none), z = 1 if the value is known,
- *           w = where the low red zone ends (0: none)
- * u_color : arc color
- */
-const RING_FS = COMMON + `
-uniform float u_px;
-uniform vec4 u_val;
-uniform vec4 u_color;
-void main() {
-    vec2 p = (v_uv * 2.0 - 1.0) * u_px;
-    float r = length(p);
-    float ang = degrees(atan(p.x, -p.y));
-    float f = (ang + 135.0) / 270.0;
-    float sweep = step(0.0, f) * step(f, 1.0);
-    vec4 c = vec4(0.043, 0.059, 0.082, 1.0 - smoothstep(113.0, 114.5, r));
-    float band = (1.0 - smoothstep(5.0, 6.5, abs(r - 100.0))) * sweep;
-    vec3 arc = vec3(0.133, 0.169, 0.220);
-    if (f >= u_val.y || f < u_val.w) arc = vec3(0.478, 0.122, 0.141);
-    if (f <= u_val.x && u_val.z > 0.5) arc = u_color.rgb;
-    c.rgb = mix(c.rgb, arc, band);
-    float tk = abs(fract(f * 10.0 + 0.5) - 0.5) / 10.0 * 270.0;
-    float tick = (1.0 - smoothstep(0.6, 1.4, tk * r * 0.01745)) * step(70.0, r) * step(r, 80.0) * sweep;
-    c.rgb = mix(c.rgb, vec3(0.357, 0.400, 0.471), tick);
-    float ea = radians(u_val.x * 270.0 - 135.0);
-    vec2 e = vec2(sin(ea), -cos(ea)) * 100.0;
-    float dot_ = (1.0 - smoothstep(8.0, 9.5, length(p - e))) * u_val.z;
-    c.rgb = mix(c.rgb, vec3(1.0), dot_);
-    gl_FragColor = c;
-}`;
-
 /* ---------- chip with bar (B variants) ----------
  * u_size  : box size (px)
  * u_bar   : bar x, y, w, h within the box (px); w = 0: no bar
@@ -404,28 +372,6 @@ function bg(u) {
     };
 }
 
-function ring(u) {
-    const P = u.u_px, V = u.u_val, C = u.u_color;
-    const ea = (V[0] * 270 - 135) * Math.PI / 180, ex = Math.sin(ea) * 100, ey = -Math.cos(ea) * 100;
-    return (px, py, w, h) => {
-        const x = (px / w * 2 - 1) * P, y = (py / h * 2 - 1) * P, r = Math.sqrt(x * x + y * y);
-        const f = (Math.atan2(x, -y) * 180 / Math.PI + 135) / 270;
-        const sweep = step(0, f) * step(f, 1);
-        let c = [0.043, 0.059, 0.082], a = 1 - smooth(113, 114.5, r);
-        const band = (1 - smooth(5, 6.5, Math.abs(r - 100))) * sweep;
-        let arc = [0.133, 0.169, 0.220];
-        if (f >= V[1] || f < (V[3] || 0)) arc = [0.478, 0.122, 0.141];
-        if (f <= V[0] && V[2] > 0.5) arc = C;
-        c = mix3(c, arc, band);
-        const fr = f * 10 + 0.5, tk = Math.abs(fr - Math.floor(fr) - 0.5) / 10 * 270;
-        const tick = (1 - smooth(0.6, 1.4, tk * r * 0.01745)) * step(70, r) * step(r, 80) * sweep;
-        c = mix3(c, [0.357, 0.400, 0.471], tick);
-        const dot = (1 - smooth(8, 9.5, Math.sqrt((x - ex) * (x - ex) + (y - ey) * (y - ey)))) * V[2];
-        c = mix3(c, [1, 1, 1], dot);
-        return [c[0], c[1], c[2], a];
-    };
-}
-
 function chip(u) {
     const S = u.u_size, V = u.u_val, C = u.u_color, B = u.u_bar || [0, 0, 0, 0], BG = u.u_bg ? u.u_bg[0] : 1;
     return (px, py) => {
@@ -565,4 +511,4 @@ function encode(s) {
     return { text: out, len: str.length };
 }
 
-module.exports = { BG_FS, RING_FS, CHIP_FS, SHADE_FS, BAR_FS, DIGITS_FS, ARROW_FS, LANES_FS, CHARS, encode, js: { bg, ring, chip, shade, bar, digits, arrow, lanes } };
+module.exports = { BG_FS, CHIP_FS, SHADE_FS, BAR_FS, DIGITS_FS, ARROW_FS, LANES_FS, CHARS, encode, js: { bg, chip, shade, bar, digits, arrow, lanes } };

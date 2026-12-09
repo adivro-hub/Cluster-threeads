@@ -48,8 +48,6 @@ const AUDIO_CMD = 'org.genivi.am.commandinterface.CommandControl';
 /** operationColumnStalks: the BC button bit (found with Stalk signals, 08.12.2026) */
 const BC_BIT = 64;
 const BC_NAMES = ['music', 'pressure', 'consumption', 'nothing'];
-// 0.12.0: one layout, B8 (the test variants A...B7 are no longer offered; their code stays in layout.js / theme.js)
-const VARIANT = 'b8';
 
 /**
  * 0.11.0: the theme starts with the car. app.json "autostart": the platform starts the app by itself, without its
@@ -76,7 +74,7 @@ function engine(ctx) {
         // the state shown on screen
         const st = { on: false, ready: false, texts: false, cuts: false, map: '', quarantine: '', card: 'no route',
             destKeys: '', speed: null, rpm: null, err: '', consAvg: null, consRaw: '', range: undefined, ext: null, oil: null,
-            bc: 0, bcN: 0, inst: null, tank: null, limit: null, noPass: false, tyres: null, target: null, avgSpeed: null };
+            bc: 0, bcN: 0, inst: null, tank: null, tyres: null, target: null, avgSpeed: null };
         let cr = null, theme = null, timer = null;
 
         // car values: always read (even with the theme off), so the screen shows that they arrive
@@ -306,15 +304,12 @@ function engine(ctx) {
 
         function startTheme() {
             if (theme) return;
-            const variant = VARIANT;
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
-                theme = new Theme(cr, { variant: variant, log: log, units: settings.get('units') || 'metric', mapFit: settings.get('mapFit') || 'fill' }).build();
-                theme.setCons(st.consAvg, null);
+                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric' }).build();
+                theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
-                theme.setLimit(st.limit);
-                theme.setNoPass(st.noPass);
                 theme.setTemps(st.ext, st.oil);
                 theme.setAvgSpeed(st.avgSpeed);
                 theme.setTyres(st.tyres, st.target);
@@ -352,7 +347,7 @@ function engine(ctx) {
                 st.card = v.show ? nav.describe(v.show).replace(/ <\d+ chars>/, '') : v.mismatch ? 'two phones: no arrow' : directions.routing() ? 'route without turns (Waze?)' : 'no route';
                 if (card && card.eta) st.card += ' | arrival ' + card.eta + ', ' + card.left + (card.km ? ', ' + card.km : '');
             }, 250);
-            log.info('theme started: variant ' + variant);
+            log.info('theme started');
             labels();
         }
 
@@ -372,55 +367,42 @@ function engine(ctx) {
         // "Stop all" from any kit app: the theme stops and the cluster goes back to the car
         if (ctx.onPanic) ctx.onPanic((on) => { if (on) stopTheme(); });
 
-        // map fit or units changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => [settings.get('mapFit'), settings.get('units')].join('|');
+        // units changed in settings: theme rebuilt (only if it is on)
+        const themeKey = () => String(settings.get('units'));
         let lastKey = themeKey();
         settings.onChange(() => {
             const k = themeKey();
             if (k !== lastKey) { lastKey = k; if (theme) { stopTheme(); startTheme(); } }
             bcSync();
-            limitSync();
+            cameraSync();
             consentChanged();
             render();
         });
 
-        // 0.8.7: the speed limit from the camera (only when it sees a sign); with the "Speed limit" setting off, no subscription
-        let limitSub = null;
-        const limitTypes = {};
-        const limitOn = () => settings.get('limit') !== 'off';
-        function limitSync() {
-            const want = limitOn() || tel.on;
-            if (want && !limitSub) {
-                limitSub = Promise.resolve().then(() => ctx.signals.watch(CAMERA_SIGNS, '1', {
+        // the traffic signs read by the front camera (only when it sees one): for data sharing only. 0.8.7-0.8.33 drew the
+        // speed limit next to the speed; removed, the camera does not read well enough (x5-termene's journal)
+        let camSub = null;
+        const camTypes = {};
+        function cameraSync() {
+            const want = tel.on;
+            if (want && !camSub) {
+                camSub = Promise.resolve().then(() => ctx.signals.watch(CAMERA_SIGNS, '1', {
                     TrafficSignRecognitionFrontCamera: (v) => {
                         tel.camera(v, st.speed);
-                        if (!limitOn()) return;
-                        // 0.8.10: every event with a limit (or its end), short, with each sign's position: to tell
-                        // apart the signs on the exit lane (40 on the ramp, 100 on the motorway)
-                        const brief = L.signsBrief(v), n = L.limitOf(v), np = L.noPassOf(v);
-                        if (n !== undefined || np !== undefined || /LIMIT|WITHDRAWAL|PASSING/.test(brief)) log.info('camera: ' + brief.slice(0, 600) + '  (speed ' + (st.speed == null ? '-' : Math.round(st.speed)) + ')');
-                        else L.signTypesOf(v).forEach((t) => { if (!limitTypes[t]) { limitTypes[t] = true; log.info('camera: new sign ' + brief.slice(0, 300)); } });
-                        // 0.8.16: no overtaking
-                        if (np !== undefined && np !== st.noPass) {
-                            st.noPass = np;
-                            log.info('no overtaking: ' + (np ? 'yes' : 'no'));
-                            if (theme) theme.setNoPass(np);
-                        }
-                        if (n === undefined) return;
-                        st.limit = n || null;
-                        log.info('limit: ' + (st.limit == null ? 'none' : st.limit + ' km/h'));
-                        if (theme) theme.setLimit(st.limit);
+                        // every event with a limit (or its end), short, with each sign's position; other types once
+                        const brief = L.signsBrief(v), n = L.limitOf(v);
+                        if (n !== undefined || /LIMIT|WITHDRAWAL/.test(brief)) log.info('camera: ' + brief.slice(0, 600) + '  (speed ' + (st.speed == null ? '-' : Math.round(st.speed)) + ')');
+                        else L.signTypesOf(v).forEach((t) => { if (!camTypes[t]) { camTypes[t] = true; log.info('camera: new sign ' + brief.slice(0, 300)); } });
                     },
                 }, log)).catch((e) => { log.warn('camera: ' + e); return null; });
-            } else if (!want && limitSub) {
-                limitSub.then((r) => r && r.shutdown && r.shutdown()).catch(() => {});
-                limitSub = null; st.limit = null; st.noPass = false;
-                if (theme) { theme.setLimit(null); theme.setNoPass(false); }
+            } else if (!want && camSub) {
+                camSub.then((r) => r && r.shutdown && r.shutdown()).catch(() => {});
+                camSub = null;
             }
         }
 
         bcSync();
-        limitSync();
+        cameraSync();
 
         // 0.13.0: the VIN and the control units, once, 30 s after the start (read-only diagnostics); the outbox every minute
         let carTimer = null;
@@ -448,7 +430,7 @@ function engine(ctx) {
             lastConsent = c;
             raw.info('data sharing: ' + c);
             if (c !== 'on') tel.forget();
-            telSync(); limitSync(); labels();
+            telSync(); cameraSync(); labels();
         }
 
         /** The driver's answer to the data sharing question. */

@@ -70,10 +70,8 @@ tema revine la următoarea pornire.
 
 - **Start with the car**: activat = tema pornește singură; dezactivat = apeși **Start theme** de fiecare dată.
 - **BC button**: butonul BC de pe maneta semnalizării trece prin muzică → presiunea în pneuri → consum → ascuns.
-- **Speed limit**: limita citită de camera din față, lângă viteză (doar la mașinile cu cameră).
 - **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, mile, °C, mpg, psi) sau US (mph, mile, °F, mpg, psi).
-  Limita de viteză e numărul de pe semn, deci nu se convertește niciodată.
-- **Map**: pe toată lățimea (decupată) sau toată harta (margini întunecate).
+- **Data sharing**: întreabă-mă / activat / dezactivat (vezi [Date](#date)).
 - **Demo data**: ca să încerci tema fără să mergi.
 
 Ceasul temei urmează ceasul mașinii (fusul orar și ora de vară setate în iDrive).

@@ -5,9 +5,9 @@
  *
  * What it sends:
  *   - the background: an `effect` layer (BG_FS) over the whole panel: black, with the map window and the bottom BMW strip transparent;
- *   - for speed and rpm: an `effect` (dial or label with bar), an `effect` with the digits (r8 atlas sent
- *     once) and a small static image with the unit;
- *   - B4: a subtle shade (SHADE_FS) under the navigation and the average consumption as text (trip computer, setCons); B5: map on the left 2/3;
+ *   - the speed digits (an `effect`, r8 atlas sent once), its unit image and the rpm line under it;
+ *   - the map on the left (slanted M edge), the turn card with a subtle shade (SHADE_FS), the right column (temperatures,
+ *     date and time, warnings, bottom row), the BC / media card;
  *   - `host` of the `map` target in `panel` (PROTOCOL.md "Hosting from layers"): Maps on cluster draws the map
  *     (waze-on-cluster), we only tell it where. Our background sits over the rectangle, so it is the "anchor": the map is
  *     drawn right beneath it, and its vignette and frame stay on top of the map.
@@ -36,9 +36,7 @@ const MAX_HZ = 10;
 class Theme extends EventEmitter {
     /**
      * cr   : ClusterRender (or fake) - not yet connected
-     * opts : { variant: 'a'|'b'|'b2', art: { digitAtlas, label } (art.js), log, now: () => ms,
-     *          bmwRect: {x,y,w,h} - trip computer window adjustment (B2), from settings,
-     *          mapFit: 'fill' | 'full' - how the map fits (L.withFit), from settings }
+     * opts : { art: { digitAtlas, label } (art.js), log, now: () => ms, units: 'metric' | 'uk' | 'us' }
      */
     constructor(cr, opts) {
         super();
@@ -47,9 +45,8 @@ class Theme extends EventEmitter {
         // 0.12.0: the units shown (setting "Units"): the car's metric values converted for display only
         this.u = U.of(o.units);
         T.setUnits(this.u.id);
-        this.v = U.labels(L.withFit(L.variant(o.variant), o.mapFit), this.u);
+        this.v = U.labels(L.B8, this.u);
         this.C = L.turnCard(this.v);
-        this.bmw = L.bmwWindow(this.v, o.bmwRect);
         this.art = o.art || require('./art');
         this.log = o.log || { info() {}, warn() {} };
         this.now = o.now || Date.now;
@@ -75,54 +72,34 @@ class Theme extends EventEmitter {
         const bg = cr.effect({ target: 'panel', klass: 'content', z: 0, x: 0, y: 0, w: L.PANEL.w, h: L.PANEL.h, fs: S.BG_FS });
         cr.uniform(bg, 'u_size', [L.PANEL.w, L.PANEL.h]);
         cr.uniform(bg, 'u_rect', [m.x, m.y, m.w, m.h]);
-        const h = this.bmw;
-        cr.uniform(bg, 'u_hole', h ? [h.x, h.y, h.w, h.h] : [0, 0, 0, 0]);
-        cr.uniform(bg, 'u_holer', [h ? h.r : 0]);
-        // B5: slanted map edge with the M stripes; black to its right
+        // the shader's options for the earlier layouts stay off (BG_FS is the one tried in the car: unchanged):
+        // u_hole / u_holer = a round window onto the BMW trip computer, u_rev = rpm on the M edge, u_opt = black outline
+        cr.uniform(bg, 'u_hole', [0, 0, 0, 0]);
+        cr.uniform(bg, 'u_holer', [0]);
+        // slanted map edge with the M stripes; black to its right
         cr.uniform(bg, 'u_slant', L.slantU(v));
         cr.uniform(bg, 'u_rev', [0, 0, 0, 0]);
-        // B8: the `free` zone of the BMW strip stays clear (transparent background; the cutout below removes the map)
+        // the `free` zone of the BMW strip stays clear (transparent background; the cutout below removes the map)
         const f = v.free;
-        cr.uniform(bg, 'u_hole2', f ? [f.x, f.y, f.w, f.h] : [0, 0, 0, 0]);
-        // B7: black map outline, no vignette on the panel's left edge
-        cr.uniform(bg, 'u_opt', [v.edge === 'black' ? 1 : 0, v.edge === 'black' ? 1 : 0, 0, 0]);
-        // the BMW trip computer shows through all panel layers (hosted map included): PROTOCOL.md "Cut-outs"
-        if (h) cr.cutout('panel', { x: h.x, y: h.y, w: h.w, h: h.h }, 1);
-        if (v.free) cr.cutout('panel', { x: v.free.x, y: v.free.y, w: v.free.w, h: v.free.h }, 2);
+        cr.uniform(bg, 'u_hole2', [f.x, f.y, f.w, f.h]);
+        cr.uniform(bg, 'u_opt', [0, 0, 0, 0]);
+        // the BMW strip (mode, P) shows through all panel layers (hosted map included): PROTOCOL.md "Cut-outs"
+        cr.cutout('panel', { x: f.x, y: f.y, w: f.w, h: f.h }, 2);
         this.refs.bg = bg;
         this._shape();
 
         Object.keys(v.gauges).forEach((k) => {
-            const g = v.gauges[k], b = g.box, r = { nums: {} };
-            if (g.kind === 'ring') {
-                r.box = cr.effect({ target: 'panel', klass: 'overlay', z: 0, x: b.x, y: b.y, w: b.w, h: b.h, fs: S.RING_FS });
-                cr.uniform(r.box, 'u_px', [b.w / 2]);
-            } else if (g.bg === 0 && g.bar === null) {
-                // with no background and no bar the chip draws nothing: no layer (B5; in the car, 07.12.2026, a black
-                // rectangle stayed over the speed box cutting the digits, to check whether it was this)
-                r.box = 0;
-            } else {
-                // a gauge without background (bg 0) sits over another's label: higher z
-                r.box = cr.effect({ target: 'panel', klass: 'overlay', z: g.bg === 0 ? 1 : 0, x: b.x, y: b.y, w: b.w, h: b.h, fs: S.CHIP_FS });
-                cr.uniform(r.box, 'u_size', [b.w, b.h]);
-                const bar = g.bar === null ? [0, 0, 0, 0] : g.bar ? [g.bar.x, g.bar.y, g.bar.w, g.bar.h] : [22, b.h - 36, b.w - 44, 10];
-                cr.uniform(r.box, 'u_bar', bar);
-                cr.uniform(r.box, 'u_bg', [g.bg === 0 ? 0 : 1]);
+            // speed: digits, "km/h", "Let's Go" with no value; rpm: no layer of its own (the line under the speed, rpmBar)
+            const g = v.gauges[k], r = { num: null };
+            const n = g.num;
+            if (n) {
+                r.num = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: n.x, y: n.y, w: n.w, h: n.h, fs: S.DIGITS_FS });
+                cr.bind(r.num, 'u_font', font);
+                cr.uniform(r.num, 'u_size', [n.w, n.h]);
+                cr.uniform(r.num, 'u_color', n.color || [1, 1, 1, 1]);
             }
-            if (r.box) cr.uniform(r.box, 'u_color', g.color);
-            // the numbers: `num` (the value) and `num2` (a second small number, optional)
-            ['num', 'num2'].forEach((nk) => {
-                const n = g[nk];
-                if (!n) return;
-                const ref = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: n.x, y: n.y, w: n.w, h: n.h, fs: S.DIGITS_FS });
-                cr.bind(ref, 'u_font', font);
-                cr.uniform(ref, 'u_size', [n.w, n.h]);
-                cr.uniform(ref, 'u_color', n.color || [1, 1, 1, 1]);
-                r.nums[nk] = ref;
-            });
-            r.num = r.nums.num;
-            // static labels ("km/h", "COMB."): small images sent once
-            r.labels = (g.labels || (g.label ? [g.label] : [])).map((lb) => {
+            // the unit ("km/h"): a small image sent once
+            r.labels = (g.label ? [g.label] : []).map((lb) => {
                 const ref = cr.image({ target: 'panel', klass: 'overlay', z: 2, x: lb.x, y: lb.y, w: lb.w, h: lb.h, iw: lb.w, ih: lb.h, fps: 1 });
                 cr.pixels(ref, null, this.art.label(lb.text, lb.w, lb.h, lb.color, lb.align));
                 return ref;
@@ -136,26 +113,21 @@ class Theme extends EventEmitter {
             this._gauge(k, null);
         });
 
-        if (v.shade) {
+        {
             const sd = v.shade;
             this.refs.shade = cr.effect({ target: 'panel', klass: 'overlay', z: 0, x: sd.x, y: sd.y, w: sd.w, h: sd.h, fs: S.SHADE_FS,
                 visible: !sd.withCard });
             cr.uniform(this.refs.shade, 'u_size', [sd.w, sd.h]);
             cr.uniform(this.refs.shade, 'u_alpha', [sd.a]);
         }
-        if (v.turn) this._buildTurn();
-        if (v.cons) this._buildInfo('cons');
-        if (v.range) this._buildInfo('range');
-        if (v.info) this._buildBottom();
-        if (v.drive) this._buildDrive();
-        if (v.temps) this._buildTemps();
-        if (v.rpmBar) this._buildRpmBar();
-        if (v.clock) { this._buildClock(); this._clock(); }
-        if (v.bc) this._buildBc();
-        if (v.limit && !v.limit.off) this._buildLimit();
-        if (v.noPass && v.limit) this._buildNoPass();
-        if (v.noPhone) this._buildNoPhone();
-        if (v.warn) this._buildWarn();
+        this._buildTurn();
+        this._buildBottom();
+        this._buildTemps();
+        this._buildRpmBar();
+        this._buildClock(); this._clock();
+        this._buildBc();
+        this._buildNoPhone();
+        this._buildWarn();
 
         cr.host('panel', L.hostOpts(v));
         cr.on('host', (target, ev) => this._onHost(target, ev));
@@ -174,7 +146,7 @@ class Theme extends EventEmitter {
     }
 
     /*
-     * Turn card + ETA (B2, B3): background (CHIP_FS without bar), arrow (ARROW_FS) and 5 text layers (PROTOCOL.md
+     * Turn card + ETA: arrow (ARROW_FS), distance and street text layers and the arrival-time row (PROTOCOL.md
      * "Text", cluster-render >= 0.8.11): fonts are sent once (~85 KB), then a change = just the string (~60 B).
      * Hidden until a maneuver arrives. No fonts (art without turnFonts): no card.
      */
@@ -195,61 +167,24 @@ class Theme extends EventEmitter {
         return refs;
     }
 
-    /** A value with unit (consumption in B4, range in B5): large aligned text and the small unit; hidden until
-     *  a value arrives. key = 'cons' | 'range' (the variant field and refs[key]). */
-    _buildInfo(key) {
-        const fr = this._fonts();
-        if (!fr) return;
-        const cr = this.cr, K = this.v[key], big = this.fonts.big, small = this.fonts.small;
-        const hv = big.px(K.value.em), hu = K.unit ? small.px(K.unit.em) : 0;
-        this.refs[key] = {
-            value: cr.text({ target: 'panel', klass: 'overlay', z: 2, x: K.value.x, y: K.value.y, w: K.value.w, h: hv,
-                font: fr.big, size: hv, color: K.value.color, align: K.value.align || 'left', max: 16, text: '', visible: false }),
-            unit: !K.unit ? null : cr.text({ target: 'panel', klass: 'overlay', z: 2, x: K.unit.x, y: K.unit.y, w: K.unit.w, h: hu,
-                font: fr.small, size: hu, color: K.unit.color, align: 'left', max: 16, text: K.unit.text, visible: false }),
-            icon: null,
-        };
-        if (K.icon && this.art.fuelIcon) {
-            const I = K.icon, ref = cr.image({ target: 'panel', klass: 'overlay', z: 2, x: I.x, y: I.y, w: I.w, h: I.h, iw: I.w, ih: I.h, fps: 1, visible: false });
-            cr.pixels(ref, null, this.art.fuelIcon(I.w, I.h, '#ffffff'));
-            this.refs[key].icon = ref;
-        }
-        this.infoShown = this.infoShown || {};
-        this.infoShown[key] = { text: '', visible: false };
-    }
-
-    _setInfo(key, t) {
-        const r = this.refs[key];
-        if (!r) return '';
-        const sh = this.infoShown[key], vis = t !== '';
-        if (vis !== sh.visible) { sh.visible = vis; [r.value, r.unit, r.icon].forEach((x) => { if (x) this.cr.set(x, { visible: vis }); }); }
-        if (vis && t !== sh.text) { sh.text = t; this.cr.setText(r.value, t); }
-        return t;
-    }
-
-    /** Average and instant consumption (l/100 km, null = unknown). Sends only on change. */
-    setCons(avg, cur) {
+    /** Average consumption (l/100 km, null = unknown): bottom row and the BC consumption card. Sends only on change. */
+    setCons(avg) {
         this._bottom({ cons: avg });
         if (this.bcState) { this.bcState.cons = avg; this._bcTexts(); }
-        return this._setInfo('cons', L.fmtCons(U.cons(avg, this.u), U.cons(cur, this.u)));
     }
 
-    /** B5: the bottom-right row (range, rpm in thousands, average consumption), one right-aligned text layer,
-     *  in the font and color of the left row (ETA, time and km remaining). */
+    /** The bottom-right row (rpm in thousands, range, tank, average consumption), right-aligned, in the font and color
+     *  of the left row (ETA, time and km remaining). */
     _buildBottom() {
         const fr = this._fonts();
         if (!fr) return;
         const K = this.v.info, h = this.fonts.small.px(K.em);
         const mk = (color) => this.cr.text({ target: 'panel', klass: 'overlay', z: 2, x: K.right - 700, y: K.y, w: 700, h: h,
             font: fr.small, size: h, color: color || K.color, align: 'right', max: 48, text: '', visible: false });
-        this.refs.info = { text: mk() };
-        // 0.8.14: the range and what follows it in their own layers (right-aligned, side by side); the range in
-        // three layers (white, yellow, red), only the matching one is visible (no color change on a layer)
-        if (K.rangeWarn) {
-            this.refs.info.mid = [mk(), mk(K.rangeWarn.yellow), mk(K.rangeWarn.red)];
-            this.refs.info.post = mk();
-        }
-        this.bot = { mode: null, range: null, rpm: null, cons: null, tank: null, text: '', parts: null, warn: null };
+        // 0.8.14: what comes before the range, the range and what follows it in their own layers (right-aligned, side by
+        // side); the range in three layers (white, yellow, red), only the matching one is visible (no color change on a layer)
+        this.refs.info = { text: mk(), mid: [mk(), mk(K.rangeWarn.yellow), mk(K.rangeWarn.red)], post: mk() };
+        this.bot = { range: null, rpm: null, cons: null, tank: null, text: '', parts: null, warn: null };
     }
 
     /** 0.8.14: the bottom row in three pieces (pre, range, post), right-aligned at K.right. */
@@ -275,19 +210,11 @@ class Theme extends EventEmitter {
         if (!r) return;
         Object.keys(o).forEach((k) => { b[k] = o[k]; });
         const u = this.u, ru = U.dist(b.range, u), cu = U.cons(b.cons, u), un = { dist: u.dist, cons: u.cons };
-        const t = L.bottomText(ru, b.rpm, cu, b.mode, this.v.info.order, b.tank, un);
-        if (r.mid) {
-            const w = L.rangeWarn(b.range);
-            if (t === b.text && w === b.warn) return;
-            b.text = t; b.warn = w;
-            this._bottomSplit(L.bottomParts(ru, b.rpm, cu, b.mode, this.v.info.order, b.tank, un), w);
-            return;
-        }
-        if (t === b.text) return;
-        const was = b.text !== '';
-        b.text = t;
-        if ((t !== '') !== was) this.cr.set(r.text, { visible: t !== '' });
-        if (t) this.cr.setText(r.text, t);
+        const t = L.bottomText(ru, b.rpm, cu, b.tank, un);
+        const w = L.rangeWarn(b.range);
+        if (t === b.text && w === b.warn) return;
+        b.text = t; b.warn = w;
+        this._bottomSplit(L.bottomParts(ru, b.rpm, cu, b.tank, un), w);
     }
 
     /** Fuel tank (percent, null = unknown): next to the range, on the bottom row. */
@@ -297,30 +224,19 @@ class Theme extends EventEmitter {
     setRange(km) {
         this._bottom({ range: km == null ? null : km });
         if (this.bcState) { this.bcState.range = km == null ? null : km; this._bcTexts(); }
-        const t = this._setInfo('range', km == null ? '' : String(Math.round(U.dist(km, this.u))));
-        const r = this.refs.range, K = this.v.range;
-        if (t && r && r.icon && K.value.cx) {
-            // pump + number centered on cx (B5)
-            const w = this.fonts.big.width(t, K.value.em), x0 = Math.round(K.value.cx - (K.icon.w + K.value.gap + w) / 2);
-            if (this.rangeX !== x0) { this.rangeX = x0; this.cr.set(r.icon, { x: x0 }); this.cr.set(r.value, { x: x0 + K.icon.w + K.value.gap }); }
-        }
-        return t;
     }
 
-    /** B6: outside temperature (text, bottom row font) and the oil line (BAR_FS), on a row centered on
-     *  temps.cy; hidden until a value arrives. */
+    /** Outside temperature (text, bottom row font, right-aligned) and the oil line (BAR_FS) under it; hidden until a
+     *  value arrives. */
     _buildTemps() {
         const fr = this._fonts();
         const cr = this.cr, T = this.v.temps, O = T.oil, refs = {};
         if (fr) {
             const E = T.ext, h = this.fonts.small.px(E.em);
-            // baseline 1 em below `top`, digits ~0.7 em tall: centered on cy at top + 0.65 em
-            // B8: `y` (top) and `right` (right-aligned) given directly
-            const top = E.y != null ? E.y : Math.round(T.cy - E.em * 0.65);
-            refs.ext = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: E.right != null ? E.right - E.w : E.x, y: top, w: E.w, h: h,
-                font: fr.small, size: h, color: E.color, align: E.right != null ? 'right' : 'left', max: 8, text: '', visible: false });
+            refs.ext = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: E.right - E.w, y: E.y, w: E.w, h: h,
+                font: fr.small, size: h, color: E.color, align: 'right', max: 8, text: '', visible: false });
         }
-        refs.oil = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: O.x, y: O.y != null ? O.y : Math.round(T.cy - O.h / 2), w: O.w, h: O.h,
+        refs.oil = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: O.x, y: O.y, w: O.w, h: O.h,
             fs: S.BAR_FS, visible: false });
         cr.uniform(refs.oil, 'u_size', [O.w, O.h]);
         cr.uniform(refs.oil, 'u_val', [0, 0, 0, 0]);
@@ -333,7 +249,7 @@ class Theme extends EventEmitter {
     setTemps(ext, oil) {
         const r = this.refs.temps;
         if (!r) return;
-        const sh = this.tempShown, t = L.fmtTemp(U.temp(ext, this.u), this.v.temps.ext && this.v.temps.ext.unit);
+        const sh = this.tempShown, t = L.fmtTemp(U.temp(ext, this.u), this.v.temps.ext.unit);
         if (r.ext && t !== sh.ext) {
             if ((t !== '') !== (sh.ext !== '')) this.cr.set(r.ext, { visible: t !== '' });
             if (t) this.cr.setText(r.ext, t);
@@ -342,12 +258,12 @@ class Theme extends EventEmitter {
         const b = L.oilBar(oil, this.v.temps.oil), k = b.known ? Math.round(b.frac * 200) + ':' + b.color.join(',') : '';
         if (k !== sh.oil) {
             if ((k !== '') !== (sh.oil !== '')) this.cr.set(r.oil, { visible: k !== '' });
-            if (k) { this.cr.uniform(r.oil, 'u_val', [b.frac, 1, this.v.temps.oil.fromRight ? 1 : 0, 0]); this.cr.uniform(r.oil, 'u_color', b.color); }
+            if (k) { this.cr.uniform(r.oil, 'u_val', [b.frac, 1, 1, 0]); this.cr.uniform(r.oil, 'u_color', b.color); }   // fills from the right
             sh.oil = k;
         }
     }
 
-    /** B8: rpm as a horizontal line under the speed (BAR_FS): white, red from `red`; hidden while unknown. */
+    /** rpm as a horizontal line under the speed (BAR_FS): white, red from `red`; hidden while unknown. */
     _buildRpmBar() {
         const R = this.v.rpmBar, ref = this.cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x, y: R.y, w: R.w, h: R.h,
             fs: S.BAR_FS, visible: false });
@@ -364,11 +280,11 @@ class Theme extends EventEmitter {
         const hot = w.known && w.frac >= red, k = w.known ? Math.round(w.frac * 300) + (hot ? 'r' : 'w') : '';
         if (k === this.rpmBarShown) return;
         if ((k !== '') !== (this.rpmBarShown !== '')) this.cr.set(ref, { visible: k !== '' });
-        if (k) { this.cr.uniform(ref, 'u_val', [w.frac, 1, this.v.rpmBar.fromRight ? 1 : 0, 0]); this.cr.uniform(ref, 'u_color', hot ? [0.86, 0.20, 0.17, 1] : [1, 1, 1, 1]); }
+        if (k) { this.cr.uniform(ref, 'u_val', [w.frac, 1, 1, 0]); this.cr.uniform(ref, 'u_color', hot ? [0.86, 0.20, 0.17, 1] : [1, 1, 1, 1]); }
         this.rpmBarShown = k;
     }
 
-    /** B8: date and time (the car's time, "Tuesday, 08.12.2026 13:30"), right-aligned text; tick() keeps it current. */
+    /** Date and time (the car's time, "Tuesday, 08.12.2026 13:30"), right-aligned text; tick() keeps it current. */
     _buildClock() {
         const fr = this._fonts();
         if (!fr) return;
@@ -399,28 +315,6 @@ class Theme extends EventEmitter {
         this.cr.uniform(ref, 'u_val', [1, 1, 0, 0]);
         this.cr.uniform(ref, 'u_color', color);
         return ref;
-    }
-
-    /** 0.8.7: the limit sign (image sent once) and the number (black text); hidden until a limit arrives. */
-    _buildLimit() {
-        const cr = this.cr, K = this.v.limit, fr = this._fonts(), r = {};
-        r.sign = cr.image({ target: 'panel', klass: 'overlay', z: 2, x: K.x, y: K.y, w: K.d, h: K.d, iw: K.d, ih: K.d, fps: 1, visible: false });
-        cr.pixels(r.sign, null, this.art.limitSign ? this.art.limitSign(K.d) : Buffer.alloc(K.d * K.d * 4));
-        if (fr) {
-            const h = this.fonts.big.px(K.em);
-            r.num = cr.text({ target: 'panel', klass: 'overlay', z: 3, x: K.x, y: Math.round(K.y + K.d / 2 - h * 0.62 + (K.dy || 0)), w: K.d, h: h,
-                font: fr.big, size: h, color: [0.05, 0.05, 0.06, 1], align: 'center', max: 4, text: '', visible: false });
-        }
-        this.refs.limit = r;
-        this.limitShown = null;
-    }
-
-    /** 0.8.16: the "no overtaking" sign (image), hidden until it arrives. */
-    _buildNoPass() {
-        const N = this.v.noPass;
-        this.refs.noPass = this.cr.image({ target: 'panel', klass: 'overlay', z: 2, x: N.x, y: N.y, w: N.d, h: N.d, iw: N.d, ih: N.d, fps: 1, visible: false });
-        this.cr.pixels(this.refs.noPass, null, this.art.noPassSign ? this.art.noPassSign(N.d) : Buffer.alloc(N.d * N.d * 4));
-        this.noPassOn = false; this.noPassX = N.x; this.noPassVis = false;
     }
 
     /**
@@ -482,7 +376,6 @@ class Theme extends EventEmitter {
      * stays closed (Maps on cluster puts the map in the panel even without a phone: the BMW theme showed) and the text appears.
      */
     setPhone(on) {
-        if (!this.v.noPhone) return;
         const was = this.phone;
         this.phone = on === undefined || on === null ? undefined : !!on;
         if (this.phone === was) return;
@@ -669,50 +562,6 @@ class Theme extends EventEmitter {
         this.cr.set(r.vol, { visible: false }); this.cr.set(r.volText, { visible: false });
     }
 
-    /** No overtaking (true / false). Left of the limit; with no limit, in its place (next to the speed). */
-    setNoPass(on) {
-        if (!this.refs.noPass) return;
-        this.noPassOn = !!on;
-        this._placeNoPass();
-    }
-
-    _placeNoPass() {
-        const ref = this.refs.noPass;
-        if (!ref) return;
-        const x = this.limitShown != null ? this.v.noPass.x : this.v.limit.x;
-        if (this.noPassOn && x !== this.noPassX) { this.noPassX = x; this.cr.set(ref, { x: x }); }
-        if (this.noPassOn !== this.noPassVis) { this.noPassVis = this.noPassOn; this.cr.set(ref, { visible: this.noPassOn }); }
-    }
-
-    /** Speed limit (km/h; null / 0 = no limit: sign hidden). Sends only on change. */
-    setLimit(kmh) {
-        const r = this.refs.limit;
-        if (!r) return;
-        const n = kmh > 0 ? Math.round(kmh) : null;
-        if (n === this.limitShown) return;
-        const was = this.limitShown != null;
-        this.limitShown = n;
-        if (n != null && r.num) this.cr.setText(r.num, String(n));
-        if ((n != null) !== was) {
-            this.cr.set(r.sign, { visible: n != null });
-            if (r.num) this.cr.set(r.num, { visible: n != null });
-        }
-        this._speedTint();
-        this._placeNoPass();
-    }
-
-    /** 0.8.9: speed digits relative to the limit: normal up to the limit, yellow up to 10 km/h over, red from 11 over. */
-    _speedTint() {
-        const r = this.refs.speed, n = r && r.nums && r.nums.num, K = this.v.limit;
-        if (!n || !K || !this.refs.limit) return;
-        const over = L.overLimit(this.speedVal, this.limitShown);
-        const c = over === 2 ? K.red : over === 1 ? K.yellow : (this.v.gauges.speed.num.color || [1, 1, 1, 1]);
-        const key = c.join(',');
-        if (key === this.speedTintShown) return;
-        this.speedTintShown = key;
-        this.cr.uniform(n, 'u_color', c);
-    }
-
     _buildBc() {
         const fr = this._fonts();
         const cr = this.cr, B = this.v.bc, C = B.card;
@@ -823,59 +672,12 @@ class Theme extends EventEmitter {
         }
     }
 
-    /** Gear (large text, "D4") and drive mode ("COMFORT") - B5; hidden while unknown. */
-    _buildDrive() {
-        const fr = this._fonts();
-        if (!fr) return;
-        const cr = this.cr, K = this.v.drive, big = this.fonts.big, small = this.fonts.small;
-        if (K.bottom) { this.refs.drive = { bottom: true }; return; }
-        if (K.line) {
-            const L1 = K.line, hl = small.px(L1.em);
-            this.refs.drive = { line: cr.text({ target: 'panel', klass: 'overlay', z: 2, x: L1.x, y: L1.y, w: L1.w, h: hl,
-                font: fr.small, size: hl, color: L1.color, align: L1.align || 'left', max: 32, text: '', visible: false }) };
-            this.driveShown = { line: { text: '', visible: false } };
-            return;
-        }
-        const hg = big.px(K.gear.em), hm = small.px(K.mode.em);
-        this.refs.drive = {
-            gear: cr.text({ target: 'panel', klass: 'overlay', z: 2, x: K.gear.x, y: K.gear.y, w: K.gear.w, h: hg,
-                font: fr.big, size: hg, color: K.gear.color, align: K.gear.align || 'left', max: 4, text: '', visible: false }),
-            mode: cr.text({ target: 'panel', klass: 'overlay', z: 2, x: K.mode.x, y: K.mode.y, w: K.mode.w, h: hm,
-                font: fr.small, size: hm, color: K.mode.color, align: 'left', max: 16, text: '', visible: false }),
-        };
-        this.driveShown = { gear: { text: '', visible: false }, mode: { text: '', visible: false } };
-    }
-
-    /** Gear and mode (strings or null). Sends only what changes. */
-    setDrive(gear, mode) {
-        const r = this.refs.drive;
-        if (!r) return;
-        const one = (k, t) => {
-            const sh = this.driveShown[k], vis = !!t;
-            if (vis !== sh.visible) { sh.visible = vis; this.cr.set(r[k], { visible: vis }); }
-            if (vis && t !== sh.text) { sh.text = t; this.cr.setText(r[k], t); }
-        };
-        // B5: the mode on the bottom row, before the range; the car shows the gear itself (P / D at the bottom, over the theme)
-        if (r.bottom) { this._bottom({ mode: mode || null }); return; }
-        if (r.line) { one('line', [gear, mode].filter(Boolean).map((x) => String(x).slice(0, 16)).join('   ')); return; }
-        one('gear', gear ? String(gear).slice(0, 4) : '');
-        one('mode', mode ? String(mode).slice(0, 16) : '');
-    }
-
     _buildTurn() {
         const cr = this.cr, R = this.v.turn, C = this.C;
         const fr = this._fonts();
         if (!fr) return;
         const fonts = this.fonts, refs = {};
         refs.font_big = fr.big; refs.font_small = fr.small;
-        refs.bg = C.bg === false ? null : cr.effect({ target: 'panel', klass: 'overlay', z: 0, x: R.x, y: R.y, w: R.w, h: R.h, fs: S.CHIP_FS, visible: false });
-        if (refs.bg) {
-            cr.uniform(refs.bg, 'u_size', [R.w, R.h]);
-            cr.uniform(refs.bg, 'u_bar', [0, 0, 0, 0]);
-            cr.uniform(refs.bg, 'u_bg', [1]);
-            cr.uniform(refs.bg, 'u_val', [0, 2, 0, 0]);
-            cr.uniform(refs.bg, 'u_color', [1, 1, 1, 1]);
-        }
         const A = C.arrow;
         refs.arrow = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x + A.x, y: R.y + A.y, w: A.w, h: A.h, fs: S.ARROW_FS, visible: false });
         cr.uniform(refs.arrow, 'u_size', [A.w, A.h]);
@@ -886,13 +688,13 @@ class Theme extends EventEmitter {
             refs.texts[k] = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + t.x, y: R.y + t.y, w: t.w, h: h,
                 font: refs['font_' + t.font], size: h, color: t.color, align: 'left', max: 48, text: '', visible: false });
         });
-        // B5: arrival time, time and km remaining on a single row at the bottom (C.trip, panel coordinates)
-        if (C.trip) {
+        // arrival time, time and km remaining on a single row at the bottom (C.trip, panel coordinates)
+        {
             const P = C.trip, h = fonts[P.font].px(P.em);
             refs.trip = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: P.x, y: P.y, w: P.w, h: h,
                 font: refs['font_' + P.font], size: h, color: P.color, align: 'left', max: 48, text: '', visible: false });
         }
-        // the row below (B4: above) the card: background, lanes, "then" + small arrow + distance
+        // the row below the card: background, lanes, "then" + small arrow + distance
         const St = C.strip, Th = St.then, y = R.y + St.y, small = fonts.small;
         refs.strip = cr.effect({ target: 'panel', klass: 'overlay', z: 0, x: R.x, y: y, w: R.w, h: St.h, fs: S.CHIP_FS, visible: false });
         cr.uniform(refs.strip, 'u_size', [R.w, St.h]);
@@ -914,7 +716,7 @@ class Theme extends EventEmitter {
         this.refs.turn = refs;
         this.turnShown = { visible: false, arrow: '', texts: {}, strip: '', lanes: '', thenArrow: '', gap: '', vis: {} };
         // all start hidden
-        [refs.bg, refs.arrow, refs.strip, refs.lanes, refs.thenText, refs.thenArrow, refs.thenGap]
+        [refs.arrow, refs.strip, refs.lanes, refs.thenText, refs.thenArrow, refs.thenGap]
             .concat(Object.keys(refs.texts).map((k) => refs.texts[k])).filter((ref) => ref).forEach((ref) => { this.turnShown.vis[ref] = false; });
     }
 
@@ -940,15 +742,15 @@ class Theme extends EventEmitter {
         if (!on) return;
         const lw = n * St.cell, tx = St.pad + (n ? lw + St.pad : 0);
         const w = Math.min(St.maxW || R.w, then ? tx + Th.gap.dx + Th.gap.w : tx);
-        // centered on the card (B4, B5: the center moves with the text width) or stuck to its left edge
-        const x0 = St.center ? Math.round(this._turnCx(card) - w / 2) : R.x;
+        // centered under the card (the center moves with the text width)
+        const x0 = Math.round(this._turnCx(card) - w / 2);
         const key = n + '|' + then + '|' + x0;
         if (key !== sh.strip) {
             sh.strip = key;
-            this.cr.set(r.strip, St.center ? { x: x0, w: w } : { w: w });
+            this.cr.set(r.strip, { x: x0, w: w });
             this.cr.uniform(r.strip, 'u_size', [w, St.h]);
             if (n) {
-                this.cr.set(r.lanes, St.center ? { x: x0 + St.pad - 10, w: lw + 20 } : { w: lw + 20 });
+                this.cr.set(r.lanes, { x: x0 + St.pad - 10, w: lw + 20 });
                 this.cr.uniform(r.lanes, 'u_size', [lw + 20, St.h]);
             }
             this.cr.set(r.thenText, { x: x0 + tx });
@@ -982,8 +784,8 @@ class Theme extends EventEmitter {
         const card = T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w);
         const sh = this.turnShown, vis = !!card;
         sh.visible = vis;
-        [r.bg, r.arrow, r.trip].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
-        if (this.refs.shade && this.v.shade.withCard) this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
+        [r.arrow, r.trip].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
+        this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
         this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card
         this._strip(card);
         if (!card) return null;
@@ -994,21 +796,17 @@ class Theme extends EventEmitter {
             sh.texts[k] = card[k];
             this.cr.setText(r.texts[k], card[k]);
         });
-        if (r.trip) {
-            const tl = ['eta', 'left', 'km'].map((k) => card[k]).filter(Boolean).join('   ');
-            if (sh.trip !== tl) { sh.trip = tl; this.cr.setText(r.trip, tl); }
-        }
-        if (C.center) this._center(card);
+        const tl = ['eta', 'left', 'km'].map((k) => card[k]).filter(Boolean).join('   ');
+        if (sh.trip !== tl) { sh.trip = tl; this.cr.setText(r.trip, tl); }
+        this._center(card);
         return card;
     }
 
-    /* Centered card (B5): the top row (arrow + distance / street) and the bottom row (arrival time, time, km)
-     * each centered on the card's middle, by text width; sends only the changed positions. */
-    /* Center of the block: with `anchor: 'left'` (B5) the block starts at R.x (same edge distance as the speed from
-     * the other edge), rows centered relative to each other; otherwise the card's middle. */
+    /* The card's rows (arrow + distance / street; the lanes under them) centered on each other, by text width; the block
+     * starts at R.x. Sends only the changed positions. */
     _turnCx(card) {
         const R = this.v.turn, C = this.C, T = C.texts;
-        if (!card || C.anchor !== 'left') return R.x + R.w / 2;
+        if (!card) return R.x + R.w / 2;
         const wd = (k) => (card[k] ? this.fonts[T[k].font].width(card[k], T[k].em) : 0);
         const w1 = T.dist.x + Math.max(wd('dist'), wd('road'));
         const row = ['eta', 'left', 'km'].filter((k) => card[k] && T[k]);
@@ -1079,7 +877,7 @@ class Theme extends EventEmitter {
         this._gauge('rpm', p.rpm);
     }
 
-    /** What gauge k shows for the value: { txt, txt2, frac, known }. */
+    /** What gauge k shows for the value: { txt, frac, known }. */
     _view(k, value) {
         const g = this.v.gauges[k];
         const known = value != null && value >= 0;
@@ -1091,15 +889,11 @@ class Theme extends EventEmitter {
     _gauge(k, value) {
         const g = this.v.gauges[k], r = this.refs[k];
         if (!g) return false;
-        const w = this._view(k, value), key = w.txt + '|' + (w.txt2 || '');
+        const w = this._view(k, value), key = w.txt;
         if (this.shown[k] === key) return false;
         this.shown[k] = key;
         const red = g.red == null ? 2 : g.red / g.max;
-        if (r.box) this.cr.uniform(r.box, 'u_val', [w.frac, red, w.known ? 1 : 0, g.redBelow || 0]);
-        // B5: rpm is also the white line on the slanted map edge (u_rev in BG_FS)
-        if (g.slant && this.v.slant) this.cr.uniform(this.refs.bg, 'u_rev', [w.frac, red, w.known ? 1 : 0, g.slant]);
         if (k === 'rpm') this._rpmBar(w, red);
-        if (k === 'speed') { this.speedVal = w.known ? value : null; this._speedTint(); }
         // 0.8.31: with no value, "Let's Go" replaces the digits and the label
         const idle = !!r.idle && !w.known;
         if (r.idle && this.idleShown !== idle) {
@@ -1107,9 +901,8 @@ class Theme extends EventEmitter {
             this.cr.set(r.idle, { visible: idle });
             r.labels.forEach((lb) => this.cr.set(lb, { visible: !idle }));
         }
-        if (r.nums.num) this._text(r.nums.num, idle ? '' : w.txt, g.num.align);
-        if (k === 'rpm' && this.refs.info) this._bottom({ rpm: w.known ? value : null });
-        if (r.nums.num2) this._text(r.nums.num2, w.txt2, g.num2.align);
+        if (r.num) this._text(r.num, idle ? '' : w.txt, g.num.align);
+        if (k === 'rpm') this._bottom({ rpm: w.known ? value : null });
         return true;
     }
 
@@ -1120,8 +913,7 @@ class Theme extends EventEmitter {
     }
 
     stop() {
-        if (this.bmw) this.cr.cutout('panel', null, 1);
-        if (this.v.free) this.cr.cutout('panel', null, 2);
+        this.cr.cutout('panel', null, 2);
         this.cr.unhost('map');
         this.cr.close();
     }

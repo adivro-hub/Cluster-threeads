@@ -70,10 +70,8 @@ In the app: **Settings**. The defaults are the recommended ones.
 
 - **Start with the car**: on = the theme starts by itself; off = press **Start theme** each time.
 - **BC button**: the BC button on the indicator stalk cycles music → tyre pressure → consumption → hidden.
-- **Speed limit**: the limit read by the front camera, next to the speed (cars with the camera only).
 - **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, miles, °C, mpg, psi) or US (mph, miles, °F, mpg, psi).
-  The speed limit is the number on the sign, so it is never converted.
-- **Map**: full width (cropped) or the whole map (dark edges).
+- **Data sharing**: ask me / on / off (see [Data](#data)).
 - **Demo data**: for trying the theme without driving.
 
 The clock on the theme follows the car's clock (the time zone and summer time set in iDrive).

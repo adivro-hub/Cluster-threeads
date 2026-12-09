@@ -11,7 +11,7 @@
  *   2. the hosted map (a map drawn here, 1088x480, cropped with src_* and scaled into the rectangle) - only if
  *      the service said it is in the panel, right under the anchor (our background);
  *   3. our layers in class and z order, with the JS twin of each shader.
- * Writes one PNG per variant and state (map present, map missing, values missing, rpm in the red).
+ * Writes one PNG per state (navigation, BC cards, media, warnings, units, no map, no data...).
  */
 const fs = require('fs');
 const path = require('path');
@@ -43,7 +43,7 @@ function fakeMap() {
 }
 
 /** What is under the panel: the BMW gauges (grey stripes, so any unwanted hole stands out) and the bottom strip. */
-function stockUnder(cv, bmw) {
+function stockUnder(cv) {
     for (let x = -720; x < 1920; x += 40) cv.line(x, 0, x + 720, 720, 10, '#3b3f46');
     cv.fillRect(0, L.STRIP_Y, 1920, 720 - L.STRIP_Y, '#0e1218');
     const y = L.STRIP_Y + 46;   // baseline
@@ -62,8 +62,8 @@ function stockUnder(cv, bmw) {
     cv.roundRect(700, 596, 440, 52, 26, '#1e2228');
     cv.text('Door open.', 920, 632, 26, '#ffffff', { literal: true, font: 'bold', align: 'center' });
     cv.text('(!)', 1170, 622, 24, '#dce0e6', { literal: true });
-    // the BMW on-board computer, made up, where the variant assumes it is (to be measured in the car)
-    const b = bmw || L.VARIANTS.b2.bmw;
+    // the BMW on-board computer, made up, where the photos with the theme off show it (x ~1150-1470, y ~190-510)
+    const b = { x: 1150, y: 190, w: 320, h: 320 };
     cv.fillRect(b.x, b.y, b.w, b.h, '#0b0d11');
     cv.text('Avg consumption', b.x + 30, b.y + 60, 30, '#8a96a8', { literal: true });
     cv.text('7.4 l/100 km', b.x + 30, b.y + 130, 56, '#ffffff', { literal: true, font: 'bold' });
@@ -85,7 +85,6 @@ function drawEffect(cv, l, cr) {
     const o = l.opts, u = l.uniforms;
     let fn;
     if (o.fs === S.BG_FS) fn = S.js.bg(u);
-    else if (o.fs === S.RING_FS) fn = S.js.ring(u);
     else if (o.fs === S.CHIP_FS) fn = S.js.chip(u);
     else if (o.fs === S.ARROW_FS) fn = S.js.arrow(u);
     else if (o.fs === S.LANES_FS) fn = S.js.lanes(u);
@@ -158,10 +157,10 @@ function drawMap(cv, map, h) {
 }
 
 /** Composes the panel as the cluster would draw it. */
-function compose(cr, mapCv, mapInPanel, bmw) {
+function compose(cr, mapCv, mapInPanel) {
     const cv = new Canvas(L.PANEL.w, L.PANEL.h);
     cv.clear('#000000');
-    stockUnder(cv, bmw);
+    stockUnder(cv);
     const list = [];
     cr.layers.forEach((l, ref) => { if (l.kind !== 'asset' && l.kind !== 'font' && l.opts.visible !== false) list.push({ ref: ref, l: l }); });
     list.sort((a, b) => (CLASS[a.l.opts.klass || 'content'] - CLASS[b.l.opts.klass || 'content']) ||
@@ -176,7 +175,7 @@ function compose(cr, mapCv, mapInPanel, bmw) {
     if (cr.cutouts.size) {
         const under = new Canvas(L.PANEL.w, L.PANEL.h);
         under.clear('#000000');
-        stockUnder(under, bmw);
+        stockUnder(under);
         cr.cutouts.forEach((c) => {
             for (let y = c.y; y < c.y + c.h; y++) {
                 const i = (y * cv.w + c.x) * 4;
@@ -196,95 +195,54 @@ function main() {
     const out = path.resolve(process.argv[2] || path.join(__dirname, '..', '..', 'preview', 'cluster_tema'));
     [path.dirname(out), out].forEach((d) => { if (!fs.existsSync(d)) fs.mkdirSync(d); });
     const map = fakeMap();
-    const shots = [
-        { v: 'a', name: 'a-map', map: true, speed: 87, rpm: 1800 },
-        { v: 'a', name: 'a-no-map', map: false, speed: 87, rpm: 1800 },
-        { v: 'a', name: 'a-rpm-red', map: true, speed: 142, rpm: 4600 },
-        { v: 'a', name: 'a-no-values', map: true, speed: null, rpm: null },
-        { v: 'b', name: 'b-map', map: true, speed: 87, rpm: 1800 },
-        { v: 'b', name: 'b-rpm-red', map: true, speed: 142, rpm: 4600 },
-        { v: 'b2', name: 'b2-map-board-computer', map: true, speed: 87, rpm: 1800 },
-        { v: 'b2', name: 'b2-no-map', map: false, speed: 52, rpm: 1400 },
-        { v: 'b3', name: 'b3-map-board-computer', map: true, speed: 87, rpm: 1800 },
-        { v: 'b3', name: 'b3-142-rpm-red', map: true, speed: 142, rpm: 4600 },
-        { v: 'b3', name: 'b3-no-data', map: true, speed: null, rpm: null },
-        // the turn card + ETA (Apple / Google Maps via CarPlay); Waze sends no manoeuvre: no card
-        { v: 'b3', name: 'b3-turn-right', map: true, speed: 52, rpm: 1400, dest: { travelS: 1560, distM: 18200 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', dtd: 18000 } },
-        { v: 'b3', name: 'b3-turn-roundabout', map: true, speed: 38, rpm: 1300, dest: { travelS: 4500, distM: 92000 },
-            turn: { kind: 'roundabout', exit: 2, exitAngle: 60, side: 'right', dist: '1,2', unit: 'km', road: 'Șoseaua Pipera' } },
-        { v: 'b3', name: 'b3-turn-uturn', map: true, speed: 24, rpm: 1100, dest: { travelS: 300, distM: 2100 },
-            turn: { kind: 'turn', dir: 'UTURN_LEFT', dist: '80', unit: 'm', road: '' } },
-        { v: 'b3', name: 'b3-turn-destination', map: true, speed: 18, rpm: 1000, dest: { travelS: 60, distM: 150 },
-            turn: { kind: 'destination', dir: 'RIGHT', flag: true, dist: '150', unit: 'm', road: 'Strada Ion Câmpineanu 11' } },
-        { v: 'b3', name: 'b3-turn-no-eta', map: true, speed: 87, rpm: 1800, dest: null,
-            turn: { kind: 'branch', dir: 'HIGHWAY_OUT_RIGHT', dist: '2,5', unit: 'km', road: 'A3 Ploiesti - Brasov - iesirea 12 Moara Vlasiei' } },
-        // lanes and "then" (the row under the card)
-        { v: 'b3', name: 'b3-turn-lanes-then', map: true, speed: 44, rpm: 1300, dest: { travelS: 1560, distM: 18200 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', dtd: 18000,
-                lanes: { lanes: [lane('NONE', 0, ['LEFT']), lane('NONE', 0, ['STRAIGHT_ON']), lane('NONE', 0, ['STRAIGHT_ON']), lane('RIGHT', 1), lane('RIGHT', 1)],
-                    rec: 4, markers: ['SOLID', 'DASHED', 'DASHED', 'SOLID', 'DASHED', 'SOLID'] },
-                then: { kind: 'turn', dir: 'LEFT', gap: 120 } } },
-        { v: 'b3', name: 'b3-turn-12-lanes', map: true, speed: 71, rpm: 1600, dest: { travelS: 600, distM: 7000 },
-            turn: { kind: 'turn', dir: 'STRAIGHT_ON', dist: '1,5', unit: 'km', road: 'Centura',
-                lanes: { lanes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (i === 5 || i === 6 ? lane('STRAIGHT_ON', 1)
-                    : lane('NONE', 0, [i < 3 ? 'LEFT' : i > 9 ? 'RIGHT' : 'STRAIGHT_ON']))), rec: 5, markers: [] } } },
-        { v: 'b3', name: 'b3-turn-then-destination', map: true, speed: 30, rpm: 1200, dest: { travelS: 200, distM: 900 },
-            turn: { kind: 'roundabout', exit: 2, exitAngle: 0, side: 'right', dist: '150', unit: 'm', road: '',
-                then: { kind: 'destination', dir: 'RIGHT', flag: true, gap: null } } },
-    ];
-    // B4 (Figma, 07.12.2026): speed + consumption on the left, navigation on the right, bottom BMW area free
+    const shots = [];
     const benzi = { lanes: [lane('NONE', 0, ['LEFT']), lane('NONE', 0, ['STRAIGHT_ON']), lane('RIGHT', 1), lane('RIGHT', 1)],
         rec: 3, markers: ['SOLID', 'DASHED', 'DASHED', 'DASHED', 'SOLID'] };
+    // 0.8.19: the BC button cards (Figma 82:687 pressure, 82:797 consumption)
     shots.push(
-        { v: 'b4', name: 'b4-turn-lanes', map: true, speed: 52, rpm: 1800, cons: [7.2, null], dest: { travelS: 1560, distM: 18200 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', dtd: 18000, lanes: benzi } },
-        { v: 'b4', name: 'b4-turn-lanes-then', map: true, speed: 128, rpm: 2400, cons: [7.2, null], dest: { travelS: 4500, distM: 92000 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '1,2', unit: 'km', road: 'A3 Ploiesti - Brasov', lanes: benzi,
-                then: { kind: 'turn', dir: 'LEFT', gap: 120 } } },
-        { v: 'b4', name: 'b4-no-route', map: true, speed: 87, rpm: 1700, cons: [7.4, null] },
-        { v: 'b4', name: 'b4-no-data', map: true, speed: null, rpm: null, cons: null },
-        { v: 'b4', name: 'b4-full-map', fit: 'full', map: true, speed: 52, rpm: 1800, cons: [7.2, null], dest: { travelS: 1560, distM: 18200 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', dtd: 18000, lanes: benzi } },
-        { v: 'b3', name: 'b3-full-map', fit: 'full', map: true, speed: 87, rpm: 1800 },
-        { v: 'b4', name: 'b4-no-map', map: false, speed: 0, rpm: 800, cons: [7.2, null] });
-    // B5 (07.12.2026): map on the left 2/3 with navigation, speed and rpm on the right
-    shots.push(
-        { v: 'b5', name: 'b5-turn-lanes', map: true, speed: 52, rpm: 1800, cons: [7.2, null], drive: ['D4', 'COMFORT'], range: 612, dest: { travelS: 1560, distM: 18200 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', dtd: 18000, lanes: benzi } },
-        { v: 'b5', name: 'b5-turn-lanes-then', map: true, speed: 128, rpm: 4600, cons: [8.4, null], drive: ['S5', 'SPORT+'], range: 438, dest: { travelS: 4500, distM: 92000 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '1,2', unit: 'km', road: 'A3 Ploiesti - Brasov', lanes: benzi,
-                then: { kind: 'turn', dir: 'LEFT', gap: 120 } } },
-        { v: 'b5', name: 'b5-no-route', map: true, speed: 87, rpm: 1700, cons: [7.4, null], drive: ['D6', 'ECO PRO'], range: 85 },
-        { v: 'b5', name: 'b5-no-data', map: true, speed: null, rpm: null, cons: null });
-    // B8 0.8.0: the BC button circle (Figma 37:2 / 37:73)
-    shots.push(
-        { v: 'b8', name: 'b8-bc-pressure', map: true, tank: 52, limit: 50, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611, bc: 1, dest: { travelS: 1560, distM: 18200 },
+        { name: 'b8-bc-pressure', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611, bc: 1, dest: { travelS: 1560, distM: 18200 },
             tyres: [[2.4, 2.4, 2.5, 2.2], [2.5, 2.5, 2.7, 2.7]], turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', lanes: benzi } },
-        { v: 'b8', name: 'b8-warning-red', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611,
+        { name: 'b8-warning-red', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611,
             warn: { level: 'red', text: 'Low engine oil pressure', fresh: true, more: 1 }, dest: { travelS: 1560, distM: 18200 },
             turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor' } },
-        { v: 'b8', name: 'b8-warning-yellow-old', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611,
+        { name: 'b8-warning-yellow-old', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611,
             warn: { level: 'yellow', text: 'Driver door open', fresh: false, more: 0 } },
-        { v: 'b8', name: 'b8-bc-consumption', map: true, limit: 130, inst: { n: 6.8, u: 'l/100' }, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611, bc: 2, avgSpeed: 58, dest: { travelS: 1560, distM: 18200 },
+        { name: 'b8-bc-consumption', map: true, inst: { n: 6.8, u: 'l/100' }, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611, bc: 2, avgSpeed: 58, dest: { travelS: 1560, distM: 18200 },
             turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', lanes: benzi } },
         // media without a cover (radio with no station image): the orange placeholder, in the card and blurred on the right
-        { v: 'b8', name: 'b8-media-no-cover', map: true, tank: 52, temps: [-2, 92], speed: 72, rpm: 1600, cons: [7.4, null], range: 611,
+        { name: 'b8-media-no-cover', map: true, tank: 52, temps: [-2, 92], speed: 72, rpm: 1600, cons: [7.4, null], range: 611,
             media: { show: true, title: 'Radio Station', radio: true, freq: '90.8', unit: 'MHz' } },
         // 0.12.0: US units (mph, miles, deg F, mpg), the consumption circle
-        { v: 'b8', name: 'b8-units-us', units: 'us', map: true, limit: 65, inst: { n: 6.8, u: 'l/100' }, temps: [-2, 92], speed: 105, rpm: 2200, cons: [7.4, null], range: 611, tank: 52, bc: 2, avgSpeed: 58, dest: { travelS: 1560, distM: 18200 },
+        { name: 'b8-units-us', units: 'us', map: true, inst: { n: 6.8, u: 'l/100' }, temps: [-2, 92], speed: 105, rpm: 2200, cons: [7.4, null], range: 611, tank: 52, bc: 2, avgSpeed: 58, dest: { travelS: 1560, distM: 18200 },
             turn: { kind: 'turn', dir: 'RIGHT', dist: '0.2', unit: 'mi', road: 'Main Street', lanes: benzi } },
         // the car not ready to drive (before the engine starts / after it stops): the map window closed
-        { v: 'b8', name: 'b8-not-ready', map: true, ready: false, tank: 52, temps: [-2, 92], speed: 0, rpm: 0, cons: [7.4, null], range: 611 });
+        { name: 'b8-not-ready', map: true, ready: false, tank: 52, temps: [-2, 92], speed: 0, rpm: 0, cons: [7.4, null], range: 611 },
+        // the states the old variants' shots covered, now on B8
+        { name: 'b8-turn-lanes-then', map: true, tank: 52, temps: [-2, 92], speed: 128, rpm: 4600, cons: [8.4, null], range: 438, dest: { travelS: 4500, distM: 92000 },
+            turn: { kind: 'turn', dir: 'RIGHT', dist: '1,2', unit: 'km', road: 'A3 Ploiesti - Brasov', lanes: benzi,
+                then: { kind: 'turn', dir: 'LEFT', gap: 120 } } },
+        { name: 'b8-turn-roundabout', map: true, tank: 52, temps: [-2, 92], speed: 38, rpm: 1300, cons: [7.4, null], range: 611, dest: { travelS: 4500, distM: 92000 },
+            turn: { kind: 'roundabout', exit: 2, exitAngle: 60, side: 'right', dist: '1,2', unit: 'km', road: 'Piata Presei Libere' } },
+        { name: 'b8-turn-destination', map: true, tank: 52, temps: [-2, 92], speed: 18, rpm: 1000, cons: [7.4, null], range: 611, dest: { travelS: 60, distM: 150 },
+            turn: { kind: 'destination', dir: 'RIGHT', flag: true, dist: '150', unit: 'm', road: 'Main Street 11' } },
+        { name: 'b8-turn-12-lanes', map: true, tank: 52, temps: [-2, 92], speed: 71, rpm: 1600, cons: [7.4, null], range: 611, dest: { travelS: 600, distM: 7000 },
+            turn: { kind: 'turn', dir: 'STRAIGHT_ON', dist: '1,5', unit: 'km', road: 'Ring road',
+                lanes: { lanes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((i) => (i === 5 || i === 6 ? lane('STRAIGHT_ON', 1)
+                    : lane('NONE', 0, [i < 3 ? 'LEFT' : i > 9 ? 'RIGHT' : 'STRAIGHT_ON']))), rec: 5, markers: [] } } },
+        { name: 'b8-no-route', map: true, tank: 12, temps: [24, 105], speed: 87, rpm: 1700, cons: [7.4, null], range: 85 },
+        { name: 'b8-no-data', map: true, speed: null, rpm: null, cons: null },
+        { name: 'b8-no-map', map: false, tank: 52, temps: [-2, 92], speed: 0, rpm: 800, cons: [7.2, null], range: 611 },
+        { name: 'b8-turn-lanes', map: true, tank: 52, temps: [-2, 92], speed: 52, rpm: 1800, cons: [7.2, null], range: 611, dest: { travelS: 1560, distM: 18200 },
+            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street', dtd: 18000, lanes: benzi } },
+        { name: 'b8-units-uk', units: 'uk', map: true, tank: 52, temps: [3, 88], speed: 70, rpm: 1900, cons: [6.1, null], range: 480 });
     shots.forEach((s) => {
         let t = 0;
         const cr = new FakeCR();
-        const th = new Theme(cr, { variant: s.v, now: () => t, mapFit: s.fit, units: s.units }).build();
+        const th = new Theme(cr, { now: () => t, units: s.units }).build();
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);
         if (s.cons) th.setCons(s.cons[0], s.cons[1]);
-        if (s.drive) th.setDrive(s.drive[0], s.drive[1]);
         if (s.range != null) th.setRange(s.range);
         if (s.tank != null) th.setTank(s.tank);
         if (s.tyres) th.setTyres(s.tyres[0], s.tyres[1]);
@@ -292,19 +250,18 @@ function main() {
         if (s.bc) th.setBc(s.bc);
         if (s.temps) th.setTemps(s.temps[0], s.temps[1]);
         if (s.inst) th.setInstCons(s.inst);
-        if (s.limit) th.setLimit(s.limit);
         if (s.warn) th.setWarn(s.warn);
         if (s.media) th.setMedia(s.media);
         if (s.ready === false) th.setReady(false);
         if (s.turn) { t = Date.UTC(2026, 11, 7, 12, 32); th.setTurn(s.turn, s.dest); }
         const f = path.join(out, s.name + '.png');
-        fs.writeFileSync(f, compose(cr, map, s.map, th.bmw).png());
+        fs.writeFileSync(f, compose(cr, map, s.map).png());
         console.log(f + '  (' + cr.layers.size + ' layers/assets, ' + Math.round(cr.bytes / 1024) + ' KB sent at startup)');
     });
 }
 
 /*
- * Simulation (B5): PNG frames at 10 per second from a made-up drive - pulling away, gear changes, SPORT with rpm in
+ * Simulation: PNG frames at 10 per second from a made-up drive - pulling away, gear changes, SPORT with rpm in
  * the red, approaching a turn (lanes under 600 m), then the next turn and slowing down. From the frames: a GIF (see README).
  *   node apps/threeads_cluster/preview.js <folder> --sim
  */
@@ -313,7 +270,7 @@ function sim(out) {
     const map = fakeMap(), T0 = Date.UTC(2026, 11, 7, 12, 32), FPS = 10, SEC = 12;
     let t = T0;
     const cr = new FakeCR();
-    const th = new Theme(cr, { variant: 'b5', now: () => t }).build();
+    const th = new Theme(cr, { now: () => t }).build();
     cr.serviceHost('panel');
     const R = [0, 105, 62, 43, 33, 26, 21, 17, 14];          // rpm per km/h in gears 1..8
     const benzi = { lanes: [lane('NONE', 0, ['LEFT']), lane('NONE', 0, ['STRAIGHT_ON']), lane('RIGHT', 1), lane('RIGHT', 1)],
@@ -337,11 +294,10 @@ function sim(out) {
             : { kind: 'roundabout', exit: 2, exitAngle: 60, side: 'right', dist: d, unit: dist >= 1000 ? 'km' : 'm', road: 'Piata Presei Libere' };
         t = T0 + Math.round(s * 1000);
         th.setValues(v, rpm);
-        th.setDrive(s < 0.6 ? 'P' : 'D' + gear, sport ? 'SPORT' : 'COMFORT');
         th.setRange(range);
         th.setCons(7.4, null);
         th.setTurn(turn, { travelS: Math.round(left), distM: 18200 - (700 - dist) });
-        fs.writeFileSync(path.join(out, 'f' + String(f).padStart(4, '0') + '.png'), compose(cr, map, true, th.bmw).png());
+        fs.writeFileSync(path.join(out, 'f' + String(f).padStart(4, '0') + '.png'), compose(cr, map, true).png());
         if (f % 20 === 0) console.log('frame ' + f + ': ' + Math.round(v) + ' km/h, ' + Math.round(rpm) + ' rpm, D' + gear + ', ' + d);
     }
 }

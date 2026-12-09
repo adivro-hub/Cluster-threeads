@@ -2,7 +2,7 @@
   "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render): the Maps on cluster map on the left 2/3 with the turn card, ETA and lanes (Apple / Google Maps via CarPlay), a slanted edge with M stripes, speed, rpm and range on the right; full screen. Needs cluster-render >= 0.8.19 (Maps on cluster).",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "vendor": "custom",
   "loggingId": "OATC",
   "iconGlyph": "MAP",
@@ -174,23 +174,6 @@
       ]
     },
     {
-      "key": "limit",
-      "label": "Speed limit",
-      "type": "choice",
-      "default": "on",
-      "markDefault": true,
-      "options": [
-        [
-          "on",
-          "Sign with the limit read by the camera, next to the speed"
-        ],
-        [
-          "off",
-          "Off (does not listen to the camera)"
-        ]
-      ]
-    },
-    {
       "key": "units",
       "label": "Units",
       "type": "choice",
@@ -208,23 +191,6 @@
         [
           "us",
           "US: mph, miles, °F, mpg, psi"
-        ]
-      ]
-    },
-    {
-      "key": "mapFit",
-      "label": "Map",
-      "type": "choice",
-      "default": "fill",
-      "markDefault": true,
-      "options": [
-        [
-          "fill",
-          "Full width (cropped, stretched)"
-        ],
-        [
-          "full",
-          "Whole map (less stretched, dark edges)"
         ]
       ]
     },
