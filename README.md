@@ -11,6 +11,17 @@ circle with tyre pressures and consumption.
 > diesel). The first public versions exist mainly to learn what other cars report (engines, hybrids, cameras,
 > firmware). Hybrid and electric cars are not supported yet.
 
+![Navigation: turn card, lanes and the next turn](docs/images/navigation.png)
+
+| | |
+|---|---|
+| ![BC button: tyre pressures](docs/images/tyre-pressure.png) | ![Media card](docs/images/media.png) |
+| BC button: tyre pressures (then consumption) | Media card |
+| ![A car warning under the speed](docs/images/warning.png) | |
+| A car warning (Check Control) under the speed | |
+
+*Images from the PC preview (`preview.js`), with demo data; the map is a drawn placeholder.*
+
 ## Requirements
 
 - A BMW with the **iDrive 7** head unit (HU_MGU). Developed on a G05 X5 xDrive30d (diesel).

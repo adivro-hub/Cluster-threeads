@@ -51,6 +51,9 @@ function stockUnder(cv) {
     cv.text('612 km', 960, y, 30, '#c9d1dc', { literal: true, align: 'center' });
     cv.text('4 C', 1500, y, 30, '#c9d1dc', { literal: true });
     cv.text('D', 1810, y + 4, 44, '#ffffff', { literal: true, font: 'bold' });
+    // what the car draws in the theme's free zone (x 1190-1450): the driving mode and P
+    cv.text('COMFORT', 1206, 702, 26, '#c9d1dc', { literal: true });
+    cv.text('P', 1404, 704, 34, '#ffffff', { literal: true, font: 'bold' });
     cv.roundRect(L.BELT[0], L.BELT[1], L.BELT[2] - L.BELT[0], L.BELT[3] - L.BELT[1], 6, '#d9342b');
     // what BMW draws above the strip (photos with the theme off, 07.12.2026): speed limit, set speed,
     // the Check Control message, the triangle; a theme that covers y >= 568 hides them
@@ -73,7 +76,7 @@ function stockUnder(cv) {
 /** Blends the pixel (r, g, b, a in 0..1, straight alpha) over the canvas. */
 function over(cv, x, y, p) {
     const a = p[3];
-    if (a <= 0) return;
+    if (a <= 0 || x < 0 || x >= cv.w || y < 0 || y >= cv.h) return;   // off the panel: not drawn (it wrapped to the other edge)
     const i = (y * cv.w + x) * 4, d = cv.d;
     d[i] = Math.round(p[0] * 255 * a + d[i] * (1 - a));
     d[i + 1] = Math.round(p[1] * 255 * a + d[i + 1] * (1 - a));
@@ -201,14 +204,14 @@ function main() {
     // 0.8.19: the BC button cards (Figma 82:687 pressure, 82:797 consumption)
     shots.push(
         { name: 'b8-bc-pressure', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611, bc: 1, dest: { travelS: 1560, distM: 18200 },
-            tyres: [[2.4, 2.4, 2.5, 2.2], [2.5, 2.5, 2.7, 2.7]], turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', lanes: benzi } },
+            tyres: [[2.4, 2.4, 2.5, 2.2], [2.5, 2.5, 2.7, 2.7]], turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street', lanes: benzi } },
         { name: 'b8-warning-red', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611,
             warn: { level: 'red', text: 'Low engine oil pressure', fresh: true, more: 1 }, dest: { travelS: 1560, distM: 18200 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor' } },
+            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street' } },
         { name: 'b8-warning-yellow-old', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611,
             warn: { level: 'yellow', text: 'Driver door open', fresh: false, more: 0 } },
         { name: 'b8-bc-consumption', map: true, inst: { n: 6.8, u: 'l/100' }, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611, bc: 2, avgSpeed: 58, dest: { travelS: 1560, distM: 18200 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', lanes: benzi } },
+            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street', lanes: benzi } },
         // media without a cover (radio with no station image): the orange placeholder, in the card and blurred on the right
         { name: 'b8-media-no-cover', map: true, tank: 52, temps: [-2, 92], speed: 72, rpm: 1600, cons: [7.4, null], range: 611,
             media: { show: true, title: 'Radio Station', radio: true, freq: '90.8', unit: 'MHz' } },
@@ -219,10 +222,10 @@ function main() {
         { name: 'b8-not-ready', map: true, ready: false, tank: 52, temps: [-2, 92], speed: 0, rpm: 0, cons: [7.4, null], range: 611 },
         // the states the old variants' shots covered, now on B8
         { name: 'b8-turn-lanes-then', map: true, tank: 52, temps: [-2, 92], speed: 128, rpm: 4600, cons: [8.4, null], range: 438, dest: { travelS: 4500, distM: 92000 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '1,2', unit: 'km', road: 'A3 Ploiesti - Brasov', lanes: benzi,
+            turn: { kind: 'turn', dir: 'RIGHT', dist: '1,2', unit: 'km', road: 'A3 North', lanes: benzi,
                 then: { kind: 'turn', dir: 'LEFT', gap: 120 } } },
         { name: 'b8-turn-roundabout', map: true, tank: 52, temps: [-2, 92], speed: 38, rpm: 1300, cons: [7.4, null], range: 611, dest: { travelS: 4500, distM: 92000 },
-            turn: { kind: 'roundabout', exit: 2, exitAngle: 60, side: 'right', dist: '1,2', unit: 'km', road: 'Piata Presei Libere' } },
+            turn: { kind: 'roundabout', exit: 2, exitAngle: 60, side: 'right', dist: '1,2', unit: 'km', road: 'Central Square' } },
         { name: 'b8-turn-destination', map: true, tank: 52, temps: [-2, 92], speed: 18, rpm: 1000, cons: [7.4, null], range: 611, dest: { travelS: 60, distM: 150 },
             turn: { kind: 'destination', dir: 'RIGHT', flag: true, dist: '150', unit: 'm', road: 'Main Street 11' } },
         { name: 'b8-turn-12-lanes', map: true, tank: 52, temps: [-2, 92], speed: 71, rpm: 1600, cons: [7.4, null], range: 611, dest: { travelS: 600, distM: 7000 },
@@ -236,7 +239,7 @@ function main() {
             turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street', dtd: 18000, lanes: benzi } },
         { name: 'b8-units-uk', units: 'uk', map: true, tank: 52, temps: [3, 88], speed: 70, rpm: 1900, cons: [6.1, null], range: 480 });
     shots.forEach((s) => {
-        let t = 0;
+        let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
         const th = new Theme(cr, { now: () => t, units: s.units }).build();
         if (s.map) cr.serviceHost('panel');
@@ -289,9 +292,9 @@ function sim(out) {
         dist -= 5 * v / 3.6 * dt; left -= 5 * dt; range -= 5 * v / 3.6 * dt / 1000;   // the drive 5x faster, so the turn shows up
         if (dist < 20) { dist = 2400; n++; }
         const d = dist >= 1000 ? (Math.round(dist / 100) / 10).toFixed(1).replace('.', ',') : String(Math.max(10, Math.round(dist / 10) * 10));
-        const turn = n === 0 ? { kind: 'turn', dir: 'RIGHT', dist: d, unit: dist >= 1000 ? 'km' : 'm', road: 'Bulevardul Aviatorilor',
+        const turn = n === 0 ? { kind: 'turn', dir: 'RIGHT', dist: d, unit: dist >= 1000 ? 'km' : 'm', road: 'Main Street',
             lanes: dist < 600 ? benzi : undefined, then: dist < 300 ? { kind: 'turn', dir: 'LEFT', gap: 120 } : undefined }
-            : { kind: 'roundabout', exit: 2, exitAngle: 60, side: 'right', dist: d, unit: dist >= 1000 ? 'km' : 'm', road: 'Piata Presei Libere' };
+            : { kind: 'roundabout', exit: 2, exitAngle: 60, side: 'right', dist: d, unit: dist >= 1000 ? 'km' : 'm', road: 'Central Square' };
         t = T0 + Math.round(s * 1000);
         th.setValues(v, rpm);
         th.setRange(range);

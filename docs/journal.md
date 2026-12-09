@@ -11,6 +11,13 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-09 – 0.14.1: lane row kept on the panel; README images
+
+- With many lanes plus "then" the lane row is wider than the turn card and, centered on it, started left of the
+  panel (off screen). `_strip` now starts it at the panel's left edge at the earliest.
+- README images from the preview (`docs/images/`): navigation, tyre pressures, media card, a warning. The preview
+  uses neutral street names, a real date, and draws BMW's mode / gear in the free zone like the car does.
+
 ## 2026-12-09 – 0.14.0: one layout in the code, two settings without effect removed
 
 - The code of the earlier layouts (A, B, B2-B7) is gone: `layout.js` has one `B8` object (written out, no longer built on
@@ -22,6 +29,7 @@ Newest first. No personal data (the repo is becoming public).
   telemetry, the limit events in the log).
 - Check: the 16 B8 preview shots (7 before + 9 added for the states the old variants' shots covered) are byte for byte
   the same before and after. The simulation (`preview.js --sim`) now runs on B8.
+
 ## 2026-12-09 – the server is online; sender tool 0.1.1
 
 - D1 `cluster-threeads` created, `schema.sql` applied, Worker `cluster-threeads-telemetry` deployed on the owner's

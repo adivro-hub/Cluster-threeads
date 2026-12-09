@@ -11,6 +11,17 @@ butonul BC cu presiunea în pneuri și consumul.
 > xDrive30d, diesel). Primele versiuni publice există mai ales ca să aflăm ce raportează alte mașini (motorizări,
 > hibride, camere, firmware). Hibridele și electricele nu sunt încă suportate.
 
+![Navigație: cardul de viraj, benzile și virajul următor](docs/images/navigation.png)
+
+| | |
+|---|---|
+| ![Butonul BC: presiunea în pneuri](docs/images/tyre-pressure.png) | ![Cardul media](docs/images/media.png) |
+| Butonul BC: presiunea în pneuri (apoi consumul) | Cardul media |
+| ![Un avertisment al mașinii sub viteză](docs/images/warning.png) | |
+| Un avertisment al mașinii (Check Control) sub viteză | |
+
+*Imagini din preview-ul de pe PC (`preview.js`), cu date demo; harta e un fundal desenat.*
+
 ## Cerințe
 
 - Un BMW cu head unit **iDrive 7** (HU_MGU). Făcută pe un G05 X5 xDrive30d (diesel).

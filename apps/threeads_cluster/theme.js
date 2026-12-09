@@ -742,8 +742,9 @@ class Theme extends EventEmitter {
         if (!on) return;
         const lw = n * St.cell, tx = St.pad + (n ? lw + St.pad : 0);
         const w = Math.min(St.maxW || R.w, then ? tx + Th.gap.dx + Th.gap.w : tx);
-        // centered under the card (the center moves with the text width)
-        const x0 = Math.round(this._turnCx(card) - w / 2);
+        // centered under the card (the center moves with the text width), never left of the card's edge: many lanes
+        // and a "then" are wider than the card, and centered they went off the panel on the left
+        const x0 = Math.max(R.x, Math.round(this._turnCx(card) - w / 2));
         const key = n + '|' + then + '|' + x0;
         if (key !== sh.strip) {
             sh.strip = key;
