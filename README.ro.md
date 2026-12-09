@@ -1,4 +1,4 @@
-# Temă de cluster pentru BMW iDrive 7 (MGU)
+# ClusterTheme - adivro: temă de cluster pentru BMW iDrive 7 (MGU)
 
 [English](README.md)
 
@@ -19,7 +19,7 @@ butonul BC cu presiunea în pneuri și consumul.
 ## Instalare
 
 În mașină: Store → Settings → Add source → `adivro-hub/Cluster-adivro`, branch `main` → instalezi
-**Cluster map**, apoi **Start theme**. Store-ul construiește aplicația pe unitate cu SDK-ul mașinii; în repo nu e nimic proprietar.
+**ClusterTheme - adivro**, apoi **Start theme**. Store-ul construiește aplicația pe unitate cu SDK-ul mașinii; în repo nu e nimic proprietar.
 
 ## Limba
 

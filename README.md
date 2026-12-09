@@ -1,4 +1,4 @@
-# Cluster theme for BMW iDrive 7 (MGU)
+# ClusterTheme - adivro: a cluster theme for BMW iDrive 7 (MGU)
 
 [Română](README.ro.md)
 
@@ -19,7 +19,7 @@ circle with tyre pressures and consumption.
 ## Install
 
 In the car: Store → Settings → Add source → `adivro-hub/Cluster-adivro`, branch `main` → install
-**Cluster map**, then **Start theme**. The Store builds the app on the head unit with the car's own SDK; nothing proprietary is
+**ClusterTheme - adivro**, then **Start theme**. The Store builds the app on the head unit with the car's own SDK; nothing proprietary is
 in this repository.
 
 ## Language
