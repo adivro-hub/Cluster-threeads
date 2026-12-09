@@ -31,8 +31,8 @@ one). The car's warning lights (seat belt, brakes, airbag...) are drawn by the c
 ## Data
 
 **This version sends nothing.** A later version may offer to send data from the car to help build the theme
-(model, engine, software versions, the VIN, traffic signs read by the camera with their position, speed limits,
-displayed speed, warnings and the theme's errors). It will list exactly what it sends on the first start and
+(model, engine, software versions, the VIN, the traffic signs read by the camera with their position, and the
+map's / theme's errors). It will list exactly what it sends on the first start and
 send nothing unless you agree; you can change your mind in the settings at any time. Navigation destinations,
 music, contacts and camera images are never sent.
 

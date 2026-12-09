@@ -48,8 +48,9 @@ Fără imaginile posturilor de radio (`radio_img.js` gol). 58 de teste OK, build
   x5-tvlive: uid separat pentru internet). Pe mașina utilizatorului trebuie mgu-uplink.
 - Raportul: id aleator, model, motor, firmware, cluster-render, versiunea; unitățile de control
   (`readonly-diag.js` → `discover()`, `22 F1 50`: camere, hibrid, HUD...); semnalele care răspund (ca Signal Hunter);
-  logul problemelor hărții / temei (nu defectele mașinii); VIN-ul (F190, cu acord, cerut de utilizator); semnele camerei
-  și limita afișată de BMW (când o găsim) cu viteza; care candidați pentru limita afișată / limbă răspund pe fiecare mașină.
+  logul problemelor hărții / temei (nu defectele mașinii); VIN-ul (F190, cu acord, cerut de utilizator); **semnele de
+  circulație** citite de cameră (tipul, valoarea, plăcuța, cu poziția), cât mai multe, ca să construim ceva cu ele.
+  Limita afișată de BMW se caută doar pe mașina utilizatorului (av_semnale în x5-termene), nu în telemetrie.
   Blocat: numere de serie, imagini, destinații, media, contacte.
 - Serverul: de ales (propus Cloudflare Worker + D1, contul utilizatorului).
 - Rezervă fără internet: QR log al kitului (`kit/runtime/qrlog.js`, `kit/tools/qrlog_decode.py`).

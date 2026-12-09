@@ -31,7 +31,7 @@ mașinii (centură, frână, airbag...) îi desenează clusterul peste temă.
 
 **Versiunea asta nu trimite nimic.** O versiune viitoare poate propune trimiterea unor date din mașină, ca să
 ajute la tema (modelul, motorul, versiunile software, VIN-ul, semnele de circulație citite de cameră cu poziția
-lor, limitele de viteză, viteza afișată, avertizările și erorile temei). La prima pornire va arăta exact ce
+lor și erorile hărții / temei). La prima pornire va arăta exact ce
 trimite și nu va trimite nimic fără acordul tău; te poți răzgândi oricând din setări. Destinațiile din
 navigație, muzica, contactele și imaginile de la camere nu se trimit niciodată.
 
