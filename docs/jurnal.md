@@ -2,6 +2,19 @@
 
 Cel mai nou sus. Fără date personale (repo-ul devine public).
 
+## 2026-12-09 – av_cluster 0.9.0: avertizarile masinii ascund tema
+
+Cat e tema pornita, panoul acopera mesajul Check Control si triunghiul (vazut in masina, x5-termene 0.6.2): blocant
+pentru public. Acum `warn.js` asculta `CheckControlMaster.basicList` (mesajele active) si `KombiInterface_2.ccList` /
+`newCCMessage` (numele si culoarea), ca aplicatia DTC scanner din idrive7-apps 22f120e. Tema se opreste (conexiunea
+inchisa = clusterul BMW intreg) la un mesaj nou (15 s) si cat e activ un mesaj rosu; apoi porneste singura, doar daca a
+pornit-o omul. Ce era activ la pornire nu conteaza ca nou. Ecranul: „ASCUNSA (AVERTIZARE)” si randul Check Control; logul:
+primul brut al fiecarui semnal, „tema ascunsa: …”, „avertizarea a trecut”. Ambele semnale `_optional`.
+Test nou `test/warn.test.js` (logica + main.js pe o masina falsa). **Netestat in masina.** De verificat:
+1. pornesc semnalele pe X5 (logul: `check control: primul brut`, `ccList: primul brut`)?
+2. o usa deschisa cu tema pornita: dispare tema si apare mesajul BMW? Revine dupa ~15 s?
+3. forma reala a datelor (activeState, cCColor) si cat tine clusterul mesajul in fata (poate HOLD_MS altul).
+
 ## 2026-12-09 – repo nou, pornit din x5-termene (av_cluster 0.8.36)
 
 Copiate: `apps/av_cluster`, `kit/`, `deploy/`, `mgu-repo.json`, `scripts/` (check-node8, radio, bake-barlow),
@@ -9,6 +22,8 @@ Copiate: `apps/av_cluster`, `kit/`, `deploy/`, `mgu-repo.json`, `scripts/` (chec
 Fără imaginile posturilor de radio (`radio_img.js` gol). 58 de teste OK, build-ul `--preview-only` merge.
 
 ### De făcut înainte de public
+
+- [ ] Avertizările (0.9.0): de confirmat în mașină.
 
 - [ ] Imaginea mașinii de pe cardul presiunii (`car_img.js`, din Figma 90:986, „Top-Down Black BMW X5”) pare luată de
       pe internet: de înlocuit cu un contur desenat de noi.

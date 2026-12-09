@@ -28,11 +28,14 @@ const L = require('./layout');
 const M = require('./media');
 const J = require('./jpeg');
 const RF = require('./radio_find');
+const { Warn } = require('./warn');
 
 const W = 1600, H = 560;
 const SOCKET = '/dev/shm/cluster-render/render.sock';
 const GUIDANCE = 'de.bmw.infotainment.navigation.guiding.Guidance';
 const KOMBI = 'de.bmw.infotainment.KombiIF';
+const CCM = 'de.bmw.infotainment.checkcontrol.CheckControlMaster';
+const KOMBI2 = 'de.bmw.infotainment.KombiInterface_2';
 const RESETLOGIC = 'de.bmw.infotainment.resetlogic.ResetLogic';
 const LIGHT = 'de.bmw.body.Light';
 const TPMS = 'de.bmw.infotainment.vehicle.TPMS';
@@ -290,8 +293,30 @@ mgu.run({
             return { x: Number(settings.get('bmwX')) || v.bmw.x, y: Number(settings.get('bmwY')) || v.bmw.y, w: v.bmw.w, h: v.bmw.h };
         }
 
+        // 0.9.0: avertizarile masinii (Check Control) au intaietate: un mesaj nou (15 s) sau unul rosu activ ascunde tema,
+        // clusterul BMW se vede intreg; dupa avertizare tema revine singura (doar daca a pornit-o utilizatorul). warn.js
+        const ccw = new Warn();
+        st.wanted = false; st.warn = ''; st.ccSeen = null;
+        const logCC = (k, v) => { logFirst(k, v); render(); };
+        Promise.resolve().then(() => ctx.signals.watch(CCM, '1', {
+            basicList: (v) => { logCC('check control', v); st.ccSeen = ccw.basicList(v); warnSync(); },
+        }, log)).catch((e) => log.warn('check control: ' + e));
+        Promise.resolve().then(() => ctx.signals.watch(KOMBI2, '1', {
+            ccList: (v) => { logCC('ccList', v); ccw.ccList(v); warnSync(); },
+            newCCMessage: (v) => { logCC('mesaj nou', v); ccw.newMessage(v); warnSync(); },
+        }, log)).catch((e) => log.warn('ccList: ' + e));
+        function warnSync() {
+            const r = ccw.hide() ? ccw.reason() : '';
+            if (r !== st.warn) { st.warn = r; log.info(r ? 'tema ascunsa: ' + r : 'avertizarea a trecut'); }
+            if (r && theme) stopTheme(true);
+            else if (!r && st.wanted && !theme) startTheme();
+        }
+        setInterval(warnSync, 1000);
+
         function startTheme() {
             if (theme) return;
+            st.wanted = true;
+            if (ccw.hide()) { warnSync(); labels(); return; }
             const variant = settings.get('variant') || DEFAULT_VARIANT;
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
@@ -311,6 +336,7 @@ mgu.run({
                 st.err = String(e && e.message || e).slice(0, 120);
                 log.error('tema nu a pornit: ' + (e && e.stack || e));
                 cr = null; theme = null;
+                st.wanted = false;     // nu reincerca singura la fiecare secunda
                 return;
             }
             st.on = true; st.err = ''; st.map = ''; st.quarantine = '';
@@ -323,6 +349,7 @@ mgu.run({
             cr.connect();
             let n = 0;
             timer = setInterval(() => {
+                if (!theme) return;     // oprita intre timp (avertizare, buton)
                 // 0.8.36: masina gata de drum (8 pornire, 10 READY, si cu motorul oprit de Start/Stop); altfel harta se inchide
                 const cond = car.data().condition, drive = cond === undefined ? undefined : cond === 8 || cond === 10;
                 if (drive !== st.drive) { st.drive = drive; log.info('stare masina: ' + cond + (drive === false ? ' (harta inchisa)' : '')); }
@@ -340,8 +367,9 @@ mgu.run({
             labels();
         }
 
-        function stopTheme() {
-            if (!theme) return;
+        function stopTheme(byWarn) {
+            if (!byWarn) st.wanted = false;
+            if (!theme) { labels(); return; }
             clearInterval(timer); timer = null;
             try { theme.stop(); } catch (e) { log.warn('oprire: ' + e); }
             theme = null; cr = null;
@@ -350,7 +378,7 @@ mgu.run({
             labels();
         }
 
-        function labels() { ui.text('BTN_TOGGLE', st.on ? 'Opreste tema' : 'Porneste tema'); render(); }
+        function labels() { ui.text('BTN_TOGGLE', st.on || st.wanted ? 'Opreste tema' : 'Porneste tema'); render(); }
 
         process.on('exit', () => { try { stopTheme(); } catch (e) { /* iesim oricum */ } try { if (dcr) dcr.close(); } catch (e) { /* iesim oricum */ } });
         // "Stop all" din orice aplicatie a kitului: tema se opreste si clusterul revine al masinii
@@ -403,7 +431,7 @@ mgu.run({
         diagSync();
         bcSync();
         limitSync();
-        ui.onClick('BTN_TOGGLE', () => { if (theme) stopTheme(); else startTheme(); });
+        ui.onClick('BTN_TOGGLE', () => { if (theme || st.wanted) stopTheme(); else startTheme(); });
 
         function line(cv, t, y, label, value, color) {
             cv.text(label, 60, y, 34, t.dim || '#8a96a8', { literal: true });
@@ -415,7 +443,8 @@ mgu.run({
             const cv = ctx.canvas(W, H).clear(t.bg);
             const ok = '#45c46b', warn = '#e5b83a', bad = '#e5534b';
             cv.text('Tema de cluster', 60, 70, 48, t.text || '#ffffff', { literal: true, font: 'bold' });
-            cv.text(st.on ? 'PORNITA' : 'OPRITA', W - 60, 70, 44, st.on ? ok : t.dim || '#8a96a8', { literal: true, font: 'bold', align: 'right' });
+            const hid = !st.on && st.wanted && st.warn;
+            cv.text(st.on ? 'PORNITA' : hid ? 'ASCUNSA (AVERTIZARE)' : 'OPRITA', W - 60, 70, 44, st.on ? ok : hid ? warn : t.dim || '#8a96a8', { literal: true, font: 'bold', align: 'right' });
             if (diagOn()) {
                 // diagnostic: liniile starii lui cluster-render (tinte, sloturi, guide), cat incap
                 const ls = st.status ? st.status.split('\n').map((x) => x.trim()).filter(Boolean) : ['astept starea lui cluster-render...'];
@@ -432,6 +461,8 @@ mgu.run({
             line(cv, t, 250, 'Garda anti-bucla', st.quarantine ? 'OPRITA DE SERVICIU: ' + st.quarantine.slice(0, 60) : 'ok', st.quarantine ? bad : ok);
             line(cv, t, 305, 'Viteza / turatia', (st.speed == null ? '--' : Math.round(st.speed) + ' km/h') + '   ' + (st.rpm == null ? '--' : Math.round(st.rpm) + ' rpm'));
             line(cv, t, 360, 'Ghidare', T.ascii(st.card).slice(0, 60));
+            cv.text('Check Control: ' + (st.ccSeen == null ? 'nu raspunde' : ccw.active.size + ' active') + (st.warn ? ' - ' + T.ascii(st.warn).slice(0, 48) : ''),
+                W - 60, 250, 26, st.warn ? warn : t.dim || '#8a96a8', { literal: true, align: 'right' });
             line(cv, t, 415, 'Destinatie (chei)', st.destKeys ? T.ascii(st.destKeys).slice(0, 60) : 'nimic inca');
             cv.text('afara ' + (st.ext == null ? '--' : L.fmtTemp(st.ext).replace('°', '') + ' C') + '   ulei ' + (st.oil == null ? '--' : Math.round(st.oil) + ' C'),
                 W - 60, 305, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });

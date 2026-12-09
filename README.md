@@ -38,7 +38,7 @@ and run `node scripts/radio.js`; see [data/radio/README.md](data/radio/README.md
 ## Development
 
 ```sh
-node test/cluster_tema.test.js && node scripts/check-node8.js
+node test/cluster_tema.test.js && node test/warn.test.js && node scripts/check-node8.js
 python3 kit/tools/build.py --preview-only av_cluster     # no SDK needed
 ```
 

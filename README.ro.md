@@ -37,7 +37,7 @@ Repo-ul nu are logo-uri de posturi (sunt ale posturilor). Le pui pe ale tale în
 ## Dezvoltare
 
 ```sh
-node test/cluster_tema.test.js && node scripts/check-node8.js
+node test/cluster_tema.test.js && node test/warn.test.js && node scripts/check-node8.js
 python3 kit/tools/build.py --preview-only av_cluster     # fără SDK
 ```
 
