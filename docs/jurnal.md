@@ -4,9 +4,9 @@ Cel mai nou sus. Fără date personale (repo-ul devine public).
 
 
 
-## 2026-12-09 – 0.9.3: titlul „ClusterTheme - adivro”
+## 2026-12-09 – 0.9.3: titlul „Cluster Threeads”
 
-Aplicația se numește acum „ClusterTheme - adivro” (Store, lista de aplicații, ecranul aplicației). Icon-ul rămâne
+Aplicația se numește acum „Cluster Threeads” (Store, lista de aplicații, ecranul aplicației). Icon-ul rămâne
 cel cu „CLUSTER. by threeads”.
 ## 2026-12-09 – 0.9.2: totul în engleză
 
@@ -53,7 +53,7 @@ Fără imaginile posturilor de radio (`radio_img.js` gol). 58 de teste OK, build
 - [x] Licența codului temei: MIT (0.9.1).
 - [ ] Id-ul aplicației: tot `av_cluster`, ca în x5-termene. Nu adăuga ambele surse în Store în același timp.
 - [ ] Scoase variantele de test (A, B…B7), diagnosticul de sloturi, abonarea ResetLogic de test; rămâne B8.
-- [x] Textele de pe ecran în engleză, toate (0.9.2): aplicația (acum „ClusterTheme - adivro”), setările, starea, cardul, data, BC, volumul.
+- [x] Textele de pe ecran în engleză, toate (0.9.2): aplicația (acum „Cluster Threeads”), setările, starea, cardul, data, BC, volumul.
 - [ ] Ora: tot ora României (`bucharestOffset` în turn.js); pentru alte țări trebuie ora unității sau o setare.
 - [ ] `apps/av_cluster/README.md` și comentariile din cod: încă doar în română.
 
