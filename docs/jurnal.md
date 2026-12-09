@@ -1,0 +1,30 @@
+# Jurnal
+
+Cel mai nou sus. Fără date personale (repo-ul devine public).
+
+## 2026-12-09 – repo nou, pornit din x5-termene (av_cluster 0.8.36)
+
+Copiate: `apps/av_cluster`, `kit/`, `deploy/`, `mgu-repo.json`, `scripts/` (check-node8, radio, bake-barlow),
+`test/cluster_tema.test.js`. Fără istoria git (avea email-ul, VIN-ul și locații în jurnal; rămâne în x5-termene).
+Fără imaginile posturilor de radio (`radio_img.js` gol). 58 de teste OK, build-ul `--preview-only` merge.
+
+### De făcut înainte de public
+
+- [ ] Imaginea mașinii de pe cardul presiunii (`car_img.js`, din Figma 90:986, „Top-Down Black BMW X5”) pare luată de
+      pe internet: de înlocuit cu un contur desenat de noi.
+- [ ] Licența codului temei (propus MIT) în `LICENSE`.
+- [ ] Id-ul aplicației: tot `av_cluster`, ca în x5-termene. Nu adăuga ambele surse în Store în același timp.
+- [ ] Scoase variantele de test (A, B…B7), diagnosticul de sloturi, abonarea ResetLogic de test; rămâne B8.
+- [ ] Textele de pe ecran în engleză + română (localizarea kitului).
+- [ ] `apps/av_cluster/README.md` și comentariile din cod: încă doar în română.
+
+### Faza 1: date de la alte mașini (telemetrie, cu acord)
+
+- Tema (aplicație OAP) nu are internet; trimite un serviciu nativ mic prin `mgu-uplink` (ca `av-tvlive-d` din
+  x5-tvlive: uid separat pentru internet). Pe mașina utilizatorului trebuie mgu-uplink.
+- Raportul: id aleator, model, motor, firmware, cluster-render, versiunea; unitățile de control
+  (`readonly-diag.js` → `discover()`, `22 F1 50`: camere, hibrid, HUD...); semnalele care răspund (ca Signal Hunter);
+  logul de erori, curățat. Blocat: VIN (F190), numere de serie, imagini, destinații, media, locație.
+- Serverul: de ales (propus Cloudflare Worker + D1, contul utilizatorului).
+- Rezervă fără internet: QR log al kitului (`kit/runtime/qrlog.js`, `kit/tools/qrlog_decode.py`).
+- Hibrid / electric: setarea „Motor” (diesel / benzină / PHEV / electric); semnalele bateriei se află din rapoarte.
