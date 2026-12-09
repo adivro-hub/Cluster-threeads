@@ -132,7 +132,7 @@ test('main.js: the warning reaches the theme (started before and after), the the
     const realSI = global.setInterval, realCI = global.clearInterval;
     global.setInterval = (fn) => { timers.push(fn); return timers.length; };
     global.clearInterval = (id) => { if (id) timers[id - 1] = () => {}; };
-    const S = { variant: 'b8', bc: 'off', limit: 'off', diag: 'off', mapFit: 'fill', demo: 'off' };
+    const S = { variant: 'b8', bc: 'off', limit: 'off', diag: 'off', mapFit: 'fill', demo: 'off', telemetry: 'off' };
     const ctx = {
         spec: { id: 'threeads_cluster' },
         log: { info: () => {}, warn: () => {}, error: (e) => { throw new Error(String(e)); } },
@@ -197,7 +197,7 @@ test('main.js: start with the car (background), the screen attaches to the same 
         onPanic: () => {},
     });
     try {
-        const S = { variant: 'b8', bc: 'off', limit: 'off', diag: 'off', mapFit: 'fill' };
+        const S = { variant: 'b8', bc: 'off', limit: 'off', diag: 'off', mapFit: 'fill', telemetry: 'off' };
         let impl = loadMain();
         const e = await impl.background(bgOf(S));
         assert.strictEqual(crs.length, 1, 'the theme started with the car (default on), no screen');
@@ -221,6 +221,51 @@ test('main.js: start with the car (background), the screen attaches to the same 
         await impl.background(bgOf(Object.assign({}, S, { autostart: 'off' })));
         assert.strictEqual(crs.length, 1, 'setting off: no theme until Start theme');
     } finally { global.setInterval = realSI; global.clearInterval = realCI; }
+});
+
+// 0.13.0: the data sharing question on the app's screen; the theme itself does not wait for the answer
+test('main.js: data sharing - asked on the screen (Yes, share / No), the answer is kept, the theme works either way', async () => {
+    const ROOT = path.join(__dirname, '..'), APP = path.join(ROOT, 'apps', 'threeads_cluster');
+    const crs = [];
+    class CR extends FakeCR { constructor() { super(); crs.push(this); } }
+    let impl = null;
+    const load = Module._load;
+    Module._load = function (req, parent, isMain) {
+        if (req === './kit/mgu') return { run: (i) => { impl = i; } };
+        if (req === './cluster_render_client.js') return { ClusterRender: CR };
+        if (req.startsWith('./kit/')) return load.call(this, path.join(ROOT, 'kit', 'runtime', req.slice(6)), parent, isMain);
+        return load.call(this, req, parent, isMain);
+    };
+    delete require.cache[require.resolve(path.join(APP, 'main.js'))];
+    try { require(path.join(APP, 'main.js')); } finally { Module._load = load; }
+    const realSI = global.setInterval, realST = global.setTimeout;
+    global.setInterval = () => ({ unref() {} });
+    const S = { bc: 'off', limit: 'off', mapFit: 'fill' }, changes = [], clicks = {}, texts = {}, drawn = [];
+    const settings = { get: (k) => S[k], set: (k, v) => { S[k] = v; changes.forEach((f) => f()); }, onChange: (f) => changes.push(f) };
+    const ctx = {
+        spec: { id: 'threeads_cluster', version: '0.13.0' }, dataDir: require('fs').mkdtempSync(path.join(require('os').tmpdir(), 'tc-')),
+        log: { info: () => {}, warn: () => {}, error: (e) => { throw new Error(String(e)); } }, settings,
+        signals: { watch: async () => ({ shutdown: async () => {} }), proxy: async () => null, call: async () => null },
+        onPanic: () => {},
+        ui: { text: (k, v) => { texts[k] = v; }, image: async () => {}, onClick: (k, f) => { clicks[k] = f; }, onVisible: () => {} },
+        theme: () => ({ bg: '#000', text: '#fff', dim: '#888' }),
+        canvas: () => { const c = { clear: () => c, text: (s) => { drawn.push(s); return c; }, fillRect: () => c, circle: () => c, roundRect: () => c }; return c; },
+        loop: () => ({ kick: () => {} }),
+    };
+    try {
+        const e = await impl.background(ctx);
+        assert.strictEqual(e.on(), true, 'the theme starts with the car before any answer');
+        impl.start(Object.assign({}, ctx, { background: e }));
+        await new Promise((r) => realST(r, 10));
+        assert.strictEqual(texts.BTN_TOGGLE, 'Yes, share', 'asked first');
+        assert.ok(drawn.indexOf('Help improve Cluster Threeads') >= 0, 'the question on the screen');
+        clicks.BTN_TOGGLE();
+        assert.strictEqual(S.telemetry, 'on', 'the answer is kept in the settings');
+        assert.strictEqual(texts.BTN_TOGGLE, 'Stop theme', 'then the button is the theme\'s again');
+        assert.strictEqual(e.on(), true, 'answering does not stop the theme');
+        settings.set('telemetry', 'off');
+        assert.strictEqual(e.on(), true);
+    } finally { global.setInterval = realSI; }
 });
 
 (async () => {

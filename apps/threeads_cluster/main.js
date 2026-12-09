@@ -29,6 +29,7 @@ const M = require('./media');
 const J = require('./jpeg');
 const RF = require('./radio_find');
 const { Warn } = require('./warn');
+const { Telemetry } = require('./telemetry');
 
 const W = 1600, H = 560;
 const SOCKET = '/dev/shm/cluster-render/render.sock';
@@ -60,7 +61,17 @@ const VARIANT = 'b8';
 const autoOn = (settings) => settings.get('autostart') !== 'off';
 
 function engine(ctx) {
-        const log = ctx.log, settings = ctx.settings;
+        const raw = ctx.log, settings = ctx.settings;
+        // 0.13.0: data sharing, only with the driver's OK (setting "Data sharing"; telemetry.js). Every log line also goes to
+        // telemetry, which keeps the lines before a warning / error (never the ones about media or the destination)
+        const consent = () => settings.get('telemetry') || 'ask';
+        const tel = new Telemetry({ dataDir: ctx.dataDir, log: raw, version: ctx.spec && ctx.spec.version,
+            units: () => settings.get('units') || 'metric', consent: consent });
+        const log = {
+            info: (m) => { raw.info(m); tel.line('info', m); },
+            warn: (m) => { raw.warn(m); tel.line('warn', m); },
+            error: (m) => { raw.error(m); tel.line('error', m); },
+        };
         let ui = null, screen = null;    // the app's screen, once it is opened (attach)
         // the state shown on screen
         const st = { on: false, ready: false, texts: false, cuts: false, map: '', quarantine: '', card: 'no route',
@@ -355,7 +366,7 @@ function engine(ctx) {
             labels();
         }
 
-        function labels() { if (ui) ui.text('BTN_TOGGLE', st.on ? 'Stop theme' : 'Start theme'); render(); }
+        function labels() { if (ui) ui.text('BTN_TOGGLE', consent() === 'ask' ? 'Yes, share' : st.on ? 'Stop theme' : 'Start theme'); render(); }
 
         process.on('exit', () => { try { stopTheme(); } catch (e) { /* exiting anyway */ } });
         // "Stop all" from any kit app: the theme stops and the cluster goes back to the car
@@ -369,6 +380,7 @@ function engine(ctx) {
             if (k !== lastKey) { lastKey = k; if (theme) { stopTheme(); startTheme(); } }
             bcSync();
             limitSync();
+            consentChanged();
             render();
         });
 
@@ -377,9 +389,12 @@ function engine(ctx) {
         const limitTypes = {};
         const limitOn = () => settings.get('limit') !== 'off';
         function limitSync() {
-            if (limitOn() && !limitSub) {
+            const want = limitOn() || tel.on;
+            if (want && !limitSub) {
                 limitSub = Promise.resolve().then(() => ctx.signals.watch(CAMERA_SIGNS, '1', {
                     TrafficSignRecognitionFrontCamera: (v) => {
+                        tel.camera(v, st.speed);
+                        if (!limitOn()) return;
                         // 0.8.10: every event with a limit (or its end), short, with each sign's position: to tell
                         // apart the signs on the exit lane (40 on the ramp, 100 on the motorway)
                         const brief = L.signsBrief(v), n = L.limitOf(v), np = L.noPassOf(v);
@@ -397,7 +412,7 @@ function engine(ctx) {
                         if (theme) theme.setLimit(st.limit);
                     },
                 }, log)).catch((e) => { log.warn('camera: ' + e); return null; });
-            } else if (!limitOn() && limitSub) {
+            } else if (!want && limitSub) {
                 limitSub.then((r) => r && r.shutdown && r.shutdown()).catch(() => {});
                 limitSub = null; st.limit = null; st.noPass = false;
                 if (theme) { theme.setLimit(null); theme.setNoPass(false); }
@@ -406,6 +421,57 @@ function engine(ctx) {
 
         bcSync();
         limitSync();
+
+        // 0.13.0: the VIN and the control units, once, 30 s after the start (read-only diagnostics); the outbox every minute
+        let carTimer = null;
+        function telSync() {
+            if (!tel.on) { clearTimeout(carTimer); carTimer = null; return; }
+            if (tel.car || carTimer) return;
+            carTimer = setTimeout(() => {
+                Promise.resolve().then(async () => {
+                    const { ReadOnlyDiag } = require('./kit/readonly-diag');
+                    const link = new ReadOnlyDiag(ctx.signals, raw);
+                    await link.init();
+                    await tel.readCar(link);
+                }).catch((e) => raw.warn('telemetry: diagnostics: ' + (e && e.message || e)));
+            }, 30000);
+            if (carTimer.unref) carTimer.unref();
+        }
+        let lastConsent = consent();
+        telSync();
+        const telTimer = setInterval(() => { try { tel.flush(false); } catch (e) { raw.warn('telemetry: ' + e); } }, 60000);
+        if (telTimer.unref) telTimer.unref();
+        process.on('exit', () => { try { tel.flush(true); } catch (e) { /* exiting anyway */ } });
+        function consentChanged() {
+            const c = consent();
+            if (c === lastConsent) return;
+            lastConsent = c;
+            raw.info('data sharing: ' + c);
+            if (c !== 'on') tel.forget();
+            telSync(); limitSync(); labels();
+        }
+
+        /** The driver's answer to the data sharing question. */
+        function answer(c) { settings.set('telemetry', c, 'user'); consentChanged(); }
+
+        /** 0.13.0: the question, at the first start (Figma 121:2, in English): what is sent and what never is. */
+        function consentPage(cv, t) {
+            const txt = t.text || '#ffffff', dim = t.dim || '#8a96a8';
+            cv.text('Help improve Cluster Threeads', 60, 66, 42, txt, { literal: true, font: 'bold' });
+            cv.text('With your OK, the theme sends to its developer:', 60, 116, 26, dim, { literal: true });
+            ['the car\'s VIN and its control units (model, engine, software versions)',
+                'traffic signs read by the camera, with their position relative to the car (no GPS)',
+                'map and theme problems, with the app\'s log'].forEach((s, i) => cv.text('+  ' + s, 80, 160 + i * 38, 26, txt, { literal: true }));
+            cv.text('Never sent:', 60, 290, 26, dim, { literal: true });
+            ['your location or destinations', 'music, radio, contacts', 'camera images'].forEach((s, i) => cv.text('-  ' + s, 80, 330 + i * 34, 24, dim, { literal: true }));
+            cv.text('You can change it any time: Settings > Data sharing. The theme works either way.', 60, 450, 22, dim, { literal: true });
+            const B = [{ x: 960, label: 'Yes, share', c: 'on', fill: '#2f7de1' }, { x: 1260, label: 'No', c: 'off', fill: '#3a4250' }];
+            B.forEach((b) => {
+                if (cv.roundRect) cv.roundRect(b.x, 470, 280, 64, 32, b.fill);
+                cv.text(b.label, b.x + 140, 512, 28, '#ffffff', { literal: true, align: 'center' });
+                if (cv.target) cv.target(b.x, 470, 280, 64, () => answer(b.c), 'consent-' + b.c, 32);
+            });
+        }
 
         function line(cv, t, y, label, value, color) {
             cv.text(label, 60, y, 34, t.dim || '#8a96a8', { literal: true });
@@ -417,6 +483,7 @@ function engine(ctx) {
             const t = screen.theme();
             const cv = screen.canvas(W, H).clear(t.bg);
             const ok = '#45c46b', warn = '#e5b83a', bad = '#e5534b';
+            if (consent() === 'ask') { consentPage(cv, t); await ui.image('MAIN_GFX', cv); return; }
             cv.text('Cluster theme', 60, 70, 48, t.text || '#ffffff', { literal: true, font: 'bold' });
             cv.text(st.on ? 'ON' : 'OFF', W - 60, 70, 44, st.on ? ok : t.dim || '#8a96a8', { literal: true, font: 'bold', align: 'right' });
             const sock = (() => { try { return fs.existsSync(SOCKET); } catch (e) { return false; } })();
@@ -446,7 +513,7 @@ function engine(ctx) {
         function attach(c) {
             if (screen) return;
             screen = c; ui = c.ui;
-            ui.onClick('BTN_TOGGLE', () => { if (theme) stopTheme(); else startTheme(); });
+            ui.onClick('BTN_TOGGLE', () => { if (consent() === 'ask') answer('on'); else if (theme) stopTheme(); else startTheme(); });
             ui.onVisible((name, on) => { if (name === 'MAIN' && on) render(); });
             c.loop('MAIN', 1, render);
             labels();

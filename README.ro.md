@@ -107,11 +107,23 @@ mașinii (centură, frână, airbag...) îi desenează clusterul peste temă.
 
 ## Date
 
-**Versiunea asta nu trimite nimic.** O versiune viitoare poate propune trimiterea unor date din mașină, ca să
-ajute la tema (modelul, motorul, versiunile software, VIN-ul, semnele de circulație citite de cameră cu poziția
-lor față de mașină (fără GPS) și erorile hărții / temei). La prima pornire va arăta exact ce
-trimite și nu va trimite nimic fără acordul tău; te poți răzgândi oricând din setări. Destinațiile din
-navigație, muzica, contactele și imaginile de la camere nu se trimit niciodată.
+La prima pornire aplicația te întreabă dacă vrei să trimiți date dezvoltatorului (**Yes, share** / **No**). Tema
+merge la fel în ambele cazuri, iar răspunsul se poate schimba oricând din **Settings → Data sharing**.
+
+Cu **Yes**, tema strânge:
+
+- **VIN-ul** mașinii și unitățile de control (care există: model, motor, versiuni software), citite o dată la fiecare
+  pornire, prin diagnoză doar în citire;
+- **semnele de circulație** citite de camera din față: tipul, valoarea, plăcuța, partea și poziția față de mașină
+  (metri în față / lateral) și viteza mașinii. **Fără GPS, fără locație**;
+- **problemele hărții și ale temei**: la fiecare avertizare sau eroare din logul aplicației, rândurile de log de
+  dinaintea ei;
+- un id aleator al instalării, versiunea aplicației și unitățile.
+
+Nu se strâng niciodată: locația sau destinațiile, numele străzilor, muzica / radioul, contactele, imaginile de la camere.
+
+**Versiunea asta încă nu trimite nimic:** scrie datele în folderul aplicației pe unitate (cel mult 50 de fișiere;
+**No** le șterge). Trimiterea vine cu un serviciu mic separat; până îl instalezi, nimic nu iese din mașină.
 
 ## Imaginile posturilor de radio
 
@@ -121,7 +133,7 @@ Repo-ul nu are logo-uri de posturi (sunt ale posturilor). Le pui pe ale tale în
 ## Dezvoltare
 
 ```sh
-node test/cluster_tema.test.js && node test/warn.test.js && node scripts/check-node8.js
+node test/cluster_tema.test.js && node test/warn.test.js && node test/telemetry.test.js && node scripts/check-node8.js
 python3 kit/tools/build.py --preview-only threeads_cluster     # fără SDK
 ```
 

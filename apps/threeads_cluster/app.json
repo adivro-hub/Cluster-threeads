@@ -2,7 +2,7 @@
   "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render): the Maps on cluster map on the left 2/3 with the turn card, ETA and lanes (Apple / Google Maps via CarPlay), a slanted edge with M stripes, speed, rpm and range on the right; full screen. Needs cluster-render >= 0.8.19 (Maps on cluster).",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "vendor": "custom",
   "loggingId": "OATC",
   "iconGlyph": "MAP",
@@ -109,6 +109,16 @@
       "_optional": "name and colour of Check Control messages, read-only",
       "ccList": "rs",
       "newCCMessage": "rs"
+    },
+    "com.harman.infotainment.systemfunctions.tasu.tasu.InternalTasu": {
+      "_optional": "data sharing (only with consent): the VIN and the control units, read-only diagnostics (22 F1 90, 22 F1 50)",
+      "_instances": "SystemFunctionsInternalTasuInst1",
+      "_methods": [
+        "sendTasuRequest"
+      ],
+      "_broadcasts": [
+        "sendTasuResponse"
+      ]
     }
   },
   "screens": [
@@ -215,6 +225,26 @@
         [
           "full",
           "Whole map (less stretched, dark edges)"
+        ]
+      ]
+    },
+    {
+      "key": "telemetry",
+      "label": "Data sharing",
+      "type": "choice",
+      "default": "ask",
+      "options": [
+        [
+          "ask",
+          "Ask me"
+        ],
+        [
+          "on",
+          "On: VIN, traffic signs, theme problems"
+        ],
+        [
+          "off",
+          "Off"
         ]
       ]
     },

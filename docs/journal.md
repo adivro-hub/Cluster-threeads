@@ -7,6 +7,22 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-09 – 0.13.0: data sharing, the app's side (consent, collection, outbox)
+
+- **Consent**: setting **Data sharing** (Ask me / On / Off, default Ask me). While it is "Ask me" the app's screen shows
+  the question (Figma 121:2, in English, Yes / No equal): what is sent, what never is, "Settings > Data sharing". The
+  bar button reads "Yes, share"; the page has Yes / No touch targets. The theme (and autostart) does not wait for it.
+- **Collected only with On** (`telemetry.js`): a random install id, version, units; the VIN (22 F1 90 to BDC 0x40, then
+  DME 0x12, then KOMBI 0x60, the first that answers) and the control units (22 F1 50), once, 30 s after the start,
+  via `kit/runtime/readonly-diag.js` (new `_optional` InternalTasu signal); camera signs (type, value, plates, side,
+  x / y, speed; the same sign within 2 s once; the camera is subscribed for this even with "Speed limit" off); for each
+  warning / error log line, the 200 lines before it, without lines starting with media / cover / radio /
+  finalDestinationInfo / CarPlay phone.
+- **Outbox**: `<dataDir>/telemetry/outbox/<ms>-<n>.json` every 10 min and at exit, max 50 files; Off deletes it all.
+  **Nothing is sent yet**: the native sender (Releases component, via mgu-uplink) and the server come next.
+- Tests: `test/telemetry.test.js` (5), a consent test in `test/warn.test.js` (11). **Untested in the car**: does the
+  InternalTasu signal install / answer, the VIN from 0x40 on the X5.
 ## 2026-12-09 – 0.12.0: app id `threeads_cluster`, B8 only, units
 
 - **App id** `threeads_cluster` (folder `apps/threeads_cluster`, log `threeads_cluster.log`, log id `OATC`): it no

@@ -107,11 +107,23 @@ one). The car's warning lights (seat belt, brakes, airbag...) are drawn by the c
 
 ## Data
 
-**This version sends nothing.** A later version may offer to send data from the car to help build the theme
-(model, engine, software versions, the VIN, the traffic signs read by the camera with their position relative to the car (no GPS), and the
-map's / theme's errors). It will list exactly what it sends on the first start and
-send nothing unless you agree; you can change your mind in the settings at any time. Navigation destinations,
-music, contacts and camera images are never sent.
+On the first start the app asks whether you want to share data with the developer (**Yes, share** / **No**). The
+theme works the same either way, and you can change your answer any time in **Settings → Data sharing**.
+
+With **Yes**, the theme collects:
+
+- the car's **VIN** and its control units (which ones are there: model, engine, software versions), read once per
+  start with read-only diagnostics;
+- the **traffic signs** read by the front camera: type, value, plate, side and position relative to the car (metres
+  ahead / to the side), and the car's speed. **No GPS, no location**;
+- **map and theme problems**: on each warning or error in the app's log, the log lines just before it;
+- a random id for the install and the app's version and units.
+
+Never collected: your location or destinations, street names, music / radio, contacts, camera images.
+
+**This version does not send anything yet:** it writes the data in the app's own folder on the head unit (at most 50
+files; **No** deletes them). Sending will come with a separate small service; until you install it, nothing leaves
+the car.
 
 ## Radio station images
 
@@ -121,7 +133,7 @@ and run `node scripts/radio.js`; see [data/radio/README.md](data/radio/README.md
 ## Development
 
 ```sh
-node test/cluster_tema.test.js && node test/warn.test.js && node scripts/check-node8.js
+node test/cluster_tema.test.js && node test/warn.test.js && node test/telemetry.test.js && node scripts/check-node8.js
 python3 kit/tools/build.py --preview-only threeads_cluster     # no SDK needed
 ```
 
