@@ -3,9 +3,9 @@
  * main.js - the "Cluster Threeads" app: the theme on cluster-render's `panel` target (theme.js), started and
  * stopped from the central display.
  *
- * First test version (0.1.0): NO start with the car (no "autostart"). The theme starts only when you press
- * "Start theme" and stays on while the app is alive (even with the screen closed), until you press "Stop theme".
- * If something goes wrong (the cluster goes dark and comes back), uninstall the app from the Store - do NOT stop it
+ * The theme starts with the car (0.11.0, setting "Start with the car", on by default), or with "Start theme"; it stays
+ * on while the app is alive (even with the screen closed), until "Stop theme". If something goes wrong (the cluster goes
+ * dark and comes back), press Stop theme, turn the setting off, or uninstall the app from the Store - do NOT stop it
  * any other way (kill = MainApp deletes the app's data, and uninstalls it on the second crash).
  *
  * The central display shows the status, for the in-car test: the cluster-render service (connected? supports text
@@ -49,9 +49,18 @@ const BC_BIT = 64;
 const BC_NAMES = ['music', 'pressure', 'consumption', 'nothing'];
 const DEFAULT_VARIANT = 'b5';
 
-mgu.run({
-    start(ctx) {
-        const log = ctx.log, settings = ctx.settings, ui = ctx.ui;
+/**
+ * 0.11.0: the theme starts with the car. app.json "autostart": the platform starts the app by itself, without its
+ * screens, and the kit calls background(bg) (bg = { log, settings, signals, spec, dataDir, onPanic }): the car values
+ * are read and, with the "Start with the car" setting on (the default), the theme starts. Opening the app later
+ * calls start(ctx) with ctx.background = that same engine: attach() adds the status screen and the button. Safety: the
+ * kit's safe boot (two failed starts in a row = no background), cluster-render's loss guard, the setting, Stop theme.
+ */
+const autoOn = (settings) => settings.get('autostart') !== 'off';
+
+function engine(ctx) {
+        const log = ctx.log, settings = ctx.settings;
+        let ui = null, screen = null;    // the app's screen, once it is opened (attach)
         // the state shown on screen
         const st = { on: false, ready: false, texts: false, cuts: false, map: '', quarantine: '', card: 'no route',
             destKeys: '', speed: null, rpm: null, err: '', consAvg: null, consRaw: '', range: undefined, ext: null, oil: null,
@@ -374,7 +383,7 @@ mgu.run({
             labels();
         }
 
-        function labels() { ui.text('BTN_TOGGLE', st.on ? 'Stop theme' : 'Start theme'); render(); }
+        function labels() { if (ui) ui.text('BTN_TOGGLE', st.on ? 'Stop theme' : 'Start theme'); render(); }
 
         process.on('exit', () => { try { stopTheme(); } catch (e) { /* exiting anyway */ } try { if (dcr) dcr.close(); } catch (e) { /* exiting anyway */ } });
         // "Stop all" from any kit app: the theme stops and the cluster goes back to the car
@@ -427,7 +436,6 @@ mgu.run({
         diagSync();
         bcSync();
         limitSync();
-        ui.onClick('BTN_TOGGLE', () => { if (theme) stopTheme(); else startTheme(); });
 
         function line(cv, t, y, label, value, color) {
             cv.text(label, 60, y, 34, t.dim || '#8a96a8', { literal: true });
@@ -435,8 +443,9 @@ mgu.run({
         }
 
         async function render() {
-            const t = ctx.theme();
-            const cv = ctx.canvas(W, H).clear(t.bg);
+            if (!screen) return;
+            const t = screen.theme();
+            const cv = screen.canvas(W, H).clear(t.bg);
             const ok = '#45c46b', warn = '#e5b83a', bad = '#e5534b';
             cv.text('Cluster theme', 60, 70, 48, t.text || '#ffffff', { literal: true, font: 'bold' });
             cv.text(st.on ? 'ON' : 'OFF', W - 60, 70, 44, st.on ? ok : t.dim || '#8a96a8', { literal: true, font: 'bold', align: 'right' });
@@ -471,8 +480,28 @@ mgu.run({
             await ui.image('MAIN_GFX', cv);
         }
 
-        ui.onVisible((name, on) => { if (name === 'MAIN' && on) render(); });
-        ctx.loop('MAIN', 1, render);
-        render().catch((e) => log.warn('first frame: ' + e));
+        /** The app's screen opened: the status screen, the Start / Stop button. */
+        function attach(c) {
+            if (screen) return;
+            screen = c; ui = c.ui;
+            ui.onClick('BTN_TOGGLE', () => { if (theme) stopTheme(); else startTheme(); });
+            ui.onVisible((name, on) => { if (name === 'MAIN' && on) render(); });
+            c.loop('MAIN', 1, render);
+            labels();
+            render().catch((e) => log.warn('first frame: ' + e));
+        }
+        return { attach, startTheme, stopTheme, on: () => st.on };
+}
+
+mgu.run({
+    background(bg) {
+        const e = engine(bg);
+        if (autoOn(bg.settings)) { bg.log.info('start with the car: on'); e.startTheme(); } else bg.log.info('start with the car: off');
+        return e;
+    },
+    start(ctx) {
+        // ctx.background: the engine from background() (null in safe mode; absent in the PC emulator)
+        const e = ctx.background || engine(ctx);
+        e.attach(ctx);
     },
 });

@@ -49,9 +49,9 @@ mașinii (unitatea e de obicei `172.16.222.97`) sau prin ENET, rulezi instalator
 
 ### 4. Pornești tema
 
-Deschizi **Cluster Threeads** și apeși **Start theme**. Tema nu pornește singură cu mașina: apeși **Start theme**
-după fiecare pornire (rămâne pornită cât rulează aplicația, chiar cu ecranul ei închis). Ecranul aplicației arată
-starea:
+Tema **pornește singură cu mașina** (setarea **Start with the car**, activată implicit). Prima dată, după instalare,
+deschizi **Cluster Threeads** și apeși **Start theme** (sau repornești unitatea). Rămâne pornită cât rulează
+aplicația, chiar cu ecranul ei închis. Ecranul aplicației arată starea:
 
 | Rândul | Bine | Dacă nu |
 |---|---|---|
@@ -59,12 +59,14 @@ starea:
 | Map | `in panel` | `waiting for Maps on cluster`: Map view, telefonul conectat, navigația pornită |
 | Loop guard | `ok` | `STOPPED BY SERVICE`: cluster-render a oprit tema; se poate porni din nou după următorul contact |
 
-**Stop theme** dă imediat clusterul înapoi lui BMW (la fel „Stop all” din kit).
+**Stop theme** dă imediat clusterul înapoi lui BMW (la fel „Stop all” din kit); cu **Start with the car** activat,
+tema revine la următoarea pornire.
 
 ### 5. Setări
 
 În aplicație: **Settings**. Valorile implicite sunt cele recomandate.
 
+- **Start with the car**: activat = tema pornește singură; dezactivat = apeși **Start theme** de fiecare dată.
 - **Variant**: aranjamentul. **B8** e cel curent; celelalte sunt variante de test mai vechi.
 - **BC button (B8)**: butonul BC de pe maneta semnalizării trece prin muzică → presiunea în pneuri → consum → ascuns.
 - **Speed limit (B8)**: limita citită de camera din față, lângă viteză (doar la mașinile cu cameră).
@@ -80,7 +82,8 @@ Actualizările nu se instalează singure: Store → Settings → **Check now** �
 
 ### 7. Dacă ceva nu merge
 
-- **Clusterul se stinge și revine în buclă:** apeși **Stop theme**; dacă nu poți, dezinstalezi Cluster Threeads
+- **Clusterul se stinge și revine în buclă:** apeși **Stop theme** și dezactivezi **Start with the car**; dacă nu
+  poți, dezinstalezi Cluster Threeads
   din Store (**Installed**). Nu omorî niciodată procesul aplicației: unitatea șterge atunci datele aplicației și,
   la al doilea crash, o dezinstalează.
 - **Build-ul eșuează în Store:** deschide un issue cu mesajul de eroare al Store-ului.

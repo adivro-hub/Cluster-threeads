@@ -49,9 +49,9 @@ hotspot (the head unit is usually `172.16.222.97`) or use ENET, run the installe
 
 ### 4. Start the theme
 
-Open **Cluster Threeads** and press **Start theme**. The theme does not start by itself with the car: press
-**Start theme** after each start (it stays on while the app runs, even with its screen closed). The app's
-screen shows the status:
+The theme **starts by itself with the car** (setting **Start with the car**, on by default). The first time, after
+installing, open **Cluster Threeads** and press **Start theme** (or restart the head unit). It stays on while the app
+runs, even with its screen closed. The app's screen shows the status:
 
 | Line | Good | If not |
 |---|---|---|
@@ -59,12 +59,14 @@ screen shows the status:
 | Map | `in panel` | `waiting for Maps on cluster`: set Map view, connect the phone, start navigation |
 | Loop guard | `ok` | `STOPPED BY SERVICE`: cluster-render stopped the theme; it can be started again after the next ignition |
 
-**Stop theme** gives the cluster back to BMW at once (as does the kit's "Stop all").
+**Stop theme** gives the cluster back to BMW at once (as does the kit's "Stop all"); with **Start with the car**
+on, the theme comes back at the next start.
 
 ### 5. Settings
 
 In the app: **Settings**. The defaults are the recommended ones.
 
+- **Start with the car**: on = the theme starts by itself; off = press **Start theme** each time.
 - **Variant**: the layout. **B8** is the current one; the others are older test layouts.
 - **BC button (B8)**: the BC button on the indicator stalk cycles music → tyre pressure → consumption → hidden.
 - **Speed limit (B8)**: the limit read by the front camera, next to the speed (cars with the camera only).
@@ -80,7 +82,8 @@ Updates never install on their own: Store → Settings → **Check now** → **I
 
 ### 7. If something goes wrong
 
-- **The cluster goes dark and comes back in a loop:** press **Stop theme**; if you can't, uninstall
+- **The cluster goes dark and comes back in a loop:** press **Stop theme** and turn **Start with the car** off;
+  if you can't, uninstall
   Cluster Threeads from the Store (**Installed**). Never kill the app's process: the head unit then deletes the
   app's data and, on a second crash, uninstalls it.
 - **The build fails in the Store:** open an issue with the Store's error message.

@@ -2,13 +2,14 @@
   "id": "av_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render): the Maps on cluster map on the left 2/3 with the turn card, ETA and lanes (Apple / Google Maps via CarPlay), a slanted edge with M stripes, speed, rpm and range on the right; full screen. Needs cluster-render >= 0.8.19 (Maps on cluster).",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "vendor": "custom",
   "loggingId": "OACH",
   "iconGlyph": "MAP",
   "mguHmi": [
     "ID7"
   ],
+  "autostart": true,
   "signals": {
     "de.bmw.infotainment.vehicle.CDS": {
       "statusEngineSpeed2": "rs",
@@ -128,6 +129,23 @@
     }
   ],
   "settings": [
+    {
+      "key": "autostart",
+      "label": "Start with the car",
+      "type": "choice",
+      "default": "on",
+      "markDefault": true,
+      "options": [
+        [
+          "on",
+          "On: the theme starts by itself"
+        ],
+        [
+          "off",
+          "Off: press Start theme"
+        ]
+      ]
+    },
     {
       "key": "variant",
       "label": "Variant",

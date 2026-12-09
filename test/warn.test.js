@@ -169,6 +169,60 @@ test('main.js: the warning reaches the theme (started before and after), the the
     } finally { global.setInterval = realSI; global.clearInterval = realCI; }
 });
 
+// 0.11.0: the platform starts the app by itself (autostart): background() starts the theme without a screen
+test('main.js: start with the car (background), the screen attaches to the same theme; setting off = no theme', async () => {
+    const ROOT = path.join(__dirname, '..'), APP = path.join(ROOT, 'apps', 'av_cluster');
+    const crs = [];
+    class CR extends FakeCR { constructor() { super(); crs.push(this); } }
+    const loadMain = () => {
+        let impl = null;
+        const load = Module._load;
+        Module._load = function (req, parent, isMain) {
+            if (req === './kit/mgu') return { run: (i) => { impl = i; } };
+            if (req === './cluster_render_client.js') return { ClusterRender: CR };
+            if (req.startsWith('./kit/')) return load.call(this, path.join(ROOT, 'kit', 'runtime', req.slice(6)), parent, isMain);
+            return load.call(this, req, parent, isMain);
+        };
+        delete require.cache[require.resolve(path.join(APP, 'main.js'))];
+        try { require(path.join(APP, 'main.js')); } finally { Module._load = load; }
+        return impl;
+    };
+    const realSI = global.setInterval, realCI = global.clearInterval;
+    global.setInterval = () => 1; global.clearInterval = () => {};
+    const bgOf = (S) => ({
+        spec: { id: 'av_cluster' }, dataDir: '/tmp',
+        log: { info: () => {}, warn: () => {}, error: (e) => { throw new Error(String(e)); } },
+        settings: { get: (k) => S[k], onChange: () => {} },
+        signals: { watch: async () => ({ shutdown: async () => {} }), proxy: async () => null, call: async () => null },
+        onPanic: () => {},
+    });
+    try {
+        const S = { variant: 'b8', bc: 'off', limit: 'off', diag: 'off', mapFit: 'fill' };
+        let impl = loadMain();
+        const e = await impl.background(bgOf(S));
+        assert.strictEqual(crs.length, 1, 'the theme started with the car (default on), no screen');
+        assert.strictEqual(e.on(), true);
+        const clicks = {}, texts = {};
+        const ctx = Object.assign(bgOf(S), {
+            background: e,
+            ui: { text: (k, v) => { texts[k] = v; }, image: async () => {}, onClick: (k, f) => { clicks[k] = f; }, onVisible: () => {} },
+            theme: () => ({ bg: '#000', text: '#fff', dim: '#888' }),
+            canvas: () => { const c = { clear: () => c, text: () => c, fillRect: () => c, circle: () => c }; return c; },
+            loop: () => ({ kick: () => {} }),
+        });
+        impl.start(ctx);
+        assert.strictEqual(crs.length, 1, 'opening the app keeps the same theme');
+        assert.strictEqual(texts.BTN_TOGGLE, 'Stop theme');
+        clicks.BTN_TOGGLE();
+        assert.strictEqual(e.on(), false, 'Stop theme works on the theme started with the car');
+        assert.strictEqual(texts.BTN_TOGGLE, 'Start theme');
+
+        impl = loadMain();
+        await impl.background(bgOf(Object.assign({}, S, { autostart: 'off' })));
+        assert.strictEqual(crs.length, 1, 'setting off: no theme until Start theme');
+    } finally { global.setInterval = realSI; global.clearInterval = realCI; }
+});
+
 (async () => {
     for (const [name, fn] of tests) { await fn(); n++; console.log('ok  ' + name); }
     console.log('\n' + n + ' tests OK');

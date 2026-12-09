@@ -5,6 +5,17 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-09 – 0.11.0: the theme starts with the car
+
+Until now the theme started only with "Start theme" (a safety choice since 0.1.0: a theme that broke the cluster
+would have come back at every ignition). Now app.json has `"autostart": true`: the platform starts the app by itself
+and the kit calls `background()`, which reads the car and starts the theme when the new setting **Start with the
+car** is on (default). Opening the app attaches the status screen and the button to the same engine (`engine()` /
+`attach()` in main.js). Safety: the kit's safe boot (two failed starts in a row = no background), cluster-render's
+loss guard, the setting, Stop theme. cluster-render may come up after the app: the client reconnects by itself.
+New test in `test/warn.test.js` (10). **Untested in the car**: does the theme appear at ignition; with the engine
+off the map window stays closed (0.8.36).
 ## 2026-12-09 – 0.10.0: "Cluster Threeads", everything in English, the car's clock, install guide
 
 - The app is called **Cluster Threeads** (the icon stays "CLUSTER. by threeads").
