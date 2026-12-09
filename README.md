@@ -72,6 +72,8 @@ runs, even with its screen closed. The app's screen shows the status:
 | Map | `in panel` | `waiting for Maps on cluster`: set Map view, connect the phone, start navigation |
 | Loop guard | `ok` | `STOPPED BY SERVICE`: cluster-render stopped the theme; it can be started again after the next ignition |
 
+On the right, **Data sharing** shows `on` or `off` and the install's id (see [Deleting your data](#deleting-your-data)).
+
 **Stop theme** gives the cluster back to BMW at once (as does the kit's "Stop all"); with **Start with the car**
 on, the theme comes back at the next start.
 
@@ -97,7 +99,8 @@ Updates never install on their own: Store → Settings → **Check now** → **I
   if you can't, uninstall
   Cluster Threeads from the Store (**Installed**). Never kill the app's process: the head unit then deletes the
   app's data and, on a second crash, uninstalls it.
-- **The build fails in the Store:** open an issue with the Store's error message.
+- **The build fails in the Store:** open an issue (template **Problem**) with the Store's error message.
+- **It works (or not) on your car:** an issue with the **Car report** template helps the most.
 - **Logs:** the app's log is `threeads_cluster.log` in the app's data folder on the head unit; the Store's phone page
   (Settings → **Phone access**) shows installs, errors and logs.
 
@@ -136,6 +139,17 @@ The app only writes the data in its own folder on the head unit (at most 50 file
 by a separate, optional Store tool, **Cluster Threeads data sharing** (same source, see the installation guide), which
 posts each file to the developer's server and then deletes it. Without that tool nothing leaves the car. The server
 keeps only the fields above, no IP address ([server/](server/README.md)). The server is online since 0.1.1 of the tool.
+
+### Deleting your data
+
+The app's status screen shows **Data sharing** with the install's id, e.g. `id 1a2b3c4d` (the first 8 characters
+of the random id; it is made the first time you share). To have everything sent from your install deleted from the
+server:
+
+1. turn **Settings → Data sharing** off (this also deletes what is still waiting in the car);
+2. open an issue with the **Delete my data** template and that id. Don't post the VIN: the id is enough.
+
+The data is deleted and the issue closed, within 30 days at the latest.
 
 ## Radio station images
 

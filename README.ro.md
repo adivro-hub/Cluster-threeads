@@ -72,6 +72,8 @@ aplicația, chiar cu ecranul ei închis. Ecranul aplicației arată starea:
 | Map | `in panel` | `waiting for Maps on cluster`: Map view, telefonul conectat, navigația pornită |
 | Loop guard | `ok` | `STOPPED BY SERVICE`: cluster-render a oprit tema; se poate porni din nou după următorul contact |
 
+În dreapta, **Data sharing** arată `on` sau `off` și id-ul instalării (vezi [Ștergerea datelor](#ștergerea-datelor)).
+
 **Stop theme** dă imediat clusterul înapoi lui BMW (la fel „Stop all” din kit); cu **Start with the car** activat,
 tema revine la următoarea pornire.
 
@@ -97,7 +99,8 @@ Actualizările nu se instalează singure: Store → Settings → **Check now** �
   poți, dezinstalezi Cluster Threeads
   din Store (**Installed**). Nu omorî niciodată procesul aplicației: unitatea șterge atunci datele aplicației și,
   la al doilea crash, o dezinstalează.
-- **Build-ul eșuează în Store:** deschide un issue cu mesajul de eroare al Store-ului.
+- **Build-ul eșuează în Store:** deschide un issue (șablonul **Problem**) cu mesajul de eroare al Store-ului.
+- **Merge (sau nu) pe mașina ta:** un issue cu șablonul **Car report** ajută cel mai mult.
 - **Loguri:** logul aplicației e `threeads_cluster.log` în folderul de date al aplicației pe unitate; pagina de telefon a
   Store-ului (Settings → **Phone access**) arată instalările, erorile și logurile.
 
@@ -137,6 +140,17 @@ Aplicația doar scrie datele în folderul ei pe unitate (cel mult 50 de fișiere
 separat, opțional, din Store: **Cluster Threeads data sharing** (aceeași sursă, vezi ghidul de instalare), care
 trimite fiecare fișier la serverul dezvoltatorului și apoi îl șterge. Fără tool-ul acesta nimic nu iese din mașină.
 Serverul păstrează doar câmpurile de mai sus, fără adresa IP ([server/](server/README.md)). Serverul e online de la versiunea 0.1.1 a tool-ului.
+
+### Ștergerea datelor
+
+Ecranul de status al aplicației arată **Data sharing** cu id-ul instalării, de exemplu `id 1a2b3c4d` (primele 8
+caractere ale id-ului aleator; se creează prima dată când trimiți date). Ca tot ce a trimis instalarea ta să fie șters
+de pe server:
+
+1. dezactivezi **Settings → Data sharing** (asta șterge și ce mai așteaptă în mașină);
+2. deschizi un issue cu șablonul **Delete my data** și acel id. Nu pune VIN-ul: id-ul e de ajuns.
+
+Datele se șterg și issue-ul se închide în cel mult 30 de zile.
 
 ## Imaginile posturilor de radio
 

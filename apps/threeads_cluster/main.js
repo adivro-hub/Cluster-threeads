@@ -474,6 +474,10 @@ function engine(ctx) {
             !sock ? bad : st.on && st.ready && st.texts && st.cuts ? ok : warn);
             line(cv, t, 195, 'Map', st.on ? st.map || 'waiting for Maps on cluster' : '-', st.map === 'in panel' ? ok : warn);
             line(cv, t, 250, 'Loop guard', st.quarantine ? 'STOPPED BY SERVICE: ' + st.quarantine.slice(0, 60) : 'ok', st.quarantine ? bad : ok);
+            // 0.15.0: the install id's first 8 characters, to ask for this install's data to be deleted (README, Data)
+            const tid = tel.on ? tel.id() : tel.savedId();
+            cv.text('Data sharing: ' + (tel.on ? 'on' : 'off') + (tid ? '   id ' + tid.slice(0, 8) : ''),
+                W - 60, 250, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
             line(cv, t, 305, 'Speed / rpm', (st.speed == null ? '--' : Math.round(st.speed) + ' km/h') + '   ' + (st.rpm == null ? '--' : Math.round(st.rpm) + ' rpm'));
             line(cv, t, 360, 'Guidance', T.ascii(st.card).slice(0, 60));
             cv.text('Check Control: ' + (st.ccSeen == null ? 'no answer' : ccw.active.size + ' active') + (st.warnTxt ? ' - ' + T.ascii(st.warnTxt).slice(0, 44) : ''),

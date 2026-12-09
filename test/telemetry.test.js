@@ -30,6 +30,16 @@ test('ask / off: nothing is collected or written', () => {
     });
 });
 
+test('savedId: null until the id is made, then the same id, also with sharing off', () => {
+    const dir = tmp();
+    const { tel } = make({ dir, consent: 'off' });
+    assert.strictEqual(tel.savedId(), null);
+    assert.strictEqual(fs.existsSync(path.join(dir, 'telemetry', 'id')), false, 'savedId makes no file');
+    const on = make({ dir }).tel, id = on.id();
+    assert.ok(/^[0-9a-f]{32}$/.test(id));
+    assert.strictEqual(make({ dir, consent: 'off' }).tel.savedId(), id);
+});
+
 test('a warning keeps the log lines before it; media / cover / radio / destination lines never', () => {
     const { tel, st } = make();
     for (let i = 0; i < LINES + 50; i++) { st.t++; tel.line('info', 'tick ' + i); }

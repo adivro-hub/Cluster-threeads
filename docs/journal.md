@@ -11,6 +11,16 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-09 – 0.15.0: data deletion, issue templates, a lighter start
+
+- The status screen shows **Data sharing: on / off** and the install id's first 8 characters (`Telemetry.savedId()`
+  reads it without making one). README (Data → Deleting your data): turn sharing off, open a **Delete my data**
+  issue with the id; deleted within 30 days. The commands are in `server/README.md`.
+- Issue templates (`.github/ISSUE_TEMPLATE/`): Car report, Problem, Delete my data; each warns not to post the VIN,
+  locations or keys.
+- The BC card's image (324 x 318 RGBA, ~412 KB) is sent on the first press of the BC button, not at startup. The
+  preview shots are byte for byte the same.
+
 ## 2026-12-09 – 0.14.1: lane row kept on the panel; README images
 
 - With many lanes plus "then" the lane row is wider than the turn card and, centered on it, started left of the

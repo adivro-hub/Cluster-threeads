@@ -652,15 +652,18 @@ test('0.7.0 (Figma): rpm as a line under the speed, date and time, "-2 °C", gre
 });
 test('0.8.19: BC button - pressure card, consumption card, nothing (only BAR_FS + images)', () => {
     const cr = new FakeCR(), th = new Theme(cr, { now: () => 0 }).build(), r = th.refs.bc;
-    assert.ok(r && r.card);
+    assert.ok(r && r.card === null, '0.15.0: the card image is not sent at startup');
     const L_ = (ref) => cr.layers.get(ref), vis = (m) => Object.keys(r.t[m]).every((k) => L_(r.t[m][k]).opts.visible === true);
     // no new shader: everything drawing the circle is BAR_FS (works in the car) or an image
     r.dots.forEach((ref) => assert.strictEqual(L_(ref).opts.fs, S.BAR_FS));
-    assert.strictEqual(L_(r.car).kind, 'image'); assert.strictEqual(L_(r.card).kind, 'image');
-    assert.strictEqual(L_(r.card).opts.visible, false);
+    assert.strictEqual(L_(r.car).kind, 'image');
     th.setCons(7.4); th.setRange(611); th.setAvgSpeed(58.3);
     th.setTyres([2.4, 2.4, 2.5, 2.1], [2.5, 2.5, 2.7, 2.7]);
+    th.setBc(3); assert.strictEqual(r.card, null, 'the empty step sends no card either');
+    th.setBc(0);
     th.setBc(1);
+    assert.strictEqual(L_(r.card).kind, 'image');
+    assert.strictEqual(L_(r.card).pixels.length, 324 * 318 * 4);
     assert.deepStrictEqual([L_(r.card).opts.x, L_(r.card).opts.y, L_(r.card).opts.w, L_(r.card).opts.h, L_(r.card).opts.visible], [1051, 224, 324, 318, true], 'same place as the media card');
     assert.ok(L_(r.car).opts.visible && L_(r.dots[0]).opts.visible);
     assert.strictEqual(L_(r.car).pixels.length, 64 * 130 * 4, 'outline drawn by us (public repo)');

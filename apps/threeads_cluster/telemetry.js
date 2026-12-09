@@ -54,6 +54,15 @@ class Telemetry {
 
     get on() { return this.consentOf() === 'on'; }
 
+    /** The install's id if it was already made (for the status screen: asking for deletion), else null. */
+    savedId() {
+        if (this._id) return this._id;
+        try {
+            const id = String(this.fs.readFileSync(path.join(this.dir, 'id'), 'utf8')).trim();
+            return /^[0-9a-f]{32}$/.test(id) ? id : null;
+        } catch (e) { return null; }
+    }
+
     /** The install's random id (made once, kept in the data folder). */
     id() {
         if (this._id) return this._id;

@@ -566,8 +566,9 @@ class Theme extends EventEmitter {
         const fr = this._fonts();
         const cr = this.cr, B = this.v.bc, C = B.card;
         const r = { t: { 1: {}, 2: {} } };
-        // 0.8.19 (Figma 82:687 pressure, 82:797 consumption): a card like the media one, replacing the circle, same place
-        r.card = this._cardImage(C, 5);
+        // 0.8.19 (Figma 82:687 pressure, 82:797 consumption): a card like the media one, replacing the circle, same place.
+        // 0.15.0: its image (~400 KB of pixels) is sent on the first press (setBc), not at startup
+        r.card = null;
         // wheel dots (FS, FD, SS, SD): BAR_FS discs; the car seen from above = an image sent once
         r.dots = B.dots.map((d) => this._bar(d[0], d[1], 10, 10, 6, [0.6, 0.6, 0.6, 1]));
         // 0.9.1 (public repo): the car outline drawn by us (art.carOutline, as in 0.8.1), not a photo; centered in its place
@@ -624,7 +625,8 @@ class Theme extends EventEmitter {
             r.parts[old].forEach((ref) => this.cr.set(ref, { visible: false }));
         }
         const card = mode === 1 || mode === 2;
-        this.cr.set(r.card, { visible: card });
+        if (card && !r.card) r.card = this._cardImage(this.v.bc.card, 5);
+        if (r.card) this.cr.set(r.card, { visible: card });
         b.shown = {}; b.ty = '';
         this._bcTexts();
         if (card) {
