@@ -8,6 +8,18 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-09 – data sharing: the sender tool 0.1.0 and the server
+
+- **`native/threeads-telemetry-d`** (optional Store tool, in `mgu-repo.json` `components`, a repo-tree tool without a
+  build step): root, the system's Node 8; every 5 min while `/run/mgu-uplink/lease.json` exists it POSTs the app's
+  outbox files (`oap_*/data/telemetry/outbox`) to `endpoint.txt`, deleting each on 2xx or a final 4xx. The request runs
+  in a child as the tool's own internet uid (uid.js: lowest free above MainApp's ranges; uplink `uids.d` entry), DNS from
+  the lease, TLS with mgu-python's CA bundle. Written from scratch (MIT), the same approach as av-tvlive-d.
+- **`server/`**: Cloudflare Worker + D1 (`schema.sql`): validates, caps, dedupes (install, at), 200 reports a day per
+  install, `/v1/stats` behind `ADMIN_TOKEN`. No IP stored.
+- `endpoint.txt` is **empty**: the tool idles until the Worker is deployed (needs the owner's Cloudflare account,
+  server/README.md). Tests: sender 6, worker 5. **Untested on a car**: the uid / uplink entry, Node 8 TLS to workers.dev.
 ## 2026-12-09 – 0.13.0: data sharing, the app's side (consent, collection, outbox)
 
 - **Consent**: setting **Data sharing** (Ask me / On / Off, default Ask me). While it is "Ask me" the app's screen shows

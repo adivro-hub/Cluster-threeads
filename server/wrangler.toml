@@ -1,0 +1,10 @@
+# Cluster Threeads telemetry. See server/README.md.
+name = "cluster-threeads-telemetry"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cluster-threeads"
+# filled in after: npx wrangler d1 create cluster-threeads
+database_id = "REPLACE_WITH_THE_DATABASE_ID"

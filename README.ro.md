@@ -46,6 +46,8 @@ mașinii (unitatea e de obicei `172.16.222.97`) sau prin ENET, rulezi instalator
 2. Settings → **Check now**, apoi instalezi **Cluster Threeads**. Store-ul construiește aplicația pe unitate cu
    SDK-ul mașinii (câteva minute); în repo nu e nimic proprietar.
 3. Tile-ul **Cluster Threeads** apare în aplicațiile mașinii.
+4. Opțional: instalezi **Cluster Threeads data sharing** din aceeași sursă, dacă vrei să trimiți datele pe care ai
+   acceptat să le împarți (vezi [Date](#date)). Are nevoie de mgu-uplink (internetul mașinii în Store).
 
 ### 4. Pornești tema
 
@@ -122,8 +124,11 @@ Cu **Yes**, tema strânge:
 
 Nu se strâng niciodată: locația sau destinațiile, numele străzilor, muzica / radioul, contactele, imaginile de la camere.
 
-**Versiunea asta încă nu trimite nimic:** scrie datele în folderul aplicației pe unitate (cel mult 50 de fișiere;
-**No** le șterge). Trimiterea vine cu un serviciu mic separat; până îl instalezi, nimic nu iese din mașină.
+Aplicația doar scrie datele în folderul ei pe unitate (cel mult 50 de fișiere; **No** le șterge). Le trimite un tool
+separat, opțional, din Store: **Cluster Threeads data sharing** (aceeași sursă, vezi ghidul de instalare), care
+trimite fiecare fișier la serverul dezvoltatorului și apoi îl șterge. Fără tool-ul acesta nimic nu iese din mașină.
+Serverul păstrează doar câmpurile de mai sus, fără adresa IP ([server/](server/README.md)). **Serverul nu e încă
+online:** până atunci tool-ul stă degeaba, iar fișierele așteaptă pe unitate.
 
 ## Imaginile posturilor de radio
 
@@ -134,6 +139,7 @@ Repo-ul nu are logo-uri de posturi (sunt ale posturilor). Le pui pe ale tale în
 
 ```sh
 node test/cluster_tema.test.js && node test/warn.test.js && node test/telemetry.test.js && node scripts/check-node8.js
+node native/threeads-telemetry-d/test/test_sender.js && node server/test/test_worker.mjs   # tool-ul de trimitere, serverul
 python3 kit/tools/build.py --preview-only threeads_cluster     # fără SDK
 ```
 

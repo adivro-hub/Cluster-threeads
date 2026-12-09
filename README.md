@@ -46,6 +46,8 @@ hotspot (the head unit is usually `172.16.222.97`) or use ENET, run the installe
 2. Settings → **Check now**, then install **Cluster Threeads**. The Store builds the app on the head unit with
    the car's own SDK (a few minutes); nothing proprietary is in this repository.
 3. The **Cluster Threeads** tile appears in the car's apps.
+4. Optional: install **Cluster Threeads data sharing** from the same source, if you want to send the data you agreed
+   to share (see [Data](#data)). It needs mgu-uplink (the car's internet in the Store).
 
 ### 4. Start the theme
 
@@ -121,9 +123,11 @@ With **Yes**, the theme collects:
 
 Never collected: your location or destinations, street names, music / radio, contacts, camera images.
 
-**This version does not send anything yet:** it writes the data in the app's own folder on the head unit (at most 50
-files; **No** deletes them). Sending will come with a separate small service; until you install it, nothing leaves
-the car.
+The app only writes the data in its own folder on the head unit (at most 50 files; **No** deletes them). It is sent
+by a separate, optional Store tool, **Cluster Threeads data sharing** (same source, see the installation guide), which
+posts each file to the developer's server and then deletes it. Without that tool nothing leaves the car. The server
+keeps only the fields above, no IP address ([server/](server/README.md)). **The server is not online yet:** until it
+is, the tool stays idle and the files wait on the head unit.
 
 ## Radio station images
 
@@ -134,6 +138,7 @@ and run `node scripts/radio.js`; see [data/radio/README.md](data/radio/README.md
 
 ```sh
 node test/cluster_tema.test.js && node test/warn.test.js && node test/telemetry.test.js && node scripts/check-node8.js
+node native/threeads-telemetry-d/test/test_sender.js && node server/test/test_worker.mjs   # the sender tool, the server
 python3 kit/tools/build.py --preview-only threeads_cluster     # no SDK needed
 ```
 
