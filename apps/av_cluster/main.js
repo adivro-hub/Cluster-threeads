@@ -46,14 +46,14 @@ const MEDIA = 'de.bmw.infotainment.hmi.hmimediastate.HmiMediaState';
 const AUDIO_CMD = 'org.genivi.am.commandinterface.CommandControl';
 /** operationColumnStalks: bitul butonului BC (aflat cu Semnale manete, 08.12.2026) */
 const BC_BIT = 64;
-const BC_NAMES = ['muzica', 'presiune', 'consum', 'nimic'];
+const BC_NAMES = ['music', 'pressure', 'consumption', 'nothing'];
 const DEFAULT_VARIANT = 'b5';
 
 mgu.run({
     start(ctx) {
         const log = ctx.log, settings = ctx.settings, ui = ctx.ui;
         // starea afisata pe ecran
-        const st = { on: false, ready: false, texts: false, cuts: false, map: '', quarantine: '', card: 'fara ruta',
+        const st = { on: false, ready: false, texts: false, cuts: false, map: '', quarantine: '', card: 'no route',
             destKeys: '', speed: null, rpm: null, err: '', consAvg: null, consRaw: '', range: undefined, ext: null, oil: null,
             bc: 0, bcN: 0, inst: null, tank: null, limit: null, noPass: false, tyres: null, target: null, avgSpeed: null };
         let cr = null, theme = null, timer = null;
@@ -103,7 +103,7 @@ mgu.run({
                 if (!rawCons) log.info('consum mediu: primul brut ' + String(s).slice(0, 160));
                 rawCons = s;
                 const m = v && typeof v === 'object' ? v.consumptionAverage1BC1 : v;
-                st.consRaw = 'brut ' + String(m == null ? '-' : m).slice(0, 12);
+                st.consRaw = 'raw ' + String(m == null ? '-' : m).slice(0, 12);
                 st.consAvg = L.bcAvgOf(v);
                 st.avgSpeed = L.avgSpeedOf(v);
                 if (theme) { theme.setCons(st.consAvg, null); theme.setAvgSpeed(st.avgSpeed); }
@@ -341,7 +341,7 @@ mgu.run({
             cr.on('disconnected', () => { st.ready = false; log.warn('cluster-render: conexiunea s-a inchis'); render(); });
             cr.on('refused', (op, ref, reason) => log.warn('cluster-render a refuzat ' + op + ' (' + ref + '): ' + reason));
             theme.on('hosting', (h) => { st.map = h.state + (h.reason ? ' (' + h.reason + ')' : ''); render(); });
-            theme.on('window', (open) => { st.map = open ? 'in panel' : 'plecata'; render(); });
+            theme.on('window', (open) => { st.map = open ? 'in panel' : 'gone'; render(); });
             theme.on('quarantine', (r) => { st.quarantine = r; render(); });
             cr.connect();
             let n = 0;
@@ -357,8 +357,8 @@ mgu.run({
                 if (++n % 2) return;     // cardul: de 2 ori pe secunda
                 const v = directions.view('route');
                 const card = theme.setTurn(v.show, dest);
-                st.card = v.show ? nav.describe(v.show).replace(/ <\d+ chars>/, '') : v.mismatch ? 'doua telefoane: fara sageata' : directions.routing() ? 'ruta fara viraje (Waze?)' : 'fara ruta';
-                if (card && card.eta) st.card += ' | sosire ' + card.eta + ', ' + card.left + (card.km ? ', ' + card.km : '');
+                st.card = v.show ? nav.describe(v.show).replace(/ <\d+ chars>/, '') : v.mismatch ? 'two phones: no arrow' : directions.routing() ? 'route without turns (Waze?)' : 'no route';
+                if (card && card.eta) st.card += ' | arrival ' + card.eta + ', ' + card.left + (card.km ? ', ' + card.km : '');
             }, 250);
             log.info('tema pornita: varianta ' + variant);
             labels();
@@ -374,7 +374,7 @@ mgu.run({
             labels();
         }
 
-        function labels() { ui.text('BTN_TOGGLE', st.on ? 'Opreste tema' : 'Porneste tema'); render(); }
+        function labels() { ui.text('BTN_TOGGLE', st.on ? 'Stop theme' : 'Start theme'); render(); }
 
         process.on('exit', () => { try { stopTheme(); } catch (e) { /* iesim oricum */ } try { if (dcr) dcr.close(); } catch (e) { /* iesim oricum */ } });
         // "Stop all" din orice aplicatie a kitului: tema se opreste si clusterul revine al masinii
@@ -438,36 +438,36 @@ mgu.run({
             const t = ctx.theme();
             const cv = ctx.canvas(W, H).clear(t.bg);
             const ok = '#45c46b', warn = '#e5b83a', bad = '#e5534b';
-            cv.text('Tema de cluster', 60, 70, 48, t.text || '#ffffff', { literal: true, font: 'bold' });
-            cv.text(st.on ? 'PORNITA' : 'OPRITA', W - 60, 70, 44, st.on ? ok : t.dim || '#8a96a8', { literal: true, font: 'bold', align: 'right' });
+            cv.text('Cluster theme', 60, 70, 48, t.text || '#ffffff', { literal: true, font: 'bold' });
+            cv.text(st.on ? 'ON' : 'OFF', W - 60, 70, 44, st.on ? ok : t.dim || '#8a96a8', { literal: true, font: 'bold', align: 'right' });
             if (diagOn()) {
                 // diagnostic: liniile starii lui cluster-render (tinte, sloturi, guide), cat incap
-                const ls = st.status ? st.status.split('\n').map((x) => x.trim()).filter(Boolean) : ['astept starea lui cluster-render...'];
+                const ls = st.status ? st.status.split('\n').map((x) => x.trim()).filter(Boolean) : ['waiting for cluster-render status...'];
                 const want = ls.filter((x) => /slot|target|guide|hold|cutout|host/i.test(x));
                 (want.length ? want : ls).slice(0, 19).forEach((x, i) => cv.text(T.ascii(x).slice(0, 118), 40, 112 + i * 24, 20, t.text || '#ffffff', { literal: true }));
                 await ui.image('MAIN_GFX', cv);
                 return;
             }
             const sock = (() => { try { return fs.existsSync(SOCKET); } catch (e) { return false; } })();
-            line(cv, t, 140, 'cluster-render', !sock ? 'lipseste (instaleaza Maps on cluster)' : !st.on ? 'gasit' : st.ready ?
-                'conectat' + (st.texts ? '' : ', FARA text (card ascuns)') + (st.cuts ? '' : ', FARA cutout') : 'ma conectez...',
+            line(cv, t, 140, 'cluster-render', !sock ? 'missing (install Maps on cluster)' : !st.on ? 'found' : st.ready ?
+                'connected' + (st.texts ? '' : ', NO text (card hidden)') + (st.cuts ? '' : ', NO cutout') : 'connecting...',
             !sock ? bad : st.on && st.ready && st.texts && st.cuts ? ok : warn);
-            line(cv, t, 195, 'Harta', st.on ? st.map || 'astept Maps on cluster' : '-', st.map === 'in panel' ? ok : warn);
-            line(cv, t, 250, 'Garda anti-bucla', st.quarantine ? 'OPRITA DE SERVICIU: ' + st.quarantine.slice(0, 60) : 'ok', st.quarantine ? bad : ok);
-            line(cv, t, 305, 'Viteza / turatia', (st.speed == null ? '--' : Math.round(st.speed) + ' km/h') + '   ' + (st.rpm == null ? '--' : Math.round(st.rpm) + ' rpm'));
-            line(cv, t, 360, 'Ghidare', T.ascii(st.card).slice(0, 60));
-            cv.text('Check Control: ' + (st.ccSeen == null ? 'nu raspunde' : ccw.active.size + ' active') + (st.warnTxt ? ' - ' + T.ascii(st.warnTxt).slice(0, 44) : ''),
+            line(cv, t, 195, 'Map', st.on ? st.map || 'waiting for Maps on cluster' : '-', st.map === 'in panel' ? ok : warn);
+            line(cv, t, 250, 'Loop guard', st.quarantine ? 'STOPPED BY SERVICE: ' + st.quarantine.slice(0, 60) : 'ok', st.quarantine ? bad : ok);
+            line(cv, t, 305, 'Speed / rpm', (st.speed == null ? '--' : Math.round(st.speed) + ' km/h') + '   ' + (st.rpm == null ? '--' : Math.round(st.rpm) + ' rpm'));
+            line(cv, t, 360, 'Guidance', T.ascii(st.card).slice(0, 60));
+            cv.text('Check Control: ' + (st.ccSeen == null ? 'no answer' : ccw.active.size + ' active') + (st.warnTxt ? ' - ' + T.ascii(st.warnTxt).slice(0, 44) : ''),
                 W - 60, 195, 26, st.warnTxt ? warn : t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 415, 'Destinatie (chei)', st.destKeys ? T.ascii(st.destKeys).slice(0, 60) : 'nimic inca');
-            cv.text('afara ' + (st.ext == null ? '--' : L.fmtTemp(st.ext).replace('°', '') + ' C') + '   ulei ' + (st.oil == null ? '--' : Math.round(st.oil) + ' C'),
+            line(cv, t, 415, 'Destination (keys)', st.destKeys ? T.ascii(st.destKeys).slice(0, 60) : 'nothing yet');
+            cv.text('outside ' + (st.ext == null ? '--' : L.fmtTemp(st.ext).replace('°', '') + ' C') + '   oil ' + (st.oil == null ? '--' : Math.round(st.oil) + ' C'),
                 W - 60, 305, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 470, 'Autonomie / consum', (st.range == null ? '--' : Math.round(st.range) + ' km') + (st.tank == null ? '' : ' (' + Math.round(st.tank) + '%)') + '   ' + (st.consAvg == null ? '--' : L.fmtCons(st.consAvg, null) + ' l/100 km'), null);
+            line(cv, t, 470, 'Range / consumption', (st.range == null ? '--' : Math.round(st.range) + ' km') + (st.tank == null ? '' : ' (' + Math.round(st.tank) + '%)') + '   ' + (st.consAvg == null ? '--' : L.fmtCons(st.consAvg, null) + ' l/100 km'), null);
             cv.text(T.ascii(st.consRaw).slice(0, 52), W - 60, 470, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
-            cv.text('BC: ' + (!bcOn() ? 'oprit' : BC_NAMES[st.bc] + ' (' + st.bcN + ' apasari)') +
+            cv.text('BC: ' + (!bcOn() ? 'off' : BC_NAMES[st.bc] + ' (' + st.bcN + ' presses)') +
                 (st.tyres ? '   ' + st.tyres.map((x) => (x == null ? '--' : x.toFixed(1))).join(' ') + ' bar' : '') +
                 (bcOn() && flow.last ? '   instant ' + L.fmtInst(st.inst) : ''),
                 W - 60, 525, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 525, 'Varianta', String(settings.get('variant') || DEFAULT_VARIANT).toUpperCase() + (st.err ? '   eroare: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);
+            line(cv, t, 525, 'Variant', String(settings.get('variant') || DEFAULT_VARIANT).toUpperCase() + (st.err ? '   error: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);
             await ui.image('MAIN_GFX', cv);
         }
 

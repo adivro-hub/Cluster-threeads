@@ -125,7 +125,7 @@ const VARIANTS = {
      * (computerul de bord). Dreapta: cardul de viraj fara fundal, benzile deasupra. Harta se opreste la y 568: de acolo in jos
      * e al masinii (limita de viteza, mesajele Check Control, avertizarile, banda). Nimic sub camera soferului. */
     b4: {
-        name: 'B4 - viteza si consum in stanga, navigatia in dreapta, zona BMW de jos libera',
+        name: 'B4 - speed and consumption left, navigation right, BMW bottom area free',
         map: { x: 0, y: 0, w: 1920, h: 568, r: 0, vig: 120, biasY: 0.6 },
         stripY: 568,
         bmw: null,
@@ -151,7 +151,7 @@ const VARIANTS = {
      * benzile sub el. In dreapta, pe negru: viteza, turatia cu bara, treapta si modul de condus, autonomia. Fara
      * vigneta si contur pe marginile panelului (stanga, jos). */
     b5: {
-        name: 'B5 - harta pe 2/3 in stanga cu navigatia, margine inclinata M, viteza si turatia in dreapta',
+        name: 'B5 - map on the left 2/3 with navigation, slanted M edge, speed and rpm right',
         map: { x: 0, y: 0, w: 1440, h: 720, r: 0, vig: 110, biasY: 0.5, biasX: 1 },
         stripY: 720,
         slant: { x: 1440, deg: 25, band: 11 },
@@ -179,7 +179,7 @@ const VARIANTS = {
  * pe un rand: temperatura exterioara (doar cifra si gradul) si linia temperaturii uleiului (12 px, plina din stanga
  * intre `min` si `max` grade: albastra sub `cold`, alba, rosie de la `hot`). */
 VARIANTS.b6 = Object.assign({}, VARIANTS.b5, {
-    name: 'B6 - ca B5, viteza jos in dreapta, deasupra temperatura exterioara si a uleiului',
+    name: 'B6 - like B5, speed bottom right, outside and oil temperature above',
     gauges: {
         speed: Object.assign({}, VARIANTS.b5.gauges.speed, { box: { x: 1443, y: 481, w: 380, h: 160 },
             num: { x: 1443, y: 481, w: 380, h: 160, align: 1 } }),
@@ -199,7 +199,7 @@ VARIANTS.b6 = Object.assign({}, VARIANTS.b5, {
  * marginea M mutata spre stanga (0.6.0: x 1225 la y 0, 25 grade; 0.6.1: x 1145, 18 grade) ca la y 568 sa cada exact la x 960 (zona sta in negrul din
  * dreapta, nu pare decupata), viteza aliniata la dreapta si centrata sus-jos, temperaturile deasupra ei. */
 VARIANTS.b8 = Object.assign({}, VARIANTS.b6, {
-    name: 'B8 - ca B6, viteza centrata, banda BMW libera la COMFORT / P (fara patrat)',
+    name: 'B8 - like B6, centred speed, BMW strip free at COMFORT / P (no square)',
     // 0.6.1 (dupa proba din masina): marginea mai dreapta (18 grade); cardul de viraj mai spre stanga.
     // 0.6.3: in masina (0.6.2) e de ajuns sa ramana libera doar linia COMFORT / P (x 1080-1440, y 660-720), ca la
     // aplicatia amicului: fara patrat. Marginea M ajunge la x 1080 pe y 660 (mai multa harta), harta cat sa
@@ -265,7 +265,7 @@ VARIANTS.b8 = Object.assign({}, VARIANTS.b6, {
     // 0.8.16 (Figma 68:2): depasirea interzisa in stanga limitei, `noPass: { x: 1343, y: 317, d: 100 }`;
     // 0.8.32: scoasa (cerut). Fara `noPass` tema nu o mai deseneaza; semnalul camerei ramane doar in log
         // 0.8.17: fara CarPlay, fereastra hartii ramane inchisa (negru) si scrie asta (Figma 77:2)
-        noPhone: { x: 100, y: 312, w: 1000, em: 34, color: [0.56, 0.59, 0.63, 1], text: 'Conecteaza telefonul la CarPlay' },
+        noPhone: { x: 100, y: 312, w: 1000, em: 34, color: [0.56, 0.59, 0.63, 1], text: 'Connect your phone to CarPlay' },
         // 0.8.18: ce ruleaza acum (Figma 82:376): cardul la pasul 0 al butonului BC, coperta estompata pe panoul negru;
         // 0.8.19: volumul lipit de stanga cardului, 5 s
         media: {
@@ -299,7 +299,7 @@ VARIANTS.b7 = (function () {
         g[k] = Object.assign({}, q, { box: mv(q.box), num: q.num ? mv(q.num) : q.num });
     });
     return Object.assign({}, b, {
-        name: 'B7 - harta in stanga cu navigatia, viteza si consumul in dreapta, pe tot ecranul',
+        name: 'B7 - map left with navigation, speed and consumption right, full screen',
         map: { x: 0, y: 0, w: 1288, h: 720, r: 0, vig: 200, biasY: 0.5 },
         stripY: 720,
         edge: 'black',

@@ -651,7 +651,7 @@ class Theme extends EventEmitter {
         if (!this.v.media || n === null || n === undefined) return;
         const r = this._buildMedia();
         if (!r) return;
-        const t = 'Volum ' + n;
+        const t = 'Volume ' + n;
         if (t !== this.media.volText) { this.media.volText = t; this.cr.setText(r.volText, t); }
         this.media.volUntil = this.now() + (this.v.media.vol.ms || 5000);
         if (!this.media.volOn) { this.media.volOn = true; this.cr.set(r.vol, { visible: true }); this.cr.set(r.volText, { visible: true }); }
@@ -724,14 +724,14 @@ class Theme extends EventEmitter {
         const grey = [0.6, 0.6, 0.6, 1], white = [1, 1, 1, 1];
         // [ecran, cheie, mijloc x, sus y, latime, marime, culoare, font, text] - absolute, din Figma
         const TX = [
-            [1, 'title', 1213, 275, 220, 22, grey, 'small', 'PRESIUNE'],
+            [1, 'title', 1213, 275, 220, 22, grey, 'small', 'PRESSURE'],
             [1, 'fl', 1133, 327, 80, 30, white, 'small', ''], [1, 'fr', 1293, 327, 80, 30, white, 'small', ''],
             [1, 'rl', 1133, 438, 80, 30, white, 'small', ''], [1, 'rr', 1293, 438, 80, 30, white, 'small', ''],
-            [2, 'title', 1213, 275, 300, 22, grey, 'small', 'CONSUM'],
+            [2, 'title', 1213, 275, 300, 22, grey, 'small', 'CONSUMPTION'],
             [2, 'cons', 1213, 303, 300, 80, white, 'big', ''],
-            [2, 'consU', 1213, 388, 300, 24, grey, 'small', 'l/100 km mediu'],
+            [2, 'consU', 1213, 388, 300, 24, grey, 'small', 'l/100 km average'],
             [2, 'inst', 1145, 445, 130, 30, white, 'small', ''], [2, 'speed', 1281, 445, 130, 30, white, 'small', ''],
-            [2, 'instU', 1145, 479, 130, 18, grey, 'small', 'instant'], [2, 'speedU', 1281, 479, 130, 18, grey, 'small', 'viteza medie'],
+            [2, 'instU', 1145, 479, 130, 18, grey, 'small', 'instant'], [2, 'speedU', 1281, 479, 130, 18, grey, 'small', 'avg speed'],
         ];
         if (fr) {
             TX.forEach((e) => {
@@ -900,7 +900,7 @@ class Theme extends EventEmitter {
         cr.uniform(refs.lanes, 'u_size', [St.cell + 20, St.h]);
         cr.uniform(refs.lanes, 'u_cell', [St.cell, 0.5]);
         refs.thenText = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x, y: y + Th.text.y, w: Th.text.w, h: small.px(Th.text.em),
-            font: refs.font_small, size: small.px(Th.text.em), color: [0.54, 0.59, 0.66, 1], align: 'left', max: 8, text: 'apoi', visible: false });
+            font: refs.font_small, size: small.px(Th.text.em), color: [0.54, 0.59, 0.66, 1], align: 'left', max: 8, text: 'then', visible: false });
         refs.thenArrow = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x, y: y + Th.arrow.y, w: Th.arrow.w, h: Th.arrow.h, fs: S.ARROW_FS, visible: false });
         cr.uniform(refs.thenArrow, 'u_size', [Th.arrow.w, Th.arrow.h]);
         cr.uniform(refs.thenArrow, 'u_color', [1, 1, 1, 1]);

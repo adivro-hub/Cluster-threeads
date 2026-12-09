@@ -121,7 +121,7 @@ function clockRO(ms) {
     return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
 }
 
-const ZILE = ['Duminica', 'Luni', 'Marti', 'Miercuri', 'Joi', 'Vineri', 'Sambata'];
+const ZILE = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 /** "Luni, 08.12.2026 13:30" in Romania la momentul ms (fara diacritice: fonturile nu le au). */
 function dateRO(ms) {
     const d = new Date(ms + bucharestOffset(ms) * 3600000);
@@ -193,8 +193,8 @@ function cardView(m, dest, now, width, roadW) {
     // distanta: doar cifre si unitati (fontul ei mare are doar atat, art.js DIST_CHARS)
     const dist = m.dist ? ascii(m.dist).replace(/[^0-9.,]/g, '') + ' ' + m.unit : '';
     let road = ascii(m.road || '');
-    if (m.kind === 'roundabout' && m.exit) road = 'Iesirea ' + m.exit + (road ? ' - ' + road : '');
-    if (m.kind === 'destination') road = road || (m.flag === false ? 'Oprire' + (m.stop ? ' ' + m.stop : '') : 'Destinatia');
+    if (m.kind === 'roundabout' && m.exit) road = 'Exit ' + m.exit + (road ? ' - ' + road : '');
+    if (m.kind === 'destination') road = road || (m.flag === false ? 'Stop' + (m.stop ? ' ' + m.stop : '') : 'Destination');
     // 0.8.35: in masina (09.12.2026) finalDestinationInfo a dat 0 m cu 9 min ramase (dupa o recalculare): 0 cu mai
     // mult de un minut de mers nu e de crezut. Atunci distanta manevrei pana la destinatie, apoi (cand manevra e chiar
     // destinatia) distanta ei; altfel nimic, nu "0 m"

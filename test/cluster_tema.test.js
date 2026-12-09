@@ -278,7 +278,7 @@ test('card: textele (strada fara diacritice, scurtata), giratoriul cu iesirea, f
     assert.deepStrictEqual([c.dist, c.eta, c.left, c.km], ['300 m', '14:58', '26 min', '18 km']);
     assert.ok(c.road.length * 10 <= 150 && /^Soseaua Stef.*\.\.\.$/.test(c.road), c.road);
     const r = T.cardView({ kind: 'roundabout', exit: 2, exitAngle: 60, side: 'right', dist: '1,2', unit: 'km', road: 'Pipera' }, null, now);
-    assert.deepStrictEqual([r.dist, r.road, r.eta, r.left, r.km], ['1,2 km', 'Iesirea 2 - Pipera', '', '', '']);
+    assert.deepStrictEqual([r.dist, r.road, r.eta, r.left, r.km], ['1,2 km', 'Exit 2 - Pipera', '', '', '']);
     assert.strictEqual(T.cardView(null, { travelS: 60 }, now), null, 'fara manevra: ascuns');
     assert.strictEqual(T.ascii('Câmpineanu – nr. 11 ✓'), 'Campineanu nr. 11');
 });
@@ -744,8 +744,8 @@ test('B8 0.7.5: temperaturile si linia turatiei la 40 px de viteza, nimic in col
 
 test('B8 0.7.0 (Figma): turatia ca linie sub viteza, data si ora, "-2 °C", uleiul verde, randul de jos cu turatia prima', () => {
     const T = require('../apps/av_cluster/turn');
-    assert.strictEqual(T.dateRO(Date.UTC(2026, 11, 8, 11, 30)), 'Marti, 08.12.2026 13:30');
-    assert.strictEqual(T.dateRO(Date.UTC(2026, 6, 4, 21, 5)), 'Duminica, 05.07.2026 00:05', 'ora de vara, dupa miezul noptii');
+    assert.strictEqual(T.dateRO(Date.UTC(2026, 11, 8, 11, 30)), 'Tuesday, 08.12.2026 13:30');
+    assert.strictEqual(T.dateRO(Date.UTC(2026, 6, 4, 21, 5)), 'Sunday, 05.07.2026 00:05', 'ora de vara, dupa miezul noptii');
     assert.strictEqual(L.bottomText(611, 2200, 7.4, null, 'rpm'), '2.2   611 km   7.4 l');
     assert.strictEqual(L.bottomText(611, 2200, 7.4, null), '611 km     2.2     7.4 l', 'B5/B6 la fel ca inainte');
     assert.strictEqual(L.bottomText(611, 2200, 7.4, null, 'rpm', 51.6), '2.2   611 km  52%   7.4 l', '0.8.6: rezervorul langa autonomie');
@@ -763,9 +763,9 @@ test('B8 0.7.0 (Figma): turatia ca linie sub viteza, data si ora, "-2 °C", ulei
     const cr = new FakeCR(), th = new Theme(cr, { variant: 'b8', now: () => now }).build();
     const u = cr.layers.get(th.refs.bg).uniforms;
     assert.strictEqual(L.VARIANTS.b8.gauges.rpm.slant, undefined, 'fara linia turatiei pe margine');
-    assert.strictEqual(cr.layers.get(th.refs.clock).text, 'Marti, 08.12.2026 13:30');
+    assert.strictEqual(cr.layers.get(th.refs.clock).text, 'Tuesday, 08.12.2026 13:30');
     now += 60000; th.tick();
-    assert.strictEqual(cr.layers.get(th.refs.clock).text, 'Marti, 08.12.2026 13:31');
+    assert.strictEqual(cr.layers.get(th.refs.clock).text, 'Tuesday, 08.12.2026 13:31');
     const bar = cr.layers.get(th.refs.rpmBar);
     assert.strictEqual(bar.opts.visible, false);
     now += 1000; th.setValues(50, 2200);
@@ -967,7 +967,7 @@ test('B8 0.8.17: fara CarPlay fereastra ramane inchisa si apare textul', () => {
     const cr = new FakeCR(), th = new Theme(cr, { variant: 'b8', now: () => 0 }).build();
     const bg = () => cr.layers.get(th.refs.bg).uniforms.u_shape[3], txt = () => cr.layers.get(th.refs.noPhone).opts;
     assert.strictEqual(txt().visible, false);
-    assert.strictEqual(cr.layers.get(th.refs.noPhone).text, 'Conecteaza telefonul la CarPlay');
+    assert.strictEqual(cr.layers.get(th.refs.noPhone).text, 'Connect your phone to CarPlay');
     cr.emit('host', 'map', { into: 'panel', shown: 1 });
     assert.strictEqual(bg(), 1, 'nu se stie: ca inainte');
     th.setPhone(false);
@@ -1204,7 +1204,7 @@ test('B8 0.8.18/0.8.19: cardul media la pasul 0 al butonului BC, ascuns la presi
     // volumul: 5 s dupa ultimul clic, lipit de stanga cardului (0.8.19), sub el
     assert.strictEqual(L.VARIANTS.b8.media.vol.x + L.VARIANTS.b8.media.vol.w, 1054);
     th.setVolume(23);
-    assert.strictEqual(cr.layers.get(r.volText).text, 'Volum 23'); assert.ok(vis(r.vol));
+    assert.strictEqual(cr.layers.get(r.volText).text, 'Volume 23'); assert.ok(vis(r.vol));
     t = 2000; th.setVolume(24); t = 6500; th.tick(); assert.ok(vis(r.vol), '5 s de la ultimul');
     t = 7100; th.tick(); assert.strictEqual(vis(r.vol), false);
     // cardul in locul cercului BC (Figma 82:376); fundalul deasupra zonei BMW libere (y 660+)

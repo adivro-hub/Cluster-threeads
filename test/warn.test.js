@@ -60,12 +60,12 @@ test('mesaj informativ (alb): doar cat e nou; newCCMessage fara lista', () => {
     w.newMessage({ cCIdentifer: 77, cCName: '  Verificati   presiunea ', cCColor: 2 });
     assert.deepStrictEqual(w.view(), { level: 'yellow', text: 'Verificati presiunea', fresh: true, more: 0 });
 });
-test('fara nume inca: "Avertizare"; nume imbricat, cCIdentifier scris corect', () => {
+test('fara nume inca: "Warning"; nume imbricat, cCIdentifier scris corect', () => {
     const w = new Warn({ now: () => 0 });
     w.basicList(basic([7, true]));
     assert.strictEqual(w.view(), null, 'fara culoare inca: nu stim daca e galben');
     w.ccList({ list: { items: [{ cCIdentifier: 7, cCColor: 1 }] } });
-    assert.deepStrictEqual(w.view(), { level: 'red', text: 'Avertizare', fresh: true, more: 0 });
+    assert.deepStrictEqual(w.view(), { level: 'red', text: 'Warning', fresh: true, more: 0 });
     w.ccList({ cCIdentifier: 7, cCName: 'Frana' });
     assert.strictEqual(w.view().text, 'Frana', 'culoarea ramane, vine numele');
 });

@@ -21,7 +21,7 @@
  *   w.view()   // null sau { level: 'red' | 'yellow', text, fresh, more }
  */
 const HOLD_MS = 15000;
-const FALLBACK = 'Avertizare';
+const FALLBACK = 'Warning';
 
 function walk(o, fn) {
     if (!o || typeof o !== 'object') return;

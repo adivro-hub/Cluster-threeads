@@ -2,6 +2,16 @@
 
 Cel mai nou sus. Fără date personale (repo-ul devine public).
 
+
+## 2026-12-09 – 0.9.2: totul în engleză
+
+Decizia utilizatorului: tema publică e implicit în engleză, toată. Aplicația se numește „Cluster map”, butonul
+„Start theme” / „Stop theme”, setările și opțiunile în engleză, ecranul de stare în engleză. Pe cluster: „Exit 2 - …”,
+„Stop”, „Destination”, „then”, „Volume 23”, „PRESSURE”, „CONSUMPTION / l/100 km average / instant / avg speed”,
+„Connect your phone to CarPlay”, data cu ziua în engleză („Tuesday, 08.12.2026 13:30”), „Warning” când mașina
+n-a dat încă numele mesajului. Numele Check Control vin de la mașină, în limba iDrive. Logurile și comentariile din cod
+rămân deocamdată în română. Telemetria (planificată): VIN, semnele de circulație cu poziția **față de mașină** (fără GPS:
+utilizatorul nu vrea poziția GPS), erorile hărții / temei.
 ## 2026-12-09 – av_cluster 0.9.1: pregătit pentru public
 
 - Cardul presiunii: conturul mașinii desenat de noi (`art.carOutline`, 64x130, ca în 0.8.1) în locul pozei din Figma
@@ -38,8 +48,8 @@ Fără imaginile posturilor de radio (`radio_img.js` gol). 58 de teste OK, build
 - [x] Licența codului temei: MIT (0.9.1).
 - [ ] Id-ul aplicației: tot `av_cluster`, ca în x5-termene. Nu adăuga ambele surse în Store în același timp.
 - [ ] Scoase variantele de test (A, B…B7), diagnosticul de sloturi, abonarea ResetLogic de test; rămâne B8.
-- [ ] Textele de pe ecran (ecranul de acord, setările, starea): implicit în engleză; în limba afișată de iDrive dacă o putem
-  citi (av_semnale 0.8.0 din x5-termene o caută în catalog și în `LANG`), cu engleza ca rezervă și o setare „Limba”.
+- [x] Textele de pe ecran în engleză, toate (0.9.2): aplicația „Cluster map”, setările, starea, cardul, data, BC, volumul.
+- [ ] Ora: tot ora României (`bucharestOffset` în turn.js); pentru alte țări trebuie ora unității sau o setare.
 - [ ] `apps/av_cluster/README.md` și comentariile din cod: încă doar în română.
 
 ### Faza 1: date de la alte mașini (telemetrie, cu acord)
@@ -49,7 +59,7 @@ Fără imaginile posturilor de radio (`radio_img.js` gol). 58 de teste OK, build
 - Raportul: id aleator, model, motor, firmware, cluster-render, versiunea; unitățile de control
   (`readonly-diag.js` → `discover()`, `22 F1 50`: camere, hibrid, HUD...); semnalele care răspund (ca Signal Hunter);
   logul problemelor hărții / temei (nu defectele mașinii); VIN-ul (F190, cu acord, cerut de utilizator); **semnele de
-  circulație** citite de cameră (tipul, valoarea, plăcuța, cu poziția), cât mai multe, ca să construim ceva cu ele.
+  circulație** citite de cameră (tipul, valoarea, plăcuța, poziția față de mașină; fără GPS), cât mai multe, ca să construim ceva cu ele.
   Limita afișată de BMW se caută doar pe mașina utilizatorului (av_semnale în x5-termene), nu în telemetrie.
   Blocat: numere de serie, imagini, destinații, media, contacte.
 - Serverul: de ales (propus Cloudflare Worker + D1, contul utilizatorului).

@@ -19,8 +19,13 @@ circle with tyre pressures and consumption.
 ## Install
 
 In the car: Store → Settings → Add source → `adivro-hub/Cluster-adivro`, branch `main` → install
-**Cluster harta**. The Store builds the app on the head unit with the car's own SDK; nothing proprietary is
+**Cluster map**, then **Start theme**. The Store builds the app on the head unit with the car's own SDK; nothing proprietary is
 in this repository.
+
+## Language
+
+Everything on screen is in English: the app, its settings and the texts on the cluster. Check Control
+message names come from the car, in the language set in iDrive.
 
 ## Car warnings (Check Control)
 
@@ -31,7 +36,7 @@ one). The car's warning lights (seat belt, brakes, airbag...) are drawn by the c
 ## Data
 
 **This version sends nothing.** A later version may offer to send data from the car to help build the theme
-(model, engine, software versions, the VIN, the traffic signs read by the camera with their position, and the
+(model, engine, software versions, the VIN, the traffic signs read by the camera with their position relative to the car (no GPS), and the
 map's / theme's errors). It will list exactly what it sends on the first start and
 send nothing unless you agree; you can change your mind in the settings at any time. Navigation destinations,
 music, contacts and camera images are never sent.
