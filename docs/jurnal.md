@@ -38,7 +38,8 @@ Fără imaginile posturilor de radio (`radio_img.js` gol). 58 de teste OK, build
 - [x] Licența codului temei: MIT (0.9.1).
 - [ ] Id-ul aplicației: tot `av_cluster`, ca în x5-termene. Nu adăuga ambele surse în Store în același timp.
 - [ ] Scoase variantele de test (A, B…B7), diagnosticul de sloturi, abonarea ResetLogic de test; rămâne B8.
-- [ ] Textele de pe ecran în engleză + română (localizarea kitului).
+- [ ] Textele de pe ecran (ecranul de acord, setările, starea): implicit în engleză; în limba afișată de iDrive dacă o putem
+  citi (av_semnale 0.8.0 din x5-termene o caută în catalog și în `LANG`), cu engleza ca rezervă și o setare „Limba”.
 - [ ] `apps/av_cluster/README.md` și comentariile din cod: încă doar în română.
 
 ### Faza 1: date de la alte mașini (telemetrie, cu acord)
@@ -47,7 +48,9 @@ Fără imaginile posturilor de radio (`radio_img.js` gol). 58 de teste OK, build
   x5-tvlive: uid separat pentru internet). Pe mașina utilizatorului trebuie mgu-uplink.
 - Raportul: id aleator, model, motor, firmware, cluster-render, versiunea; unitățile de control
   (`readonly-diag.js` → `discover()`, `22 F1 50`: camere, hibrid, HUD...); semnalele care răspund (ca Signal Hunter);
-  logul de erori, curățat. Blocat: VIN (F190), numere de serie, imagini, destinații, media, locație.
+  logul problemelor hărții / temei (nu defectele mașinii); VIN-ul (F190, cu acord, cerut de utilizator); semnele camerei
+  și limita afișată de BMW (când o găsim) cu viteza; care candidați pentru limita afișată / limbă răspund pe fiecare mașină.
+  Blocat: numere de serie, imagini, destinații, media, contacte.
 - Serverul: de ales (propus Cloudflare Worker + D1, contul utilizatorului).
 - Rezervă fără internet: QR log al kitului (`kit/runtime/qrlog.js`, `kit/tools/qrlog_decode.py`).
 - Hibrid / electric: setarea „Motor” (diesel / benzină / PHEV / electric); semnalele bateriei se află din rapoarte.
