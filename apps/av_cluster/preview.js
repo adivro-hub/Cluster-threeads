@@ -267,7 +267,12 @@ function main() {
         { v: 'b8', name: 'b8-warning-yellow-old', map: true, tank: 52, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611,
             warn: { level: 'yellow', text: 'Driver door open', fresh: false, more: 0 } },
         { v: 'b8', name: 'b8-bc-consumption', map: true, limit: 130, inst: { n: 6.8, u: 'l/100' }, temps: [-2, 92], speed: 135, rpm: 2200, cons: [7.4, null], range: 611, bc: 2, avgSpeed: 58, dest: { travelS: 1560, distM: 18200 },
-            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', lanes: benzi } });
+            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor', lanes: benzi } },
+        // media without a cover (radio with no station image): the orange placeholder, in the card and blurred on the right
+        { v: 'b8', name: 'b8-media-no-cover', map: true, tank: 52, temps: [-2, 92], speed: 72, rpm: 1600, cons: [7.4, null], range: 611,
+            media: { show: true, title: 'Radio Station', radio: true, freq: '90.8', unit: 'MHz' } },
+        // the car not ready to drive (before the engine starts / after it stops): the map window closed
+        { v: 'b8', name: 'b8-not-ready', map: true, ready: false, tank: 52, temps: [-2, 92], speed: 0, rpm: 0, cons: [7.4, null], range: 611 });
     shots.forEach((s) => {
         let t = 0;
         const cr = new FakeCR();
@@ -286,6 +291,8 @@ function main() {
         if (s.inst) th.setInstCons(s.inst);
         if (s.limit) th.setLimit(s.limit);
         if (s.warn) th.setWarn(s.warn);
+        if (s.media) th.setMedia(s.media);
+        if (s.ready === false) th.setReady(false);
         if (s.turn) { t = Date.UTC(2026, 11, 7, 12, 32); th.setTurn(s.turn, s.dest); }
         const f = path.join(out, s.name + '.png');
         fs.writeFileSync(f, compose(cr, map, s.map, th.bmw).png());
