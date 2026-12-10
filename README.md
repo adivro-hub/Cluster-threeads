@@ -53,7 +53,7 @@ hotspot (the head unit is usually `172.16.222.97`) or use ENET, run the installe
 
 ### 3. Install Cluster Threeads
 
-1. Store → Settings → **Add source** → `adivro-hub/Cluster-adivro` → choose the branch **main**.
+1. Store → Settings → **Add source** → `adivro-hub/cluster-threeads` → choose the branch **main**.
 2. Settings → **Check now**, then install **Cluster Threeads**. The Store builds the app on the head unit with
    the car's own SDK (a few minutes); nothing proprietary is in this repository.
 3. The **Cluster Threeads** tile appears in the car's apps.
@@ -121,6 +121,10 @@ message names come from the car, in the language set in iDrive.
 The theme's panel covers the car's own Check Control message, so the theme shows it itself: a small line under
 the date with a red or yellow triangle and the message name (white while new or red, grey for an older yellow
 one). The car's warning lights (seat belt, brakes, airbag...) are drawn by the cluster above the theme.
+
+> **Not working yet (0.16.0):** on the developer's car the warning list does not reach the theme, so no line is
+> shown; it is being fixed. Until then the warnings are in iDrive (Notifications). The status screen's
+> **Check Control** line shows what the car answers.
 
 ## Data
 

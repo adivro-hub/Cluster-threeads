@@ -53,7 +53,7 @@ mașinii (unitatea e de obicei `172.16.222.97`) sau prin ENET, rulezi instalator
 
 ### 3. Instalezi Cluster Threeads
 
-1. Store → Settings → **Add source** → `adivro-hub/Cluster-adivro` → alegi branch-ul **main**.
+1. Store → Settings → **Add source** → `adivro-hub/cluster-threeads` → alegi branch-ul **main**.
 2. Settings → **Check now**, apoi instalezi **Cluster Threeads**. Store-ul construiește aplicația pe unitate cu
    SDK-ul mașinii (câteva minute); în repo nu e nimic proprietar.
 3. Tile-ul **Cluster Threeads** apare în aplicațiile mașinii.
@@ -121,6 +121,10 @@ vin de la mașină, în limba setată în iDrive.
 Panoul temei acoperă mesajul Check Control al mașinii, așa că tema îl scrie singură: un rând mic sub dată, cu un
 triunghi roșu sau galben și numele mesajului (alb cât e nou sau roșu, gri pentru unul galben mai vechi). Martorii
 mașinii (centură, frână, airbag...) îi desenează clusterul peste temă.
+
+> **Nu merge încă (0.16.0):** pe mașina dezvoltatorului lista de avertizări nu ajunge la temă, deci rândul nu apare;
+> se repară. Până atunci avertizările sunt în iDrive (Notificări). Rândul **Check Control** de pe ecranul de status
+> arată ce răspunde mașina.
 
 ## Date
 
