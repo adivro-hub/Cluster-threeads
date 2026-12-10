@@ -53,7 +53,9 @@ hotspot (the head unit is usually `172.16.222.97`) or use ENET, run the installe
 
 ### 3. Install Cluster Threeads
 
-1. Store → Settings → **Add source** → `adivro-hub/cluster-threeads` → choose the branch **main**.
+1. Store → Settings → **Add source** → `adivro-hub/cluster-threeads` → choose the branch **main**
+   (not *Releases* or *Tags*: there are no prebuilt packages, the unit builds the app from the code; *Releases* gives
+   "no catalog release").
 2. Settings → **Check now**, then install **Cluster Threeads**. The Store builds the app on the head unit with
    the car's own SDK (a few minutes); nothing proprietary is in this repository.
 3. The **Cluster Threeads** tile appears in the car's apps.
@@ -95,6 +97,9 @@ The clock on the theme follows the car's clock (the time zone and summer time se
 ### 6. Updates
 
 Updates never install on their own: Store → Settings → **Check now** → **Installed** → **Update**.
+
+If you added the source under the old name `Cluster-adivro`, the Store stops with "more than the expected 1024
+bytes" (GitHub redirects the old name): remove it and add `adivro-hub/cluster-threeads` (branch **main**).
 
 ### 7. If something goes wrong
 

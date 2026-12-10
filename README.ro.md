@@ -53,7 +53,9 @@ mașinii (unitatea e de obicei `172.16.222.97`) sau prin ENET, rulezi instalator
 
 ### 3. Instalezi Cluster Threeads
 
-1. Store → Settings → **Add source** → `adivro-hub/cluster-threeads` → alegi branch-ul **main**.
+1. Store → Settings → **Add source** → `adivro-hub/cluster-threeads` → alegi branch-ul **main**
+   (nu *Lansări* sau *Etichete*: nu există pachete gata construite, unitatea construiește aplicația din cod; cu *Lansări*
+   apare „no catalog release”).
 2. Settings → **Check now**, apoi instalezi **Cluster Threeads**. Store-ul construiește aplicația pe unitate cu
    SDK-ul mașinii (câteva minute); în repo nu e nimic proprietar.
 3. Tile-ul **Cluster Threeads** apare în aplicațiile mașinii.
@@ -95,6 +97,9 @@ Ceasul temei urmează ceasul mașinii (fusul orar și ora de vară setate în iD
 ### 6. Actualizări
 
 Actualizările nu se instalează singure: Store → Settings → **Check now** → **Installed** → **Update**.
+
+Dacă ai adăugat sursa cu numele vechi `Cluster-adivro`, Store-ul se oprește cu „more than the expected 1024 bytes”
+(GitHub redirecționează numele vechi): o elimini și adaugi `adivro-hub/cluster-threeads` (branch **main**).
 
 ### 7. Dacă ceva nu merge
 
