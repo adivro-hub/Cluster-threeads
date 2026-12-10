@@ -182,7 +182,7 @@ Pentru altele, le pui în `data/radio/` și rulezi `node scripts/radio.js`; vezi
 ## Dezvoltare
 
 ```sh
-node test/cluster_tema.test.js && node test/warn.test.js && node test/telemetry.test.js && node scripts/check-node8.js
+node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/telemetry.test.js && node scripts/check-node8.js
 node native/threeads-telemetry-d/test/test_sender.js && node server/test/test_worker.mjs   # tool-ul de trimitere, serverul
 python3 kit/tools/build.py --preview-only threeads_cluster     # fără SDK
 ```
