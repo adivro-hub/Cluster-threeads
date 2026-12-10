@@ -111,6 +111,15 @@ Updates never install on their own: Store → Settings → **Check now** → **I
 
 Store → **Installed** → Cluster Threeads → uninstall. The cluster is BMW's again.
 
+## Car picture
+
+When the engine stops, a picture of the car slides in from under the M stripes into the map area and stays there; when
+the engine starts it slides in once more, then fades and the map opens. Only for the cars whose picture is in the
+repository, picked by the BMW type code (VIN characters 4-7, read once, locally; only the code is kept, never the VIN).
+For now: X5 G05 xDrive30d (`JU81`). Settings → **Car picture** → *Off* turns it off. To add a car: `data/car/<code>.png`
+(facing left, transparent or white-cut background), a line in `data/car/cars.json`, then `python scripts/car.py`
+(needs Pillow).
+
 ## Turn info on the HUD
 
 With Google Maps or Apple Maps via CarPlay / Android Auto the BMW head-up display stays blank. Settings → **HUD turn
@@ -182,7 +191,7 @@ stations. To add others, put them in `data/radio/` and run `node scripts/radio.j
 ## Development
 
 ```sh
-node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/telemetry.test.js && node scripts/check-node8.js
+node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/car.test.js && node test/telemetry.test.js && node scripts/check-node8.js
 node native/threeads-telemetry-d/test/test_sender.js && node server/test/test_worker.mjs   # the sender tool, the server
 python3 kit/tools/build.py --preview-only threeads_cluster     # no SDK needed
 ```

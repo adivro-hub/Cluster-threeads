@@ -111,6 +111,14 @@ Actualizările nu se instalează singure: Store → Settings → **Check now** �
 
 Store → **Installed** → Cluster Threeads → dezinstalezi. Clusterul e din nou al lui BMW.
 
+## Poza mașinii
+
+La oprirea motorului, o poză a mașinii intră de sub dungile M în zona hărții și rămâne acolo; la pornire intră încă o
+dată, apoi se estompează și se deschide harta. Doar pentru mașinile care au poză în repo, alese după codul de tip BMW
+(caracterele 4-7 din VIN, citit o dată, local; se păstrează doar codul, niciodată VIN-ul). Deocamdată: X5 G05 xDrive30d
+(`JU81`). Setări → **Car picture** → *Off* o oprește. Pentru altă mașină: `data/car/<cod>.png` (spre stânga, fundal
+transparent), un rând în `data/car/cars.json`, apoi `python scripts/car.py` (cere Pillow).
+
 ## Virajul pe HUD
 
 Cu Google Maps sau Apple Maps prin CarPlay / Android Auto, HUD-ul BMW rămâne gol. Setări → **HUD turn info** (implicit
@@ -184,7 +192,7 @@ Pentru altele, le pui în `data/radio/` și rulezi `node scripts/radio.js`; vezi
 ## Dezvoltare
 
 ```sh
-node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/telemetry.test.js && node scripts/check-node8.js
+node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/car.test.js && node test/telemetry.test.js && node scripts/check-node8.js
 node native/threeads-telemetry-d/test/test_sender.js && node server/test/test_worker.mjs   # tool-ul de trimitere, serverul
 python3 kit/tools/build.py --preview-only threeads_cluster     # fără SDK
 ```

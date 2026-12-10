@@ -34,6 +34,7 @@ B2–B8) and of the in-car tests: [docs/journal.md](../../docs/journal.md) and x
 | `media.js`, `jpeg.js`, `radio_img.js` | now playing, the cover decoders, the station images (`data/radio/`) |
 | `warn.js` | the car's Check Control messages |
 | `units.js` | metric / UK / US conversion for display |
+| `car.js`, `car_img.js` | the car picture at engine start / stop (type code from the VIN; pictures from `data/car/`, `scripts/car.py`) |
 | `hud.js`, `card.js`, `hud-nav.js`, `palettes.js` | the turn on the HUD (setting "HUD turn info"): the layer on cluster-render's `hud` target, the picture (from the HUD Navigation app; `hud-nav.js` from Redline, MIT) |
 | `telemetry.js` | data sharing (only after the driver's Yes): collection and the outbox |
 | `art.js`, `barlow.js` | what is sent once: the digit atlas (r8), labels, fonts (Barlow, SIL OFL), the car outline |

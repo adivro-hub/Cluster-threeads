@@ -29,6 +29,7 @@ const M = require('./media');
 const J = require('./jpeg');
 const U = require('./units');
 const I = require('./i18n');
+const Car = require('./car');
 
 const GRACE_MS = 8000;
 /** At most this many value updates per second (the rest are folded into the last one). */
@@ -37,7 +38,8 @@ const MAX_HZ = 10;
 class Theme extends EventEmitter {
     /**
      * cr   : ClusterRender (or fake) - not yet connected
-     * opts : { art: { digitAtlas, label } (art.js), log, now: () => ms, units: 'metric' | 'uk' | 'us', lang: 'en' | 'ro' }
+     * opts : { art: { digitAtlas, label } (art.js), log, now: () => ms, units: 'metric' | 'uk' | 'us', lang: 'en' | 'ro',
+     *          car: car.js pick() or null (0.19.0, the car picture), timers: false = no animation timer (tests call carStep) }
      */
     constructor(cr, opts) {
         super();
@@ -58,6 +60,11 @@ class Theme extends EventEmitter {
         this.refs = {};
         this.open = false;
         this.mapIn = false;
+        // 0.19.0: the car picture (car.js): what to show, what is shown, whether the start entry played
+        this.car = o.car || null;
+        this.carSt = null;
+        this.carDone = false;
+        this.timers = o.timers !== false;
         this.leftAt = 0;
         this.hosting = null;
         this.quarantine = '';
@@ -400,6 +407,94 @@ class Theme extends EventEmitter {
         this.ready = on === undefined || on === null ? undefined : !!on;
         if (this.ready === was) return;
         this._noPhoneVis();
+        this._carReady();
+        this.tick();
+    }
+
+    /** 0.19.0: the car picture to show (car.js pick(), or null: none). */
+    setCar(pic) {
+        if (pic === this.car || (pic && this.car && pic.code === this.car.code)) return;
+        if (this.carSt) this._carDrop();
+        this.car = pic || null;
+        this.carImg = null;
+        if (this.car && this.ready === false) this._carIn('stopped');
+    }
+
+    /** Engine start: the entry once per start (then it fades, the map opens); engine off: the entry, then it stays. */
+    _carReady() {
+        if (!this.car) return;
+        if (this.ready === true) {
+            if (this.carSt && this.carSt.mode === 'stopped') this._carOut();
+            else if (!this.carDone) this._carIn('intro');
+            this.carDone = true;
+        } else if (this.ready === false) {
+            this._carIn('stopped');
+        }
+    }
+
+    _carIn(mode) {
+        const s = this.carSt;
+        if (s) {
+            if (mode === 'stopped') { s.mode = 'stopped'; s.out = 0; this._carTimer(true); }
+            return;
+        }
+        const pic = this.car, cr = this.cr, win = this.v.map;
+        try {
+            if (!this.carImg) this.carImg = J.decode(Buffer.from(pic.jpg, 'base64'));
+        } catch (e) {
+            this.log.warn('car picture: ' + (e && e.message || e)); this.car = null; return;
+        }
+        const img = this.carImg, p = Car.placeIn(win, { w: img.width, h: img.height }, L.slantX(this.v, win.y + win.h / 2));
+        const r = {};
+        // black backdrop over the map window (4x4 black, scaled): BMW's gauges and an idle map stay hidden
+        r.back = cr.image({ target: 'panel', klass: 'ambient', z: 0, x: win.x, y: win.y, w: win.w, h: win.h, iw: 4, ih: 4, fps: 1 });
+        const blk = Buffer.alloc(64); for (let i = 3; i < 64; i += 4) blk[i] = 255;
+        cr.pixels(r.back, null, blk);
+        const e0 = Car.entryAt(0);
+        r.car = cr.image({ target: 'panel', klass: 'ambient', z: 1, x: p.x + e0.dx, y: p.y, w: p.w, h: p.h, iw: img.width, ih: img.height,
+            fps: 1, sampling: 'bilinear', opacity: e0.op });
+        cr.pixels(r.car, null, img.data);
+        this.carSt = { mode: mode, t0: this.now(), out: 0, refs: r, p: p, last: {} };
+        this.log.info('car picture: ' + pic.code + ' ' + (mode === 'intro' ? 'entry at start' : 'engine off'));
+        this._carTimer(true);
+        this.tick();
+    }
+
+    _carOut() { if (this.carSt && !this.carSt.out) { this.carSt.out = this.now(); this._carTimer(true); } }
+
+    _carTimer(on) {
+        if (on && !this.carTick && this.timers) {
+            this.carTick = setInterval(() => { try { this.carStep(); } catch (e) { this.log.warn('car picture: ' + e); this._carDrop(); } }, Car.STEP_MS);
+            if (this.carTick.unref) this.carTick.unref();
+        } else if (!on && this.carTick) { clearInterval(this.carTick); this.carTick = null; }
+    }
+
+    /** One animation step (the timer, every STEP_MS; tests call it). */
+    carStep() {
+        const s = this.carSt;
+        if (!s) return;
+        const now = this.now(), t = now - s.t0, e = Car.entryAt(t);
+        let op = e.op;
+        if (s.mode === 'intro' && !s.out && t >= Car.INTRO_HOLD_MS) s.out = s.t0 + Car.INTRO_HOLD_MS;
+        if (s.out) {
+            const f = 1 - (now - s.out) / Car.FADE_MS;
+            if (f <= 0) { this._carDrop(); return; }
+            op *= f;
+        }
+        const x = s.p.x + e.dx, L0 = s.last;
+        op = Math.round(op * 100) / 100;
+        if (L0.x !== x || L0.op !== op) { this.cr.set(s.refs.car, { x: x, opacity: op }); L0.x = x; L0.op = op; }
+        // engine off: still once in place, until the car is ready again
+        if (s.mode === 'stopped' && !s.out && t > Car.ENTRY_MS) this._carTimer(false);
+    }
+
+    _carDrop() {
+        const s = this.carSt;
+        this._carTimer(false);
+        if (!s) return;
+        this.carSt = null;
+        if (!this.mapIn) this.leftAt = -Infinity;   // the window was the car's: no grace for a map that never came
+        ['car', 'back'].forEach((k) => { if (s.refs[k]) { try { this.cr.drop(s.refs[k]); } catch (e) { /* gone */ } } });
         this.tick();
     }
 
@@ -851,7 +946,8 @@ class Theme extends EventEmitter {
 
     /** Call every ~1 s (and on every event): closes the window after GRACE_MS without a map. */
     tick() {
-        const want = this.phone !== false && this.ready !== false && (this.mapIn || (this.open && this.now() - this.leftAt < GRACE_MS));
+        // 0.19.0: open while the car picture shows (it sits under the background, the window shows it, cut at the M edge)
+        const want = !!this.carSt || (this.phone !== false && this.ready !== false && (this.mapIn || (this.open && this.now() - this.leftAt < GRACE_MS)));
         if (want !== this.open) {
             this.open = want;
             this._shape();
@@ -921,6 +1017,7 @@ class Theme extends EventEmitter {
     }
 
     stop() {
+        this._carTimer(false);
         this.cr.cutout('panel', null, 2);
         this.cr.unhost('map');
         this.cr.close();

@@ -32,6 +32,7 @@ const { Warn } = require('./warn');
 const { Telemetry } = require('./telemetry');
 const I = require('./i18n');
 const Hud = require('./hud');
+const CarPic = require('./car');
 
 const W = 1600, H = 560;
 const SOCKET = '/dev/shm/cluster-render/render.sock';
@@ -157,6 +158,37 @@ function engine(ctx) {
             if (hud) hud.move();
         }
         setInterval(hudTick, 250);
+
+        // 0.19.0: the car picture (car.js, setting "Car picture"): the BMW type code (VIN characters 4-7) read once, locally,
+        // with read-only diagnostics, 45 s after the start; only the code is kept (dataDir/car.json), never the VIN
+        const CAR_FILE = ctx.dataDir ? require('path').join(ctx.dataDir, 'car.json') : '';
+        let carCode = (() => { try { return String(JSON.parse(fs.readFileSync(CAR_FILE, 'utf8')).code || ''); } catch (e) { return ''; } })();
+        function carPic() { return settings.get('carPic') === 'off' ? null : CarPic.pick(carCode); }
+        st.carPic = carCode ? carCode + (CarPic.pick(carCode) ? '' : ' (no picture)') : '';
+        if (!carCode && settings.get('carPic') !== 'off') {
+            const t0 = setTimeout(() => {
+                Promise.resolve().then(async () => {
+                    const { ReadOnlyDiag } = require('./kit/readonly-diag');
+                    const link = new ReadOnlyDiag(ctx.signals, raw);
+                    await link.init();
+                    for (const ecu of [0x40, 0x12, 0x60]) {
+                        let u = null;
+                        try { u = await link.physical(ecu, 0x22, [0xF1, 0x90], 1500, (r) => r[0] === 0x62 && r[1] === 0xF1 && r[2] === 0x90); } catch (e) { u = null; }
+                        const code = u && u.length >= 20 ? CarPic.codeOf(String.fromCharCode.apply(null, Array.from(u).slice(3, 20))) : '';
+                        if (!code) continue;
+                        carCode = code;
+                        try { fs.writeFileSync(CAR_FILE, JSON.stringify({ code: code })); } catch (e) { log.warn('car picture: ' + e); }
+                        st.carPic = code + (CarPic.pick(code) ? '' : ' (no picture)');
+                        log.info('car picture: type code ' + st.carPic);
+                        if (theme) theme.setCar(carPic());
+                        render();
+                        return;
+                    }
+                    log.info('car picture: no type code (no VIN answer)');
+                }).catch((e) => log.warn('car picture: diagnostics: ' + (e && e.message || e)));
+            }, 45000);
+            if (t0.unref) t0.unref();
+        }
 
         // average consumption (B4) and range (B5): the on-board computer, read-only; re-read every 10 s (like Live Data). Raw value on screen
         let rawCons = '';
@@ -363,7 +395,7 @@ function engine(ctx) {
             if (theme) return;
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
-                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric', lang: lang() }).build();
+                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric', lang: lang(), car: carPic() }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -429,6 +461,7 @@ function engine(ctx) {
         let lastKey = themeKey();
         settings.onChange(() => {
             hudSettings();
+            if (theme) theme.setCar(carPic());
             const k = themeKey();
             if (k !== lastKey) { lastKey = k; if (theme) { stopTheme(); startTheme(); } }
             bcSync();
@@ -561,7 +594,7 @@ function engine(ctx) {
                 (st.tyres ? '   ' + st.tyres.map((x) => (x == null ? '--' : x.toFixed(1))).join(' ') + ' bar' : '') +
                 (bcOn() && flow.last ? '   instant ' + L.fmtInst(st.inst) : ''),
                 W - 60, 525, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 525, tr('Version'), (ctx.spec.version || '-') + (st.err ? '   error: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);
+            line(cv, t, 525, tr('Version'), (ctx.spec.version || '-') + (st.carPic ? '   car ' + st.carPic : '') + (st.err ? '   error: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);
             await ui.image('MAIN_GFX', cv);
         }
 

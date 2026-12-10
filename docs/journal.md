@@ -11,6 +11,19 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.19.0: the car picture at engine start / stop (Figma 126:3)
+
+- `car.js` + `car_img.js` (from `data/car/JU81.png` by `scripts/car.py`: on black, blotchy ground shadow faded out,
+  baseline JPEG 1100 px, ~60 KB). Shown at 75 %, centred between the window's left edge and the M edge, no name.
+- On cluster-render's `ambient` class, under the background: the map window (opened while it shows) cuts it at the M
+  edge, so it comes from under the stripes; a 4x4 black image scaled over the window hides BMW's gauges and an idle map.
+  Moved / faded with `set` at 30 Hz (no shader, no `animate`). Engine off: entry, stays; engine start: entry once,
+  holds 2.5 s, fades 0.4 s, layers dropped.
+- Type code: VIN 22 F1 90 via read-only diagnostics 45 s after the start, once; only the code goes to `dataDir/car.json`.
+  Setting "Car picture" (auto / off). Status screen: "car JU81" next to the version. New test `test/car.test.js` (5).
+- **Untested in the car:** whether `ambient` layers draw under the background, whether the hosted map stays under the
+  backdrop (anchor), opacity on image layers, how long the cluster stays lit after the engine stops.
+
 ## 2026-12-10 – 0.18.0: the turn on the HUD (setting "HUD turn info", off by default)
 
 - From the HUD Navigation app (x5-termene `av_hudnav`, which works in the car): `card.js`, `hud-nav.js` (Redline, MIT),

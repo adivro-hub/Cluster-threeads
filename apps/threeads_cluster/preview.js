@@ -104,10 +104,15 @@ function drawEffect(cv, l, cr) {
 
 function drawImage(cv, l) {
     const o = l.opts, px = l.pixels;
+    if (!px) return;
+    const iw = o.iw || o.w, ih = o.ih || o.h, op = o.opacity == null ? 1 : o.opacity;
+    if (op <= 0) return;
     for (let y = 0; y < o.h; y++) {
+        const sy = iw === o.w && ih === o.h ? y : Math.min(ih - 1, Math.floor((y + 0.5) * ih / o.h));
         for (let x = 0; x < o.w; x++) {
-            const i = (y * o.w + x) * 4;
-            over(cv, o.x + x, o.y + y, [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255, px[i + 3] / 255]);
+            const sx = iw === o.w ? x : Math.min(iw - 1, Math.floor((x + 0.5) * iw / o.w));
+            const i = (sy * iw + sx) * 4;
+            over(cv, o.x + x, o.y + y, [px[i] / 255, px[i + 1] / 255, px[i + 2] / 255, px[i + 3] / 255 * op]);
         }
     }
 }
@@ -125,7 +130,7 @@ function drawText(cv, l, cr) {
     chars.forEach((ch, i) => { const g = f.glyphs[String(ch.codePointAt(0))]; w += (g ? g[6] : space) * k + (i ? o.spacing || 0 : 0); });
     let pen = o.align === 'center' ? (o.w - w) / 2 : o.align === 'right' ? o.w - w : 0;
     pen = Math.round(pen);
-    const C = o.color;
+    const C = o.opacity == null ? o.color : [o.color[0], o.color[1], o.color[2], o.color[3] * o.opacity];
     const at = (x, y) => (x < 0 || y < 0 || x >= AW || y >= AH ? 0 : A[y * AW + x] / 255);
     chars.forEach((ch) => {
         const g = f.glyphs[String(ch.codePointAt(0))];
@@ -261,6 +266,22 @@ function main() {
         fs.writeFileSync(f, compose(cr, map, s.map).png());
         console.log(f + '  (' + cr.layers.size + ' layers/assets, ' + Math.round(cr.bytes / 1024) + ' KB sent at startup)');
     });
+    // 0.19.0: the car picture (car.js): the entry after the engine stops, frame by frame, and the start entry fading out
+    const Car = require('./car'), pic = Car.pick('JU81');
+    if (pic) {
+        [[300, 'stopped'], [800, 'stopped'], [1300, 'stopped'], [2200, 'stopped'], [2700, 'intro']].forEach((e) => {
+            let t = Date.UTC(2026, 11, 7, 10, 30);
+            const cr = new FakeCR();
+            const th = new Theme(cr, { now: () => t, car: pic, timers: false }).build();
+            cr.serviceHost('panel');
+            th.setValues(0, 0); th.setTemps(-2, 92); th.setRange(611); th.setTank(52); th.setCons(7.4, null);
+            th.setReady(e[1] === 'intro');
+            t += e[0]; th.carStep();
+            const f = path.join(out, 'b8-car-' + e[1] + '-' + e[0] + 'ms.png');
+            fs.writeFileSync(f, compose(cr, map, true).png());
+            console.log(f);
+        });
+    }
 }
 
 /*

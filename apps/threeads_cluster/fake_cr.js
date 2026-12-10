@@ -79,6 +79,10 @@ class FakeCR extends EventEmitter {
         Object.keys(o).forEach((k) => { m[k] = o[k]; });
         this._msg(m);
     }
+    drop(ref) {
+        if (!this.layers.delete(ref)) return;
+        this._msg({ op: 'drop', ref: ref });
+    }
     uniform(ref, name, v) {
         const l = this.layers.get(ref);
         if (!l || l.kind !== 'effect' || !v.length || v.length > 4) throw new Error('uniform refused: ' + ref + ' ' + name);
