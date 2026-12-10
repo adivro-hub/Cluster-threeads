@@ -11,6 +11,18 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.20.3: the black under the map window taken out again (= 0.20.1)
+
+Seen in the car (0.20.2): once the map showed with a navigation, but after an engine restart the map did not show at
+all, also with a route (the card, the arrival row: yes; the window black), while Maps on cluster said "showing map,
+31 frames/s" and the status "in panel". The `ambient` black over the window rectangle can end up over the hosted map
+(which side of it the map lands on depends on when the map is hosted). Never cover the map rectangle with a layer
+under the background. The code is 0.20.1's again.
+
+Still open: without a route (CarPlay connected, no navigation started yet) the window opens but the map is empty, so
+BMW's gauges show through it. It began with today's updates (0.16.0 -> 0.19.x); to find out: HUD turn info off, then
+Car picture off, one engine start each.
+
 ## 2026-12-10 – 0.20.2: black under the map window
 
 Seen in the car (0.20.1, engine started, CarPlay without a route): the map window opened, but BMW's own gauges

@@ -119,13 +119,6 @@ class Theme extends EventEmitter {
         cr.cutout('panel', { x: f.x, y: f.y, w: f.w, h: f.h }, 2);
         this.refs.bg = bg;
         this._shape();
-        // 0.20.2: black under the map window, on cluster-render's `ambient` class (under the hosted map, which covers it:
-        // seen in the car with 0.19.1). The phone sends its cluster map only once a navigation has started: until then
-        // the window showed BMW's own gauges through it (10.12.2026, engine started, no route yet)
-        { const w = v.map;
-          this.refs.mapBack = cr.image({ target: 'panel', klass: 'ambient', z: 0, x: w.x, y: w.y, w: w.w, h: w.h, iw: 4, ih: 4, fps: 1 });
-          const blk = Buffer.alloc(64); for (let i = 3; i < 64; i += 4) blk[i] = 255;
-          cr.pixels(this.refs.mapBack, null, blk); }
 
         Object.keys(v.gauges).forEach((k) => {
             // speed: digits, "km/h", "Let's Go" with no value; rpm: no layer of its own (the line under the speed, rpmBar)
