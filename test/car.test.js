@@ -17,20 +17,22 @@ test('type code from the VIN, the picture only for a known code', () => {
     assert.strictEqual(Car.codeOf('short'), '');
     assert.strictEqual(Car.codeOf('WBAJU81O0X0A12345'), '', 'O is not in a VIN');
     const p = Car.pick('JU81');
-    assert.ok(p && p.w === 1100 && p.h > 400 && p.jpg.length > 10000);
+    assert.ok(p && p.w === 1100 && p.h > 400 && p.jpg.length > 10000 && p.alpha.length > 1000);
     assert.strictEqual(Car.pick('ZZ99'), null);
     assert.strictEqual(Car.pick(''), null);
 });
 
-test('entry: from under the M edge to its place, opaque; 75 %, centred in the visible map', () => {
-    const a = Car.entryAt(0), b = Car.entryAt(1300), c = Car.entryAt(5000);
-    assert.ok(a.dx >= 1000 && a.op === 0);
+test('entry: from the right to its place, opaque, never over the M edge; 75 %, centred in the visible map', () => {
+    const a = Car.entryAt(0), b = Car.entryAt(1000), c = Car.entryAt(5000);
+    assert.ok(a.dx > 0 && a.op === 0);
     assert.ok(b.dx < 0, 'brakes a little past its place');
     assert.deepStrictEqual(c, { dx: 0, op: 1 });
     const win = L.B8.map, right = L.slantX(L.B8, 360), p = Car.placeIn(win, { w: 1100, h: 534 }, right);
     assert.strictEqual(p.w, 825);
     assert.ok(Math.abs(p.x + p.w / 2 - right / 2) <= 1, 'centred');
     assert.ok(Math.abs(p.y + p.h / 2 - 360) <= 1);
+    const q = Car.placeIn(win, { w: 1100, h: 522 }, right);
+    assert.ok(q.x + q.w + a.dx <= L.slantX(L.B8, q.y + q.h), 'the first frame ends left of the stripes');
 });
 
 function rig(pic) {
@@ -39,14 +41,14 @@ function rig(pic) {
     return { cr, th, at: (ms) => { t = ms; th.carStep(); th.tick(); } };
 }
 
-test('engine off: backdrop + car under the background, window open; stays; engine on: fades out, dropped', () => {
+test('engine off: car over the black panel, window closed, guidance hidden; stays; engine on: fades out, dropped', () => {
     const r = rig(Car.pick('JU81'));
     r.th.setReady(false);
     const s = r.th.carSt;
     assert.ok(s && s.mode === 'stopped');
-    const car = r.cr.layers.get(s.refs.car), back = r.cr.layers.get(s.refs.back);
-    assert.strictEqual(car.opts.klass, 'ambient'); assert.strictEqual(back.opts.klass, 'ambient');
-    assert.ok(r.th.open, 'the window shows it');
+    const car = r.cr.layers.get(s.refs.car);
+    assert.strictEqual(car.opts.klass, 'overlay');
+    assert.ok(!r.th.open, 'black panel behind it');
     r.at(1000); r.at(2500); r.at(60000);
     assert.ok(r.th.carSt, 'stays while the engine is off');
     assert.strictEqual(car.opts.opacity, 1);
@@ -55,7 +57,19 @@ test('engine off: backdrop + car under the background, window open; stays; engin
     assert.ok(r.th.carSt && car.opts.opacity < 1, 'fading');
     r.at(60000 + 500);
     assert.strictEqual(r.th.carSt, null);
-    assert.ok(!r.cr.layers.has(s.refs.car) && !r.cr.layers.has(s.refs.back), 'layers dropped');
+    assert.ok(!r.cr.layers.has(s.refs.car), 'layer dropped');
+});
+
+test('guidance hidden while the car shows, back when it goes', () => {
+    const r = rig(Car.pick('JU81'));
+    const m = { kind: 'turn', dir: 'RIGHT', dist: '10', unit: 'm', road: 'Exit' };
+    assert.ok(r.th.setTurn(m, { travelS: 960, distM: 6700 }), 'card while driving');
+    r.th.setReady(false);
+    assert.strictEqual(r.th.turnShown.visible, false, 'engine off: card hidden at once');
+    assert.strictEqual(r.th.setTurn(m, { travelS: 960, distM: 6700 }), null, 'and stays hidden');
+    r.th.setReady(true); r.at(Car.FADE_MS + 50);
+    assert.strictEqual(r.th.carSt, null);
+    assert.strictEqual(r.th.turnShown.visible, true, 'back after the car goes');
 });
 
 test('engine start: the entry once, then it goes and the window is the map\'s again', () => {

@@ -118,8 +118,8 @@ Store → **Installed** → Cluster Threeads → uninstall. The cluster is BMW's
 
 ## Car picture
 
-When the engine stops, a picture of the car slides in from under the M stripes into the map area and stays there; when
-the engine starts it slides in once more, then fades and the map opens. Only for the cars whose picture is in the
+When the engine stops, a picture of the car slides into the map area (the turn card and arrival time are hidden) and stays
+there; when the engine starts it slides in once more, then fades and the map opens. Only for the cars whose picture is in the
 repository, picked by the BMW type code (VIN characters 4-7, read once, locally; only the code is kept, never the VIN).
 For now: X5 G05 xDrive30d (`JU81`). Settings → **Car picture** → *Off* turns it off. To add a car: `data/car/<code>.png`
 (facing left, transparent or white-cut background), a line in `data/car/cars.json`, then `python scripts/car.py`

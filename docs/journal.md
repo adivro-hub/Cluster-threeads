@@ -11,6 +11,19 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.19.2: the car picture, after the first try in the car
+
+Seen in the car (0.19.1, engine off with a route): the car showed, but on a grey-blue map, not on black (the `ambient`
+backdrop stayed under the hosted map, the car above it), and the turn card + ETA row were drawn over it.
+
+- The car is now an `overlay` image over the background and the map window stays closed while it shows (black panel
+  behind it); no backdrop layer. The entry is short (120 px from the right, fading in) and stays left of the M edge.
+- Transparency: `scripts/car.py` also writes the alpha as a grey JPEG (`alpha`, 17 KB), put into the RGBA at runtime:
+  the closed panel is dark blue, not pure black, and the JPEG's black rectangle showed.
+- The guidance (card, lanes, ETA row, shade) is hidden while the car shows and comes back when it goes.
+- Fix: an engine start at time 0 of the picture did not fade it (`out` 0 read as "no fade"); now `null`.
+- **Untested in the car.**
+
 ## 2026-12-10 – 0.19.1: the new X5 picture
 
 - `data/car/JU81.png`: the user's new picture (clean, transparent, no ground shadow), `ground` 1.0 (nothing faded). **Untested in the car.**

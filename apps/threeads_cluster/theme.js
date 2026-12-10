@@ -435,32 +435,39 @@ class Theme extends EventEmitter {
     _carIn(mode) {
         const s = this.carSt;
         if (s) {
-            if (mode === 'stopped') { s.mode = 'stopped'; s.out = 0; this._carTimer(true); }
+            if (mode === 'stopped') { s.mode = 'stopped'; s.out = null; this._carTimer(true); }
             return;
         }
         const pic = this.car, cr = this.cr, win = this.v.map;
         try {
-            if (!this.carImg) this.carImg = J.decode(Buffer.from(pic.jpg, 'base64'));
+            if (!this.carImg) {
+                const im = J.decode(Buffer.from(pic.jpg, 'base64'));
+                // 0.19.2: the transparency (grey JPEG) into the alpha byte
+                if (pic.alpha) {
+                    const a = J.decode(Buffer.from(pic.alpha, 'base64')).data, d = im.data;
+                    for (let i = 3; i < d.length; i += 4) d[i] = a[i - 3];
+                }
+                this.carImg = im;
+            }
         } catch (e) {
             this.log.warn('car picture: ' + (e && e.message || e)); this.car = null; return;
         }
         const img = this.carImg, p = Car.placeIn(win, { w: img.width, h: img.height }, L.slantX(this.v, win.y + win.h / 2));
         const r = {};
-        // black backdrop over the map window (4x4 black, scaled): BMW's gauges and an idle map stay hidden
-        r.back = cr.image({ target: 'panel', klass: 'ambient', z: 0, x: win.x, y: win.y, w: win.w, h: win.h, iw: 4, ih: 4, fps: 1 });
-        const blk = Buffer.alloc(64); for (let i = 3; i < 64; i += 4) blk[i] = 255;
-        cr.pixels(r.back, null, blk);
+        // 0.19.2: over the background (in the car the map showed above an 'ambient' backdrop); the window stays closed
+        // while it shows, so the black panel is behind it and the entry stays left of the M edge
         const e0 = Car.entryAt(0);
-        r.car = cr.image({ target: 'panel', klass: 'ambient', z: 1, x: p.x + e0.dx, y: p.y, w: p.w, h: p.h, iw: img.width, ih: img.height,
+        r.car = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: p.x + e0.dx, y: p.y, w: p.w, h: p.h, iw: img.width, ih: img.height,
             fps: 1, sampling: 'bilinear', opacity: e0.op });
         cr.pixels(r.car, null, img.data);
-        this.carSt = { mode: mode, t0: this.now(), out: 0, refs: r, p: p, last: {} };
+        this.carSt = { mode: mode, t0: this.now(), out: null, refs: r, p: p, last: {} };
+        this._turnAgain();
         this.log.info('car picture: ' + pic.code + ' ' + (mode === 'intro' ? 'entry at start' : 'engine off'));
         this._carTimer(true);
         this.tick();
     }
 
-    _carOut() { if (this.carSt && !this.carSt.out) { this.carSt.out = this.now(); this._carTimer(true); } }
+    _carOut() { if (this.carSt && this.carSt.out == null) { this.carSt.out = this.now(); this._carTimer(true); } }
 
     _carTimer(on) {
         if (on && !this.carTick && this.timers) {
@@ -475,8 +482,8 @@ class Theme extends EventEmitter {
         if (!s) return;
         const now = this.now(), t = now - s.t0, e = Car.entryAt(t);
         let op = e.op;
-        if (s.mode === 'intro' && !s.out && t >= Car.INTRO_HOLD_MS) s.out = s.t0 + Car.INTRO_HOLD_MS;
-        if (s.out) {
+        if (s.mode === 'intro' && s.out == null && t >= Car.INTRO_HOLD_MS) s.out = s.t0 + Car.INTRO_HOLD_MS;
+        if (s.out != null) {
             const f = 1 - (now - s.out) / Car.FADE_MS;
             if (f <= 0) { this._carDrop(); return; }
             op *= f;
@@ -485,7 +492,7 @@ class Theme extends EventEmitter {
         op = Math.round(op * 100) / 100;
         if (L0.x !== x || L0.op !== op) { this.cr.set(s.refs.car, { x: x, opacity: op }); L0.x = x; L0.op = op; }
         // engine off: still once in place, until the car is ready again
-        if (s.mode === 'stopped' && !s.out && t > Car.ENTRY_MS) this._carTimer(false);
+        if (s.mode === 'stopped' && s.out == null && t > Car.ENTRY_MS) this._carTimer(false);
     }
 
     _carDrop() {
@@ -494,9 +501,13 @@ class Theme extends EventEmitter {
         if (!s) return;
         this.carSt = null;
         if (!this.mapIn) this.leftAt = -Infinity;   // the window was the car's: no grace for a map that never came
-        ['car', 'back'].forEach((k) => { if (s.refs[k]) { try { this.cr.drop(s.refs[k]); } catch (e) { /* gone */ } } });
+        ['car'].forEach((k) => { if (s.refs[k]) { try { this.cr.drop(s.refs[k]); } catch (e) { /* gone */ } } });
+        this._turnAgain();
         this.tick();
     }
+
+    /** 0.19.2: the guidance (card, lanes, ETA row) is hidden while the car picture shows; re-applied when it goes. */
+    _turnAgain() { if (this.lastTurn) this.setTurn(this.lastTurn[0], this.lastTurn[1]); }
 
     /*
      * 0.8.18: now playing (Figma 82:376). The card (cover, two-line title, time, progress) takes the place of the
@@ -884,7 +895,8 @@ class Theme extends EventEmitter {
         const r = this.refs.turn;
         if (!r) return null;
         const C = this.C, small = this.fonts.small;
-        const card = T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w);
+        this.lastTurn = [m, dest];
+        const card = this.carSt ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w);
         const sh = this.turnShown, vis = !!card;
         sh.visible = vis;
         [r.arrow, r.trip].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
@@ -946,8 +958,8 @@ class Theme extends EventEmitter {
 
     /** Call every ~1 s (and on every event): closes the window after GRACE_MS without a map. */
     tick() {
-        // 0.19.0: open while the car picture shows (it sits under the background, the window shows it, cut at the M edge)
-        const want = !!this.carSt || (this.phone !== false && this.ready !== false && (this.mapIn || (this.open && this.now() - this.leftAt < GRACE_MS)));
+        // 0.19.2: closed while the car picture shows (it sits on the black panel)
+        const want = !this.carSt && (this.phone !== false && this.ready !== false && (this.mapIn || (this.open && this.now() - this.leftAt < GRACE_MS)));
         if (want !== this.open) {
             this.open = want;
             this._shape();

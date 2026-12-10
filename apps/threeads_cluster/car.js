@@ -27,12 +27,12 @@ function codeOf(vin) {
 /** The picture for a type code: { code, model, w, h, jpg } or null. */
 function pick(code) {
     const c = String(code || '').toUpperCase(), e = images()[c];
-    return e ? { code: c, model: e.model, w: e.w, h: e.h, jpg: e.jpg } : null;
+    return e ? { code: c, model: e.model, w: e.w, h: e.h, jpg: e.jpg, alpha: e.alpha } : null;
 }
 
 // the entry (Figma 126:3): [ms, dx from its place (px), opacity]
-const ENTRY = [[0, 1300, 0], [300, 820, 0.55], [800, 330, 0.9], [1300, -40, 1], [1700, 0, 1]];
-const ENTRY_MS = 1800;                        // entry finished
+const ENTRY = [[0, 120, 0], [500, 50, 0.7], [1000, -6, 1], [1300, 0, 1]];   // 0.19.2: short, stays left of the M edge
+const ENTRY_MS = 1300;                        // entry finished
 const INTRO_HOLD_MS = 2500;                   // at start: then it fades out and the map opens
 const FADE_MS = 400;
 const STEP_MS = 33;
