@@ -372,6 +372,9 @@ class Theme extends EventEmitter {
 
     /** 0.9.0: which warning is shown (warn.js view(): null or { level, text, fresh, more }). */
     setWarn(w) {
+        this.warnIn = w || null;
+        // 0.20.1: an open door is written under the car while the engine is off, not here too
+        if (w && w.door && this.carSt && this.carSt.mode === 'stopped') w = w.more ? w.cc || null : null;
         const r = this.refs.warn;
         if (!r) return;
         const K = this.v.warn, f = this.fonts.small;
@@ -440,11 +443,11 @@ class Theme extends EventEmitter {
         if (this.car && this.ready === false) this._carIn('stopped');
     }
 
-    /** 0.20.0: a picture (pic or one of pic.doors) decoded, with its transparency (0.19.2: grey JPEG -> alpha byte). */
+    /** 0.20.0: the picture decoded, with its transparency (0.19.2: grey JPEG -> alpha byte). */
     _carDecode(key) {
         this.carVar = this.carVar || {};
         if (this.carVar[key]) return this.carVar[key];
-        const src = key ? this.car.doors[key] : this.car;
+        const src = this.car;
         const im = J.decode(Buffer.from(src.jpg, 'base64'));
         if (src.alpha) {
             const a = J.decode(Buffer.from(src.alpha, 'base64')).data, d = im.data;
@@ -452,26 +455,6 @@ class Theme extends EventEmitter {
         }
         this.carVar[key] = im;
         return im;
-    }
-
-    /** 0.20.0: the open doors (doors.js openOf). With a picture of that door open (Figma 137:840), the car shows it. */
-    setDoors(list) {
-        this.doors = (list || []).slice();
-        this._carDoors();
-    }
-
-    _carDoors() {
-        const s = this.carSt;
-        if (!s || !this.car) return;
-        const key = Car.doorKey(this.doors, this.car.doors);
-        if (key === s.key) return;
-        try {
-            const im = this._carDecode(key);
-            if (im.width !== this.carImg.width || im.height !== this.carImg.height) return;
-            this.cr.pixels(s.refs.car, null, im.data);
-            s.key = key;
-            this.log.info('car picture: ' + (key ? key + ' open' : 'doors closed'));
-        } catch (e) { this.log.warn('car picture ' + key + ': ' + (e && e.message || e)); }
     }
 
     /** 0.20.0: the last drive ({ km, min, cons } or null), written under the car when the engine is off (Figma 137:585). */
@@ -490,21 +473,40 @@ class Theme extends EventEmitter {
         return T.ascii(this.tr('Last drive')) + '   ' + parts.join('   ');
     }
 
+    _warnAgain() { if (this.warnIn !== undefined) this.setWarn(this.warnIn); }
+
+    /**
+     * 0.20.1: an open door while the engine is off: written centered under the car, yellow (Figma 141:90), in place of the
+     * last drive; the discreet warning row leaves it out meanwhile. Text only (the user's choice, 10.12.2026).
+     */
+    setDoorText(txt) {
+        txt = txt ? T.ascii(txt) : '';
+        if (txt === (this.doorTxt || '')) return;
+        this.doorTxt = txt;
+        this._tripText();
+        this._warnAgain();
+    }
+
+    /** Under the car (engine off): the open door if any (yellow, bigger), else the last drive (grey). */
     _tripText() {
-        const s = this.carSt;
-        const on = !!(s && s.mode === 'stopped' && this.trip);
-        if (!on) { if (s && s.refs.trip) this.cr.set(s.refs.trip, { visible: false }); return; }
+        const s = this.carSt, stopped = !!(s && s.mode === 'stopped');
+        const door = stopped && this.doorTxt ? this.doorTxt : '', trip = stopped && !door && this.trip ? this._tripLine(this.trip) : '';
         const fr = this._fonts();
-        if (!fr) return;
-        const txt = this._tripLine(this.trip), op = s.last.op !== undefined ? s.last.op : 0;
-        if (!s.refs.trip) {
-            const h = this.fonts.small.px(30), p = s.p;
-            s.refs.trip = this.cr.text({ target: 'panel', klass: 'overlay', z: 1, x: p.x - 150, y: p.y + p.h + 14, w: p.w + 300, h: h,
-                font: fr.small, size: h, color: [0.62, 0.65, 0.7, 1], align: 'center', max: 64, text: txt, opacity: op });
-        } else {
-            this.cr.setText(s.refs.trip, txt);
-            this.cr.set(s.refs.trip, { visible: true, opacity: op });
-        }
+        if (!fr || !s) return;
+        const op = s.last.op !== undefined ? s.last.op : 0, p = s.p;
+        const put = (k, txt, em, color) => {
+            if (!txt) { if (s.refs[k]) this.cr.set(s.refs[k], { visible: false }); return; }
+            if (!s.refs[k]) {
+                const h = this.fonts.small.px(em);
+                s.refs[k] = this.cr.text({ target: 'panel', klass: 'overlay', z: 1, x: p.x - 150, y: p.y + p.h + 14, w: p.w + 300, h: h,
+                    font: fr.small, size: h, color: color, align: 'center', max: 64, text: txt, opacity: op });
+            } else {
+                this.cr.setText(s.refs[k], txt);
+                this.cr.set(s.refs[k], { visible: true, opacity: op });
+            }
+        };
+        put('trip', trip, 30, [0.62, 0.65, 0.7, 1]);
+        put('door', door, 38, [1, 0.75, 0.1, 1]);
     }
 
     /** Engine start: the entry once per start (then it fades, the map opens); engine off: the entry, then it stays. */
@@ -522,7 +524,7 @@ class Theme extends EventEmitter {
     _carIn(mode) {
         const s = this.carSt;
         if (s) {
-            if (mode === 'stopped') { s.mode = 'stopped'; s.out = null; this._carTimer(true); this._tripText(); }
+            if (mode === 'stopped') { s.mode = 'stopped'; s.out = null; this._carTimer(true); this._tripText(); this._warnAgain(); }
             return;
         }
         const pic = this.car, cr = this.cr, win = this.v.map;
@@ -539,10 +541,10 @@ class Theme extends EventEmitter {
         r.car = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: p.x + e0.dx, y: p.y, w: p.w, h: p.h, iw: img.width, ih: img.height,
             fps: 1, sampling: 'bilinear', opacity: e0.op });
         cr.pixels(r.car, null, img.data);
-        this.carSt = { mode: mode, t0: this.now(), out: null, refs: r, p: p, last: {}, key: '' };
-        this._carDoors();
+        this.carSt = { mode: mode, t0: this.now(), out: null, refs: r, p: p, last: {} };
         this._turnAgain();
         this._tripText();
+        this._warnAgain();
         this.log.info('car picture: ' + pic.code + ' ' + (mode === 'intro' ? 'entry at start' : 'engine off'));
         this._carTimer(true);
         this.tick();
@@ -573,7 +575,7 @@ class Theme extends EventEmitter {
         op = Math.round(op * 100) / 100;
         if (L0.x !== x || L0.op !== op) {
             this.cr.set(s.refs.car, { x: x, opacity: op });
-            if (s.refs.trip && L0.op !== op) this.cr.set(s.refs.trip, { opacity: op });
+            if (L0.op !== op) ['trip', 'door'].forEach((k) => { if (s.refs[k]) this.cr.set(s.refs[k], { opacity: op }); });
             L0.x = x; L0.op = op;
         }
         // engine off: still once in place, until the car is ready again
@@ -586,8 +588,9 @@ class Theme extends EventEmitter {
         if (!s) return;
         this.carSt = null;
         if (!this.mapIn) this.leftAt = -Infinity;   // the window was the car's: no grace for a map that never came
-        ['car', 'trip'].forEach((k) => { if (s.refs[k]) { try { this.cr.drop(s.refs[k]); } catch (e) { /* gone */ } } });
+        ['car', 'trip', 'door'].forEach((k) => { if (s.refs[k]) { try { this.cr.drop(s.refs[k]); } catch (e) { /* gone */ } } });
         this._turnAgain();
+        this._warnAgain();
         this.tick();
     }
 

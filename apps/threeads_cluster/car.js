@@ -27,7 +27,7 @@ function codeOf(vin) {
 /** The picture for a type code: { code, model, w, h, jpg } or null. */
 function pick(code) {
     const c = String(code || '').toUpperCase(), e = images()[c];
-    return e ? { code: c, model: e.model, w: e.w, h: e.h, jpg: e.jpg, alpha: e.alpha, doors: e.doors || {} } : null;
+    return e ? { code: c, model: e.model, w: e.w, h: e.h, jpg: e.jpg, alpha: e.alpha } : null;
 }
 
 // the entry (Figma 126:3): [ms, dx from its place (px), opacity]
@@ -64,18 +64,4 @@ function placeIn(win, pic, right) {
     return { x: Math.round(win.x + (r - win.x - w) / 2), y: Math.round(win.y + (win.h - h) / 2), w: w, h: h };
 }
 
-/**
- * 0.20.0: which picture for the open doors (doors.js openOf) among the ones there are (pick().doors): the exact one
- * (FL-RL), else the nearest single one, else '' (closed). Front right / rear right / tailgate: not visible, ''.
- */
-function doorKey(open, have) {
-    const o = (open || []).filter((d) => d === 'FL' || d === 'RL' || d === 'bonnet'), h = have || {};
-    const doorsOnly = o.filter((d) => d !== 'bonnet');
-    const exact = doorsOnly.join('-');
-    if (exact && h[exact]) return exact;
-    const one = ['FL', 'RL'].find((d) => o.indexOf(d) >= 0 && h[d]);
-    if (one) return one;
-    return o.indexOf('bonnet') >= 0 && h.bonnet ? 'bonnet' : '';
-}
-
-module.exports = { codeOf, pick, doorKey, entryAt, placeIn, SCALE, ENTRY, ENTRY_MS, INTRO_HOLD_MS, FADE_MS, STEP_MS };
+module.exports = { codeOf, pick, entryAt, placeIn, SCALE, ENTRY, ENTRY_MS, INTRO_HOLD_MS, FADE_MS, STEP_MS };

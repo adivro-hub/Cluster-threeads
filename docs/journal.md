@@ -11,6 +11,15 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.20.1: an open door as text only, centered under the car
+
+- The door pictures are out: the user tried 64 top-view pictures in Figma (141:3-141:266) and did not like them;
+  "text only for now". `car.py` / `car.js` / `theme.js` without the picture variants again.
+- Engine off + a door / bonnet / tailgate open: "Usa sofer deschisa" centered under the car, yellow, bigger, in place
+  of the last drive; the warning row leaves it out meanwhile (a Check Control message still shows there). Driving:
+  the row, as in 0.19.4.
+- **Untested in the car.**
+
 ## 2026-12-10 – 0.20.0: shadows, BC cross-fade, the last drive, door pictures (Figma 137:4-137:840)
 
 - Cards (BC, media): a soft shadow (black 70 %, ~30 px, 10 px down) and a 1.5 px dark grey outline, drawn once into
@@ -20,7 +29,7 @@ Newest first. No personal data (the repo is becoming public).
 - Engine off: under the car, "Ultimul drum   18 km   26 min   7.4 l/100 km" (`trip.js`: speed integrated from ready
   to not ready, gaps capped at 2 s, under 0.2 km nothing; the consumption is the BC average). The user picked this
   over range / tank / temperature (already on the bottom row).
-- Door pictures: `data/car/JU81-FL.png`, `-RL.png`, `-FL-RL.png`, `-bonnet.png` (same size and framing, the user
+- Door pictures: tried, removed in 0.20.1 (text only).
   generates them); `scripts/car.py` crops them all with one box; the car layer gets the open-door picture's pixels
   while it is open (`Car.doorKey`: exact, else the nearest, else closed). None yet: the code waits for them.
 - Not done: the speed in amber over the limit: the limit BMW displays is not confirmed yet (av_semnale 0.8.0 untried

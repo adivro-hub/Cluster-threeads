@@ -394,13 +394,14 @@ function engine(ctx) {
             CentralLockingSystemAndPanelStatus: (v) => {
                 if (!firstRaw.doors) { firstRaw.doors = true; log.info('doors: first raw ' + String((() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })()).slice(0, 700)); }
                 const d = Doors.openOf(v);
-                if (d.join() !== doorsOpen.join()) { doorsOpen = d; log.info('doors open: ' + (d.join(', ') || 'none')); warnSync(); if (theme) theme.setDoors(d); }
+                if (d.join() !== doorsOpen.join()) { doorsOpen = d; log.info('doors open: ' + (d.join(', ') || 'none')); warnSync(); }
             },
         }, log)).catch((e) => log.warn('doors: ' + (e && e.message || e)));
         function warnSync() {
             let w = ccw.view();
             const dt = Doors.textOf(doorsOpen, tr);
-            if (dt && !(w && w.level === 'red')) w = { level: 'yellow', text: dt, fresh: true, more: w ? 1 + (w.more || 0) : 0 };
+            if (dt && !(w && w.level === 'red')) w = { level: 'yellow', text: dt, fresh: true, more: w ? 1 + (w.more || 0) : 0, door: true, cc: w };
+            if (theme) theme.setDoorText(dt);
             const txt = w ? w.level + (w.fresh ? ' new' : '') + ': ' + w.text + (w.more ? ' +' + w.more : '') : '';
             if (txt !== st.warnTxt) { st.warnTxt = txt; log.info(txt ? 'warning: ' + txt : 'no warnings'); render(); }
             if (theme) theme.setWarn(w);
@@ -420,8 +421,7 @@ function engine(ctx) {
                 theme.setTyres(st.tyres, st.target);
                 theme.setBc(st.bc);
                 theme.setPhone(st.phone);
-                theme.setWarn(ccw.view());
-                theme.setDoors(doorsOpen);
+                warnSync();
                 if (st.media) { theme.setMedia(st.media); theme.setProgress(st.progress || null); if (media.img || media.logo) theme.setCover(media.img, media.logo); }
             } catch (e) {
                 st.err = String(e && e.message || e).slice(0, 120);

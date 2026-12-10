@@ -269,13 +269,14 @@ function main() {
     // 0.19.0: the car picture (car.js): the entry after the engine stops, frame by frame, and the start entry fading out
     const Car = require('./car'), pic = Car.pick('JU81');
     if (pic) {
-        [[300, 'stopped'], [800, 'stopped'], [1300, 'stopped'], [2200, 'stopped'], [2700, 'intro']].forEach((e) => {
+        [[300, 'stopped'], [800, 'stopped'], [1300, 'stopped'], [2200, 'stopped'], [2700, 'intro'], [2200, 'door']].forEach((e) => {
             let t = Date.UTC(2026, 11, 7, 10, 30);
             const cr = new FakeCR();
             const th = new Theme(cr, { now: () => t, car: pic, timers: false }).build();
             cr.serviceHost('panel');
             th.setValues(0, 0); th.setTemps(-2, 92); th.setRange(611); th.setTank(52); th.setCons(7.4, null);
             th.setTrip({ km: 18.2, min: 26, cons: 7.4 });   // 0.20.0: the last drive under the car
+            if (e[1] === 'door') th.setDoorText('Usa sofer deschisa');   // 0.20.1: centered under the car
             th.setReady(e[1] === 'intro');
             t += e[0]; th.carStep();
             const f = path.join(out, 'b8-car-' + e[1] + '-' + e[0] + 'ms.png');

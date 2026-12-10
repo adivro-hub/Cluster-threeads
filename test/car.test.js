@@ -121,25 +121,23 @@ test('the last drive: measured from ready to not ready, written under the car', 
     assert.ok(!r.cr.layers.has(ref), 'goes with the car');
 });
 
-test('open doors: the picture with that door open, when there is one', () => {
-    const have = { FL: 1, RL: 1, 'FL-RL': 1 };
-    assert.strictEqual(Car.doorKey(['FL'], have), 'FL');
-    assert.strictEqual(Car.doorKey(['FL', 'RL'], have), 'FL-RL');
-    assert.strictEqual(Car.doorKey(['FL', 'RL'], { RL: 1 }), 'RL', 'the nearest one');
-    assert.strictEqual(Car.doorKey(['FR', 'trunk'], have), '', 'not visible from this angle');
-    assert.strictEqual(Car.doorKey(['bonnet'], have), '', 'no bonnet picture');
-    assert.strictEqual(Car.doorKey(['FL'], {}), '');
-    const base = Car.pick('JU81'), pic = Object.assign({}, base, { doors: { FL: { jpg: base.jpg, alpha: base.alpha } } });
-    const r = rig(pic);
-    r.th.setReady(false);
-    const s = r.th.carSt, sends = () => r.cr.calls ? r.cr.calls.filter((c) => c[0] === 'pixels').length : 0;
-    assert.strictEqual(s.key, '');
-    r.th.setDoors(['FL']);
-    assert.strictEqual(s.key, 'FL', 'driver door open: its picture');
-    r.th.setDoors(['FL', 'FR']);
-    assert.strictEqual(s.key, 'FL', 'the right door adds nothing to the picture');
-    r.th.setDoors([]);
-    assert.strictEqual(s.key, '', 'closed again');
+test('open door, engine off: written centered under the car (yellow), not on the warning row', () => {
+    const r = rig(Car.pick('JU81'));
+    r.th.setTrip({ km: 18.2, min: 26, cons: 7.4 });
+    const w = { level: 'yellow', text: 'Usa sofer deschisa', fresh: true, more: 0, door: true };
+    r.th.setWarn(w); r.th.setDoorText('Usa sofer deschisa');
+    assert.ok(r.th.warnShown.key, 'driving: on the row');
+    r.th.setReady(false); r.at(2000);
+    const s = r.th.carSt, door = r.cr.layers.get(s.refs.door);
+    assert.ok(door && door.text === 'Usa sofer deschisa' && door.opts.opacity === 1);
+    assert.ok(!s.refs.trip || r.cr.layers.get(s.refs.trip).opts.visible === false, 'in place of the last drive');
+    assert.strictEqual(r.th.warnShown.key, '', 'not on the row too');
+    r.th.setDoorText(''); r.th.setWarn(null);
+    assert.strictEqual(door.opts.visible, false);
+    assert.ok(r.cr.layers.get(s.refs.trip).opts.visible !== false, 'the last drive again');
+    r.th.setDoorText('Usa sofer deschisa'); r.th.setWarn(w);
+    r.th.setReady(true); r.at(2000 + Car.FADE_MS + 50);
+    assert.ok(r.th.warnShown.key, 'engine on: back on the row');
 });
 
 console.log('\n' + n + ' tests OK');
