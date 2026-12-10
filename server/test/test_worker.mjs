@@ -37,6 +37,10 @@ await test('stores a report: install, car, signs, incidents; the same one twice 
     assert.deepStrictEqual(JSON.parse(inst.ecus), [{ a: 64, idx: 'x' }, { a: 18, idx: '' }]);
     assert.strictEqual(db.prepare('SELECT COUNT(*) AS n FROM signs').get().n, 25);
     assert.deepStrictEqual(JSON.parse(db.prepare('SELECT log FROM incidents').get().log), ['a', 'b']);
+    // the app's own lines are objects { t, l, m } (seen live: stored as "[object Object]" before)
+    await send(env, rep({ at: 3000, incidents: [{ t: 2990, level: 'warn', msg: 'x', log: [{ t: 2980, l: 'i', m: 'ccList: first raw {}' }, { t: 2985, l: 'w' }] }] }));
+    const logs = db.prepare('SELECT log FROM incidents ORDER BY t').all().map((r) => JSON.parse(r.log));
+    assert.deepStrictEqual(logs[logs.length - 1], ['2980 i ccList: first raw {}', '2985 w ']);
     assert.strictEqual((await send(env, rep({ signs }))).status, 200);
     assert.strictEqual(db.prepare('SELECT COUNT(*) AS n FROM signs').get().n, 25);
     // a later report without the car keeps the VIN

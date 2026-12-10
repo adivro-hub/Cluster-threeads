@@ -46,7 +46,9 @@ function clean(r) {
     });
     (r.incidents || []).forEach((i) => {
         if (!i || typeof i !== 'object') return;
-        const log = (Array.isArray(i.log) ? i.log : []).slice(-MAX_LOG_LINES).map((l) => String(l).slice(0, 400));
+        // the app sends { t, l, m } (time, level letter, message); older or other senders a string
+        const line = (l) => (l && typeof l === 'object' ? (int(l.t) || '') + ' ' + (str(l.l, 8) || '') + ' ' + (str(l.m, 400) || '') : String(l)).slice(0, 420);
+        const log = (Array.isArray(i.log) ? i.log : []).slice(-MAX_LOG_LINES).map(line);
         out.incidents.push({ t: int(i.t) || out.at, level: str(i.level, 8), msg: str(i.msg, 400), log: JSON.stringify(log) });
     });
     return out;

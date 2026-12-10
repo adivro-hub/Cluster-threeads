@@ -11,6 +11,18 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – data sharing works in the car; server fix for the log lines
+
+- Sender tool 0.1.2 sent at once (`sender: ok, sent 1, last 204`). On the server: the install, the VIN (from the DME,
+  0x12), the control-unit list, 58 traffic signs in two 0.15.0 reports, and two 0.16.0 warnings:
+  `not on this unit: de.bmw.body.Light: IndicatorSteeringColumn (r)` (the read only; the notifier stays, the BC button
+  works) and `check control: no basicList after 60 s (names yes, new no)`.
+- At that moment the car had **no active warnings** (fuel added): so `basicList` may simply not be sent while the list
+  is empty. To check parked, with a door open.
+- Bug: the log lines before each warning were stored as `[object Object]`: the app sends `{ t, l, m }`, the Worker made
+  them strings with `String()`. Fixed in the Worker (`"<t> <l> <m>"`), test added, deployed. The two stored incidents
+  lost their lines; the next start sends new ones.
+
 ## 2026-12-10 – first drive with 0.15.0; 0.16.0 + sender tool 0.1.2: diagnostics on the status screen
 
 Seen in the car (0.15.0, from the Store, with the sender tool 0.1.1): the theme starts with the car; map, turn card
