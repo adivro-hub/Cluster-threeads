@@ -54,6 +54,7 @@ const RO = {
     'in panel': 'in panel',
     'gone': 'plecata',
     'no route': 'fara ruta',
+    'not on this car': 'masina nu are HUD',
     // the data sharing question
     'Help improve Cluster Threeads': 'Ajuta la imbunatatirea Cluster Threeads',
     'With your OK, the theme sends to its developer:': 'Cu acordul tau, tema trimite dezvoltatorului:',

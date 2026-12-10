@@ -121,6 +121,8 @@ tema oprită.
 
 - Când ghidează navigația BMW, rămâne cartonașul ei: stratul HUD se scoate.
 - Waze nu trimite viraje, deci cu Waze HUD-ul rămâne gol.
+- Nu are nevoie de aplicația HUD Navigatie. Pe o mașină fără HUD, ecranul de stare scrie *HUD: masina nu are HUD* și
+  nu mai încearcă.
 - În Maps on cluster nu alege HUD-ul ca ecran cât e pornit asta: ar desena amândouă acolo.
 
 ## Limba

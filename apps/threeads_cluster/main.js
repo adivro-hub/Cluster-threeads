@@ -141,7 +141,7 @@ function engine(ctx) {
                 const core = line.replace(/ [\d.,]+ (km|m|mi|yd|ft)\b/, '');
                 if (core !== hudLine) { hudLine = core; log.info('hud: ' + line + (e ? ' | arrival ' + e.at + ', ' + e.left : '')); }
                 const hs = hud.status();
-                st.hud = (hs.connected ? 'connected' + (hs.target ? ', ' + hs.target : '') : 'connecting') + '   ' + (hs.shown ? line : '-');
+                st.hud = hs.absent ? 'not on this car' : (hs.connected ? 'connected' + (hs.target ? ', ' + hs.target : '') : 'connecting') + '   ' + (hs.shown ? line : '-');
             } catch (err) {
                 log.warn('hud tick: ' + (err && err.stack || err));
             }
@@ -551,7 +551,7 @@ function engine(ctx) {
             const ccWhy = st.cc.gone ? 'not on this unit: ' + st.cc.gone : st.cc.err ? st.cc.err : 'list -  names ' + (st.cc.names ? 'ok' : '-') + '  new ' + (st.cc.fresh ? 'ok' : '-');
             cv.text('Check Control: ' + (st.ccSeen == null ? 'no answer (' + T.ascii(ccWhy).slice(0, 56) + ')' : ccw.active.size + ' active') + (st.warnTxt ? ' - ' + T.ascii(st.warnTxt).slice(0, 44) : ''),
                 W - 60, 195, 26, st.warnTxt ? warn : t.dim || '#8a96a8', { literal: true, align: 'right' });
-            cv.text('HUD: ' + (st.hud ? T.ascii(st.hud).slice(0, 48) : tr('off')), W - 60, 415, 26, st.hud ? t.text || '#ffffff' : t.dim || '#8a96a8', { literal: true, align: 'right' });
+            cv.text('HUD: ' + (st.hud ? T.ascii(tr(st.hud)).slice(0, 48) : tr('off')), W - 60, 415, 26, st.hud ? t.text || '#ffffff' : t.dim || '#8a96a8', { literal: true, align: 'right' });
             line(cv, t, 415, tr('Destination (keys)'), st.destKeys ? T.ascii(st.destKeys).slice(0, 24) : tr('nothing yet'));
             cv.text(tr('outside ') + (st.ext == null ? '--' : L.fmtTemp(st.ext).replace('°', '') + ' C') + tr('   oil ') + (st.oil == null ? '--' : Math.round(st.oil) + ' C'),
                 W - 60, 305, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });

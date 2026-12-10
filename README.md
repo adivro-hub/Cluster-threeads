@@ -120,6 +120,8 @@ on. Size 100-150 %, position (left / right, up / down), white or amber. It works
 
 - When BMW's own navigation guides, its card stays: the HUD layer is taken off.
 - Waze sends no turns, so with Waze the HUD stays blank.
+- It doesn't need the HUD Navigation app. A car without a head-up display: the status screen says *HUD: not on this car*
+  and it stops trying.
 - In Maps on cluster, don't pick the HUD as a display while this is on: both would draw there.
 
 ## Language

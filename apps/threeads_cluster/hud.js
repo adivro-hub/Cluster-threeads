@@ -16,7 +16,11 @@
  *   hud.update(m, eta, opts)  m: nav.js's object or null; eta { at, left } or null; opts { palette }. Nothing: hidden
  *   hud.sample()              the sample for 10 s (shown when the setting is switched on)
  *   hud.move()                position / size changed
- *   hud.hide(), hud.close(), hud.status() -> { connected, target, layer, shown }
+ *   hud.hide(), hud.close(), hud.status() -> { connected, target, layer, shown, absent }
+ *
+ * A car without a HUD: when cluster-render's hello lists its targets and 'hud' is not among them, or the layer is
+ * refused MAX_REFUSALS times in a row, it stops trying (status absent, one log line) until the setting is switched off
+ * and on again (a new create()).
  */
 const { ClusterRender } = require('./cluster_render_client');
 const { Canvas } = (() => { try { return require('./kit/canvas'); } catch (e) { return require('../../kit/runtime/canvas'); } })();   // ./kit in the build, the repo's kit in the tests
@@ -29,6 +33,7 @@ const MAX_SCALE = 1.5;          // the user's choice: 150 % at most
 const RETRY_MS = 5000;
 const SAMPLE_MS = 10000;
 const CLIENT_ID = 'threeads_hud';
+const MAX_REFUSALS = 3;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const asBuffer = (u8) => Buffer.from(u8.buffer, u8.byteOffset, u8.length);
@@ -62,22 +67,41 @@ function packRect(d, w, r) {
     return out;
 }
 
+/** Does cluster-render's target list (hello) say there is no HUD? Unknown or empty list: no (keep trying). */
+function noHud(targets) {
+    const list = Array.isArray(targets) ? targets.map(String) : typeof targets === 'string' ? targets.split(/[\s,;]+/) : [];
+    const names = list.filter(Boolean);
+    return names.length > 0 && names.indexOf('hud') < 0;
+}
+
 function create(log, opts) {
     opts = opts || {};
     const place = () => { const p = opts.place ? opts.place() : {}; return placeOf(p.dx, p.dy, p.scale); };
     const Client = opts.Client || ClusterRender;
     const now = opts.now || monoMs;
     const cv = new Canvas(CW, CH);
-    let cr = null, layer = 0, prev = null, first = true, lastKey = '', failedAt = -Infinity, refusedLogged = false, sampleUntil = 0;
-    const st = { connected: false, target: '', layer: '', shown: false };
+    let cr = null, layer = 0, prev = null, first = true, lastKey = '', failedAt = -Infinity, refusedLogged = false, sampleUntil = 0, refusals = 0;
+    const st = { connected: false, target: '', layer: '', shown: false, absent: false };
 
     const drop = () => { if (cr && layer) { try { cr.drop(layer); } catch (e) { /* gone */ } } layer = 0; lastKey = ''; prev = null; st.shown = false; };
-    const failed = (why) => { log.warn('hud: layer ' + why + ', again in ' + RETRY_MS / 1000 + ' s'); drop(); failedAt = now(); };
+    const absent = (why) => {
+        if (st.absent) return;
+        drop(); st.absent = true;
+        log.warn('hud: not on this car (' + why + '), not tried again until the setting is switched off and on');
+    };
+    const failed = (why) => {
+        if (++refusals >= MAX_REFUSALS) { absent('layer ' + why + ' ' + refusals + ' times'); return; }
+        log.warn('hud: layer ' + why + ', again in ' + RETRY_MS / 1000 + ' s'); drop(); failedAt = now();
+    };
 
     const connect = () => {
         if (cr) return;
         cr = new Client(CLIENT_ID);
-        cr.on('ready', () => { st.connected = true; first = true; lastKey = ''; log.info('hud: connected to cluster-render (' + cr.targets + ')'); });
+        cr.on('ready', () => {
+            st.connected = true; first = true; lastKey = '';
+            log.info('hud: connected to cluster-render (' + cr.targets + ')');
+            if (noHud(cr.targets)) absent('cluster-render lists ' + cr.targets);
+        });
         cr.on('disconnected', () => { st.connected = false; log.warn('hud: cluster-render went away, reconnecting'); });
         cr.on('target', (name, state, holder, reason, guideDisabled, disabled) => {
             if (name !== 'hud') return;
@@ -89,6 +113,7 @@ function create(log, opts) {
             st.layer = state + (reason ? ' (' + reason + ')' : '');
             log.info('hud: layer ' + st.layer);
             if (state === 'error') failed('in error');
+            else if (state !== 'refused') refusals = 0;
         });
         cr.on('refused', (op, ref, reason) => {
             log.warn('hud: refused ' + op + ' ' + ref + ': ' + reason);
@@ -101,6 +126,7 @@ function create(log, opts) {
 
     function show(key) {
         connect();
+        if (st.absent) return;
         if (!layer) {
             if (now() - failedAt < RETRY_MS) return;
             const r = place();
@@ -138,4 +164,4 @@ function create(log, opts) {
     };
 }
 
-module.exports = { create, placeOf, changedBox, packRect, MAX_SCALE, SAMPLE_MS, CLIENT_ID };
+module.exports = { create, placeOf, changedBox, packRect, noHud, MAX_SCALE, SAMPLE_MS, CLIENT_ID, MAX_REFUSALS };
