@@ -142,7 +142,7 @@ function engine(ctx) {
                 const core = line.replace(/ [\d.,]+ (km|m|mi|yd|ft)\b/, '');
                 if (core !== hudLine) { hudLine = core; log.info('hud: ' + line + (e ? ' | arrival ' + e.at + ', ' + e.left : '')); }
                 const hs = hud.status();
-                st.hud = hs.absent ? 'not on this car' : (hs.connected ? 'connected' + (hs.target ? ', ' + hs.target : '') : 'connecting') + '   ' + (hs.shown ? line : '-');
+                st.hud = hs.absent ? 'HUD not found (retry in 5 min)' : (hs.connected ? 'connected' + (hs.target ? ', ' + hs.target : '') : 'connecting') + '   ' + (hs.shown ? line : '-');
             } catch (err) {
                 log.warn('hud tick: ' + (err && err.stack || err));
             }

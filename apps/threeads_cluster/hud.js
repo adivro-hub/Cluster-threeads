@@ -34,6 +34,8 @@ const RETRY_MS = 5000;
 const SAMPLE_MS = 10000;
 const CLIENT_ID = 'threeads_hud';
 const MAX_REFUSALS = 3;
+// 0.19.3: not for good: the X5 with a HUD was marked absent (the HUD may be off while parked); tried again after this
+const ABSENT_RETRY_MS = 5 * 60 * 1000;
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const asBuffer = (u8) => Buffer.from(u8.buffer, u8.byteOffset, u8.length);
@@ -84,10 +86,11 @@ function create(log, opts) {
     const st = { connected: false, target: '', layer: '', shown: false, absent: false };
 
     const drop = () => { if (cr && layer) { try { cr.drop(layer); } catch (e) { /* gone */ } } layer = 0; lastKey = ''; prev = null; st.shown = false; };
+    let absentAt = -Infinity, absentLogged = false;
     const absent = (why) => {
         if (st.absent) return;
-        drop(); st.absent = true;
-        log.warn('hud: not on this car (' + why + '), not tried again until the setting is switched off and on');
+        drop(); st.absent = true; absentAt = now();
+        if (!absentLogged) { absentLogged = true; log.warn('hud: not found (' + why + '), tried again every ' + ABSENT_RETRY_MS / 60000 + ' min'); }
     };
     const failed = (why) => {
         if (++refusals >= MAX_REFUSALS) { absent('layer ' + why + ' ' + refusals + ' times'); return; }
@@ -100,7 +103,8 @@ function create(log, opts) {
         cr.on('ready', () => {
             st.connected = true; first = true; lastKey = '';
             log.info('hud: connected to cluster-render (' + cr.targets + ')');
-            if (noHud(cr.targets)) absent('cluster-render lists ' + cr.targets);
+            // 0.19.3: the list is only logged: a car with a HUD was marked absent by it
+            if (noHud(cr.targets)) log.info('hud: cluster-render does not list hud now (' + cr.targets + '), trying anyway');
         });
         cr.on('disconnected', () => { st.connected = false; log.warn('hud: cluster-render went away, reconnecting'); });
         cr.on('target', (name, state, holder, reason, guideDisabled, disabled) => {
@@ -126,6 +130,7 @@ function create(log, opts) {
 
     function show(key) {
         connect();
+        if (st.absent && now() - absentAt >= ABSENT_RETRY_MS) { st.absent = false; refusals = 0; failedAt = -Infinity; }
         if (st.absent) return;
         if (!layer) {
             if (now() - failedAt < RETRY_MS) return;
@@ -164,4 +169,4 @@ function create(log, opts) {
     };
 }
 
-module.exports = { create, placeOf, changedBox, packRect, noHud, MAX_SCALE, SAMPLE_MS, CLIENT_ID, MAX_REFUSALS };
+module.exports = { create, placeOf, changedBox, packRect, noHud, MAX_SCALE, SAMPLE_MS, CLIENT_ID, MAX_REFUSALS, ABSENT_RETRY_MS };

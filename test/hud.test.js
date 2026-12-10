@@ -90,30 +90,30 @@ test('layer error: dropped and made again after 5 s', () => {
     assert.strictEqual(C.calls.filter((c) => c[0] === 'image').length, 2);
 });
 
-test('a car without a HUD: stops trying (target list or 3 refusals), one log line', () => {
+test('HUD not found: the target list is not enough; 3 refusals pause it, tried again after ABSENT_RETRY_MS', () => {
     assert.strictEqual(Hud.noHud('panel,map'), true);
     assert.strictEqual(Hud.noHud(['panel', 'hud']), false);
     assert.strictEqual(Hud.noHud('panel hud'), false);
     assert.strictEqual(Hud.noHud(''), false, 'unknown: keep trying');
     assert.strictEqual(Hud.noHud(undefined), false);
-    // the hello lists no HUD
+    // the hello lists no HUD: still tried (the X5 with a HUD was marked absent by it)
     let C = fakeClient(), t = 0, warns = 0;
     const wlog = { info() {}, warn() { warns++; } };
     let hud = Hud.create(wlog, { Client: C, now: () => t });
     hud.update(M, null, {});
     C.last.targets = 'panel,map'; C.last.h.ready();
-    assert.ok(hud.status().absent);
+    assert.ok(!hud.status().absent);
     const images = () => C.calls.filter((c) => c[0] === 'image').length;
-    const before = images();
-    for (let i = 0; i < 10; i++) { t += 6000; hud.update(M, null, {}); }
-    assert.strictEqual(images(), before, 'not tried again');
-    assert.strictEqual(warns, 1, 'one log line');
-    // no list, but the layer refused 3 times in a row
+    // the layer refused 3 times in a row
     C = fakeClient(); t = 0; warns = 0;
     hud = Hud.create(wlog, { Client: C, now: () => t });
     for (let i = 0; i < 6; i++) { hud.update(M, null, {}); if (!hud.status().absent) C.last.h.refused('image', 7, 'no such target'); t += 6000; }
     assert.ok(hud.status().absent);
     assert.strictEqual(images(), Hud.MAX_REFUSALS);
     assert.strictEqual(warns, Hud.MAX_REFUSALS * 2, 'each refusal logged, then the last line, then quiet');
+    const n0 = images();
+    t += Hud.ABSENT_RETRY_MS; hud.update(M, null, {});
+    assert.ok(!hud.status().absent, 'tried again later');
+    assert.strictEqual(images(), n0 + 1);
 });
 console.log('\n' + n + ' tests OK');

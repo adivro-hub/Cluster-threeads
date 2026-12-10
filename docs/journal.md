@@ -11,6 +11,16 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.19.3: the HUD was marked absent on the X5 that has one
+
+Seen in the car (0.19.1): status "HUD: masina nu are HUD", though av_hudnav drew on this HUD (0.2.0, 09.12.2026).
+Seen too: Check Control "no answer" (no basicList), the door open not shown; after lock + unlock the theme was not
+back until Start theme (log needed: did the unit sleep or the cluster leave the theme?).
+
+- `hud.js`: cluster-render's target list no longer marks the HUD absent (only logged); 3 refusals pause it for 5 min,
+  then it is tried again (the HUD may be off while parked). Status: "HUD not found (retry in 5 min)".
+- **Untested in the car.**
+
 ## 2026-12-10 – 0.19.2: the car picture, after the first try in the car
 
 Seen in the car (0.19.1, engine off with a route): the car showed, but on a grey-blue map, not on black (the `ambient`
