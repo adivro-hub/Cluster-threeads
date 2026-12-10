@@ -11,6 +11,16 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.20.2: black under the map window
+
+Seen in the car (0.20.1, engine started, CarPlay without a route): the map window opened, but BMW's own gauges
+(speedometer, belt, frost warning) and its small map showed through it. After starting and stopping a navigation the
+phone's map came and stayed, also with no route: the phone sends its cluster map only once a navigation has started.
+
+- A 4x4 black image on cluster-render's `ambient` class over the window rectangle (under the hosted map: seen with
+  0.19.1), so an empty window is black until the phone's map comes. The window logic is unchanged.
+- **Untested in the car:** whether `ambient` covers BMW's gauges (it sits over BMW's picture, under the map).
+
 ## 2026-12-10 – 0.20.1: an open door as text only, centered under the car
 
 - The door pictures are out: the user tried 64 top-view pictures in Figma (141:3-141:266) and did not like them;

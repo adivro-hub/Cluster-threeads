@@ -74,8 +74,10 @@ test('build: map host in the panel, with the layout crop; window closed until th
     assert.strictEqual(bg.uniforms.u_shape[3], 0, 'closed');
     // the background covers the map rectangle -> it is the anchor (map drawn right under it)
     assert.ok(overlap(bg.opts, h.opts));
-    // gauges are above the background (overlay)
-    t.cr.layers.forEach((l, ref) => { if (ref !== t.th.refs.bg && l.kind !== 'asset') assert.strictEqual(l.opts.klass, 'overlay'); });
+    // gauges are above the background (overlay); 0.20.2: black under the map window (ambient, under the hosted map)
+    const mb = t.cr.layers.get(t.th.refs.mapBack);
+    assert.ok(mb && mb.opts.klass === 'ambient' && mb.opts.x === t.th.v.map.x && mb.opts.w === t.th.v.map.w, 'black under the window');
+    t.cr.layers.forEach((l, ref) => { if (ref !== t.th.refs.bg && ref !== t.th.refs.mapBack && l.kind !== 'asset') assert.strictEqual(l.opts.klass, 'overlay'); });
 });
 
 test('window: opens when the map is in the panel, closes GRACE_MS after it leaves', () => {
@@ -412,7 +414,7 @@ test('driver camera: nothing of ours under it (card, lane row, right column); th
         lanes: { lanes: [lane('NONE', 0, ['STRAIGHT_ON']), lane('RIGHT', 1)], markers: [] } }, { travelS: 1560, distM: 18200 });
     th.setTyres([2.4, 2.4, 2.5, 2.1], [2.5, 2.5, 2.7, 2.7]); th.setBc(1);
     cr.layers.forEach((l, ref) => {
-        if (l.kind === 'asset' || l.kind === 'font' || ref === th.refs.bg) return;
+        if (l.kind === 'asset' || l.kind === 'font' || ref === th.refs.bg || ref === th.refs.mapBack) return;   // black, under the map like it
         assert.ok(!overlap(l.opts, CAM), l.kind + ' at ' + l.opts.x + ',' + l.opts.y + ' under the camera');
     });
     assert.ok(carXOf(v.map) < L.CAMERA[0], 'car at x ' + carXOf(v.map));
