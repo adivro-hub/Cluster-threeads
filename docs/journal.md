@@ -11,6 +11,10 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.19.1: the new X5 picture
+
+- `data/car/JU81.png`: the user's new picture (clean, transparent, no ground shadow), `ground` 1.0 (nothing faded). **Untested in the car.**
+
 ## 2026-12-10 – 0.19.0: the car picture at engine start / stop (Figma 126:3)
 
 - `car.js` + `car_img.js` (from `data/car/JU81.png` by `scripts/car.py`: on black, blotchy ground shadow faded out,
