@@ -11,6 +11,17 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.20.4: BC: out, then in, faster; the map stays after the engine off until a door opens
+
+Seen in the car (0.20.3): the map is back. The BC step change overlapped (the new contents came before the old had
+gone) and was slow. Now the old contents fade out in 120 ms and only then the new fade in, 150 ms; the card itself
+fades in 150 ms when it appears and still goes at once.
+- Engine off: the map stays (the window open) until one of the four doors opens; then the window closes and the car
+  picture comes with the last drive (and the open door under it). The user: the map went at the engine off, before
+  getting out. Without the doors signal (never came): as before, at the engine off. The trip still counts from the
+  real engine state. An engine restart without a door opened: no entry picture (the car never "parked").
+- **Untested in the car.**
+
 ## 2026-12-10 – 0.20.3: the black under the map window taken out again (= 0.20.1)
 
 Seen in the car (0.20.2): once the map showed with a navigation, but after an engine restart the map did not show at

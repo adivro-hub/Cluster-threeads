@@ -37,7 +37,9 @@ const MAX_HZ = 10;
 
 // 0.20.0: the cards' shadow (Figma 137:4), drawn once into the card image
 const CARD_PAD = 36, SHADOW_DY = 10, SHADOW_A = 0.7;
-const BC_FADE_MS = 250;
+// 0.20.4: from one BC card to the other the old contents go out completely first, then the new come in (the user:
+// they overlapped and were slow, 10.12.2026)
+const BC_OUT_MS = 120, BC_IN_MS = 150;
 function rrDist(px, py, hw, hh, r) {
     const qx = Math.abs(px) - hw + r, qy = Math.abs(py) - hh + r;
     return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
@@ -828,34 +830,35 @@ class Theme extends EventEmitter {
         this._mediaVis();
         const card = mode === 1 || mode === 2, was = old === 1 || old === 2;
         const items = (m) => Object.keys(r.t[m]).map((k) => r.t[m][k]).concat(r.parts[m]);
-        // 0.20.0 (Figma 137:244-137:420): from one card to the other the contents cross-fade (~250 ms) on the same
-        // background; the card fades in when it appears; going away it is hidden at once
+        // 0.20.0 (Figma 137:244-137:420): the card fades in when it appears; going away it is hidden at once.
+        // 0.20.4: from one card to the other, on the same background, the old contents fade out (BC_OUT_MS) and only
+        // then the new ones fade in (BC_IN_MS): no overlap
         if (was) {
-            if (card) this._fade(items(old), 0, BC_FADE_MS * 0.6);
+            if (card) this._fade(items(old), 0, BC_OUT_MS);
             else items(old).forEach((ref) => this._fadeOff(ref));
         }
         if (card && !r.card) r.card = this._cardImage(this.v.bc.card, 5);
         if (r.card) {
-            if (card && !was) this._fade([r.card], 1, BC_FADE_MS, 0);
+            if (card && !was) this._fade([r.card], 1, BC_IN_MS, 0);
             else if (!card) this._fadeOff(r.card);
         }
         b.shown = {}; b.ty = '';
         this._bcTexts();
-        if (card) this._fade(items(mode), 1, BC_FADE_MS, 0);
+        if (card) this._fade(items(mode), 1, BC_IN_MS, 0, was ? BC_OUT_MS : 0);
     }
 
     /**
      * 0.20.0: opacity from where it is (or `from`) to `to` in ms, with set() at ~30 Hz (no shader, no animate). To 0:
-     * hidden at the end. Without timers (tests) the end value at once.
+     * hidden at the end. Without timers (tests) the end value at once. 0.20.4: `delay` ms at `from` first.
      */
-    _fade(refs, to, ms, from) {
+    _fade(refs, to, ms, from, delay) {
         const now = this.now();
         refs.forEach((ref) => {
             if (!ref) return;
             const cur = from !== undefined ? from : (this.ops[ref] !== undefined ? this.ops[ref] : (to ? 0 : 1));
             if (to > 0) this.cr.set(ref, { visible: true, opacity: cur });
             this.ops[ref] = cur;
-            this.fades[ref] = { from: cur, to: to, t0: now, ms: ms };
+            this.fades[ref] = { from: cur, to: to, t0: now + (delay || 0), ms: ms };
         });
         if (!this.timers) { this.fadeStep(Infinity); return; }
         if (!this.fadeTick) {

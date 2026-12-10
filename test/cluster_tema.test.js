@@ -1106,19 +1106,23 @@ test('0.17.0: Romanian (setting "Language"): the texts on the cluster, the date,
     const app = require('../apps/threeads_cluster/app.json'), set = app.settings.filter((x) => x.key === 'lang')[0];
     assert.ok(set && set.default === 'en' && set.options.map((o) => o[0]).join() === 'en,ro');
 });
-test('0.20.0: BC cards cross-fade; the card has a shadow around it', () => {
+test('0.20.4: BC cards: the old contents out first, then the new in (no overlap); the card has a shadow', () => {
     let t = 0;
     const cr = new FakeCR(), th = new Theme(cr, { now: () => t }).build(), r = th.refs.bc, L_ = (ref) => cr.layers.get(ref);
     th.setBc(1);
     assert.strictEqual(L_(r.card).opts.opacity, 0, 'appears from 0');
-    t = 125; th.fadeStep();
+    t = 75; th.fadeStep();
     assert.ok(Math.abs(L_(r.card).opts.opacity - 0.5) < 0.05 && Math.abs(L_(r.t[1].fl).opts.opacity - 0.5) < 0.05);
     t = 400; th.fadeStep();
     assert.strictEqual(L_(r.t[1].fl).opts.opacity, 1);
     th.setBc(2);
     assert.strictEqual(L_(r.card).opts.opacity, 1, 'the card stays');
-    t = 470; th.fadeStep();
-    assert.ok(L_(r.t[1].fl).opts.opacity < 1 && L_(r.t[2].cons).opts.opacity > 0, 'both, half way');
+    t = 460; th.fadeStep();
+    assert.ok(Math.abs(L_(r.t[1].fl).opts.opacity - 0.5) < 0.05 && L_(r.t[2].cons).opts.opacity === 0, 'old half out, new not yet');
+    t = 520; th.fadeStep();
+    assert.strictEqual(L_(r.t[1].fl).opts.visible, false, 'old gone');
+    t = 595; th.fadeStep();
+    assert.ok(Math.abs(L_(r.t[2].cons).opts.opacity - 0.5) < 0.05, 'new half in');
     t = 800; th.fadeStep();
     assert.strictEqual(L_(r.t[1].fl).opts.visible, false);
     assert.ok(L_(r.t[2].cons).opts.visible && L_(r.t[2].cons).opts.opacity === 1);

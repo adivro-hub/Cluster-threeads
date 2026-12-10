@@ -389,9 +389,10 @@ function engine(ctx) {
         // no list a minute after the start: said once in the log (a warning: with Data sharing on it reaches the developer)
         setTimeout(() => { if (!st.cc.list) log.warn('check control: no basicList after 60 s (names ' + (st.cc.names ? 'yes' : 'no') + ', new ' + (st.cc.fresh ? 'yes' : 'no') + ')'); }, 60000).unref();
         // 0.19.4: an open door (not a Check Control message on this car): the doors signal, written on the same row
-        let doorsOpen = [];
+        let doorsOpen = [], doorsKnown = false, leaving = false;
         Promise.resolve().then(() => ctx.signals.watch(DOORS_IF, '1', {
             CentralLockingSystemAndPanelStatus: (v) => {
+                doorsKnown = true;
                 if (!firstRaw.doors) { firstRaw.doors = true; log.info('doors: first raw ' + String((() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })()).slice(0, 700)); }
                 const d = Doors.openOf(v);
                 if (d.join() !== doorsOpen.join()) { doorsOpen = d; log.info('doors open: ' + (d.join(', ') || 'none')); warnSync(); }
@@ -445,7 +446,12 @@ function engine(ctx) {
                 if (drive !== st.drive) { st.drive = drive; log.info('car state: ' + cond + (drive === false ? ' (map closed)' : '')); }
                 trip.ready(drive, Date.now());
                 if (drive === false) theme.setTrip(trip.last ? { km: trip.last.km, min: trip.last.min, cons: st.consAvg } : null);
-                theme.setReady(drive);
+                // 0.20.4: engine off, the map stays until a door opens (the user: "only when I open the door"); then the
+                // window closes and the car picture comes. Without the doors signal: as before, at the engine off
+                if (drive !== false) leaving = false;
+                else if (!doorsKnown || doorsOpen.some((x) => x === 'FL' || x === 'FR' || x === 'RL' || x === 'RR')) leaving = true;
+                if (leaving !== st.leaving) { st.leaving = leaving; if (leaving) log.info('engine off and a door opened: map closed'); }
+                theme.setReady(drive === false && !leaving ? true : drive);
                 theme.tick();
                 if (n % 4 === 0 && bcOn()) flowTick(Date.now());
                 if (n % 8 === 0) coverTick();
