@@ -72,7 +72,10 @@ aplicația, chiar cu ecranul ei închis. Ecranul aplicației arată starea:
 | Map | `in panel` | `waiting for Maps on cluster`: Map view, telefonul conectat, navigația pornită |
 | Loop guard | `ok` | `STOPPED BY SERVICE`: cluster-render a oprit tema; se poate porni din nou după următorul contact |
 
-În dreapta, **Data sharing** arată `on` sau `off` și id-ul instalării (vezi [Ștergerea datelor](#ștergerea-datelor)).
+În dreapta, **Data sharing** arată `on` sau `off`, id-ul instalării (vezi [Ștergerea datelor](#ștergerea-datelor)), rapoartele
+care așteaptă în mașină și ce a făcut ultima dată tool-ul de trimitere (`sender: ok, sent 3`, `no uplink`, `send failed`...;
+`sender: none` = tool-ul nu e instalat sau e mai vechi de 0.1.2). **Check Control** arată dacă mașina răspunde la
+semnalele de avertizare.
 
 **Stop theme** dă imediat clusterul înapoi lui BMW (la fel „Stop all” din kit); cu **Start with the car** activat,
 tema revine la următoarea pornire.

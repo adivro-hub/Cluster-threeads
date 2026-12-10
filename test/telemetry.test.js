@@ -40,6 +40,27 @@ test('savedId: null until the id is made, then the same id, also with sharing of
     assert.strictEqual(make({ dir, consent: 'off' }).tel.savedId(), id);
 });
 
+test('0.16.0: one report at FIRST_MS even with nothing collected; outbox count; the sender\'s status, stale after 15 min', () => {
+    const { Telemetry: Tm, FIRST_MS, SENDER_STALE_MS } = require('../apps/threeads_cluster/telemetry');
+    const dir = tmp(), st = { t: 1000000 };
+    const tel = new Tm({ dataDir: dir, now: () => st.t, version: '0.16.0', consent: () => 'on', units: () => 'metric' });
+    assert.strictEqual(tel.flush(false), null, 'not at once');
+    st.t += FIRST_MS;
+    const f = tel.flush(false);
+    assert.ok(f, 'the hello report');
+    const r = JSON.parse(fs.readFileSync(path.join(dir, 'telemetry', 'outbox', f), 'utf8'));
+    assert.deepStrictEqual([r.signs.length, r.incidents.length, r.car, r.version], [0, 0, null, '0.16.0']);
+    assert.strictEqual(tel.outboxCount(), 1);
+    st.t += 11 * 60000;
+    assert.strictEqual(tel.flush(false), null, 'once per start');
+    assert.strictEqual(tel.senderStatus(), null, 'no tool');
+    fs.writeFileSync(path.join(dir, 'telemetry', 'sender.json'), JSON.stringify({ at: st.t - 60000, state: 'ok', sent: 2, last: { status: 204 } }));
+    const s = tel.senderStatus();
+    assert.deepStrictEqual([s.state, s.sent, s.stale], ['ok', 2, false]);
+    st.t += SENDER_STALE_MS;
+    assert.strictEqual(tel.senderStatus().stale, true);
+});
+
 test('a warning keeps the log lines before it; media / cover / radio / destination lines never', () => {
     const { tel, st } = make();
     for (let i = 0; i < LINES + 50; i++) { st.t++; tel.line('info', 'tick ' + i); }

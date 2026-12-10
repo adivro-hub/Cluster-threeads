@@ -19,6 +19,11 @@ const APP = 'threeads_cluster';
 const NAME_RE = /^\d+-\d+\.json$/;
 const MAX_BYTES = 1 << 20;
 const PER_ROUND = 20;
+const STATUS = 'sender.json';     // 0.1.2: in each app's telemetry folder, for its status screen
+const VERSION = '0.1.2';
+
+/** A real directory, not a link (the app's folders belong to the app's uid: root follows no link it could plant). */
+function realDir(p) { try { const st = fs.lstatSync(p); return st.isDirectory() && !st.isSymbolicLink(); } catch (e) { return false; } }
 
 function defaults() {
     const here = __dirname;
@@ -46,6 +51,40 @@ class Sender {
         this.said = {};
         this.busy = false;
         this.timer = null;
+        this.sent = 0;            // since the start
+        this.last = null;         // { at, status } or { at, error }
+        this.state = 'started';
+    }
+
+    /** The telemetry folders of every Cluster Threeads install (real directories only). */
+    dirs() {
+        let apps = [];
+        try { apps = fs.readdirSync(this.o.oap).filter((n) => /^oap_\d+$/.test(n)); } catch (e) { return []; }
+        const out = [];
+        apps.forEach((a) => {
+            const base = path.join(this.o.oap, a), data = path.join(base, 'data'), tel = path.join(data, 'telemetry');
+            if (realDir(base) && realDir(data) && realDir(tel)) out.push(tel);
+        });
+        return out;
+    }
+
+    /**
+     * 0.1.2: what the sender is doing, in <telemetry>/sender.json of each install, for the app's status screen:
+     * { v, at, state, sent, last }. No content of any report. Written to a new file (O_EXCL: never through a link)
+     * and renamed over the old one.
+     */
+    writeStatus(state) {
+        if (state) this.state = state;
+        const body = JSON.stringify({ v: VERSION, at: Date.now(), state: this.state, sent: this.sent, last: this.last });
+        this.dirs().forEach((d) => {
+            const tmp = path.join(d, '.' + STATUS + '.tmp');
+            try {
+                try { fs.unlinkSync(tmp); } catch (e) { /* none */ }
+                const fd = fs.openSync(tmp, 'wx', 0o644);
+                try { fs.writeSync(fd, body); } finally { fs.closeSync(fd); }
+                fs.renameSync(tmp, path.join(d, STATUS));
+            } catch (e) { this.once('status', 'status: ' + e.message); }
+        });
     }
 
     /** Logs a state message only when it changes (no endpoint, no uplink...). */
@@ -68,6 +107,7 @@ class Sender {
         try { apps = fs.readdirSync(this.o.oap).filter((n) => /^oap_\d+$/.test(n)); } catch (e) { return out; }
         apps.forEach((a) => {
             const dir = path.join(this.o.oap, a, 'data', 'telemetry', 'outbox');
+            if (![path.join(this.o.oap, a), path.join(this.o.oap, a, 'data'), path.dirname(dir), dir].every(realDir)) return;
             let names = [];
             try { names = fs.readdirSync(dir).filter((n) => NAME_RE.test(n)); } catch (e) { return; }
             names.forEach((n) => out.push({ file: path.join(dir, n), at: Number(n.split('-')[0]) }));
@@ -120,31 +160,36 @@ class Sender {
     async round() {
         if (this.busy) return 0;
         this.busy = true;
-        try { return await this._round(); } finally { this.busy = false; }
+        try { return await this._round(); } finally { this.busy = false; this.writeStatus(); }
     }
 
     async _round() {
         const url = this.endpoint();
-        if (!url) { this.once('state', 'idle: no endpoint configured (endpoint.txt)'); return 0; }
+        if (!url) { this.state = 'no endpoint'; this.once('state', 'idle: no endpoint configured (endpoint.txt)'); return 0; }
         const files = this.files();
-        if (!files.length) { this.once('state', ''); return 0; }
-        if (!fs.existsSync(this.o.lease)) { this.once('state', 'waiting: the uplink is not connected (' + this.o.lease + ')'); return 0; }
-        if (this.uid === null) this.uid = this.o.pickUid();
-        if (this.uid === null) { this.once('state', 'waiting: no internet uid'); return 0; }
+        if (!fs.existsSync(this.o.lease)) { this.state = 'no uplink'; this.once('state', 'waiting: the uplink is not connected (' + this.o.lease + ')'); return 0; }
+        if (!files.length) { this.state = 'nothing to send'; this.once('state', ''); return 0; }
+        if (this.uid === null) {
+            try { this.uid = this.o.pickUid(); } catch (e) { this.uid = null; this.once('uid', 'internet uid: ' + e.message); }
+        }
+        if (this.uid === null) { this.state = 'no internet uid'; this.once('state', 'waiting: no internet uid'); return 0; }
+        this.state = 'sending';
         this.once('state', '');
         let sent = 0, refused = 0;
         for (let i = 0; i < files.length && i < PER_ROUND; i++) {
             const text = this.load(files[i]);
             if (!text) continue;
             const r = await this.post(url, text);
-            if (r.error) { this.once('net', 'send failed: ' + r.error); break; }
+            this.last = r.error ? { at: Date.now(), error: String(r.error).slice(0, 80) } : { at: Date.now(), status: r.status };
+            if (r.error) { this.state = 'send failed'; this.once('net', 'send failed: ' + r.error); break; }
             this.once('net', '');
-            if (r.status >= 200 && r.status < 300) { this.drop(files[i]); sent++; continue; }
+            if (r.status >= 200 && r.status < 300) { this.drop(files[i]); sent++; this.sent++; this.state = 'ok'; continue; }
             if (r.status >= 400 && r.status < 500 && r.status !== 408 && r.status !== 429) {
                 this.drop(files[i], 'refused by the server (' + r.status + ')');
                 refused++;
                 continue;
             }
+            this.state = 'server ' + r.status;
             this.once('net', 'server answered ' + r.status + ': trying again later');
             break;
         }
@@ -153,7 +198,8 @@ class Sender {
     }
 
     start() {
-        this.log('threeads-telemetry-d: started');
+        this.log('threeads-telemetry-d ' + VERSION + ': started');
+        this.writeStatus('started');
         const loop = (ms) => {
             this.timer = setTimeout(() => {
                 this.round().catch((e) => this.log('round: ' + (e && e.message || e))).then(() => loop(this.o.everyMs));
@@ -171,4 +217,4 @@ if (require.main === module) {
     process.on('SIGTERM', () => { s.stop(); process.exit(0); });
 }
 
-module.exports = { Sender, APP, NAME_RE, MAX_BYTES, PER_ROUND };
+module.exports = { Sender, APP, NAME_RE, MAX_BYTES, PER_ROUND, STATUS, VERSION };

@@ -15,6 +15,11 @@ with **Data sharing** off the app writes nothing and deletes what it had, so the
   uids it lists, never root). Names are looked up with the lease's DNS servers; TLS uses mgu-python's CA bundle.
 - `uid.js`: picks that uid (the lowest free above MainApp's app uid ranges), keeps it in `state/uids.json`, writes it to
   `state/internet-uids` (mgu-deploy) and to `/var/opt/mgu-uplink/uids.d/threeads-telemetry-d`.
+- `sender.json` (0.1.2): after each round the service writes what it is doing (`state`: `ok`, `nothing to send`,
+  `no uplink`, `no internet uid`, `send failed`, `server <code>`; `sent` since its start; `last` answer or error and
+  when) into each install's `data/telemetry/` folder, for the app's status screen. Never any report content. Folders
+  that are links are neither read nor written (they belong to the app's uid), and the file is written new (`O_EXCL`)
+  and renamed, never through a link.
 - `endpoint.txt`: the server's `https://` URL (`server/`; since 0.1.1 `https://cluster-threeads-telemetry.threeads.workers.dev/v1/report`). Empty: the service stays idle and logs
   `idle: no endpoint configured`.
 

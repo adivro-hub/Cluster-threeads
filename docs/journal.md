@@ -11,6 +11,30 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – first drive with 0.15.0; 0.16.0 + sender tool 0.1.2: diagnostics on the status screen
+
+Seen in the car (0.15.0, from the Store, with the sender tool 0.1.1): the theme starts with the car; map, turn card
+with lanes and "then", ETA row, speed, outside temperature, date and time, COMFORT / D in the free zone, the range in
+red at 16 km, the media card with cover, progress and the blurred background, tyre pressures on the status screen.
+Status screen: `Data sharing: on   id ...` shows.
+
+Not working:
+- **Check Control: no answer**: with two active messages (a red and a yellow one) no row on the theme; `basicList`
+  never arrived. Not yet known whether the unit lacks it or it needs asking differently.
+- **Nothing reached the server** (no request at all in the Worker's analytics), the Store online. The Store's "Download
+  all logs" has only its own journals, not the tool's, so the cause can't be seen.
+
+So 0.16.0 shows it on the status screen:
+- Check Control: which of `basicList` / `ccList` / `newCCMessage` answered, the watch error, or "not on this unit"
+  (the app reads `kit/missing-interfaces.json`, what the build left out for this unit's catalog; each one is also a
+  warning in the log, so with Data sharing on it reaches the developer). After 60 s without a list: a warning.
+- Data sharing: the reports waiting in the outbox and the tool's `sender.json` (state, sent, last answer).
+- The first report is written 2 minutes after the start, and one is written per start even with nothing else in it
+  (id, version, units), so the whole way can be checked. A failed VIN read is now a warning (it was only in the log).
+
+Sender tool 0.1.2: writes `sender.json` into each install's telemetry folder after every round; skips app folders
+that are links (root never follows a link the app's uid could plant); a failed uid pick is logged, not thrown.
+
 ## 2026-12-09 – 0.15.0: data deletion, issue templates, a lighter start
 
 - The status screen shows **Data sharing: on / off** and the install id's first 8 characters (`Telemetry.savedId()`

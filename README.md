@@ -72,7 +72,10 @@ runs, even with its screen closed. The app's screen shows the status:
 | Map | `in panel` | `waiting for Maps on cluster`: set Map view, connect the phone, start navigation |
 | Loop guard | `ok` | `STOPPED BY SERVICE`: cluster-render stopped the theme; it can be started again after the next ignition |
 
-On the right, **Data sharing** shows `on` or `off` and the install's id (see [Deleting your data](#deleting-your-data)).
+On the right, **Data sharing** shows `on` or `off`, the install's id (see [Deleting your data](#deleting-your-data)), the reports
+waiting in the car and what the sender tool last did (`sender: ok, sent 3`, `no uplink`, `send failed`...;
+`sender: none` = the tool is not installed or older than 0.1.2). **Check Control** says whether the car answers the
+warning signals.
 
 **Stop theme** gives the cluster back to BMW at once (as does the kit's "Stop all"); with **Start with the car**
 on, the theme comes back at the next start.

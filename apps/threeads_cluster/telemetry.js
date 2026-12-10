@@ -26,6 +26,8 @@ const MAX_INCIDENTS = 20;        // problems per file
 const MAX_SIGNS = 2000;          // signs per file
 const MAX_FILES = 50;            // files in the outbox (the oldest go)
 const FLUSH_MS = 10 * 60000;     // a file at most every 10 minutes (and when the app stops)
+const FIRST_MS = 2 * 60000;      // 0.16.0: the first one 2 minutes after the start (after the VIN, read at 30 s)
+const SENDER_STALE_MS = 15 * 60000;   // the sender writes its status every 5 minutes: older = not running
 const SIGN_SAME_MS = 2000;       // the same sign again within 2 s: one entry
 // log lines that may name what is playing or where the car goes: never kept
 const PRIVATE = /^(media|cover|radio|finalDestinationInfo|CarPlay phone)/i;
@@ -48,8 +50,9 @@ class Telemetry {
         this.signs = [];
         this.lastSign = {};
         this.car = null;          // { vin, ecus }
-        this.flushedAt = this.now();
+        this.flushedAt = this.now() - FLUSH_MS + FIRST_MS;
         this.files = 0;
+        this.helloSent = false;   // 0.16.0: one report per start even with nothing else (id, version, units): the way works
     }
 
     get on() { return this.consentOf() === 'on'; }
@@ -137,7 +140,7 @@ class Telemetry {
     /** The report waiting to be written, or null when there is nothing new. */
     report() {
         if (!this.on) return null;
-        const fresh = this.signs.length || this.incidents.length || (this.car && !this.carSent);
+        const fresh = this.signs.length || this.incidents.length || (this.car && !this.carSent) || !this.helloSent;
         if (!fresh) return null;
         return { schema: 1, id: this.id(), app: 'threeads_cluster', version: this.version, at: this.now(), units: this.unitsOf(),
             car: this.carSent ? null : this.car, signs: this.signs.slice(), incidents: this.incidents.slice() };
@@ -158,6 +161,7 @@ class Telemetry {
             this.fs.renameSync(path.join(out, name + '.tmp'), path.join(out, name));
         } catch (e) { this.log.warn('telemetry: write: ' + (e && e.message || e)); return null; }
         if (r.car) this.carSent = true;
+        this.helloSent = true;
         this.signs = []; this.incidents = [];
         this._cap(out);
         return name;
@@ -165,10 +169,29 @@ class Telemetry {
 
     /** Consent turned off: what was collected and the outbox are deleted. */
     forget() {
-        this.ring = []; this.incidents = []; this.signs = []; this.car = null; this.carSent = false;
+        this.ring = []; this.incidents = []; this.signs = []; this.car = null; this.carSent = false; this.helloSent = false;
         if (!this.dir) return;
         const out = path.join(this.dir, 'outbox');
         try { this.fs.readdirSync(out).forEach((f) => { try { this.fs.unlinkSync(path.join(out, f)); } catch (e) { /* gone */ } }); } catch (e) { /* none */ }
+    }
+
+    /** Reports waiting in the outbox (for the status screen). */
+    outboxCount() {
+        if (!this.dir) return 0;
+        try { return this.fs.readdirSync(path.join(this.dir, 'outbox')).filter((f) => /^\d+-\d+\.json$/.test(f)).length; } catch (e) { return 0; }
+    }
+
+    /**
+     * What the sender tool last wrote in telemetry/sender.json (tool 0.1.2+): { state, sent, last, at }, with
+     * stale: true when it is older than SENDER_STALE_MS (the tool is not running). null: no file (not installed, or older).
+     */
+    senderStatus() {
+        if (!this.dir) return null;
+        let s;
+        try { s = JSON.parse(String(this.fs.readFileSync(path.join(this.dir, 'sender.json'), 'utf8'))); } catch (e) { return null; }
+        if (!s || typeof s !== 'object') return null;
+        s.stale = !(typeof s.at === 'number' && this.now() - s.at < SENDER_STALE_MS);
+        return s;
     }
 
     _cap(out) {
@@ -180,4 +203,4 @@ class Telemetry {
     _mkdir(d) { try { this.fs.mkdirSync(d); } catch (e) { if (e.code !== 'EEXIST') throw e; } }
 }
 
-module.exports = { Telemetry, LINES, MAX_FILES, FLUSH_MS, PRIVATE, VIN_ECUS };
+module.exports = { Telemetry, LINES, MAX_FILES, FLUSH_MS, FIRST_MS, SENDER_STALE_MS, PRIVATE, VIN_ECUS };

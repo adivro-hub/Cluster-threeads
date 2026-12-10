@@ -1,7 +1,7 @@
 {
   "id": "threeads-telemetry-d",
   "kind": "tool",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "license": "MIT",
   "title": "Cluster Threeads data sharing",
   "description": "Sends what the Cluster Threeads app collected after you said yes on its screen (the VIN and control units, traffic signs relative to the car, theme problems; no location, no media, no contacts) to the developer's server, then deletes it from the head unit. With Data sharing off in the app there is nothing to send. Runs its requests as its own internet uid, never root.",

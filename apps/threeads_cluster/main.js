@@ -287,13 +287,26 @@ function engine(ctx) {
         // discreetly, between the date and the bottom row (Figma 119:2). warn.js picks what is shown; always read (even with the theme off)
         const ccw = new Warn();
         st.ccSeen = null; st.warnTxt = '';
+        // 0.16.0: which of the three answered, and why not (seen in the car: "no answer"), on the status screen
+        st.cc = { list: false, names: false, fresh: false, err: '', gone: '' };
+        // what the build left out because this unit's catalog does not have it (kit/missing-interfaces.json)
+        (() => {
+            let miss = {};
+            try { miss = JSON.parse(fs.readFileSync(require('path').join(__dirname, 'kit', 'missing-interfaces.json'), 'utf8')); } catch (e) { miss = {}; }
+            Object.keys(miss).forEach((k) => {
+                log.warn('not on this unit: ' + k);
+                if (/checkcontrol|KombiInterface_2/.test(k)) st.cc.gone += (st.cc.gone ? '; ' : '') + k.replace(/^de\.bmw\.infotainment\./, '');
+            });
+        })();
         Promise.resolve().then(() => ctx.signals.watch(CCM, '1', {
-            basicList: (v) => { logFirst('check control', v); st.ccSeen = ccw.basicList(v); warnSync(); },
-        }, log)).catch((e) => log.warn('check control: ' + e));
+            basicList: (v) => { logFirst('check control', v); st.cc.list = true; st.ccSeen = ccw.basicList(v); warnSync(); },
+        }, log)).catch((e) => { st.cc.err = 'list: ' + (e && e.message || e); log.warn('check control: ' + e); });
         Promise.resolve().then(() => ctx.signals.watch(KOMBI2, '1', {
-            ccList: (v) => { logFirst('ccList', v); ccw.ccList(v); warnSync(); },
-            newCCMessage: (v) => { logFirst('new message', v); ccw.newMessage(v); warnSync(); },
-        }, log)).catch((e) => log.warn('ccList: ' + e));
+            ccList: (v) => { logFirst('ccList', v); st.cc.names = true; ccw.ccList(v); warnSync(); },
+            newCCMessage: (v) => { logFirst('new message', v); st.cc.fresh = true; ccw.newMessage(v); warnSync(); },
+        }, log)).catch((e) => { st.cc.err = 'names: ' + (e && e.message || e); log.warn('ccList: ' + e); });
+        // no list a minute after the start: said once in the log (a warning: with Data sharing on it reaches the developer)
+        setTimeout(() => { if (!st.cc.list) log.warn('check control: no basicList after 60 s (names ' + (st.cc.names ? 'yes' : 'no') + ', new ' + (st.cc.fresh ? 'yes' : 'no') + ')'); }, 60000).unref();
         function warnSync() {
             const w = ccw.view();
             const txt = w ? w.level + (w.fresh ? ' new' : '') + ': ' + w.text + (w.more ? ' +' + w.more : '') : '';
@@ -415,7 +428,7 @@ function engine(ctx) {
                     const link = new ReadOnlyDiag(ctx.signals, raw);
                     await link.init();
                     await tel.readCar(link);
-                }).catch((e) => raw.warn('telemetry: diagnostics: ' + (e && e.message || e)));
+                }).catch((e) => log.warn('telemetry: diagnostics: ' + (e && e.message || e)));
             }, 30000);
             if (carTimer.unref) carTimer.unref();
         }
@@ -455,6 +468,16 @@ function engine(ctx) {
             });
         }
 
+        /** 0.16.0: the reports waiting and what the sender tool last said (its telemetry/sender.json). */
+        function senderLine() {
+            const n = tel.outboxCount(), s = tel.senderStatus();
+            // the unit's clock zone may not be the car's: how long ago, not the time
+            const ago = (ms) => Math.max(0, Math.round((Date.now() - ms) / 60000)) + ' min ago';
+            const last = s && s.last ? (s.last.status ? s.last.status : String(s.last.error || '').slice(0, 30)) + (s.last.at ? ' ' + ago(s.last.at) : '') : '';
+            const tool = !s ? 'sender: none' : s.stale ? 'sender: not running' : 'sender: ' + String(s.state || '?').slice(0, 24) + (s.sent ? ', sent ' + s.sent : '') + (last ? ', last ' + last : '');
+            return 'waiting ' + n + '   ' + T.ascii(tool);
+        }
+
         function line(cv, t, y, label, value, color) {
             cv.text(label, 60, y, 34, t.dim || '#8a96a8', { literal: true });
             cv.text(value, 520, y, 34, color || t.text || '#ffffff', { literal: true });
@@ -476,11 +499,12 @@ function engine(ctx) {
             line(cv, t, 250, 'Loop guard', st.quarantine ? 'STOPPED BY SERVICE: ' + st.quarantine.slice(0, 60) : 'ok', st.quarantine ? bad : ok);
             // 0.15.0: the install id's first 8 characters, to ask for this install's data to be deleted (README, Data)
             const tid = tel.on ? tel.id() : tel.savedId();
-            cv.text('Data sharing: ' + (tel.on ? 'on' : 'off') + (tid ? '   id ' + tid.slice(0, 8) : ''),
+            cv.text('Data sharing: ' + (tel.on ? 'on' : 'off') + (tid ? '   id ' + tid.slice(0, 8) : '') + (tel.on ? '   ' + senderLine() : ''),
                 W - 60, 250, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
             line(cv, t, 305, 'Speed / rpm', (st.speed == null ? '--' : Math.round(st.speed) + ' km/h') + '   ' + (st.rpm == null ? '--' : Math.round(st.rpm) + ' rpm'));
             line(cv, t, 360, 'Guidance', T.ascii(st.card).slice(0, 60));
-            cv.text('Check Control: ' + (st.ccSeen == null ? 'no answer' : ccw.active.size + ' active') + (st.warnTxt ? ' - ' + T.ascii(st.warnTxt).slice(0, 44) : ''),
+            const ccWhy = st.cc.gone ? 'not on this unit: ' + st.cc.gone : st.cc.err ? st.cc.err : 'list -  names ' + (st.cc.names ? 'ok' : '-') + '  new ' + (st.cc.fresh ? 'ok' : '-');
+            cv.text('Check Control: ' + (st.ccSeen == null ? 'no answer (' + T.ascii(ccWhy).slice(0, 56) + ')' : ccw.active.size + ' active') + (st.warnTxt ? ' - ' + T.ascii(st.warnTxt).slice(0, 44) : ''),
                 W - 60, 195, 26, st.warnTxt ? warn : t.dim || '#8a96a8', { literal: true, align: 'right' });
             line(cv, t, 415, 'Destination (keys)', st.destKeys ? T.ascii(st.destKeys).slice(0, 60) : 'nothing yet');
             cv.text('outside ' + (st.ext == null ? '--' : L.fmtTemp(st.ext).replace('°', '') + ' C') + '   oil ' + (st.oil == null ? '--' : Math.round(st.oil) + ' C'),

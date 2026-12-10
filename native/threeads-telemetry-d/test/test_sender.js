@@ -124,6 +124,42 @@ test('the real child: post.js run by the sender (no setuid) reports a connection
     assert.ok(t.logs.some((l) => /send failed: .*ECONNREFUSED/.test(l)), t.logs.join('\n'));
 });
 
+test('0.1.2: status in each telemetry folder (state, count, last answer, no content); never through a link', async () => {
+    const t = setup('status');
+    fs.writeFileSync(path.join(t.out, '1000-1.json'), t.report(1000));
+    t.s.post = () => Promise.resolve({ status: 204 });
+    await t.s.round();
+    const tel = path.dirname(t.out);
+    const st = JSON.parse(fs.readFileSync(path.join(tel, 'sender.json'), 'utf8'));
+    assert.strictEqual(st.state, 'ok');
+    assert.strictEqual(st.sent, 1);
+    assert.strictEqual(st.last.status, 204);
+    assert.ok(typeof st.at === 'number' && st.v === '0.1.2');
+    assert.ok(!/threeads_cluster|aaaa/.test(JSON.stringify(st)), 'nothing of the report');
+    await t.s.round();
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(tel, 'sender.json'), 'utf8')).state, 'nothing to send');
+    fs.unlinkSync(path.join(t.root, 'lease.json'));
+    await t.s.round();
+    assert.strictEqual(JSON.parse(fs.readFileSync(path.join(tel, 'sender.json'), 'utf8')).state, 'no uplink');
+    // an app that makes its telemetry folder a link to a root folder: neither read nor written
+    const victim = mk(path.join(t.root, 'victim', 'outbox'));
+    fs.writeFileSync(path.join(victim, '5000-1.json'), t.report(5000));
+    const bad = mk(path.join(t.root, 'oap', 'oap_999', 'data'));
+    fs.symlinkSync(path.dirname(victim), path.join(bad, 'telemetry'));
+    fs.writeFileSync(path.join(t.root, 'lease.json'), '{}');
+    let posted = 0;
+    t.s.post = () => { posted++; return Promise.resolve({ status: 204 }); };
+    await t.s.round();
+    assert.strictEqual(posted, 0, 'the linked outbox is not read');
+    assert.ok(fs.existsSync(path.join(victim, '5000-1.json')), 'nor deleted');
+    assert.ok(!fs.existsSync(path.join(t.root, 'victim', 'sender.json')), 'no status written through the link');
+    // a planted link in place of the temp file is replaced, not followed
+    fs.writeFileSync(path.join(t.root, 'target.txt'), 'keep');
+    fs.symlinkSync(path.join(t.root, 'target.txt'), path.join(tel, '.sender.json.tmp'));
+    t.s.writeStatus();
+    assert.strictEqual(fs.readFileSync(path.join(t.root, 'target.txt'), 'utf8'), 'keep');
+});
+
 (async () => {
     let failed = 0;
     for (const [n, f] of tests) {

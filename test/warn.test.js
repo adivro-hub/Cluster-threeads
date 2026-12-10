@@ -263,6 +263,14 @@ test('main.js: data sharing - asked on the screen (Yes, share / No), the answer 
         assert.strictEqual(S.telemetry, 'on', 'the answer is kept in the settings');
         assert.strictEqual(texts.BTN_TOGGLE, 'Stop theme', 'then the button is the theme\'s again');
         assert.strictEqual(e.on(), true, 'answering does not stop the theme');
+        drawn.length = 0;
+        ctx.ui.image = async () => {};
+        await new Promise((r) => realST(r, 10));
+        settings.set('units', 'metric');   // a change redraws the status screen
+        await new Promise((r) => realST(r, 10));
+        const all = drawn.join(' | ');
+        assert.ok(/Check Control: no answer \(list - +names - +new -\)/.test(all), '0.16.0: which Check Control signals answered: ' + all);
+        assert.ok(/Data sharing: on .*waiting 0 +sender: none/.test(all), '0.16.0: outbox and sender state: ' + all);
         settings.set('telemetry', 'off');
         assert.strictEqual(e.on(), true);
     } finally { global.setInterval = realSI; }
