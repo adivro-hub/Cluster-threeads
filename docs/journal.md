@@ -11,6 +11,14 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.19.4: an open door on the warning row
+
+- `doors.js`: `de.bmw.body.DoorsWindowsRoofMirrors CentralLockingSystemAndPanelStatus` (as av_ambient, works in the car),
+  the four door switches; the tailgate / bonnet by field name (not known yet: the log has `doors: first raw ...`, 700
+  chars, to check). Written on the Check Control row, white, yellow triangle ("Usa sofer deschisa", "2 usi deschise");
+  a red Check Control message wins. Optional signal in app.json. New test `test/doors.test.js` (2).
+- **Untested in the car.**
+
 ## 2026-12-10 – 0.19.3: the HUD was marked absent on the X5 that has one
 
 Seen in the car (0.19.1): status "HUD: masina nu are HUD", though av_hudnav drew on this HUD (0.2.0, 09.12.2026).

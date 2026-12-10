@@ -196,7 +196,7 @@ stations. To add others, put them in `data/radio/` and run `node scripts/radio.j
 ## Development
 
 ```sh
-node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/car.test.js && node test/telemetry.test.js && node scripts/check-node8.js
+node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/car.test.js && node test/doors.test.js && node test/telemetry.test.js && node scripts/check-node8.js
 node native/threeads-telemetry-d/test/test_sender.js && node server/test/test_worker.mjs   # the sender tool, the server
 python3 kit/tools/build.py --preview-only threeads_cluster     # no SDK needed
 ```

@@ -29,6 +29,7 @@ const M = require('./media');
 const J = require('./jpeg');
 const RF = require('./radio_find');
 const { Warn } = require('./warn');
+const Doors = require('./doors');
 const { Telemetry } = require('./telemetry');
 const I = require('./i18n');
 const Hud = require('./hud');
@@ -40,6 +41,7 @@ const GUIDANCE = 'de.bmw.infotainment.navigation.guiding.Guidance';
 const KOMBI = 'de.bmw.infotainment.KombiIF';
 const CCM = 'de.bmw.infotainment.checkcontrol.CheckControlMaster';
 const KOMBI2 = 'de.bmw.infotainment.KombiInterface_2';
+const DOORS_IF = 'de.bmw.body.DoorsWindowsRoofMirrors';
 const RESETLOGIC = 'de.bmw.infotainment.resetlogic.ResetLogic';
 const LIGHT = 'de.bmw.body.Light';
 const TPMS = 'de.bmw.infotainment.vehicle.TPMS';
@@ -383,8 +385,19 @@ function engine(ctx) {
         }, log)).catch((e) => { st.cc.err = 'names: ' + (e && e.message || e); log.warn('ccList: ' + e); });
         // no list a minute after the start: said once in the log (a warning: with Data sharing on it reaches the developer)
         setTimeout(() => { if (!st.cc.list) log.warn('check control: no basicList after 60 s (names ' + (st.cc.names ? 'yes' : 'no') + ', new ' + (st.cc.fresh ? 'yes' : 'no') + ')'); }, 60000).unref();
+        // 0.19.4: an open door (not a Check Control message on this car): the doors signal, written on the same row
+        let doorsOpen = [];
+        Promise.resolve().then(() => ctx.signals.watch(DOORS_IF, '1', {
+            CentralLockingSystemAndPanelStatus: (v) => {
+                if (!firstRaw.doors) { firstRaw.doors = true; log.info('doors: first raw ' + String((() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })()).slice(0, 700)); }
+                const d = Doors.openOf(v);
+                if (d.join() !== doorsOpen.join()) { doorsOpen = d; log.info('doors open: ' + (d.join(', ') || 'none')); warnSync(); }
+            },
+        }, log)).catch((e) => log.warn('doors: ' + (e && e.message || e)));
         function warnSync() {
-            const w = ccw.view();
+            let w = ccw.view();
+            const dt = Doors.textOf(doorsOpen, tr);
+            if (dt && !(w && w.level === 'red')) w = { level: 'yellow', text: dt, fresh: true, more: w ? 1 + (w.more || 0) : 0 };
             const txt = w ? w.level + (w.fresh ? ' new' : '') + ': ' + w.text + (w.more ? ' +' + w.more : '') : '';
             if (txt !== st.warnTxt) { st.warnTxt = txt; log.info(txt ? 'warning: ' + txt : 'no warnings'); render(); }
             if (theme) theme.setWarn(w);
