@@ -11,6 +11,13 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.20.5: BC: the new contents visible only when their turn comes
+
+- In the car (0.20.4) the BC contents still showed over each other. The order in the code was right (old out 120 ms,
+  then new in 150 ms), but the new layers were set visible at once with opacity 0: the cluster likely does not apply
+  the opacity to every layer (texts, wheel dots), so they appeared at once. Now they become visible only after the
+  delay. Not tried in the car.
+
 ## 2026-12-10 – 0.20.4: BC: out, then in, faster; the map stays after the engine off until a door opens
 
 Seen in the car (0.20.3): the map is back. The BC step change overlapped (the new contents came before the old had

@@ -1119,6 +1119,7 @@ test('0.20.4: BC cards: the old contents out first, then the new in (no overlap)
     assert.strictEqual(L_(r.card).opts.opacity, 1, 'the card stays');
     t = 460; th.fadeStep();
     assert.ok(Math.abs(L_(r.t[1].fl).opts.opacity - 0.5) < 0.05 && L_(r.t[2].cons).opts.opacity === 0, 'old half out, new not yet');
+    assert.strictEqual(L_(r.t[2].cons).opts.visible, false, '0.20.5: the new not visible before its turn (opacity may not apply on the cluster)');
     t = 520; th.fadeStep();
     assert.strictEqual(L_(r.t[1].fl).opts.visible, false, 'old gone');
     t = 595; th.fadeStep();

@@ -856,9 +856,12 @@ class Theme extends EventEmitter {
         refs.forEach((ref) => {
             if (!ref) return;
             const cur = from !== undefined ? from : (this.ops[ref] !== undefined ? this.ops[ref] : (to ? 0 : 1));
-            if (to > 0) this.cr.set(ref, { visible: true, opacity: cur });
+            // 0.20.5: with a delay, visible only when its turn comes (on the cluster the opacity may not apply to every
+            // layer: the new contents showed over the old ones at once, the user 10.12.2026)
+            const wait = to > 0 && delay > 0;
+            if (to > 0) this.cr.set(ref, wait ? { visible: false, opacity: cur } : { visible: true, opacity: cur });
             this.ops[ref] = cur;
-            this.fades[ref] = { from: cur, to: to, t0: now + (delay || 0), ms: ms };
+            this.fades[ref] = { from: cur, to: to, t0: now + (delay || 0), ms: ms, show: wait };
         });
         if (!this.timers) { this.fadeStep(Infinity); return; }
         if (!this.fadeTick) {
@@ -879,6 +882,8 @@ class Theme extends EventEmitter {
         const now = at === undefined ? this.now() : at;
         Object.keys(this.fades).forEach((k) => {
             const f = this.fades[k], ref = Number(k);
+            if (now < f.t0) return;
+            if (f.show) { f.show = false; this.cr.set(ref, { visible: true }); }
             const u = f.ms > 0 ? Math.min(1, Math.max(0, (now - f.t0) / f.ms)) : 1;
             const op = Math.round((f.from + (f.to - f.from) * u) * 100) / 100;
             if (op !== this.ops[ref]) { this.ops[ref] = op; this.cr.set(ref, { opacity: op }); }
