@@ -31,6 +31,7 @@ const RF = require('./radio_find');
 const { Warn } = require('./warn');
 const { Telemetry } = require('./telemetry');
 const I = require('./i18n');
+const Hud = require('./hud');
 
 const W = 1600, H = 560;
 const SOCKET = '/dev/shm/cluster-render/render.sock';
@@ -101,7 +102,7 @@ function engine(ctx) {
 
         // guidance: the turn (nav.js) and the destination; street names never reach the log
         // 0.8.17: phone connected to CarPlay (CarPlayManager.entryButtonSetup: 15 connected, 0 not)
-        const directions = nav.start(ctx, log, { wanted: () => st.on, onField: (src, name, v) => {
+        const directions = nav.start(ctx, log, { wanted: () => st.on || hudOn(), onField: (src, name, v) => {
             if (src !== 'carplay' || name !== 'entryButtonSetup') return;
             const on = Number(v) > 0;
             if (on === st.phone) return;
@@ -109,14 +110,53 @@ function engine(ctx) {
             log.info('CarPlay phone: ' + (on ? 'connected' : 'not connected') + ' (entryButtonSetup ' + v + ')');
             if (theme) theme.setPhone(on);
         } });
-        let dest = null;
+        let dest = null, destAt = -Infinity;
         Promise.resolve().then(() => ctx.signals.watch(GUIDANCE, 'Main_Instance', {
             finalDestinationInfo: (v) => {
-                dest = T.destinationOf(v);
+                dest = T.destinationOf(v); destAt = Date.now();
                 const keys = v && typeof v === 'object' ? Object.keys(v).join(',') : '';
                 if (keys && keys !== st.destKeys) { st.destKeys = keys; log.info('finalDestinationInfo: keys ' + keys); }
             },
         }, log)).catch((e) => log.warn('finalDestinationInfo: ' + e));
+
+        // 0.18.0: the turn on the HUD (setting "HUD turn info", off by default; hud.js), with the theme on or off.
+        // Its own cluster-render connection, made only while the setting is on.
+        let hud = null, hudPanic = false, hudMode = settings.get('hud') || 'off', hudLine = '';
+        const HUD_ETA_STALE_MS = 120000;     // an arrival time not renewed for this long is not shown
+        function hudOn() { return (settings.get('hud') || 'off') !== 'off' && !hudPanic; }
+        function hudEta() {
+            if (settings.get('hudEta') === false || !directions.routing() || !dest || dest.travelS == null) return null;
+            if (Date.now() - destAt > HUD_ETA_STALE_MS) return null;
+            return { at: T.clockRO(Date.now() + dest.travelS * 1000), left: T.fmtLeft(dest.travelS) };
+        }
+        function hudTick() {
+            try {
+                if (!hudOn()) { if (hud) { hud.close(); hud = null; log.info('hud: off'); } st.hud = ''; return; }
+                if (!hud) hud = Hud.create(log, { place: () => ({ dx: settings.get('hudX'), dy: settings.get('hudY'), scale: (Number(settings.get('hudSize')) || 100) / 100 }) });
+                const v = directions.view(settings.get('hud') === 'near' ? 'near' : 'route');
+                // on a BMW route without readable turns nav.js says to give way to BMW's own card
+                const m = v.giveWay ? null : v.show, e = v.giveWay ? null : hudEta();
+                hud.update(m, e, { palette: settings.get('hudPalette') || 'colour' });
+                const line = hud.sampling() ? 'sample' : m ? nav.describe(m).replace(/ <\d+ chars>/, '') : v.giveWay ? 'left to BMW' : 'nothing';
+                const core = line.replace(/ [\d.,]+ (km|m|mi|yd|ft)\b/, '');
+                if (core !== hudLine) { hudLine = core; log.info('hud: ' + line + (e ? ' | arrival ' + e.at + ', ' + e.left : '')); }
+                const hs = hud.status();
+                st.hud = (hs.connected ? 'connected' + (hs.target ? ', ' + hs.target : '') : 'connecting') + '   ' + (hs.shown ? line : '-');
+            } catch (err) {
+                log.warn('hud tick: ' + (err && err.stack || err));
+            }
+        }
+        /** Settings changed: position / size moved, the sample for 10 s when it is switched on. */
+        function hudSettings() {
+            const mode = settings.get('hud') || 'off';
+            if (mode !== hudMode) {
+                const was = hudMode; hudMode = mode;
+                log.info('hud: setting ' + mode);
+                if (was === 'off' && mode !== 'off') { hudTick(); if (hud) hud.sample(); }
+            }
+            if (hud) hud.move();
+        }
+        setInterval(hudTick, 250);
 
         // average consumption (B4) and range (B5): the on-board computer, read-only; re-read every 10 s (like Live Data). Raw value on screen
         let rawCons = '';
@@ -380,14 +420,15 @@ function engine(ctx) {
 
         function labels() { if (ui) ui.text('BTN_TOGGLE', tr(consent() === 'ask' ? 'Yes, share' : st.on ? 'Stop theme' : 'Start theme')); render(); }
 
-        process.on('exit', () => { try { stopTheme(); } catch (e) { /* exiting anyway */ } });
+        process.on('exit', () => { try { stopTheme(); } catch (e) { /* exiting anyway */ } try { if (hud) hud.close(); } catch (e) { /* exiting anyway */ } });
         // "Stop all" from any kit app: the theme stops and the cluster goes back to the car
-        if (ctx.onPanic) ctx.onPanic((on) => { if (on) stopTheme(); });
+        if (ctx.onPanic) ctx.onPanic((on) => { hudPanic = on; if (on) { stopTheme(); if (hud) hud.hide(); } });
 
         // units or language changed in settings: theme rebuilt (only if it is on)
         const themeKey = () => String(settings.get('units')) + '|' + lang();
         let lastKey = themeKey();
         settings.onChange(() => {
+            hudSettings();
             const k = themeKey();
             if (k !== lastKey) { lastKey = k; if (theme) { stopTheme(); startTheme(); } }
             bcSync();
@@ -510,7 +551,8 @@ function engine(ctx) {
             const ccWhy = st.cc.gone ? 'not on this unit: ' + st.cc.gone : st.cc.err ? st.cc.err : 'list -  names ' + (st.cc.names ? 'ok' : '-') + '  new ' + (st.cc.fresh ? 'ok' : '-');
             cv.text('Check Control: ' + (st.ccSeen == null ? 'no answer (' + T.ascii(ccWhy).slice(0, 56) + ')' : ccw.active.size + ' active') + (st.warnTxt ? ' - ' + T.ascii(st.warnTxt).slice(0, 44) : ''),
                 W - 60, 195, 26, st.warnTxt ? warn : t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 415, tr('Destination (keys)'), st.destKeys ? T.ascii(st.destKeys).slice(0, 60) : tr('nothing yet'));
+            cv.text('HUD: ' + (st.hud ? T.ascii(st.hud).slice(0, 48) : tr('off')), W - 60, 415, 26, st.hud ? t.text || '#ffffff' : t.dim || '#8a96a8', { literal: true, align: 'right' });
+            line(cv, t, 415, tr('Destination (keys)'), st.destKeys ? T.ascii(st.destKeys).slice(0, 24) : tr('nothing yet'));
             cv.text(tr('outside ') + (st.ext == null ? '--' : L.fmtTemp(st.ext).replace('°', '') + ' C') + tr('   oil ') + (st.oil == null ? '--' : Math.round(st.oil) + ' C'),
                 W - 60, 305, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
             line(cv, t, 470, tr('Range / consumption'), (st.range == null ? '--' : Math.round(st.range) + ' km') + (st.tank == null ? '' : ' (' + Math.round(st.tank) + '%)') + '   ' + (st.consAvg == null ? '--' : L.fmtCons(st.consAvg, null) + ' l/100 km'), null);

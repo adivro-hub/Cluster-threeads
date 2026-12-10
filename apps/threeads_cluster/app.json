@@ -2,7 +2,7 @@
   "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render): the Maps on cluster map on the left 2/3 with the turn card, ETA and lanes (Apple / Google Maps via CarPlay), a slanted edge with M stripes, speed, rpm and range on the right; full screen. Needs cluster-render >= 0.8.19 (Maps on cluster).",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "vendor": "custom",
   "loggingId": "OATC",
   "iconGlyph": "MAP",
@@ -170,6 +170,105 @@
         [
           "off",
           "Off (does not read the stalk or the pressure)"
+        ]
+      ]
+    },
+    {
+      "key": "hud",
+      "label": "HUD turn info",
+      "type": "choice",
+      "default": "off",
+      "markDefault": true,
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "route",
+          "While a route runs"
+        ],
+        [
+          "near",
+          "Only turns under 1 km (and lanes)"
+        ]
+      ]
+    },
+    {
+      "key": "hudEta",
+      "label": "HUD: arrival time and time left",
+      "type": "bool",
+      "default": true
+    },
+    {
+      "key": "hudSize",
+      "label": "HUD size",
+      "type": "number",
+      "unit": "%",
+      "default": 150,
+      "steps": [
+        100,
+        110,
+        125,
+        140,
+        150
+      ]
+    },
+    {
+      "key": "hudX",
+      "label": "HUD: left / right",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "labels": {
+        "0": "Bottom right corner"
+      },
+      "steps": [
+        -240,
+        -200,
+        -160,
+        -120,
+        -80,
+        -40,
+        -20,
+        0,
+        20,
+        40
+      ]
+    },
+    {
+      "key": "hudY",
+      "label": "HUD: up / down",
+      "type": "number",
+      "unit": "px",
+      "default": 0,
+      "labels": {
+        "0": "Bottom right corner"
+      },
+      "steps": [
+        -120,
+        -80,
+        -40,
+        -20,
+        -10,
+        0,
+        10,
+        20
+      ]
+    },
+    {
+      "key": "hudPalette",
+      "label": "HUD colours",
+      "type": "choice",
+      "default": "colour",
+      "options": [
+        [
+          "colour",
+          "White"
+        ],
+        [
+          "amber",
+          "Amber (night)"
         ]
       ]
     },

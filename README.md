@@ -111,6 +111,17 @@ Updates never install on their own: Store → Settings → **Check now** → **I
 
 Store → **Installed** → Cluster Threeads → uninstall. The cluster is BMW's again.
 
+## Turn info on the HUD
+
+With Google Maps or Apple Maps via CarPlay / Android Auto the BMW head-up display stays blank. Settings → **HUD turn
+info** (off by default) puts the next turn there: arrow, distance, street or lanes, and the arrival time, in the bottom
+right corner of the glass. *While a route runs* or *Only turns under 1 km*. A sample shows for 10 s when you switch it
+on. Size 100-150 %, position (left / right, up / down), white or amber. It works with the theme stopped too.
+
+- When BMW's own navigation guides, its card stays: the HUD layer is taken off.
+- Waze sends no turns, so with Waze the HUD stays blank.
+- In Maps on cluster, don't pick the HUD as a display while this is on: both would draw there.
+
 ## Language
 
 English by default. Settings → **Language / Limba** → *Romana* switches the texts on the cluster (turn card, date,

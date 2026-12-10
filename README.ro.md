@@ -111,6 +111,18 @@ Actualizările nu se instalează singure: Store → Settings → **Check now** �
 
 Store → **Installed** → Cluster Threeads → dezinstalezi. Clusterul e din nou al lui BMW.
 
+## Virajul pe HUD
+
+Cu Google Maps sau Apple Maps prin CarPlay / Android Auto, HUD-ul BMW rămâne gol. Setări → **HUD turn info** (implicit
+Off) pune acolo următorul viraj: săgeata, distanța, strada sau benzile și ora sosirii, în colțul din dreapta jos al
+parbrizului. *While a route runs* (cât rulează un traseu) sau *Only turns under 1 km* (doar virajele sub 1 km). Când îl
+pornești apare un exemplu 10 s. Mărime 100-150 %, poziție (stânga / dreapta, sus / jos), alb sau chihlimbar. Merge și cu
+tema oprită.
+
+- Când ghidează navigația BMW, rămâne cartonașul ei: stratul HUD se scoate.
+- Waze nu trimite viraje, deci cu Waze HUD-ul rămâne gol.
+- În Maps on cluster nu alege HUD-ul ca ecran cât e pornit asta: ar desena amândouă acolo.
+
 ## Limba
 
 Implicit în engleză. Setări → **Language / Limba** → *Romana* trece textele de pe cluster (cardul de viraj, data,

@@ -11,6 +11,16 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.18.0: the turn on the HUD (setting "HUD turn info", off by default)
+
+- From the HUD Navigation app (x5-termene `av_hudnav`, which works in the car): `card.js`, `hud-nav.js` (Redline, MIT),
+  `palettes.js` copied; `hud.js` = its `hudout.js` with its own cluster-render client (`threeads_hud`), size capped at
+  150 % (the user's choice; over 150 % was never tried). It uses the theme's `nav.js` tracker (wanted while the theme
+  or the HUD is on) and `finalDestinationInfo` for the arrival time. Runs every 250 ms in `main.js`, theme on or off;
+  on a BMW route without readable turns it gives way to BMW's card. Panic: hidden. Status screen: row "HUD".
+- Settings: HUD turn info (off / while a route runs / only turns under 1 km), arrival time, size 100-150 %, X, Y, colours.
+- New test `test/hud.test.js` (5). **Untested in the car.**
+
 ## 2026-12-10 – 0.17.0: Romanian (setting "Language"), the radio station images
 
 - Setting **Language / Limba** (English default, Romanian): `i18n.js` (`tr`, `days`), used by `theme.js` (no-CarPlay
