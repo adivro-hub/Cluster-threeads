@@ -113,8 +113,9 @@ Store → **Installed** → Cluster Threeads → uninstall. The cluster is BMW's
 
 ## Language
 
-Everything on screen is in English: the app, its settings and the texts on the cluster. Check Control
-message names come from the car, in the language set in iDrive.
+English by default. Settings → **Language / Limba** → *Romana* switches the texts on the cluster (turn card, date,
+BC cards, volume) and the app's screen to Romanian, without diacritics (the fonts have none). The settings' own labels
+stay in English. Check Control message names come from the car, in the language set in iDrive.
 
 ## Car warnings (Check Control)
 
@@ -160,8 +161,10 @@ The data is deleted and the issue closed, within 30 days at the latest.
 
 ## Radio station images
 
-The repository ships with no station logos (they belong to the stations). Add your own to `data/radio/`
-and run `node scripts/radio.js`; see [data/radio/README.md](data/radio/README.md).
+Images for 11 Romanian stations are included (Actualitati, Digi FM, Digi24 FM, Europa FM, Guerilla, Kiss FM,
+Magic FM, Pro FM, Rock FM, Romantic FM, ZU): the logo on the card and a cover on the right. The logos belong to the
+stations. To add others, put them in `data/radio/` and run `node scripts/radio.js`; see
+[data/radio/README.md](data/radio/README.md).
 
 ## Development
 

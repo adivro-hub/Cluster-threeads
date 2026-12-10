@@ -113,8 +113,9 @@ Store → **Installed** → Cluster Threeads → dezinstalezi. Clusterul e din n
 
 ## Limba
 
-Tot ce apare pe ecran e în engleză: aplicația, setările și textele de pe cluster. Numele mesajelor Check Control
-vin de la mașină, în limba setată în iDrive.
+Implicit în engleză. Setări → **Language / Limba** → *Romana* trece textele de pe cluster (cardul de viraj, data,
+cardurile BC, volumul) și ecranul aplicației în română, fără diacritice (fonturile nu le au). Etichetele setărilor
+rămân în engleză. Numele mesajelor Check Control vin de la mașină, în limba setată în iDrive.
 
 ## Avertizările mașinii (Check Control)
 
@@ -161,8 +162,10 @@ Datele se șterg și issue-ul se închide în cel mult 30 de zile.
 
 ## Imaginile posturilor de radio
 
-Repo-ul nu are logo-uri de posturi (sunt ale posturilor). Le pui pe ale tale în `data/radio/` și rulezi
-`node scripts/radio.js`; vezi [data/radio/README.md](data/radio/README.md).
+Sunt incluse imaginile a 11 posturi românești (Actualitati, Digi FM, Digi24 FM, Europa FM, Guerilla, Kiss FM,
+Magic FM, Pro FM, Rock FM, Romantic FM, ZU): logo-ul pe card și o copertă în dreapta. Logo-urile sunt ale posturilor.
+Pentru altele, le pui în `data/radio/` și rulezi `node scripts/radio.js`; vezi
+[data/radio/README.md](data/radio/README.md).
 
 ## Dezvoltare
 

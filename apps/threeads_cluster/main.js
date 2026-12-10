@@ -30,6 +30,7 @@ const J = require('./jpeg');
 const RF = require('./radio_find');
 const { Warn } = require('./warn');
 const { Telemetry } = require('./telemetry');
+const I = require('./i18n');
 
 const W = 1600, H = 560;
 const SOCKET = '/dev/shm/cluster-render/render.sock';
@@ -70,6 +71,9 @@ function engine(ctx) {
             warn: (m) => { raw.warn(m); tel.line('warn', m); },
             error: (m) => { raw.error(m); tel.line('error', m); },
         };
+        // 0.17.0: the language of the texts (setting "Language", i18n.js)
+        const lang = () => I.of(settings.get('lang'));
+        const tr = (x) => I.tr(lang(), x);
         let ui = null, screen = null;    // the app's screen, once it is opened (attach)
         // the state shown on screen
         const st = { on: false, ready: false, texts: false, cuts: false, map: '', quarantine: '', card: 'no route',
@@ -319,7 +323,7 @@ function engine(ctx) {
             if (theme) return;
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
-                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric' }).build();
+                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric', lang: lang() }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -374,14 +378,14 @@ function engine(ctx) {
             labels();
         }
 
-        function labels() { if (ui) ui.text('BTN_TOGGLE', consent() === 'ask' ? 'Yes, share' : st.on ? 'Stop theme' : 'Start theme'); render(); }
+        function labels() { if (ui) ui.text('BTN_TOGGLE', tr(consent() === 'ask' ? 'Yes, share' : st.on ? 'Stop theme' : 'Start theme')); render(); }
 
         process.on('exit', () => { try { stopTheme(); } catch (e) { /* exiting anyway */ } });
         // "Stop all" from any kit app: the theme stops and the cluster goes back to the car
         if (ctx.onPanic) ctx.onPanic((on) => { if (on) stopTheme(); });
 
-        // units changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => String(settings.get('units'));
+        // units or language changed in settings: theme rebuilt (only if it is on)
+        const themeKey = () => String(settings.get('units')) + '|' + lang();
         let lastKey = themeKey();
         settings.onChange(() => {
             const k = themeKey();
@@ -452,18 +456,18 @@ function engine(ctx) {
         /** 0.13.0: the question, at the first start (Figma 121:2, in English): what is sent and what never is. */
         function consentPage(cv, t) {
             const txt = t.text || '#ffffff', dim = t.dim || '#8a96a8';
-            cv.text('Help improve Cluster Threeads', 60, 66, 42, txt, { literal: true, font: 'bold' });
-            cv.text('With your OK, the theme sends to its developer:', 60, 116, 26, dim, { literal: true });
+            cv.text(tr('Help improve Cluster Threeads'), 60, 66, 42, txt, { literal: true, font: 'bold' });
+            cv.text(tr('With your OK, the theme sends to its developer:'), 60, 116, 26, dim, { literal: true });
             ['the car\'s VIN and its control units (model, engine, software versions)',
                 'traffic signs read by the camera, with their position relative to the car (no GPS)',
-                'map and theme problems, with the app\'s log'].forEach((s, i) => cv.text('+  ' + s, 80, 160 + i * 38, 26, txt, { literal: true }));
-            cv.text('Never sent:', 60, 290, 26, dim, { literal: true });
-            ['your location or destinations', 'music, radio, contacts', 'camera images'].forEach((s, i) => cv.text('-  ' + s, 80, 330 + i * 34, 24, dim, { literal: true }));
-            cv.text('You can change it any time: Settings > Data sharing. The theme works either way.', 60, 450, 22, dim, { literal: true });
+                'map and theme problems, with the app\'s log'].forEach((s, i) => cv.text('+  ' + tr(s), 80, 160 + i * 38, 26, txt, { literal: true }));
+            cv.text(tr('Never sent:'), 60, 290, 26, dim, { literal: true });
+            ['your location or destinations', 'music, radio, contacts', 'camera images'].forEach((s, i) => cv.text('-  ' + tr(s), 80, 330 + i * 34, 24, dim, { literal: true }));
+            cv.text(tr('You can change it any time: Settings > Data sharing. The theme works either way.'), 60, 450, 22, dim, { literal: true });
             const B = [{ x: 960, label: 'Yes, share', c: 'on', fill: '#2f7de1' }, { x: 1260, label: 'No', c: 'off', fill: '#3a4250' }];
             B.forEach((b) => {
                 if (cv.roundRect) cv.roundRect(b.x, 470, 280, 64, 32, b.fill);
-                cv.text(b.label, b.x + 140, 512, 28, '#ffffff', { literal: true, align: 'center' });
+                cv.text(tr(b.label), b.x + 140, 512, 28, '#ffffff', { literal: true, align: 'center' });
                 if (cv.target) cv.target(b.x, 470, 280, 64, () => answer(b.c), 'consent-' + b.c, 32);
             });
         }
@@ -489,33 +493,33 @@ function engine(ctx) {
             const cv = screen.canvas(W, H).clear(t.bg);
             const ok = '#45c46b', warn = '#e5b83a', bad = '#e5534b';
             if (consent() === 'ask') { consentPage(cv, t); await ui.image('MAIN_GFX', cv); return; }
-            cv.text('Cluster theme', 60, 70, 48, t.text || '#ffffff', { literal: true, font: 'bold' });
-            cv.text(st.on ? 'ON' : 'OFF', W - 60, 70, 44, st.on ? ok : t.dim || '#8a96a8', { literal: true, font: 'bold', align: 'right' });
+            cv.text(tr('Cluster theme'), 60, 70, 48, t.text || '#ffffff', { literal: true, font: 'bold' });
+            cv.text(tr(st.on ? 'ON' : 'OFF'), W - 60, 70, 44, st.on ? ok : t.dim || '#8a96a8', { literal: true, font: 'bold', align: 'right' });
             const sock = (() => { try { return fs.existsSync(SOCKET); } catch (e) { return false; } })();
-            line(cv, t, 140, 'cluster-render', !sock ? 'missing (install Maps on cluster)' : !st.on ? 'found' : st.ready ?
-                'connected' + (st.texts ? '' : ', NO text (card hidden)') + (st.cuts ? '' : ', NO cutout') : 'connecting...',
+            line(cv, t, 140, 'cluster-render', !sock ? tr('missing (install Maps on cluster)') : !st.on ? tr('found') : st.ready ?
+                'connected' + (st.texts ? '' : ', NO text (card hidden)') + (st.cuts ? '' : ', NO cutout') : tr('connecting...'),
             !sock ? bad : st.on && st.ready && st.texts && st.cuts ? ok : warn);
-            line(cv, t, 195, 'Map', st.on ? st.map || 'waiting for Maps on cluster' : '-', st.map === 'in panel' ? ok : warn);
-            line(cv, t, 250, 'Loop guard', st.quarantine ? 'STOPPED BY SERVICE: ' + st.quarantine.slice(0, 60) : 'ok', st.quarantine ? bad : ok);
+            line(cv, t, 195, tr('Map'), st.on ? tr(st.map) || tr('waiting for Maps on cluster') : '-', st.map === 'in panel' ? ok : warn);
+            line(cv, t, 250, tr('Loop guard'), st.quarantine ? 'STOPPED BY SERVICE: ' + st.quarantine.slice(0, 60) : 'ok', st.quarantine ? bad : ok);
             // 0.15.0: the install id's first 8 characters, to ask for this install's data to be deleted (README, Data)
             const tid = tel.on ? tel.id() : tel.savedId();
-            cv.text('Data sharing: ' + (tel.on ? 'on' : 'off') + (tid ? '   id ' + tid.slice(0, 8) : '') + (tel.on ? '   ' + senderLine() : ''),
+            cv.text(tr('Data sharing: ') + tr(tel.on ? 'on' : 'off') + (tid ? '   id ' + tid.slice(0, 8) : '') + (tel.on ? '   ' + senderLine() : ''),
                 W - 60, 250, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 305, 'Speed / rpm', (st.speed == null ? '--' : Math.round(st.speed) + ' km/h') + '   ' + (st.rpm == null ? '--' : Math.round(st.rpm) + ' rpm'));
-            line(cv, t, 360, 'Guidance', T.ascii(st.card).slice(0, 60));
+            line(cv, t, 305, tr('Speed / rpm'), (st.speed == null ? '--' : Math.round(st.speed) + ' km/h') + '   ' + (st.rpm == null ? '--' : Math.round(st.rpm) + ' rpm'));
+            line(cv, t, 360, tr('Guidance'), T.ascii(tr(st.card)).slice(0, 60));
             const ccWhy = st.cc.gone ? 'not on this unit: ' + st.cc.gone : st.cc.err ? st.cc.err : 'list -  names ' + (st.cc.names ? 'ok' : '-') + '  new ' + (st.cc.fresh ? 'ok' : '-');
             cv.text('Check Control: ' + (st.ccSeen == null ? 'no answer (' + T.ascii(ccWhy).slice(0, 56) + ')' : ccw.active.size + ' active') + (st.warnTxt ? ' - ' + T.ascii(st.warnTxt).slice(0, 44) : ''),
                 W - 60, 195, 26, st.warnTxt ? warn : t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 415, 'Destination (keys)', st.destKeys ? T.ascii(st.destKeys).slice(0, 60) : 'nothing yet');
-            cv.text('outside ' + (st.ext == null ? '--' : L.fmtTemp(st.ext).replace('°', '') + ' C') + '   oil ' + (st.oil == null ? '--' : Math.round(st.oil) + ' C'),
+            line(cv, t, 415, tr('Destination (keys)'), st.destKeys ? T.ascii(st.destKeys).slice(0, 60) : tr('nothing yet'));
+            cv.text(tr('outside ') + (st.ext == null ? '--' : L.fmtTemp(st.ext).replace('°', '') + ' C') + tr('   oil ') + (st.oil == null ? '--' : Math.round(st.oil) + ' C'),
                 W - 60, 305, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 470, 'Range / consumption', (st.range == null ? '--' : Math.round(st.range) + ' km') + (st.tank == null ? '' : ' (' + Math.round(st.tank) + '%)') + '   ' + (st.consAvg == null ? '--' : L.fmtCons(st.consAvg, null) + ' l/100 km'), null);
+            line(cv, t, 470, tr('Range / consumption'), (st.range == null ? '--' : Math.round(st.range) + ' km') + (st.tank == null ? '' : ' (' + Math.round(st.tank) + '%)') + '   ' + (st.consAvg == null ? '--' : L.fmtCons(st.consAvg, null) + ' l/100 km'), null);
             cv.text(T.ascii(st.consRaw).slice(0, 52), W - 60, 470, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
             cv.text('BC: ' + (!bcOn() ? 'off' : BC_NAMES[st.bc] + ' (' + st.bcN + ' presses)') +
                 (st.tyres ? '   ' + st.tyres.map((x) => (x == null ? '--' : x.toFixed(1))).join(' ') + ' bar' : '') +
                 (bcOn() && flow.last ? '   instant ' + L.fmtInst(st.inst) : ''),
                 W - 60, 525, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 525, 'Version', (ctx.spec.version || '-') + (st.err ? '   error: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);
+            line(cv, t, 525, tr('Version'), (ctx.spec.version || '-') + (st.err ? '   error: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);
             await ui.image('MAIN_GFX', cv);
         }
 

@@ -11,6 +11,15 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.17.0: Romanian (setting "Language"), the radio station images
+
+- Setting **Language / Limba** (English default, Romanian): `i18n.js` (`tr`, `days`), used by `theme.js` (no-CarPlay
+  text, BC card titles, "then", volume, the "Warning" fallback), `turn.js` (`setLang`: weekday, "Exit", "Stop",
+  "Destination") and `main.js` (status screen, data sharing question, the button). A change rebuilds the theme, like
+  Units. Romanian without diacritics (the fonts have none); app.json labels stay in English. New test (54).
+- `data/radio/`: the 11 station images from x5-termene (logo + cover each), `radio_img.js` regenerated (1.3 MB).
+- **Untested in the car.**
+
 ## 2026-12-10 – data sharing works in the car; server fix for the log lines
 
 - Sender tool 0.1.2 sent at once (`sender: ok, sent 1, last 204`). On the server: the install, the VIN (from the DME,

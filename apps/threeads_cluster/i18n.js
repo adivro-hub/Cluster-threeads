@@ -1,0 +1,84 @@
+'use strict';
+/**
+ * 0.17.0: the language of the texts the app draws (setting "Language": English, default, or Romanian).
+ *
+ *   tr(lang, text)   the English text in the language, or the English text when there is no translation
+ *   days(lang)       the weekday names, Sunday first
+ *
+ * The kit's fonts have no Romanian diacritics, so the Romanian texts are written without them. The settings' own
+ * labels (app.json) are fixed at build time and stay in English; Check Control names come from the car, in the
+ * iDrive language.
+ */
+const LANGS = ['en', 'ro'];
+
+const RO = {
+    // cluster
+    'Connect your phone to CarPlay': 'Conecteaza telefonul la CarPlay',
+    'Volume ': 'Volum ',
+    'PRESSURE': 'PRESIUNE',
+    'CONSUMPTION': 'CONSUM',
+    'instant': 'instant',
+    'avg speed': 'viteza medie',
+    'l/100 km average': 'l/100 km mediu',
+    'mpg average': 'mpg mediu',
+    'then': 'apoi',
+    'Exit ': 'Iesirea ',
+    'Stop': 'Oprire',
+    'Destination': 'Destinatia',
+    'Warning': 'Avertizare',
+    // the app's screen
+    'Start theme': 'Porneste tema',
+    'Stop theme': 'Opreste tema',
+    'Yes, share': 'Da, trimite',
+    'No': 'Nu',
+    'Cluster theme': 'Tema de cluster',
+    'ON': 'PORNITA',
+    'OFF': 'OPRITA',
+    'Map': 'Harta',
+    'Loop guard': 'Garda anti-bucla',
+    'Speed / rpm': 'Viteza / turatia',
+    'Guidance': 'Ghidare',
+    'Destination (keys)': 'Destinatie (chei)',
+    'nothing yet': 'nimic inca',
+    'Range / consumption': 'Autonomie / consum',
+    'Version': 'Versiune',
+    'Data sharing: ': 'Trimitere date: ',
+    'on': 'da',
+    'off': 'nu',
+    'outside ': 'afara ',
+    '   oil ': '   ulei ',
+    'missing (install Maps on cluster)': 'lipseste (instaleaza Maps on cluster)',
+    'found': 'gasit',
+    'connecting...': 'ma conectez...',
+    'waiting for Maps on cluster': 'astept Maps on cluster',
+    'in panel': 'in panel',
+    'gone': 'plecata',
+    'no route': 'fara ruta',
+    // the data sharing question
+    'Help improve Cluster Threeads': 'Ajuta la imbunatatirea Cluster Threeads',
+    'With your OK, the theme sends to its developer:': 'Cu acordul tau, tema trimite dezvoltatorului:',
+    'the car\'s VIN and its control units (model, engine, software versions)': 'VIN-ul masinii si modulele ei (model, motor, versiuni de software)',
+    'traffic signs read by the camera, with their position relative to the car (no GPS)': 'indicatoarele citite de camera, cu pozitia fata de masina (fara GPS)',
+    'map and theme problems, with the app\'s log': 'problemele hartii si ale temei, cu logul aplicatiei',
+    'Never sent:': 'Nu se trimit niciodata:',
+    'your location or destinations': 'locul unde esti sau destinatiile',
+    'music, radio, contacts': 'muzica, radio, contacte',
+    'camera images': 'imagini de la camere',
+    'You can change it any time: Settings > Data sharing. The theme works either way.':
+        'Poti schimba oricand: Setari > Data sharing. Tema merge oricum.',
+};
+
+const DAYS = {
+    en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    ro: ['Duminica', 'Luni', 'Marti', 'Miercuri', 'Joi', 'Vineri', 'Sambata'],
+};
+
+const of = (lang) => (LANGS.indexOf(lang) >= 0 ? lang : 'en');
+
+function tr(lang, text) {
+    return of(lang) === 'ro' && Object.prototype.hasOwnProperty.call(RO, text) ? RO[text] : text;
+}
+
+function days(lang) { return DAYS[of(lang)]; }
+
+module.exports = { tr, days, of, LANGS, RO };

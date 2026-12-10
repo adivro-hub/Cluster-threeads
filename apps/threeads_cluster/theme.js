@@ -28,6 +28,7 @@ const T = require('./turn');
 const M = require('./media');
 const J = require('./jpeg');
 const U = require('./units');
+const I = require('./i18n');
 
 const GRACE_MS = 8000;
 /** At most this many value updates per second (the rest are folded into the last one). */
@@ -36,7 +37,7 @@ const MAX_HZ = 10;
 class Theme extends EventEmitter {
     /**
      * cr   : ClusterRender (or fake) - not yet connected
-     * opts : { art: { digitAtlas, label } (art.js), log, now: () => ms, units: 'metric' | 'uk' | 'us' }
+     * opts : { art: { digitAtlas, label } (art.js), log, now: () => ms, units: 'metric' | 'uk' | 'us', lang: 'en' | 'ro' }
      */
     constructor(cr, opts) {
         super();
@@ -45,6 +46,10 @@ class Theme extends EventEmitter {
         // 0.12.0: the units shown (setting "Units"): the car's metric values converted for display only
         this.u = U.of(o.units);
         T.setUnits(this.u.id);
+        // 0.17.0: the language of the texts (setting "Language", i18n.js)
+        this.lang = I.of(o.lang);
+        T.setLang(this.lang);
+        this.tr = (s) => I.tr(this.lang, s);
         this.v = U.labels(L.B8, this.u);
         this.C = L.turnCard(this.v);
         this.art = o.art || require('./art');
@@ -351,7 +356,7 @@ class Theme extends EventEmitter {
         if (w) {
             const more = w.more ? '+' + w.more : '', wm = more ? f.width(more, K.moreEm) : 0;
             const room = K.maxW - K.tri.w - K.gap - (more ? K.gap + wm : 0);
-            const text = T.fit(T.ascii(w.text), room, (x) => f.width(x, K.em));
+            const text = T.fit(T.ascii(this.tr(w.text)), room, (x) => f.width(x, K.em));
             const wt = f.width(text, K.em), tx = K.right - (more ? wm + K.gap : 0) - wt;
             const tone = w.level === 'red' || w.fresh ? 'white' : 'dim', tri = w.level === 'red' ? 'red' : 'yellow';
             this.cr.setText(r[tone], text); this.cr.set(r[tone], { x: Math.round(tx) });
@@ -368,7 +373,7 @@ class Theme extends EventEmitter {
         if (!fr) return;
         const P = this.v.noPhone, h = this.fonts.small.px(P.em);
         this.refs.noPhone = this.cr.text({ target: 'panel', klass: 'overlay', z: 2, x: P.x, y: P.y, w: P.w, h: h,
-            font: fr.small, size: h, color: P.color, align: 'center', max: 48, text: P.text, visible: false });
+            font: fr.small, size: h, color: P.color, align: 'center', max: 48, text: this.tr(P.text), visible: false });
     }
 
     /**
@@ -549,7 +554,7 @@ class Theme extends EventEmitter {
         if (!this.v.media || n === null || n === undefined) return;
         const r = this._buildMedia();
         if (!r) return;
-        const t = 'Volume ' + n;
+        const t = this.tr('Volume ') + n;
         if (t !== this.media.volText) { this.media.volText = t; this.cr.setText(r.volText, t); }
         this.media.volUntil = this.now() + (this.v.media.vol.ms || 5000);
         if (!this.media.volOn) { this.media.volOn = true; this.cr.set(r.vol, { visible: true }); this.cr.set(r.volText, { visible: true }); }
@@ -579,14 +584,14 @@ class Theme extends EventEmitter {
         const grey = [0.6, 0.6, 0.6, 1], white = [1, 1, 1, 1];
         // [screen, key, center x, top y, width, size, color, font, text] - absolute, from Figma
         const TX = [
-            [1, 'title', 1213, 275, 220, 22, grey, 'small', 'PRESSURE'],
+            [1, 'title', 1213, 275, 220, 22, grey, 'small', this.tr('PRESSURE')],
             [1, 'fl', 1133, 327, 80, 30, white, 'small', ''], [1, 'fr', 1293, 327, 80, 30, white, 'small', ''],
             [1, 'rl', 1133, 438, 80, 30, white, 'small', ''], [1, 'rr', 1293, 438, 80, 30, white, 'small', ''],
-            [2, 'title', 1213, 275, 300, 22, grey, 'small', 'CONSUMPTION'],
+            [2, 'title', 1213, 275, 300, 22, grey, 'small', this.tr('CONSUMPTION')],
             [2, 'cons', 1213, 303, 300, 80, white, 'big', ''],
-            [2, 'consU', 1213, 388, 300, 24, grey, 'small', this.u.consLabel],
+            [2, 'consU', 1213, 388, 300, 24, grey, 'small', this.tr(this.u.consLabel)],
             [2, 'inst', 1145, 445, 130, 30, white, 'small', ''], [2, 'speed', 1281, 445, 130, 30, white, 'small', ''],
-            [2, 'instU', 1145, 479, 130, 18, grey, 'small', 'instant'], [2, 'speedU', 1281, 479, 130, 18, grey, 'small', 'avg speed'],
+            [2, 'instU', 1145, 479, 130, 18, grey, 'small', this.tr('instant')], [2, 'speedU', 1281, 479, 130, 18, grey, 'small', this.tr('avg speed')],
         ];
         if (fr) {
             TX.forEach((e) => {
@@ -709,7 +714,7 @@ class Theme extends EventEmitter {
         cr.uniform(refs.lanes, 'u_size', [St.cell + 20, St.h]);
         cr.uniform(refs.lanes, 'u_cell', [St.cell, 0.5]);
         refs.thenText = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x, y: y + Th.text.y, w: Th.text.w, h: small.px(Th.text.em),
-            font: refs.font_small, size: small.px(Th.text.em), color: [0.54, 0.59, 0.66, 1], align: 'left', max: 8, text: 'then', visible: false });
+            font: refs.font_small, size: small.px(Th.text.em), color: [0.54, 0.59, 0.66, 1], align: 'left', max: 8, text: this.tr('then'), visible: false });
         refs.thenArrow = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x, y: y + Th.arrow.y, w: Th.arrow.w, h: Th.arrow.h, fs: S.ARROW_FS, visible: false });
         cr.uniform(refs.thenArrow, 'u_size', [Th.arrow.w, Th.arrow.h]);
         cr.uniform(refs.thenArrow, 'u_color', [1, 1, 1, 1]);

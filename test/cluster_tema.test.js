@@ -1087,4 +1087,23 @@ test('0.8.36: without READY (engine off) the map window closes immediately', () 
     const C = require('../kit/runtime/car');
     assert.strictEqual(C.conditionOf('FAHREN'), 10); assert.strictEqual(C.conditionOf('WOHNEN'), 5); assert.strictEqual(C.conditionOf(15), undefined);
 });
+test('0.17.0: Romanian (setting "Language"): the texts on the cluster, the date, the turn card; English by default', () => {
+    const I = require('../apps/threeads_cluster/i18n');
+    assert.strictEqual(I.tr('ro', 'then'), 'apoi'); assert.strictEqual(I.tr('en', 'then'), 'then');
+    assert.strictEqual(I.tr('ro', 'not in the table'), 'not in the table', 'no translation: English');
+    assert.strictEqual(I.of('de'), 'en', 'unknown language: English');
+    Object.keys(I.RO).forEach((k) => assert.ok(/^[\x20-\x7e]*$/.test(I.RO[k]), 'no diacritics (the fonts have none): ' + I.RO[k]));
+    const cr = new FakeCR(), th = new Theme(cr, { now: () => 0, lang: 'ro' }).build();
+    assert.strictEqual(cr.layers.get(th.refs.noPhone).text, 'Conecteaza telefonul la CarPlay');
+    assert.strictEqual(T.dateRO(Date.UTC(2026, 11, 8, 11, 30)), 'Marti, 08.12.2026 13:30');
+    const card = T.cardView({ kind: 'roundabout', exit: 2, road: 'Pipera', dist: '1,2', unit: 'km' }, null, 0, (x) => x.length * 10, 2000);
+    assert.strictEqual(card.road, 'Iesirea 2 - Pipera');
+    assert.strictEqual(T.cardView({ kind: 'destination', road: '' }, null, 0, (x) => x.length * 10, 2000).road, 'Destinatia');
+    th.setVolume(23); assert.strictEqual(cr.layers.get(th.refs.media.volText).text, 'Volum 23');
+    const en = new Theme(new FakeCR(), { now: () => 0 }).build();
+    assert.strictEqual(T.dateRO(Date.UTC(2026, 11, 8, 11, 30)), 'Tuesday, 08.12.2026 13:30', 'a theme without lang: English again');
+    assert.ok(en);
+    const app = require('../apps/threeads_cluster/app.json'), set = app.settings.filter((x) => x.key === 'lang')[0];
+    assert.ok(set && set.default === 'en' && set.options.map((o) => o[0]).join() === 'en,ro');
+});
 console.log('\n' + n + ' tests OK');

@@ -135,11 +135,14 @@ function clockRO(ms) {
     return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
 }
 
-const ZILE = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+// 0.17.0: the language of the words drawn (setting "Language", i18n.js)
+const I = require('./i18n');
+let lang = 'en';
+function setLang(l) { lang = I.of(l); }
 /** "Monday, 08.12.2026 13:30" in the car's time at time ms. */
 function dateRO(ms) {
     const d = new Date(ms + localOffsetMs(ms));
-    return ZILE[d.getUTCDay()] + ', ' + pad2(d.getUTCDate()) + '.' + pad2(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear() + ' ' +
+    return I.days(lang)[d.getUTCDay()] + ', ' + pad2(d.getUTCDate()) + '.' + pad2(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear() + ' ' +
         pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
 }
 
@@ -211,8 +214,8 @@ function cardView(m, dest, now, width, roadW) {
     // distance: only digits and units (its big font has only those, art.js DIST_CHARS)
     const dist = m.dist ? ascii(m.dist).replace(/[^0-9.,]/g, '') + ' ' + m.unit : '';
     let road = ascii(m.road || '');
-    if (m.kind === 'roundabout' && m.exit) road = 'Exit ' + m.exit + (road ? ' - ' + road : '');
-    if (m.kind === 'destination') road = road || (m.flag === false ? 'Stop' + (m.stop ? ' ' + m.stop : '') : 'Destination');
+    if (m.kind === 'roundabout' && m.exit) road = I.tr(lang, 'Exit ') + m.exit + (road ? ' - ' + road : '');
+    if (m.kind === 'destination') road = road || (m.flag === false ? I.tr(lang, 'Stop') + (m.stop ? ' ' + m.stop : '') : I.tr(lang, 'Destination'));
     // 0.8.35: in the car (09.12.2026) finalDestinationInfo gave 0 m with 9 min left (after a recalculation): 0 with more
     // than a minute to go is not believable. Then the manoeuvre's distance to destination, then (when the manoeuvre is
     // the destination itself) its own distance; otherwise nothing, not "0 m"
@@ -232,4 +235,4 @@ function cardView(m, dest, now, width, roadW) {
     };
 }
 
-module.exports = { MODE, LANE_DIRS, LANES_MAX, laneWindow, lanesOf, arrowOf, clockRO, dateRO, bucharestOffset, setCarClock, setUnits, destinationOf, fmtLeft, fmtKm, ascii, fit, cardView };
+module.exports = { MODE, LANE_DIRS, LANES_MAX, laneWindow, lanesOf, arrowOf, clockRO, dateRO, bucharestOffset, setCarClock, setUnits, setLang, destinationOf, fmtLeft, fmtKm, ascii, fit, cardView };
