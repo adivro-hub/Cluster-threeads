@@ -429,7 +429,7 @@ test('everything we draw is under the hood (the cowl hides the top corners)', ()
     cr.layers.forEach((l, ref) => {
         // the background, the turn card's shade (fades out at its edges) and the blurred media background are full-bleed
         if (l.kind === 'asset' || l.kind === 'font' || !l.opts.h || ref === th.refs.bg || ref === th.refs.shade ||
-            ref === th.refs.media.bg || ref === th.refs.media.phBg) return;
+            ref === th.refs.media.bg || ref === th.refs.media.phBg || ref === th.refs.mapBack) return;   // 0.20.2: black under the map window, like the map
         const o = l.opts;
         assert.ok(o.y + o.h <= L.PANEL.h, l.kind + ' inside the panel');
         assert.ok(L.hoodY(o.x) <= o.y + 2 && L.hoodY(o.x + o.w) <= o.y + 2, 'under the hood: ' + l.kind + ' at ' + o.x + ',' + o.y);
