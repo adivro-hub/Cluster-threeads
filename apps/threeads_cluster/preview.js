@@ -246,7 +246,7 @@ function main() {
     shots.forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
-        const th = new Theme(cr, { now: () => t, units: s.units }).build();
+        const th = new Theme(cr, { now: () => t, units: s.units, timers: false }).build();   // 0.20.0: fades at their end
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);
@@ -275,6 +275,7 @@ function main() {
             const th = new Theme(cr, { now: () => t, car: pic, timers: false }).build();
             cr.serviceHost('panel');
             th.setValues(0, 0); th.setTemps(-2, 92); th.setRange(611); th.setTank(52); th.setCons(7.4, null);
+            th.setTrip({ km: 18.2, min: 26, cons: 7.4 });   // 0.20.0: the last drive under the car
             th.setReady(e[1] === 'intro');
             t += e[0]; th.carStep();
             const f = path.join(out, 'b8-car-' + e[1] + '-' + e[0] + 'ms.png');

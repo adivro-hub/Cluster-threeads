@@ -6,6 +6,7 @@ const { Theme } = require('../apps/threeads_cluster/theme');
 const { FakeCR } = require('../apps/threeads_cluster/fake_cr');
 const L = require('../apps/threeads_cluster/layout');
 const app = require('../apps/threeads_cluster/app.json');
+const { Trip } = require('../apps/threeads_cluster/trip');
 
 let n = 0;
 function test(name, fn) { fn(); n++; console.log('ok ' + name); }
@@ -95,6 +96,50 @@ test('no picture (other car or setting off): nothing changes', () => {
     assert.strictEqual(r.th.carSt, null);
     const set = app.settings.filter((x) => x.key === 'carPic')[0];
     assert.ok(set && set.default === 'auto');
+});
+
+test('the last drive: measured from ready to not ready, written under the car', () => {
+    const tp = new Trip();
+    tp.speed(50, 0); assert.strictEqual(tp.cur, null, 'not driving: nothing');
+    tp.ready(true, 0);
+    for (let t = 0; t <= 600000; t += 250) tp.speed(60, t);   // 10 min at 60 km/h
+    tp.ready(false, 600250);
+    assert.ok(Math.abs(tp.last.km - 10) < 0.05 && tp.last.min === 10, JSON.stringify(tp.last));
+    tp.ready(true, 700000); tp.speed(5, 700000); tp.ready(false, 760000);
+    assert.strictEqual(tp.last, null, 'moved in the parking lot: nothing');
+    tp.ready(true, 0); tp.speed(100, 0); tp.speed(100, 60000);
+    tp.ready(false, 60000);
+    assert.strictEqual(tp.last, null, 'a 60 s gap counts as 2 s: 0.06 km, nothing');
+    const r = rig(Car.pick('JU81'));
+    r.th.setTrip({ km: 18.2, min: 26, cons: 7.4 });
+    r.th.setReady(false);
+    const ref = r.th.carSt.refs.trip, lay = r.cr.layers.get(ref);
+    assert.ok(lay && /18 km   26 min   7.4 l\/100 km/.test(lay.text), lay && lay.text);
+    r.at(2000);
+    assert.strictEqual(lay.opts.opacity, 1, 'with the car');
+    r.th.setReady(true); r.at(2000 + Car.FADE_MS + 50);
+    assert.ok(!r.cr.layers.has(ref), 'goes with the car');
+});
+
+test('open doors: the picture with that door open, when there is one', () => {
+    const have = { FL: 1, RL: 1, 'FL-RL': 1 };
+    assert.strictEqual(Car.doorKey(['FL'], have), 'FL');
+    assert.strictEqual(Car.doorKey(['FL', 'RL'], have), 'FL-RL');
+    assert.strictEqual(Car.doorKey(['FL', 'RL'], { RL: 1 }), 'RL', 'the nearest one');
+    assert.strictEqual(Car.doorKey(['FR', 'trunk'], have), '', 'not visible from this angle');
+    assert.strictEqual(Car.doorKey(['bonnet'], have), '', 'no bonnet picture');
+    assert.strictEqual(Car.doorKey(['FL'], {}), '');
+    const base = Car.pick('JU81'), pic = Object.assign({}, base, { doors: { FL: { jpg: base.jpg, alpha: base.alpha } } });
+    const r = rig(pic);
+    r.th.setReady(false);
+    const s = r.th.carSt, sends = () => r.cr.calls ? r.cr.calls.filter((c) => c[0] === 'pixels').length : 0;
+    assert.strictEqual(s.key, '');
+    r.th.setDoors(['FL']);
+    assert.strictEqual(s.key, 'FL', 'driver door open: its picture');
+    r.th.setDoors(['FL', 'FR']);
+    assert.strictEqual(s.key, 'FL', 'the right door adds nothing to the picture');
+    r.th.setDoors([]);
+    assert.strictEqual(s.key, '', 'closed again');
 });
 
 console.log('\n' + n + ' tests OK');

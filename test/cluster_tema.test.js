@@ -651,7 +651,7 @@ test('0.7.0 (Figma): rpm as a line under the speed, date and time, "-2 °C", gre
     assert.deepStrictEqual(u.u_rev, [0, 0, 0, 0]);
 });
 test('0.8.19: BC button - pressure card, consumption card, nothing (only BAR_FS + images)', () => {
-    const cr = new FakeCR(), th = new Theme(cr, { now: () => 0 }).build(), r = th.refs.bc;
+    const cr = new FakeCR(), th = new Theme(cr, { now: () => 0, timers: false }).build(), r = th.refs.bc;
     assert.ok(r && r.card === null, '0.15.0: the card image is not sent at startup');
     const L_ = (ref) => cr.layers.get(ref), vis = (m) => Object.keys(r.t[m]).every((k) => L_(r.t[m][k]).opts.visible === true);
     // no new shader: everything drawing the circle is BAR_FS (works in the car) or an image
@@ -663,8 +663,8 @@ test('0.8.19: BC button - pressure card, consumption card, nothing (only BAR_FS 
     th.setBc(0);
     th.setBc(1);
     assert.strictEqual(L_(r.card).kind, 'image');
-    assert.strictEqual(L_(r.card).pixels.length, 324 * 318 * 4);
-    assert.deepStrictEqual([L_(r.card).opts.x, L_(r.card).opts.y, L_(r.card).opts.w, L_(r.card).opts.h, L_(r.card).opts.visible], [1051, 224, 324, 318, true], 'same place as the media card');
+    assert.strictEqual(L_(r.card).pixels.length, (324 + 72) * (318 + 72) * 4, '0.20.0: with the shadow, 36 px around');
+    assert.deepStrictEqual([L_(r.card).opts.x, L_(r.card).opts.y, L_(r.card).opts.w, L_(r.card).opts.h, L_(r.card).opts.visible], [1051 - 36, 224 - 36, 324 + 72, 318 + 72, true], 'same place as the media card');
     assert.ok(L_(r.car).opts.visible && L_(r.dots[0]).opts.visible);
     assert.strictEqual(L_(r.car).pixels.length, 64 * 130 * 4, 'outline drawn by us (public repo)');
     assert.deepStrictEqual(r.dots.map((d) => L_(d).uniforms.u_color[0]), [0.53, 0.53, 1, 0.9], 'green, green, yellow (0.2 below), red (0.6 below)');
@@ -1106,4 +1106,28 @@ test('0.17.0: Romanian (setting "Language"): the texts on the cluster, the date,
     const app = require('../apps/threeads_cluster/app.json'), set = app.settings.filter((x) => x.key === 'lang')[0];
     assert.ok(set && set.default === 'en' && set.options.map((o) => o[0]).join() === 'en,ro');
 });
+test('0.20.0: BC cards cross-fade; the card has a shadow around it', () => {
+    let t = 0;
+    const cr = new FakeCR(), th = new Theme(cr, { now: () => t }).build(), r = th.refs.bc, L_ = (ref) => cr.layers.get(ref);
+    th.setBc(1);
+    assert.strictEqual(L_(r.card).opts.opacity, 0, 'appears from 0');
+    t = 125; th.fadeStep();
+    assert.ok(Math.abs(L_(r.card).opts.opacity - 0.5) < 0.05 && Math.abs(L_(r.t[1].fl).opts.opacity - 0.5) < 0.05);
+    t = 400; th.fadeStep();
+    assert.strictEqual(L_(r.t[1].fl).opts.opacity, 1);
+    th.setBc(2);
+    assert.strictEqual(L_(r.card).opts.opacity, 1, 'the card stays');
+    t = 470; th.fadeStep();
+    assert.ok(L_(r.t[1].fl).opts.opacity < 1 && L_(r.t[2].cons).opts.opacity > 0, 'both, half way');
+    t = 800; th.fadeStep();
+    assert.strictEqual(L_(r.t[1].fl).opts.visible, false);
+    assert.ok(L_(r.t[2].cons).opts.visible && L_(r.t[2].cons).opts.opacity === 1);
+    th.setBc(3);
+    assert.strictEqual(L_(r.card).opts.visible, false, 'goes at once');
+    const px = L_(r.card).pixels, W = L_(r.card).opts.w;
+    assert.strictEqual(px[3], 0, 'corner clear');
+    assert.ok(px[((36 + 318 + 10) * W + 36 + 162) * 4 + 3] > 60, 'shadow under the card');
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');

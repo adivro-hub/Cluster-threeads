@@ -34,6 +34,7 @@ B2–B8) and of the in-car tests: [docs/journal.md](../../docs/journal.md) and x
 | `media.js`, `jpeg.js`, `radio_img.js` | now playing, the cover decoders, the station images (`data/radio/`) |
 | `warn.js` | the car's Check Control messages |
 | `units.js` | metric / UK / US conversion for display |
+| `trip.js` | the last drive (distance, time) under the car picture when the engine stops |
 | `doors.js` | an open door / tailgate on the warning row (doors signal; not a Check Control message on this car) |
 | `car.js`, `car_img.js` | the car picture at engine start / stop (type code from the VIN; pictures from `data/car/`, `scripts/car.py`) |
 | `hud.js`, `card.js`, `hud-nav.js`, `palettes.js` | the turn on the HUD (setting "HUD turn info"): the layer on cluster-render's `hud` target, the picture (from the HUD Navigation app; `hud-nav.js` from Redline, MIT) |

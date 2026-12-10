@@ -35,6 +35,25 @@ const GRACE_MS = 8000;
 /** At most this many value updates per second (the rest are folded into the last one). */
 const MAX_HZ = 10;
 
+// 0.20.0: the cards' shadow (Figma 137:4), drawn once into the card image
+const CARD_PAD = 36, SHADOW_DY = 10, SHADOW_A = 0.7;
+const BC_FADE_MS = 250;
+function rrDist(px, py, hw, hh, r) {
+    const qx = Math.abs(px) - hw + r, qy = Math.abs(py) - hh + r;
+    return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
+}
+function cardShadow(d, W, H, P, C) {
+    const cx = P + C.w / 2, cy = P + SHADOW_DY + C.h / 2;
+    for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+            const t = (rrDist(x + 0.5 - cx, y + 0.5 - cy, C.w / 2, C.h / 2, C.r) + 8) / 36;
+            if (t >= 1) continue;
+            const u = t <= 0 ? 0 : t * t * (3 - 2 * t);
+            d[(y * W + x) * 4 + 3] = Math.round(255 * SHADOW_A * (1 - u));
+        }
+    }
+}
+
 class Theme extends EventEmitter {
     /**
      * cr   : ClusterRender (or fake) - not yet connected
@@ -65,6 +84,7 @@ class Theme extends EventEmitter {
         this.carSt = null;
         this.carDone = false;
         this.timers = o.timers !== false;
+        this.fades = {}; this.ops = {}; this.fadeTick = null;   // 0.20.0: opacity fades (_fade)
         this.leftAt = 0;
         this.hosting = null;
         this.quarantine = '';
@@ -416,8 +436,75 @@ class Theme extends EventEmitter {
         if (pic === this.car || (pic && this.car && pic.code === this.car.code)) return;
         if (this.carSt) this._carDrop();
         this.car = pic || null;
-        this.carImg = null;
+        this.carImg = null; this.carVar = {};
         if (this.car && this.ready === false) this._carIn('stopped');
+    }
+
+    /** 0.20.0: a picture (pic or one of pic.doors) decoded, with its transparency (0.19.2: grey JPEG -> alpha byte). */
+    _carDecode(key) {
+        this.carVar = this.carVar || {};
+        if (this.carVar[key]) return this.carVar[key];
+        const src = key ? this.car.doors[key] : this.car;
+        const im = J.decode(Buffer.from(src.jpg, 'base64'));
+        if (src.alpha) {
+            const a = J.decode(Buffer.from(src.alpha, 'base64')).data, d = im.data;
+            for (let i = 3; i < d.length; i += 4) d[i] = a[i - 3];
+        }
+        this.carVar[key] = im;
+        return im;
+    }
+
+    /** 0.20.0: the open doors (doors.js openOf). With a picture of that door open (Figma 137:840), the car shows it. */
+    setDoors(list) {
+        this.doors = (list || []).slice();
+        this._carDoors();
+    }
+
+    _carDoors() {
+        const s = this.carSt;
+        if (!s || !this.car) return;
+        const key = Car.doorKey(this.doors, this.car.doors);
+        if (key === s.key) return;
+        try {
+            const im = this._carDecode(key);
+            if (im.width !== this.carImg.width || im.height !== this.carImg.height) return;
+            this.cr.pixels(s.refs.car, null, im.data);
+            s.key = key;
+            this.log.info('car picture: ' + (key ? key + ' open' : 'doors closed'));
+        } catch (e) { this.log.warn('car picture ' + key + ': ' + (e && e.message || e)); }
+    }
+
+    /** 0.20.0: the last drive ({ km, min, cons } or null), written under the car when the engine is off (Figma 137:585). */
+    setTrip(t) {
+        const key = t ? [t.km.toFixed(1), t.min, t.cons == null ? '' : Number(t.cons).toFixed(1)].join('|') : '';
+        if (key === this.tripKey) return;
+        this.tripKey = key;
+        this.trip = t || null;
+        this._tripText();
+    }
+
+    _tripLine(t) {
+        const u = this.u, d = U.dist(t.km, u), c = t.cons == null ? null : U.cons(t.cons, u);
+        const parts = [(d < 10 ? d.toFixed(1) : String(Math.round(d))) + ' ' + u.dist, t.min + ' min'];
+        if (c != null) parts.push(u.cons === 'mpg' ? Math.round(Math.min(c, 999)) + ' mpg' : L.fmtCons(c, null) + ' l/100 km');
+        return T.ascii(this.tr('Last drive')) + '   ' + parts.join('   ');
+    }
+
+    _tripText() {
+        const s = this.carSt;
+        const on = !!(s && s.mode === 'stopped' && this.trip);
+        if (!on) { if (s && s.refs.trip) this.cr.set(s.refs.trip, { visible: false }); return; }
+        const fr = this._fonts();
+        if (!fr) return;
+        const txt = this._tripLine(this.trip), op = s.last.op !== undefined ? s.last.op : 0;
+        if (!s.refs.trip) {
+            const h = this.fonts.small.px(30), p = s.p;
+            s.refs.trip = this.cr.text({ target: 'panel', klass: 'overlay', z: 1, x: p.x - 150, y: p.y + p.h + 14, w: p.w + 300, h: h,
+                font: fr.small, size: h, color: [0.62, 0.65, 0.7, 1], align: 'center', max: 64, text: txt, opacity: op });
+        } else {
+            this.cr.setText(s.refs.trip, txt);
+            this.cr.set(s.refs.trip, { visible: true, opacity: op });
+        }
     }
 
     /** Engine start: the entry once per start (then it fades, the map opens); engine off: the entry, then it stays. */
@@ -435,20 +522,12 @@ class Theme extends EventEmitter {
     _carIn(mode) {
         const s = this.carSt;
         if (s) {
-            if (mode === 'stopped') { s.mode = 'stopped'; s.out = null; this._carTimer(true); }
+            if (mode === 'stopped') { s.mode = 'stopped'; s.out = null; this._carTimer(true); this._tripText(); }
             return;
         }
         const pic = this.car, cr = this.cr, win = this.v.map;
         try {
-            if (!this.carImg) {
-                const im = J.decode(Buffer.from(pic.jpg, 'base64'));
-                // 0.19.2: the transparency (grey JPEG) into the alpha byte
-                if (pic.alpha) {
-                    const a = J.decode(Buffer.from(pic.alpha, 'base64')).data, d = im.data;
-                    for (let i = 3; i < d.length; i += 4) d[i] = a[i - 3];
-                }
-                this.carImg = im;
-            }
+            if (!this.carImg) this.carImg = this._carDecode('');
         } catch (e) {
             this.log.warn('car picture: ' + (e && e.message || e)); this.car = null; return;
         }
@@ -460,8 +539,10 @@ class Theme extends EventEmitter {
         r.car = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: p.x + e0.dx, y: p.y, w: p.w, h: p.h, iw: img.width, ih: img.height,
             fps: 1, sampling: 'bilinear', opacity: e0.op });
         cr.pixels(r.car, null, img.data);
-        this.carSt = { mode: mode, t0: this.now(), out: null, refs: r, p: p, last: {} };
+        this.carSt = { mode: mode, t0: this.now(), out: null, refs: r, p: p, last: {}, key: '' };
+        this._carDoors();
         this._turnAgain();
+        this._tripText();
         this.log.info('car picture: ' + pic.code + ' ' + (mode === 'intro' ? 'entry at start' : 'engine off'));
         this._carTimer(true);
         this.tick();
@@ -490,7 +571,11 @@ class Theme extends EventEmitter {
         }
         const x = s.p.x + e.dx, L0 = s.last;
         op = Math.round(op * 100) / 100;
-        if (L0.x !== x || L0.op !== op) { this.cr.set(s.refs.car, { x: x, opacity: op }); L0.x = x; L0.op = op; }
+        if (L0.x !== x || L0.op !== op) {
+            this.cr.set(s.refs.car, { x: x, opacity: op });
+            if (s.refs.trip && L0.op !== op) this.cr.set(s.refs.trip, { opacity: op });
+            L0.x = x; L0.op = op;
+        }
         // engine off: still once in place, until the car is ready again
         if (s.mode === 'stopped' && s.out == null && t > Car.ENTRY_MS) this._carTimer(false);
     }
@@ -501,7 +586,7 @@ class Theme extends EventEmitter {
         if (!s) return;
         this.carSt = null;
         if (!this.mapIn) this.leftAt = -Infinity;   // the window was the car's: no grace for a map that never came
-        ['car'].forEach((k) => { if (s.refs[k]) { try { this.cr.drop(s.refs[k]); } catch (e) { /* gone */ } } });
+        ['car', 'trip'].forEach((k) => { if (s.refs[k]) { try { this.cr.drop(s.refs[k]); } catch (e) { /* gone */ } } });
         this._turnAgain();
         this.tick();
     }
@@ -710,12 +795,19 @@ class Theme extends EventEmitter {
         this.bcState = { mode: 0, tyres: [null, null, null, null], target: [null, null, null, null], cons: null, range: null, inst: null, speed: null, shown: {}, ty: '' };
     }
 
-    /** A card's background (rounded rectangle, solid color): an image sent once. C = { x, y, w, h, r, color }. */
+    /**
+     * A card's background (rounded rectangle, solid color): an image sent once. C = { x, y, w, h, r, color }.
+     * 0.20.0 (Figma 137:4): with a soft shadow (black 70 %, ~30 px, 10 px down) and a 1.5 px dark grey outline, in the
+     * same image (no shader): the layer is CARD_PAD larger on each side.
+     */
     _cardImage(C, z) {
-        const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: z, x: C.x, y: C.y, w: C.w, h: C.h, iw: C.w, ih: C.h, fps: 1, visible: false });
-        const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(C.w, C.h);
+        const P = CARD_PAD, W = C.w + 2 * P, H = C.h + 2 * P;
+        const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: z, x: C.x - P, y: C.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
+        const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(W, H);
         cv.clear([0, 0, 0, 0]);
-        cv.roundRect(0, 0, C.w, C.h, C.r, C.color);
+        cardShadow(cv.d, W, H, P, C);
+        cv.roundRect(P, P, C.w, C.h, C.r, C.color);
+        if (cv.strokeRoundRect) cv.strokeRoundRect(P + 0.75, P + 0.75, C.w - 1.5, C.h - 1.5, C.r, 1.5, [52, 58, 70, 255]);
         this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         return ref;
     }
@@ -731,19 +823,65 @@ class Theme extends EventEmitter {
         const old = b.mode;
         b.mode = mode;
         this._mediaVis();
-        if (old === 1 || old === 2) {
-            Object.keys(r.t[old]).forEach((k) => this.cr.set(r.t[old][k], { visible: false }));
-            r.parts[old].forEach((ref) => this.cr.set(ref, { visible: false }));
+        const card = mode === 1 || mode === 2, was = old === 1 || old === 2;
+        const items = (m) => Object.keys(r.t[m]).map((k) => r.t[m][k]).concat(r.parts[m]);
+        // 0.20.0 (Figma 137:244-137:420): from one card to the other the contents cross-fade (~250 ms) on the same
+        // background; the card fades in when it appears; going away it is hidden at once
+        if (was) {
+            if (card) this._fade(items(old), 0, BC_FADE_MS * 0.6);
+            else items(old).forEach((ref) => this._fadeOff(ref));
         }
-        const card = mode === 1 || mode === 2;
         if (card && !r.card) r.card = this._cardImage(this.v.bc.card, 5);
-        if (r.card) this.cr.set(r.card, { visible: card });
+        if (r.card) {
+            if (card && !was) this._fade([r.card], 1, BC_FADE_MS, 0);
+            else if (!card) this._fadeOff(r.card);
+        }
         b.shown = {}; b.ty = '';
         this._bcTexts();
-        if (card) {
-            Object.keys(r.t[mode]).forEach((k) => this.cr.set(r.t[mode][k], { visible: true }));
-            r.parts[mode].forEach((ref) => this.cr.set(ref, { visible: true }));
+        if (card) this._fade(items(mode), 1, BC_FADE_MS, 0);
+    }
+
+    /**
+     * 0.20.0: opacity from where it is (or `from`) to `to` in ms, with set() at ~30 Hz (no shader, no animate). To 0:
+     * hidden at the end. Without timers (tests) the end value at once.
+     */
+    _fade(refs, to, ms, from) {
+        const now = this.now();
+        refs.forEach((ref) => {
+            if (!ref) return;
+            const cur = from !== undefined ? from : (this.ops[ref] !== undefined ? this.ops[ref] : (to ? 0 : 1));
+            if (to > 0) this.cr.set(ref, { visible: true, opacity: cur });
+            this.ops[ref] = cur;
+            this.fades[ref] = { from: cur, to: to, t0: now, ms: ms };
+        });
+        if (!this.timers) { this.fadeStep(Infinity); return; }
+        if (!this.fadeTick) {
+            this.fadeTick = setInterval(() => { try { this.fadeStep(); } catch (e) { this.log.warn('fade: ' + e); } }, Car.STEP_MS);
+            if (this.fadeTick.unref) this.fadeTick.unref();
         }
+    }
+
+    _fadeOff(ref) {
+        if (!ref) return;
+        delete this.fades[ref];
+        this.ops[ref] = 0;
+        this.cr.set(ref, { visible: false });
+    }
+
+    /** One fade step (the timer; tests call it, Infinity = the end). */
+    fadeStep(at) {
+        const now = at === undefined ? this.now() : at;
+        Object.keys(this.fades).forEach((k) => {
+            const f = this.fades[k], ref = Number(k);
+            const u = f.ms > 0 ? Math.min(1, Math.max(0, (now - f.t0) / f.ms)) : 1;
+            const op = Math.round((f.from + (f.to - f.from) * u) * 100) / 100;
+            if (op !== this.ops[ref]) { this.ops[ref] = op; this.cr.set(ref, { opacity: op }); }
+            if (u >= 1) {
+                delete this.fades[ref];
+                if (f.to <= 0) this.cr.set(ref, { visible: false });
+            }
+        });
+        if (!Object.keys(this.fades).length && this.fadeTick) { clearInterval(this.fadeTick); this.fadeTick = null; }
     }
 
     /** Pressure (bar) and target, [FS, FD, SS, SD], null = unknown. */
@@ -1030,6 +1168,7 @@ class Theme extends EventEmitter {
 
     stop() {
         this._carTimer(false);
+        if (this.fadeTick) { clearInterval(this.fadeTick); this.fadeTick = null; }
         this.cr.cutout('panel', null, 2);
         this.cr.unhost('map');
         this.cr.close();

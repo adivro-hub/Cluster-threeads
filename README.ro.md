@@ -120,7 +120,7 @@ Store → **Installed** → Cluster Threeads → dezinstalezi. Clusterul e din n
 
 La oprirea motorului, o poză a mașinii intră în zona hărții (cardul de viraj și ora sosirii se ascund) și rămâne acolo;
 la pornire intră încă o dată, apoi se estompează și se deschide harta. Doar pentru mașinile care au poză în repo, alese după codul de tip BMW
-(caracterele 4-7 din VIN, citit o dată, local; se păstrează doar codul, niciodată VIN-ul). Deocamdată: X5 G05 xDrive30d
+(caracterele 4-7 din VIN, citit o dată, local; se păstrează doar codul, niciodată VIN-ul). Sub ea: ultimul drum (distanța, durata, consumul mediu). Deocamdată: X5 G05 xDrive30d
 (`JU81`). Setări → **Car picture** → *Off* o oprește. Pentru altă mașină: `data/car/<cod>.png` (spre stânga, fundal
 transparent), un rând în `data/car/cars.json`, apoi `python scripts/car.py` (cere Pillow).
 

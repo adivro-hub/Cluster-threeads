@@ -55,6 +55,7 @@ const RO = {
     'gone': 'plecata',
     'no route': 'fara ruta',
     'HUD not found (retry in 5 min)': 'HUD negasit (reincearca la 5 min)',
+    'Last drive': 'Ultimul drum',
     'Driver door open': 'Usa sofer deschisa',
     'Passenger door open': 'Usa pasager deschisa',
     'Rear left door open': 'Usa spate stanga deschisa',

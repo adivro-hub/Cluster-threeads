@@ -30,6 +30,7 @@ const J = require('./jpeg');
 const RF = require('./radio_find');
 const { Warn } = require('./warn');
 const Doors = require('./doors');
+const { Trip } = require('./trip');
 const { Telemetry } = require('./telemetry');
 const I = require('./i18n');
 const Hud = require('./hud');
@@ -98,8 +99,10 @@ function engine(ctx) {
                 logFirst('outside', v); st.ext = L.outsideOf(v); if (theme) theme.setTemps(st.ext, st.oil);
             } },
         });
+        const trip = new Trip();   // 0.20.0: the last drive, under the car picture when the engine stops
         car.onSample((d) => {
             st.speed = d.speed; st.rpm = d.rpm;
+            trip.speed(d.speed, Date.now());
             if (theme) theme.setValues(d.speed, d.rpm);
         });
 
@@ -391,7 +394,7 @@ function engine(ctx) {
             CentralLockingSystemAndPanelStatus: (v) => {
                 if (!firstRaw.doors) { firstRaw.doors = true; log.info('doors: first raw ' + String((() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })()).slice(0, 700)); }
                 const d = Doors.openOf(v);
-                if (d.join() !== doorsOpen.join()) { doorsOpen = d; log.info('doors open: ' + (d.join(', ') || 'none')); warnSync(); }
+                if (d.join() !== doorsOpen.join()) { doorsOpen = d; log.info('doors open: ' + (d.join(', ') || 'none')); warnSync(); if (theme) theme.setDoors(d); }
             },
         }, log)).catch((e) => log.warn('doors: ' + (e && e.message || e)));
         function warnSync() {
@@ -418,6 +421,7 @@ function engine(ctx) {
                 theme.setBc(st.bc);
                 theme.setPhone(st.phone);
                 theme.setWarn(ccw.view());
+                theme.setDoors(doorsOpen);
                 if (st.media) { theme.setMedia(st.media); theme.setProgress(st.progress || null); if (media.img || media.logo) theme.setCover(media.img, media.logo); }
             } catch (e) {
                 st.err = String(e && e.message || e).slice(0, 120);
@@ -439,6 +443,8 @@ function engine(ctx) {
                 // 0.8.36: car ready to drive (8 start, 10 READY, also with the engine stopped by Start/Stop); otherwise the map closes
                 const cond = car.data().condition, drive = cond === undefined ? undefined : cond === 8 || cond === 10;
                 if (drive !== st.drive) { st.drive = drive; log.info('car state: ' + cond + (drive === false ? ' (map closed)' : '')); }
+                trip.ready(drive, Date.now());
+                if (drive === false) theme.setTrip(trip.last ? { km: trip.last.km, min: trip.last.min, cons: st.consAvg } : null);
                 theme.setReady(drive);
                 theme.tick();
                 if (n % 4 === 0 && bcOn()) flowTick(Date.now());

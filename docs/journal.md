@@ -11,6 +11,22 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-10 – 0.20.0: shadows, BC cross-fade, the last drive, door pictures (Figma 137:4-137:840)
+
+- Cards (BC, media): a soft shadow (black 70 %, ~30 px, 10 px down) and a 1.5 px dark grey outline, drawn once into
+  the card image (36 px larger on each side). No shader.
+- BC steps cross-fade (~250 ms) on the same background; the card fades in when it appears. `_fade`: `set({opacity})`
+  at 30 Hz, like the car picture.
+- Engine off: under the car, "Ultimul drum   18 km   26 min   7.4 l/100 km" (`trip.js`: speed integrated from ready
+  to not ready, gaps capped at 2 s, under 0.2 km nothing; the consumption is the BC average). The user picked this
+  over range / tank / temperature (already on the bottom row).
+- Door pictures: `data/car/JU81-FL.png`, `-RL.png`, `-FL-RL.png`, `-bonnet.png` (same size and framing, the user
+  generates them); `scripts/car.py` crops them all with one box; the car layer gets the open-door picture's pixels
+  while it is open (`Car.doorKey`: exact, else the nearest, else closed). None yet: the code waits for them.
+- Not done: the speed in amber over the limit: the limit BMW displays is not confirmed yet (av_semnale 0.8.0 untried
+  on a drive).
+- **Untested in the car.**
+
 ## 2026-12-10 – 0.19.4: an open door on the warning row
 
 - `doors.js`: `de.bmw.body.DoorsWindowsRoofMirrors CentralLockingSystemAndPanelStatus` (as av_ambient, works in the car),
