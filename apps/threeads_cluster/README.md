@@ -18,7 +18,7 @@ B2–B8) and of the in-car tests: [docs/journal.md](../../docs/journal.md) and x
   behind), tyre pressures, consumption, nothing. The volume shows for 5 s next to the card.
 - **The `free` zone** (x 1190–1450, y 660–720) stays clear (background hole + `cutout` slot 2): the BMW strip shows
   the driving mode and P there. Covering it makes the cluster draw a black square over the speed.
-- Without CarPlay the map window stays closed with "Connect your phone to CarPlay"; when the car is not ready to
+- Without a phone (CarPlay, or Android Auto guiding) the map window stays closed with "Connect your phone (CarPlay / Android Auto)"; when the car is not ready to
   drive (engine off) it closes at once.
 - Units: metric, UK or US (`units.js`, display only). Design: Figma (file in x5-termene's docs).
 

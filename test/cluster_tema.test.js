@@ -786,7 +786,7 @@ test('0.8.17: without CarPlay the window stays closed and the text appears', () 
     const cr = new FakeCR(), th = new Theme(cr, { now: () => 0 }).build();
     const bg = () => cr.layers.get(th.refs.bg).uniforms.u_shape[3], txt = () => cr.layers.get(th.refs.noPhone).opts;
     assert.strictEqual(txt().visible, false);
-    assert.strictEqual(cr.layers.get(th.refs.noPhone).text, 'Connect your phone to CarPlay');
+    assert.strictEqual(cr.layers.get(th.refs.noPhone).text, 'Connect your phone (CarPlay / Android Auto)');
     cr.emit('host', 'map', { into: 'panel', shown: 1 });
     assert.strictEqual(bg(), 1, 'unknown: as before');
     th.setPhone(false);
@@ -1095,7 +1095,7 @@ test('0.17.0: Romanian (setting "Language"): the texts on the cluster, the date,
     assert.strictEqual(I.of('de'), 'en', 'unknown language: English');
     Object.keys(I.RO).forEach((k) => assert.ok(/^[\x20-\x7e]*$/.test(I.RO[k]), 'no diacritics (the fonts have none): ' + I.RO[k]));
     const cr = new FakeCR(), th = new Theme(cr, { now: () => 0, lang: 'ro' }).build();
-    assert.strictEqual(cr.layers.get(th.refs.noPhone).text, 'Conecteaza telefonul la CarPlay');
+    assert.strictEqual(cr.layers.get(th.refs.noPhone).text, 'Conecteaza telefonul (CarPlay / Android Auto)');
     assert.strictEqual(T.dateRO(Date.UTC(2026, 11, 8, 11, 30)), 'Marti, 08.12.2026 13:30');
     const card = T.cardView({ kind: 'roundabout', exit: 2, road: 'Pipera', dist: '1,2', unit: 'km' }, null, 0, (x) => x.length * 10, 2000);
     assert.strictEqual(card.road, 'Iesirea 2 - Pipera');

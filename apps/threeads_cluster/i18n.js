@@ -14,7 +14,7 @@ const LANGS = ['en', 'ro', 'th'];
 
 const RO = {
     // cluster
-    'Connect your phone to CarPlay': 'Conecteaza telefonul la CarPlay',
+    'Connect your phone (CarPlay / Android Auto)': 'Conecteaza telefonul (CarPlay / Android Auto)',
     'Volume ': 'Volum ',
     'PRESSURE': 'PRESIUNE',
     'CONSUMPTION': 'CONSUM',
@@ -82,7 +82,7 @@ const RO = {
 // 0.21.0 (a user in Thailand, 11.12.2026): the texts drawn on the cluster; the status screen and the data sharing question
 // stay in English (the kit's fonts have no Thai)
 const TH = {
-    'Connect your phone to CarPlay': 'เชื่อมต่อโทรศัพท์กับ CarPlay',
+    'Connect your phone (CarPlay / Android Auto)': 'เชื่อมต่อโทรศัพท์ (CarPlay / Android Auto)',
     'Volume ': 'ระดับเสียง ',
     'PRESSURE': 'แรงดันลมยาง',
     'CONSUMPTION': 'อัตราสิ้นเปลือง',

@@ -112,7 +112,9 @@ function engine(ctx) {
         // 0.22.4: or Android Auto guiding (AndroidAutoProjectedManager.projectedGuidanceActive): with CarPlay alone the
         // window never opened for Android Auto (GitHub issue #1, a G20: "CarPlay phone: not connected" all along, while
         // Maps on cluster had the AA map). No connection field of Android Auto's is known yet.
-        let carplayOn = null, aaGuiding = false;
+        // 0.22.8: Google Maps over Android Auto left the window closed ("Connect your phone", the user 11.12.2026; Waze over
+        // Android Auto opened it): also BMW's own Guidance.guidingProvider naming Android Auto counts; its changes are logged
+        let carplayOn = null, aaGuiding = false, aaProvider = false;
         const directions = nav.start(ctx, log, { wanted: () => st.on || hudOn(), onField: (src, name, v) => {
             if (src === 'carplay' && name === 'entryButtonSetup') {
                 const on = Number(v) > 0;
@@ -120,12 +122,18 @@ function engine(ctx) {
                 carplayOn = on;
                 log.info('CarPlay phone: ' + (on ? 'connected' : 'not connected') + ' (entryButtonSetup ' + v + ')');
             } else if (src === 'androidauto' && name === 'projectedGuidanceActive') {
-                const on = v === true;
+                const on = v === true || v === 1 || v === 'true';
+                log.info('Android Auto guiding: ' + JSON.stringify(v));
                 if (on === aaGuiding) return;
                 aaGuiding = on;
-                log.info('Android Auto guiding: ' + (on ? 'yes' : 'no'));
+            } else if (src === 'guidance' && name === 'guidingProvider') {
+                const on = /ANDROID|AAP/i.test(String(v));
+                log.info('guiding provider: ' + String(v).slice(0, 40));
+                if (on === aaProvider) return;
+                aaProvider = on;
             } else return;
-            const phone = carplayOn === null && !aaGuiding ? undefined : !!carplayOn || aaGuiding;
+            const aa = aaGuiding || aaProvider;
+            const phone = carplayOn === null && !aa ? undefined : !!carplayOn || aa;
             if (phone === st.phone) return;
             st.phone = phone;
             if (theme) theme.setPhone(phone);

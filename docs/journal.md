@@ -20,6 +20,15 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.8: Google Maps over Android Auto
+
+- The user, own car, Android phone: Waze over Android Auto showed its map in the theme (0.22.4's rule worked), Google
+  Maps over Android Auto did not: "Connect your phone to CarPlay" over the closed window, so AndroidAutoProjectedManager.
+  projectedGuidanceActive was not true with Google Maps. Now Guidance.guidingProvider naming Android Auto counts too, and
+  the log has every value of both ("Android Auto guiding: ...", "guiding provider: ..."), to see which one Google Maps
+  sets. The text: "Connect your phone (CarPlay / Android Auto)".
+
 ## 2026-12-11 – 0.22.7: the fuel tank by the car model
 
 - The user: automatic, with the setting over it. "Fuel tank size" on Automatic (the new default): the BMW type code

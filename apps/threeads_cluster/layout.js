@@ -104,7 +104,7 @@ const B8 = {
     bc: { card: { x: 1051, y: 224, w: 324, h: 318, r: 20, color: [10, 13, 18, 255] },
         dots: [[1128, 367], [1288, 367], [1128, 478], [1288, 478]], car: { x: 1138, y: 310, w: 150, h: 200 } },
     // 0.8.17: without CarPlay, the map window stays closed (black) and says so (Figma 77:2)
-    noPhone: { x: 100, y: 312, w: 1000, em: 34, color: [0.56, 0.59, 0.63, 1], text: 'Connect your phone to CarPlay' },
+    noPhone: { x: 100, y: 312, w: 1000, em: 34, color: [0.56, 0.59, 0.63, 1], text: 'Connect your phone (CarPlay / Android Auto)' },
     // 0.8.18: now playing (Figma 82:376): the card at step 0 of the BC button, blurred cover art on the black panel;
     // 0.8.19: volume attached to the left of the card, 5 s
     media: {
