@@ -672,7 +672,11 @@ class Theme extends EventEmitter {
         r.phBg = img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
         cr.pixels(r.phBg, null, M.blurBg(PH, Bg, (y) => L.slantX(this.v, y), J.scaleCrop));
         // the volume
-        const V = K.vol;
+        // 0.22.10: as wide as "Volume 88" in the theme's language (the bigger font cut "Volume 12" under the card, a
+        // user's photo 11.12.2026): it grows to the left, its right side stays under the card
+        const V0 = K.vol, vtw = Math.ceil(this.fonts.small.width(this.tr('Volume ') + '88', V0.em));
+        const vw = Math.max(V0.w, V0.textX + vtw + 24 + (V0.x + V0.w - this.v.media.card.x));
+        const V = Object.assign({}, V0, { x: V0.x + V0.w - vw, w: vw });
         // 0.8.19: attached to the card's left side (Figma 82:981), rounded only on the left, under the card
         r.vol = img(V.x, V.y, V.w, V.h, V.w, V.h, 1);
         const vc = new Canvas(V.w, V.h);

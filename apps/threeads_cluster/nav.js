@@ -506,7 +506,7 @@ const SOURCES = [
     { name: 'carplay', iface: 'de.bmw.infotainment.a4a.carplay.CarPlayManager', inst: 'CarPlayManagerInst1',
         fields: ['projectedGuidanceActive', 'entryButtonSetup'] },
     { name: 'androidauto', iface: 'de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager', inst: 'AndroidAutoProjectedManagerInst1',
-        fields: ['projectedGuidanceActive'] },
+        fields: ['projectedGuidanceActive', 'entryButtonSetup'] },   // 0.22.10: entryButtonSetup as CarPlay's, if it has one
 ];
 /*
  * Phone navigation: CarPlay hands BMW its turns (ProjectedModeGuiding.updateEventsOnRoute) and they don't reach

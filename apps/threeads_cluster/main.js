@@ -114,15 +114,43 @@ function engine(ctx) {
         // Maps on cluster had the AA map). No connection field of Android Auto's is known yet.
         // 0.22.8: Google Maps over Android Auto left the window closed ("Connect your phone", the user 11.12.2026; Waze over
         // Android Auto opened it): also BMW's own Guidance.guidingProvider naming Android Auto counts; its changes are logged
-        let carplayOn = null, aaGuiding = false, aaProvider = false;
+        // 0.22.10: without a route the window stayed closed with Android Auto (the user 11.12.2026): Android Auto's own
+        // entryButtonSetup, if its interface has one, counts as CarPlay's; the interface's fields on this unit are logged
+        // once (the unit's catalog), to find its connection field if that is another one
+        let carplayOn = null, aaGuiding = false, aaProvider = false, aaOn = null;
+        setTimeout(aaFields, 20000);
         // 0.22.9: the turn card / ETA: on, off, or off while Android Auto guides (it draws its own on the cluster map)
         function cardSync() { const c = settings.get('card'); if (theme) theme.setCardOff(c === 'off' || (c === 'noaa' && st.aa)); }
+        /** 0.22.10: Android Auto's fields in this unit's interface catalog, logged once per version (a warning, so the
+         *  log reaches the telemetry when data sharing is on). Names only. */
+        function aaFields() {
+            try {
+                const fs = require('fs'), path = require('path');
+                const mark = ctx.dataDir ? path.join(ctx.dataDir, 'aafields.txt') : '';
+                const ver = String(ctx.spec && ctx.spec.version);
+                try { if (mark && fs.readFileSync(mark, 'utf8') === ver) return; } catch (e) { /* first time */ }
+                const db = JSON.parse(fs.readFileSync('/etc/oap/someip/someip-interfaces.json', 'utf8'));
+                const have = (db && db.interfaces) || {};
+                const out = Object.keys(have).filter((k) => /androidauto|\.aap\./i.test(k)).map((k) => {
+                    const f = have[k] && have[k].fields;
+                    const names = f && typeof f === 'object' ? (Array.isArray(f) ? f.map((x) => x && x.name) : Object.keys(f)) : [];
+                    return k.split('.').pop() + ': ' + names.join(',');
+                });
+                log.warn('Android Auto fields: ' + (out.join(' | ') || 'none in the catalog').slice(0, 900));
+                if (mark) fs.writeFileSync(mark, ver);
+            } catch (e) { log.info('Android Auto fields: ' + String(e && e.message || e).slice(0, 120)); }
+        }
         const directions = nav.start(ctx, log, { wanted: () => st.on || hudOn(), onField: (src, name, v) => {
             if (src === 'carplay' && name === 'entryButtonSetup') {
                 const on = Number(v) > 0;
                 if (on === carplayOn) return;
                 carplayOn = on;
                 log.info('CarPlay phone: ' + (on ? 'connected' : 'not connected') + ' (entryButtonSetup ' + v + ')');
+            } else if (src === 'androidauto' && name === 'entryButtonSetup') {
+                const on = Number(v) > 0;
+                if (on === aaOn) return;
+                aaOn = on;
+                log.info('Android Auto phone: ' + (on ? 'connected' : 'not connected') + ' (entryButtonSetup ' + JSON.stringify(v) + ')');
             } else if (src === 'androidauto' && name === 'projectedGuidanceActive') {
                 const on = v === true || v === 1 || v === 'true';
                 log.info('Android Auto guiding: ' + JSON.stringify(v));
@@ -136,7 +164,7 @@ function engine(ctx) {
             } else return;
             const aa = aaGuiding || aaProvider;
             st.aa = aa; cardSync();
-            const phone = carplayOn === null && !aa ? undefined : !!carplayOn || aa;
+            const phone = carplayOn === null && aaOn === null && !aa ? undefined : !!carplayOn || !!aaOn || aa;
             if (phone === st.phone) return;
             st.phone = phone;
             if (theme) theme.setPhone(phone);

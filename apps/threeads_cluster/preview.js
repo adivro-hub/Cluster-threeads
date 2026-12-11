@@ -253,6 +253,9 @@ function main() {
             warn: { level: 'red', text: 'Presiune ulei motor scăzută', fresh: true, more: 0 },
             turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Șoseaua Ștefan cel Mare', lanes: benzi } });
     // 0.22.5: the pressure unit alone (kPa, three digits, the widest)
+    // 0.22.10: the volume pill as wide as its text, in each language
+    ['en', 'ro', 'th'].forEach((lang) => shots.push({ name: 'volume-' + lang, lang: lang, map: true, tank: 52, temps: [3, 88], speed: 50, rpm: 1500,
+        cons: [7.4, null], range: 480, media: { show: true, title: 'Freehand - Finally Shine', radio: false }, volume: 12 }));
     shots.push({ name: 'b8-bc-pressure-kpa', pressure: 'kpa', map: true, tank: 52, temps: [-2, 92], speed: 62, rpm: 1500, cons: [7.4, null], range: 611, bc: 1,
         tyres: [[2.7, 2.6, 2.9, 2.9], [2.4, 2.4, 2.9, 2.9]] });
     // 0.22.1: engine off without the car picture: the last drive alone
@@ -278,6 +281,7 @@ function main() {
         if (s.inst) th.setInstCons(s.inst);
         if (s.warn) th.setWarn(s.warn);
         if (s.media) th.setMedia(s.media);
+        if (s.volume !== undefined) th.setVolume(s.volume);   // 0.22.10
         if (s.trip) th.setTrip(s.trip);
         if (s.ready === false) th.setReady(false);
         if (s.turn) { t = Date.UTC(2026, 11, 7, 12, 32); th.setTurn(s.turn, s.dest); }

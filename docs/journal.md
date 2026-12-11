@@ -22,6 +22,17 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.10: Android Auto without a route
+
+- The user: Google Maps over Android Auto now on the cluster (after reconnecting the phone), but without a route the
+  window stays closed: only "guiding" signals are known for Android Auto. Now AndroidAutoProjectedManager.
+  entryButtonSetup is asked for too (CarPlay's connection field; the build drops it if this unit's interface lacks it),
+  and once per version the interface's field names from /etc/oap/someip/someip-interfaces.json go to the log as a
+  warning ("Android Auto fields: ..."), so the telemetry shows the right field if it is another one.
+- The volume pill is as wide as "Volume 88" in the theme's language: with the bigger font (0.21.0) "Volume 12" was
+  cut under the music card (the Thai user's photo). It grows to the left; preview volume-en/ro/th.
+
 ## 2026-12-11 – 0.22.9: the turn card / ETA as a setting
 
 - The Thai user (0.22.7, Google Maps over Android Auto on the cluster: works; tank 40 l (54EB), 65 %): Google Maps draws
