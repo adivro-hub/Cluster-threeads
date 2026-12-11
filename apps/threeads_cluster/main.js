@@ -33,6 +33,7 @@ const Doors = require('./doors');
 const { Trip } = require('./trip');
 const { Telemetry } = require('./telemetry');
 const I = require('./i18n');
+const Sg = require('./signs');
 const Hud = require('./hud');
 const CarPic = require('./car');
 
@@ -510,16 +511,20 @@ function engine(ctx) {
             render();
         });
 
-        // the traffic signs read by the front camera (only when it sees one): for data sharing only. 0.8.7-0.8.33 drew the
-        // speed limit next to the speed; removed, the camera does not read well enough (x5-termene's journal)
+        // the traffic signs read by the front camera (only when it sees one): for data sharing, and since 0.22.0 a few of
+        // them shown for some seconds (signs.js, setting "Traffic signs"). 0.8.7-0.8.33 drew the speed limit next to the
+        // speed; removed, the camera does not read well enough (x5-termene's journal)
         let camSub = null;
-        const camTypes = {};
+        const camTypes = {}, signs = new Sg.Signs();
+        const signsOn = () => settings.get('signs') !== 'off';
         function cameraSync() {
-            const want = tel.on;
+            const want = tel.on || signsOn();
             if (want && !camSub) {
                 camSub = Promise.resolve().then(() => ctx.signals.watch(CAMERA_SIGNS, '1', {
                     TrafficSignRecognitionFrontCamera: (v) => {
                         tel.camera(v, st.speed);
+                        const sk = signsOn() ? signs.feed(v, Date.now()) : null;
+                        if (sk) { log.info('sign shown: ' + sk + (st.speed == null ? '' : ' (speed ' + Math.round(st.speed) + ')')); if (theme) theme.showSign(sk); }
                         // every event with a limit (or its end), short, with each sign's position; other types once
                         const brief = L.signsBrief(v), n = L.limitOf(v);
                         if (n !== undefined || /LIMIT|WITHDRAWAL/.test(brief)) log.info('camera: ' + brief.slice(0, 600) + '  (speed ' + (st.speed == null ? '-' : Math.round(st.speed)) + ')');

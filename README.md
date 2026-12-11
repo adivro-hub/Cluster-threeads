@@ -87,6 +87,7 @@ on, the theme comes back at the next start.
 In the app: **Settings**. The defaults are the recommended ones.
 
 - **Start with the car**: on = the theme starts by itself; off = press **Start theme** each time.
+- **Traffic signs**: stop, give way, roundabout, no overtaking and pedestrian crossing, read by the front camera, blink left of the speed for a few seconds, then go away.
 - **BC button**: the BC button on the indicator stalk cycles music → tyre pressure → consumption → hidden.
 - **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, miles, °C, mpg, psi) or US (mph, miles, °F, mpg, psi).
 - **Data sharing**: ask me / on / off (see [Data](#data)).

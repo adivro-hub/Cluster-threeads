@@ -1155,4 +1155,40 @@ test('0.21.0: Noto Sans with Thai; tone marks low without an upper vowel, moved 
     assert.strictEqual(I.days('th')[5], 'วันศุกร์');
 });
 
+test('0.22.0: tyre pressure in x0.1 psi (a car set to psi, issue #1)', () => {
+    const p = L.tyresOf({ actualValuePressureTyreFLH: 380, actualValuePressureTyreFRH: 380, actualValuePressureTyreRLH: 400, actualValuePressureTyreRRH: 65535 }, 'actualValuePressureTyre');
+    assert.ok(Math.abs(p[0] - 2.62) < 0.01 && Math.abs(p[2] - 2.76) < 0.01 && p[3] === null, JSON.stringify(p));
+    assert.deepStrictEqual(L.tyresOf({ targetPressureTyreFLH: 24 }, 'targetPressureTyre').slice(0, 2), [2.4, null], 'x0.1 bar as before');
+});
+
+test('0.22.0: traffic signs: chosen, blinking, gone by themselves, not repeated', () => {
+    const Sg = require('../apps/threeads_cluster/signs');
+    const ev = (list) => ({ trafficSign: list.concat([{ type: 'SIGNAL_UNFILLED', value: 255 }]) });
+    const g = new Sg.Signs();
+    assert.strictEqual(g.feed(ev([{ type: 'SPEED_LIMIT', value: 50, timestampSec: 1 }]), 0), null, 'limits are not shown');
+    assert.strictEqual(g.feed(ev([{ type: 'NO_PASSING_SIGN', timestampSec: 2 }, { type: 'GIVE_WAY', timestampSec: 2 }]), 1000), 'give_way', 'the more important one');
+    assert.strictEqual(g.feed(ev([{ type: 'GIVE_WAY', timestampSec: 2 }]), 1500), null, 'the same sign in the next event');
+    assert.strictEqual(g.feed(ev([{ type: 'DS_PEDESTRIAN_CROSSING', timestampSec: 3 }]), 2000), null, 'less important while one shows');
+    assert.strictEqual(g.feed(ev([{ type: 'STOP_SIGN', timestampSec: 3 }]), 2500), 'stop', 'more important replaces it');
+    assert.strictEqual(g.feed(ev([{ type: 'GIVE_WAY', timestampSec: 9 }]), 20000), null, 'the same type within 30 s');
+    assert.strictEqual(g.feed(ev([{ type: 'GIVE_WAY', timestampSec: 40 }]), 40000), 'give_way', 'after 30 s again');
+    assert.strictEqual(Sg.litAt(0, 100), true); assert.strictEqual(Sg.litAt(0, 700), false); assert.strictEqual(Sg.litAt(0, 5000), true);
+    assert.strictEqual(Sg.litAt(0, Sg.BLINK_MS + Sg.HOLD_MS), null);
+    const clock = { t: Date.UTC(2026, 11, 7, 12, 32) }, cr = new FakeCR();
+    const th = new Theme(cr, { now: () => clock.t, timers: false }).build();
+    th.showSign('stop');
+    const ref = th.refs.signs.stop, l = cr.layers.get(ref);
+    assert.ok(l && l.opts.visible === true, 'lit at once');
+    clock.t += 600; th.signStep(); assert.strictEqual(cr.layers.get(ref).opts.visible, false, 'blinks off');
+    clock.t += 4000; th.signStep(); assert.strictEqual(cr.layers.get(ref).opts.visible, true, 'held on');
+    clock.t += 4000; th.signStep(); assert.strictEqual(cr.layers.get(ref).opts.visible, false, 'gone');
+    assert.strictEqual(th.sign, null);
+    th.showSign('roundabout'); th.showSign('give_way');
+    assert.strictEqual(cr.layers.get(th.refs.signs.roundabout).opts.visible, false, 'one at a time');
+    assert.strictEqual(cr.layers.get(th.refs.signs.give_way).opts.visible, true);
+    const imgs = require('../apps/threeads_cluster/sign_img');
+    Sg.TYPES.forEach((t) => assert.ok(imgs[Sg.KEYS[t]] && imgs[Sg.KEYS[t]].w === 100, t));
+    assert.ok(require('../apps/threeads_cluster/app.json').settings.some((o) => o.key === 'signs'), 'setting');
+});
+
 console.log('\n' + n + ' tests OK');

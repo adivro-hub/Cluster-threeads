@@ -30,6 +30,9 @@ const J = require('./jpeg');
 const U = require('./units');
 const I = require('./i18n');
 const Car = require('./car');
+const Sg = require('./signs');
+// 0.22.0: the traffic sign's place (Figma 150:56, where the camera's speed limit was up to 0.8.33): left of the speed
+const SIGN = { x: 1468, y: 317, w: 100, h: 100 };
 
 const GRACE_MS = 8000;
 /** At most this many value updates per second (the rest are folded into the last one). */
@@ -1179,7 +1182,45 @@ class Theme extends EventEmitter {
         this.cr.uniform(ref, 'u_fmt', [e.len, align == null ? 0.5 : align, this.atlas.aspect]);
     }
 
+    /**
+     * 0.22.0: a traffic sign (signs.js key) shown left of the speed: it blinks (Sg.BLINK_MS), stays on (Sg.HOLD_MS), then
+     * goes away by itself. Its picture (sign_img.js) is sent the first time that sign shows. A new one replaces it.
+     */
+    showSign(key) {
+        const imgs = this.signImgs || (this.signImgs = require('./sign_img'));
+        const im = imgs[key];
+        if (!im) return;
+        if (!this.refs.signs) this.refs.signs = {};
+        let ref = this.refs.signs[key];
+        if (!ref) {
+            ref = this.cr.image({ target: 'panel', klass: 'overlay', z: 6, x: SIGN.x, y: SIGN.y, w: SIGN.w, h: SIGN.h,
+                iw: im.w, ih: im.h, fps: 1, visible: false });
+            this.cr.pixels(ref, null, require('zlib').inflateSync(Buffer.from(im.d, 'base64')));
+            this.refs.signs[key] = ref;
+        }
+        if (this.sign && this.sign.key !== key && this.sign.lit) this.cr.set(this.refs.signs[this.sign.key], { visible: false });
+        this.sign = { key: key, t0: this.now(), lit: this.sign && this.sign.key === key ? this.sign.lit : false };
+        this.signStep();
+        if (this.timers && !this.signTick) {
+            this.signTick = setInterval(() => { try { this.signStep(); } catch (e) { this.log.warn('sign: ' + e); } }, 100);
+            if (this.signTick.unref) this.signTick.unref();
+        }
+    }
+
+    /** One step of the sign (the timer, every 100 ms; tests call it). */
+    signStep(at) {
+        const s = this.sign;
+        if (!s) return;
+        const lit = Sg.litAt(s.t0, at === undefined ? this.now() : at);
+        if (!!lit !== s.lit) { s.lit = !!lit; this.cr.set(this.refs.signs[s.key], { visible: s.lit }); }
+        if (lit === null) {
+            this.sign = null;
+            if (this.signTick) { clearInterval(this.signTick); this.signTick = null; }
+        }
+    }
+
     stop() {
+        if (this.signTick) { clearInterval(this.signTick); this.signTick = null; }
         this._carTimer(false);
         if (this.fadeTick) { clearInterval(this.fadeTick); this.fadeTick = null; }
         this.cr.cutout('panel', null, 2);

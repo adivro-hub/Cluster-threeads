@@ -198,12 +198,16 @@ function avgSpeedOf(v) {
 }
 
 /** Tyre pressure (TPMS . statusTyrePressure / statusTargetTyrePressure, x0.1 bar, 65535 = no data):
- *  [FL, FR, RL, RR] in bar (null = unknown). pre = 'actualValuePressureTyre' or 'targetPressureTyre'. */
+ *  [FL, FR, RL, RR] in bar (null = unknown). pre = 'actualValuePressureTyre' or 'targetPressureTyre'.
+ *  0.22.0: in the unit iDrive shows: a car set to psi sends x0.1 psi (a G20 330e's QR log, issue #1: 380 / 400, target
+ *  350 / 400, its screen 38-42 psi). x0.1 bar never reaches 100 (10 bar), so 100-999 = x0.1 psi. */
 function tyresOf(v, pre) {
     return ['FLH', 'FRH', 'RLH', 'RRH'].map((k) => {
         const x = v && typeof v === 'object' ? v[pre + k] : null;
         const n = typeof x === 'string' ? Number(x) : x;
-        return typeof n === 'number' && isFinite(n) && n > 0 && n < 255 ? n / 10 : null;
+        if (!(typeof n === 'number' && isFinite(n) && n > 0)) return null;
+        if (n < 100) return n / 10;
+        return n < 1000 ? Math.round(n / 10 / 14.5038 * 100) / 100 : null;
     });
 }
 

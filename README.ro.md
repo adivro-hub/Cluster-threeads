@@ -87,6 +87,7 @@ tema revine la următoarea pornire.
 În aplicație: **Settings**. Valorile implicite sunt cele recomandate.
 
 - **Start with the car**: activat = tema pornește singură; dezactivat = apeși **Start theme** de fiecare dată.
+- **Traffic signs**: stop, cedează trecerea, sens giratoriu, depășirea interzisă și trecerea de pietoni, citite de camera din față, clipesc câteva secunde în stânga vitezei, apoi dispar.
 - **BC button**: butonul BC de pe maneta semnalizării trece prin muzică → presiunea în pneuri → consum → ascuns.
 - **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, mile, °C, mpg, psi) sau US (mph, mile, °F, mpg, psi).
 - **Data sharing**: întreabă-mă / activat / dezactivat (vezi [Date](#date)).

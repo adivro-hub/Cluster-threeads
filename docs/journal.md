@@ -12,6 +12,21 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.0: traffic signs on the cluster; tyre pressure in psi
+
+- Traffic signs on the cluster (signs.js, the user's 5 pictures in data/signs/ -> scripts/signs.py -> sign_img.js):
+  stop, give way, roundabout (also DS_GIVE_WAY_ROUNDABOUT), no overtaking, pedestrian crossing, left of the speed
+  (1468,317, 100 px, Figma "6 · Semne de circulatie"). Each one blinks 3 s (0.5 s on / off), stays on 5 s and goes away:
+  not permanent, the camera does not report the end of a no-overtaking zone. One at a time; a more important one
+  (stop > give way > roundabout > no overtaking > crossing) replaces it, a less important one waits; the same type
+  again within 30 s is not shown. The camera is read now even without data sharing (setting "Traffic signs", on by
+  default). The log: "sign shown: <key> (speed n)". The type names checked against the shared data (STOP_SIGN 21,
+  GIVE_WAY 82, ROUNDABOUT_SIGN 21, NO_PASSING_SIGN 28, DS_PEDESTRIAN_CROSSING 44 readings). Not tried in the car;
+  the camera reports a sign about 1-3 s before the car reaches it.
+- Tyre pressure: a G20 330e set to psi (GitHub issue #1, its QR log) sends x0.1 psi (380 / 400, target 350 / 400), so
+  0.20.x rejected it. 100-999 is now read as x0.1 psi and converted (x0.1 bar never reaches 100).
+
 ## 2026-12-11 – 0.21.0: Noto Sans for the cluster, Thai (with 0.20.8)
 
 - The user: "one universal font, Noto Sans" (Thai asked by the user in Thailand). Barlow (barlow.js, bake-barlow.py) is

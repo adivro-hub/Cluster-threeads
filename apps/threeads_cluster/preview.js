@@ -252,6 +252,10 @@ function main() {
         { name: 'ro-diacritics', lang: 'ro', map: true, tank: 52, temps: [-2, 92], speed: 52, rpm: 1800, cons: [7.2, null], range: 611, dest: { travelS: 1560, distM: 18200 },
             warn: { level: 'red', text: 'Presiune ulei motor scăzută', fresh: true, more: 0 },
             turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Șoseaua Ștefan cel Mare', lanes: benzi } });
+    // 0.22.0: the traffic signs (signs.js), one per shot, left of the speed
+    ['stop', 'give_way', 'roundabout', 'no_passing', 'pedestrian'].forEach((k) => shots.push({ name: 'sign-' + k, map: true, tank: 52,
+        temps: [-2, 92], speed: 48, rpm: 1500, cons: [7.2, null], range: 611, sign: k, dest: { travelS: 1560, distM: 18200 },
+        turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street', lanes: benzi } }));
     shots.forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
@@ -271,6 +275,7 @@ function main() {
         if (s.media) th.setMedia(s.media);
         if (s.ready === false) th.setReady(false);
         if (s.turn) { t = Date.UTC(2026, 11, 7, 12, 32); th.setTurn(s.turn, s.dest); }
+        if (s.sign) { th.showSign(s.sign); t += 4000; th.signStep(); }
         const f = path.join(out, s.name + '.png');
         fs.writeFileSync(f, compose(cr, map, s.map).png());
         console.log(f + '  (' + cr.layers.size + ' layers/assets, ' + Math.round(cr.bytes / 1024) + ' KB sent at startup)');
