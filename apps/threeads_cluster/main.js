@@ -118,7 +118,7 @@ function engine(ctx) {
         // entryButtonSetup, if its interface has one, counts as CarPlay's; the interface's fields on this unit are logged
         // once (the unit's catalog), to find its connection field if that is another one
         let carplayOn = null, aaGuiding = false, aaProvider = false, aaOn = null;
-        setTimeout(aaFields, 20000);
+        // (0.22.14: aaFields no longer called: the user's catalog line is in the journal)
         // 0.22.9: the turn card / ETA: on, off, or off while Android Auto guides (it draws its own on the cluster map)
         // 0.22.11: setting "Map window": with a phone (default, as before) or always (the user: "Harta mereu"); the car not
         // ready to drive still closes it
@@ -151,14 +151,14 @@ function engine(ctx) {
                 carplayOn = on;
                 log.info('CarPlay phone: ' + (on ? 'connected' : 'not connected') + ' (entryButtonSetup ' + v + ')');
             } else if (src === 'androidauto' && name === 'isVideoStreaming') {
-                // 0.22.11: Android Auto's picture going to the car = a phone connected (the unit's catalog, 11.12.2026)
-                const on = v === true || v === 1 || v === 'true';
-                log.info('Android Auto streaming: ' + JSON.stringify(v));
+                log.info('Android Auto streaming: ' + JSON.stringify(v));   // 0.22.14: false with Android Auto on: only logged
+                return;
+            } else if (src === 'androidauto' && name === 'entryButtonVisibility') {
+                // 0.22.14: {"main":true,"media":true,...} with Android Auto connected (the user's car, 11.12.2026) = a phone
+                const on = !!(v && typeof v === 'object' && v.main === true);
+                log.info('Android Auto entry button: ' + JSON.stringify(v).slice(0, 90));
                 if (on === aaOn) return;
                 aaOn = on;
-            } else if (src === 'androidauto' && name === 'entryButtonVisibility') {
-                log.info('Android Auto entry button: ' + JSON.stringify(v).slice(0, 60));
-                return;
             } else if (src === 'androidauto' && name === 'projectedGuidanceActive') {
                 const on = v === true || v === 1 || v === 'true';
                 log.info('Android Auto guiding: ' + JSON.stringify(v));
@@ -333,8 +333,7 @@ function engine(ctx) {
         // 0.22.13: the Android Auto cover. Android Auto writes none to /var/cache/mediaramdisk (a user, 11.12.2026); its
         // player interface (AndroidAutoProjectedMediaPlayer.currentItemMetadata, in the unit's catalog) may carry it. The
         // value's shape is logged once per kind (keys, types, sizes; no texts), and a JPEG / PNG found in it is the cover.
-        const AA_MP = ['de.bmw.infotainment.sdi.aap.androidautoprojectedmediaplayer.AndroidAutoProjectedMediaPlayer',
-            'de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedMediaPlayer'];
+        const AA_MP = ['de.bmw.infotainment.sdi.aap.androidautoprojectedmediaplayer.AndroidAutoProjectedMediaPlayer'];
         function aaShape(v, depth) {
             if (v === null || v === undefined) return String(v);
             if (Buffer.isBuffer(v) || ArrayBuffer.isView(v)) return 'bytes[' + v.length + ']';

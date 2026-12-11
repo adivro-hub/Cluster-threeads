@@ -26,6 +26,16 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.14: Android Auto connected = entryButtonVisibility.main
+
+- 0.22.13 in the user's car: the Android Auto cover works (currentItemMetadata = {songName, artistName, albumName,
+  albumArtPath: /var/cache/projectedmodes/aapd-cover-art-0|1.png, durationInSeconds, rating, playlistName}).
+  isVideoStreaming is false with Android Auto connected (0.22.11 used it: the window closed a second after the start);
+  entryButtonVisibility is {"main":true,"media":true,"communication":true,"navigation":...}: main true now counts as
+  Android Auto connected. The player's package is androidautoprojectedmediaplayer (the other guess removed: it made a
+  "not on this unit" report each start); the catalog line is no longer logged.
+
 ## 2026-12-11 – 0.22.13: the Android Auto cover, from its player interface
 
 - Android Auto writes no cover to /var/cache/mediaramdisk. The unit's catalog (0.22.10) has AndroidAutoProjectedMediaPlayer
