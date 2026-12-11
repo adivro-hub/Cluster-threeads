@@ -19,6 +19,14 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.7: the fuel tank by the car model
+
+- The user: automatic, with the setting over it. "Fuel tank size" on Automatic (the new default): the BMW type code
+  (VIN characters 4-7, read once with read-only diagnostics 45 s after the start, as for the car picture up to 0.22.0;
+  only the code kept, dataDir/car.json) -> layout.js TANKS (JU81 80 l, 54EB 40 l: the only two known for sure), else
+  80 l. The status screen: "tank 40 l (54EB)" on the Version row; the log: "type code 54EB: tank 40 l".
+
 ## 2026-12-11 – 0.22.6: the fuel tank size as a setting
 
 - GitHub issue #1 (a G20 330e): "around 80% full (292 km left), the percentage shows 33%". The car sends litres

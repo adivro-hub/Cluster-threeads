@@ -1222,7 +1222,10 @@ test('0.22.6: the fuel tank size as a setting', () => {
     assert.ok(Math.abs(L.tankOf({ fluidLevelFuelTank: 26 }) - 32.5) < 1e-9, '80 l by default');
     assert.ok(Math.abs(L.tankOf({ fluidLevelFuelTank: 26 }, 'x') - 32.5) < 1e-9, 'unknown: 80 l');
     const set = require('../apps/threeads_cluster/app.json').settings.filter((o) => o.key === 'tank')[0];
-    assert.ok(set && set.default === '80' && set.options.every((o) => L.tankOf({ fluidLevelFuelTank: Number(o[0]) }, o[0]) === 100));
+    assert.ok(set && set.default === 'auto' && set.options.slice(1).every((o) => L.tankOf({ fluidLevelFuelTank: Number(o[0]) }, o[0]) === 100));
+    // 0.22.7: Automatic by the type code
+    assert.strictEqual(L.tankSize('auto', '54EB'), 40); assert.strictEqual(L.tankSize('auto', 'ju81'), 80);
+    assert.strictEqual(L.tankSize('auto', 'ZZZZ'), 80); assert.strictEqual(L.tankSize('auto', ''), 80); assert.strictEqual(L.tankSize('59', '54EB'), 59, 'the setting wins');
 });
 
 console.log('\n' + n + ' tests OK');

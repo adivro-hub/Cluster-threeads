@@ -184,11 +184,15 @@ function engine(ctx) {
         let carCode = (() => { try { return String(JSON.parse(fs.readFileSync(CAR_FILE, 'utf8')).code || ''); } catch (e) { return ''; } })();
         // 0.22.1: the car picture is off (the user, 11.12.2026): at 1100 x 522 RGBA (2.2 MB) cluster-render sometimes refused
         // it ("the service's pixel memory is full", right after the engine stopped, seen in the shared data since 0.20.1).
-        // car.js / car_img.js and the theme's code stay for something else in its place; the type code is not read.
+        // car.js / car_img.js and the theme's code stay for something else in its place.
+        // 0.22.7: the type code is read again, for the fuel tank's size (layout.js TANKS, setting "Fuel tank size")
         const CAR_PICTURE = false;
         function carPic() { return CAR_PICTURE ? CarPic.pick(carCode) : null; }
-        st.carPic = '';
-        if (CAR_PICTURE && !carCode) {
+        const tankL = () => L.tankSize(settings.get('tank'), carCode);
+        function tankInfo() { st.carPic = 'tank ' + tankL() + ' l' + (carCode ? ' (' + carCode + ')' : ''); }
+        function tankAgain() { tankInfo(); if (st.tankRaw) { st.tank = L.tankOf(st.tankRaw, tankL()); if (theme) theme.setTank(st.tank); } }
+        tankInfo();
+        if (!carCode) {
             const t0 = setTimeout(() => {
                 Promise.resolve().then(async () => {
                     const { ReadOnlyDiag } = require('./kit/readonly-diag');
@@ -200,15 +204,15 @@ function engine(ctx) {
                         const code = u && u.length >= 20 ? CarPic.codeOf(String.fromCharCode.apply(null, Array.from(u).slice(3, 20))) : '';
                         if (!code) continue;
                         carCode = code;
-                        try { fs.writeFileSync(CAR_FILE, JSON.stringify({ code: code })); } catch (e) { log.warn('car picture: ' + e); }
-                        st.carPic = code + (CarPic.pick(code) ? '' : ' (no picture)');
-                        log.info('car picture: type code ' + st.carPic);
+                        try { fs.writeFileSync(CAR_FILE, JSON.stringify({ code: code })); } catch (e) { log.warn('type code: ' + e); }
+                        log.info('type code ' + code + ': tank ' + L.tankSize('auto', code) + ' l' + (L.TANKS[code] ? '' : ' (not in the table)'));
+                        tankAgain();
                         if (theme) theme.setCar(carPic());
                         render();
                         return;
                     }
-                    log.info('car picture: no type code (no VIN answer)');
-                }).catch((e) => log.warn('car picture: diagnostics: ' + (e && e.message || e)));
+                    log.info('type code: none (no VIN answer)');
+                }).catch((e) => log.warn('type code: diagnostics: ' + (e && e.message || e)));
             }, 45000);
             if (t0.unref) t0.unref();
         }
@@ -233,7 +237,7 @@ function engine(ctx) {
                     log.info('range: first raw ' + String(s).slice(0, 160));
                 }
                 st.range = L.rangeOf(v);
-                st.tankRaw = v; st.tank = L.tankOf(v, settings.get('tank'));
+                st.tankRaw = v; st.tank = L.tankOf(v, tankL());
                 if (theme) { theme.setRange(st.range); theme.setTank(st.tank); }
             },
         }, log, { pollMs: 10000 })).catch((e) => log.warn('consumption: ' + e));
@@ -524,7 +528,7 @@ function engine(ctx) {
             const k = themeKey();
             if (k !== lastKey) { lastKey = k; if (theme) { stopTheme(); startTheme(); } }
             // 0.22.6: the tank size changed: the percentage again from the last reading
-            if (st.tankRaw) { st.tank = L.tankOf(st.tankRaw, settings.get('tank')); if (theme) theme.setTank(st.tank); }
+            tankAgain();
             bcSync();
             cameraSync();
             consentChanged();
@@ -662,7 +666,7 @@ function engine(ctx) {
                     : st.tyres ? '   ' + st.tyres.map((x) => (x == null ? '--' : x.toFixed(1))).join(' ') + ' bar' : '') +
                 (bcOn() && flow.last ? '   instant ' + L.fmtInst(st.inst) : ''),
                 W - 60, 525, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
-            line(cv, t, 525, tr('Version'), (ctx.spec.version || '-') + (st.carPic ? '   car ' + st.carPic : '') + (st.err ? '   error: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);
+            line(cv, t, 525, tr('Version'), (ctx.spec.version || '-') + (st.carPic ? '   ' + st.carPic : '') + (st.err ? '   error: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);
             await ui.image('MAIN_GFX', cv);
         }
 

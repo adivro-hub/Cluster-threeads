@@ -185,6 +185,20 @@ function rangeOf(v) {
  *  of the tank's size (setting "Fuel tank size", 0.22.6; TANK_L = X5 G05 30d: 80 l, the default): 0-100 or null.
  *  0.22.6: a G20 330e (40 l) showed 33 % with 26 l in its tank (GitHub issue #1). */
 const TANK_L = 80;
+/**
+ * 0.22.7: the tank by the BMW type code (VIN characters 4-7, read locally; setting "Fuel tank size" on Automatic): only
+ * the codes whose tank is known for sure. Another code: TANK_L, until the setting says otherwise.
+ */
+const TANKS = {
+    JU81: 80,    // X5 G05 xDrive30d (the user's car)
+    '54EB': 40,  // 330e G20, assembled in Thailand (GitHub issue #1: its owner, the shared data)
+};
+/** The tank size in litres: the setting's litres, else (Automatic) the type code's, else TANK_L. */
+function tankSize(setting, code) {
+    const n = Number(setting);
+    if (n >= 20 && n <= 150) return n;
+    return TANKS[String(code || '').toUpperCase()] || TANK_L;
+}
 function tankOf(v, size) {
     const x = v && typeof v === 'object' ? v.fluidLevelFuelTank : null;
     const n = typeof x === 'string' ? Number(x) : x;
@@ -414,4 +428,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
+module.exports = { B8, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
