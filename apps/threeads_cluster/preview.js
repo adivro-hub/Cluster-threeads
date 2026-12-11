@@ -252,6 +252,9 @@ function main() {
         { name: 'ro-diacritics', lang: 'ro', map: true, tank: 52, temps: [-2, 92], speed: 52, rpm: 1800, cons: [7.2, null], range: 611, dest: { travelS: 1560, distM: 18200 },
             warn: { level: 'red', text: 'Presiune ulei motor scăzută', fresh: true, more: 0 },
             turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Șoseaua Ștefan cel Mare', lanes: benzi } });
+    // 0.22.5: the pressure unit alone (kPa, three digits, the widest)
+    shots.push({ name: 'b8-bc-pressure-kpa', pressure: 'kpa', map: true, tank: 52, temps: [-2, 92], speed: 62, rpm: 1500, cons: [7.4, null], range: 611, bc: 1,
+        tyres: [[2.7, 2.6, 2.9, 2.9], [2.4, 2.4, 2.9, 2.9]] });
     // 0.22.1: engine off without the car picture: the last drive alone
     shots.push({ name: 'b8-engine-off-trip', map: true, tank: 52, temps: [-2, 92], speed: 0, rpm: 0, cons: [7.2, null], range: 611, ready: false, trip: { km: 18.2, min: 26, cons: 7.4 } });
     // 0.22.0: the traffic signs (signs.js), one per shot, left of the speed
@@ -261,7 +264,7 @@ function main() {
     shots.forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
-        const th = new Theme(cr, { now: () => t, units: s.units, lang: s.lang, timers: false }).build();   // 0.20.0: fades at their end
+        const th = new Theme(cr, { now: () => t, units: s.units, pressure: s.pressure, lang: s.lang, timers: false }).build();   // 0.20.0: fades at their end
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);

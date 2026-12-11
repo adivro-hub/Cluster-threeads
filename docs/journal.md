@@ -17,6 +17,13 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.5: the tyre pressure unit on its own
+
+- A user's request: psi with km/h and °C. New setting "Tyre pressure unit": as the units (default), bar, psi or kPa
+  (units.js of(id, press); kPa whole, as psi). Changing it rebuilds the theme, as the units do. kPa's three digits fit
+  the BC card (preview b8-bc-pressure-kpa).
+
 ## 2026-12-11 – 0.22.4: the map window with Android Auto
 
 - GitHub issue #1 (a G20 330e, Android Auto, Maps on cluster "Status: Patched", the map fine on the stock cluster and

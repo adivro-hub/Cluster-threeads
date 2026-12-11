@@ -1205,4 +1205,16 @@ test('0.22.1: the last drive without the car picture, engine off only', () => {
     assert.ok(/3\.1 km/.test(cr.layers.get(th.tripRef).text) && cr.layers.get(th.tripRef).opts.visible === true);
 });
 
+test('0.22.5: the tyre pressure unit apart from the other units', () => {
+    const U = require('../apps/threeads_cluster/units');
+    assert.strictEqual(U.pressText(2.4, U.of('metric', 'psi')), '35');
+    assert.strictEqual(U.pressText(2.4, U.of('metric', 'kpa')), '240');
+    assert.strictEqual(U.pressText(2.4, U.of('uk', 'bar')), '2.4');
+    assert.strictEqual(U.pressText(2.4, U.of('us', 'auto')), '35');
+    assert.strictEqual(U.of('metric', 'psi').speed, 'km/h', 'the rest stays');
+    assert.strictEqual(U.of('metric', 'auto'), U.of('metric'));
+    const set = require('../apps/threeads_cluster/app.json').settings.filter((o) => o.key === 'pressure')[0];
+    assert.ok(set && set.default === 'auto' && set.options.map((o) => o[0]).join() === 'auto,bar,psi,kpa');
+});
+
 console.log('\n' + n + ' tests OK');

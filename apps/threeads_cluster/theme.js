@@ -70,7 +70,7 @@ class Theme extends EventEmitter {
         const o = opts || {};
         this.cr = cr;
         // 0.12.0: the units shown (setting "Units"): the car's metric values converted for display only
-        this.u = U.of(o.units);
+        this.u = U.of(o.units, o.pressure);
         T.setUnits(this.u.id);
         // 0.17.0: the language of the texts (setting "Language", i18n.js)
         this.lang = I.of(o.lang);

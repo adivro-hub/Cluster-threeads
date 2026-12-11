@@ -88,6 +88,7 @@ In the app: **Settings**. The defaults are the recommended ones.
 
 - **Start with the car**: on = the theme starts by itself; off = press **Start theme** each time.
 - **Traffic signs**: stop, give way, roundabout, no overtaking, pedestrian crossing, road works, speed bump, end of all restrictions, no stopping and motorway entry, read by the front camera, blink left of the speed for a few seconds, then go away.
+- **Tyre pressure unit**: as the units (default), or bar, psi or kPa on their own.
 - **BC button**: the BC button on the indicator stalk cycles music → tyre pressure → consumption → hidden.
 - **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, miles, °C, mpg, psi) or US (mph, miles, °F, mpg, psi).
 - **Data sharing**: ask me / on / off (see [Data](#data)).

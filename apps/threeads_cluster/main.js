@@ -446,7 +446,7 @@ function engine(ctx) {
             if (theme) return;
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
-                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric', lang: lang(), car: carPic() }).build();
+                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), lang: lang(), car: carPic() }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -516,7 +516,7 @@ function engine(ctx) {
         if (ctx.onPanic) ctx.onPanic((on) => { hudPanic = on; if (on) { stopTheme(); if (hud) hud.hide(); } });
 
         // units or language changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => String(settings.get('units')) + '|' + lang();
+        const themeKey = () => String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + lang();
         let lastKey = themeKey();
         settings.onChange(() => {
             hudSettings();
