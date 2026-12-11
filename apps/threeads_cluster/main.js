@@ -169,9 +169,13 @@ function engine(ctx) {
         // with read-only diagnostics, 45 s after the start; only the code is kept (dataDir/car.json), never the VIN
         const CAR_FILE = ctx.dataDir ? require('path').join(ctx.dataDir, 'car.json') : '';
         let carCode = (() => { try { return String(JSON.parse(fs.readFileSync(CAR_FILE, 'utf8')).code || ''); } catch (e) { return ''; } })();
-        function carPic() { return settings.get('carPic') === 'off' ? null : CarPic.pick(carCode); }
-        st.carPic = carCode ? carCode + (CarPic.pick(carCode) ? '' : ' (no picture)') : '';
-        if (!carCode && settings.get('carPic') !== 'off') {
+        // 0.22.1: the car picture is off (the user, 11.12.2026): at 1100 x 522 RGBA (2.2 MB) cluster-render sometimes refused
+        // it ("the service's pixel memory is full", right after the engine stopped, seen in the shared data since 0.20.1).
+        // car.js / car_img.js and the theme's code stay for something else in its place; the type code is not read.
+        const CAR_PICTURE = false;
+        function carPic() { return CAR_PICTURE ? CarPic.pick(carCode) : null; }
+        st.carPic = '';
+        if (CAR_PICTURE && !carCode) {
             const t0 = setTimeout(() => {
                 Promise.resolve().then(async () => {
                     const { ReadOnlyDiag } = require('./kit/readonly-diag');

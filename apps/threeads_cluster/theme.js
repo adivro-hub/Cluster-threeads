@@ -436,6 +436,7 @@ class Theme extends EventEmitter {
         if (this.ready === was) return;
         this._noPhoneVis();
         this._carReady();
+        if (!this.car) this._tripText();
         this.tick();
     }
 
@@ -494,6 +495,7 @@ class Theme extends EventEmitter {
 
     /** Under the car (engine off): the open door if any (yellow, bigger), else the last drive (grey). */
     _tripText() {
+        if (!this.car) { this._tripAlone(); return; }
         const s = this.carSt, stopped = !!(s && s.mode === 'stopped');
         const door = stopped && this.doorTxt ? this.doorTxt : '', trip = stopped && !door && this.trip ? this._tripLine(this.trip) : '';
         const fr = this._fonts();
@@ -512,6 +514,26 @@ class Theme extends EventEmitter {
         };
         put('trip', trip, 30, [0.62, 0.65, 0.7, 1]);
         put('door', door, 38, [1, 0.75, 0.1, 1]);
+    }
+
+    /**
+     * 0.22.1: with no car picture (it is off), the last drive alone, engine off: centered in the closed map window, grey
+     * (the user: "asta sa ramana", 11.12.2026). An open door stays on the warning row.
+     */
+    _tripAlone() {
+        const txt = this.ready === false && this.trip ? this._tripLine(this.trip) : '';
+        const fr = this._fonts();
+        if (!fr) return;
+        if (!txt) { if (this.tripRef) this.cr.set(this.tripRef, { visible: false }); return; }
+        if (!this.tripRef) {
+            const win = this.v.map, h = this.fonts.small.px(30), y = Math.round(win.y + (win.h - h) / 2);
+            const r = L.slantX(this.v, win.y + win.h / 2);
+            this.tripRef = this.cr.text({ target: 'panel', klass: 'overlay', z: 1, x: win.x + 40, y: y, w: r - win.x - 80, h: h,
+                font: fr.small, size: h, color: [0.62, 0.65, 0.7, 1], align: 'center', max: 64, text: txt });
+        } else {
+            this.cr.setText(this.tripRef, txt);
+            this.cr.set(this.tripRef, { visible: true });
+        }
     }
 
     /** Engine start: the entry once per start (then it fades, the map opens); engine off: the entry, then it stays. */

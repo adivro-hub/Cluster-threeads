@@ -1191,4 +1191,18 @@ test('0.22.0: traffic signs: chosen, blinking, gone by themselves, not repeated'
     assert.ok(require('../apps/threeads_cluster/app.json').settings.some((o) => o.key === 'signs'), 'setting');
 });
 
+test('0.22.1: the last drive without the car picture, engine off only', () => {
+    const clock = { t: Date.UTC(2026, 11, 7, 12, 32) }, cr = new FakeCR();
+    const th = new Theme(cr, { now: () => clock.t, timers: false }).build();
+    cr.serviceHost('panel');
+    th.setTrip({ km: 18.2, min: 26, cons: 7.4 });
+    assert.ok(!th.tripRef, 'not while ready is unknown');
+    th.setReady(false);
+    const l = cr.layers.get(th.tripRef);
+    assert.ok(l && /18 km/.test(l.text) && /26 min/.test(l.text) && l.opts.visible !== false, l && l.text);
+    th.setReady(true); assert.strictEqual(cr.layers.get(th.tripRef).opts.visible, false, 'hidden when driving');
+    th.setReady(false); th.setTrip({ km: 3.1, min: 7, cons: null });
+    assert.ok(/3\.1 km/.test(cr.layers.get(th.tripRef).text) && cr.layers.get(th.tripRef).opts.visible === true);
+});
+
 console.log('\n' + n + ' tests OK');

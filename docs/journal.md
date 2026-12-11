@@ -13,6 +13,18 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.1: the car picture off
+
+- The shared data (D1 incidents): "cluster-render refused layer (66): the service's pixel memory is full" on the
+  user's car 9 times (0.20.1-0.20.6), each right after "car picture: JU81 engine off"; then dozens of "refused set (66):
+  no such layer". Also once on a 7 Series (7S61) while another client's map was hosted. The car picture is 1100 x 522
+  RGBA = 2.2 MB, the rest of the theme's pictures and fonts about 0.3 MB.
+- The user: "scoate masina - o sa ma gandesc la altceva". main.js CAR_PICTURE = false: no picture, the type code is
+  not read, the "Car picture" setting is gone. car.js, car_img.js, scripts/car.py and the theme's code stay.
+- The last drive stays (the user: "asta sa ramana"): engine off, written alone, grey, centered in the closed map
+  window (theme _tripAlone). An open door goes to the warning row, as before 0.20.1.
+
 ## 2026-12-11 – 0.22.0: traffic signs on the cluster; tyre pressure in psi
 
 - Traffic signs on the cluster (signs.js, the user's 5 pictures in data/signs/ -> scripts/signs.py -> sign_img.js):

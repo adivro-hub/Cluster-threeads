@@ -94,8 +94,8 @@ test('no picture (other car or setting off): nothing changes', () => {
     assert.ok(r.th.carSt, 'the code came later, engine off: shown');
     r.th.setCar(null);
     assert.strictEqual(r.th.carSt, null);
-    const set = app.settings.filter((x) => x.key === 'carPic')[0];
-    assert.ok(set && set.default === 'auto');
+    // 0.22.1: the picture is off (cluster-render's pixel memory), its setting gone
+    assert.ok(!app.settings.some((x) => x.key === 'carPic'));
 });
 
 test('the last drive: measured from ready to not ready, written under the car', () => {
