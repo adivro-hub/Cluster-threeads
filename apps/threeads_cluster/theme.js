@@ -844,7 +844,9 @@ class Theme extends EventEmitter {
         }
         b.shown = {}; b.ty = '';
         this._bcTexts();
-        if (card) this._fade(items(mode), 1, BC_IN_MS, 0, was ? BC_OUT_MS : 0);
+        // 0.20.7: when the card itself appears, its contents only after it (the texts came before the background, the
+        // user 11.12.2026)
+        if (card) this._fade(items(mode), 1, BC_IN_MS, 0, was ? BC_OUT_MS : BC_IN_MS);
     }
 
     /**

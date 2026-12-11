@@ -12,6 +12,11 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-11 – 0.20.7: BC: the card first, then its contents
+
+- In the car the pressure texts appeared before the card background (the texts likely ignore the opacity, the card
+  image fades in). When the card appears, its contents now wait for it (BC_IN_MS). Not tried in the car.
+
 ## 2026-12-11 – 0.20.6: the stalk signal listen-only (another car could not install)
 
 A user reported that 0.20.5 "will not install: its manifest asks for a steering column signal that this head unit does
