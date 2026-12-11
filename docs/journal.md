@@ -16,6 +16,19 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.4: the map window with Android Auto
+
+- GitHub issue #1 (a G20 330e, Android Auto, Maps on cluster "Status: Patched", the map fine on the stock cluster and
+  with other themes): no map with our theme. Its QR logs: "CarPlay phone: not connected (entryButtonSetup 0)" all
+  along. Since 0.8.17 the window stays closed without a phone, and "phone" was CarPlay's entryButtonSetup only: with
+  Android Auto the window never opened. Now the phone also counts as there while Android Auto guides
+  (AndroidAutoProjectedManager.projectedGuidanceActive). Without a route, Android Auto's map still stays behind the
+  closed window: no connection field of Android Auto's is known yet (to look for with av_semnale).
+- The log: "Android Auto guiding: yes / no", "map window: open / closed", "map: our host is live".
+- The cover with Android Auto: the wider search found no picture in /var/cache/mediaramdisk (only two .so files),
+  so Android Auto does not write its cover where the theme looks. Not solved.
+
 ## 2026-12-11 – 0.22.3: the motorway entry sign
 
 - MOTORWAY_START_OF (8 readings in the shared data) -> data/signs/motorway.png: drawn by scripts/draw-motorway.py after the

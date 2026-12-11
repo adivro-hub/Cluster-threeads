@@ -108,14 +108,27 @@ function engine(ctx) {
         });
 
         // guidance: the turn (nav.js) and the destination; street names never reach the log
-        // 0.8.17: phone connected to CarPlay (CarPlayManager.entryButtonSetup: 15 connected, 0 not)
+        // 0.8.17: phone connected to CarPlay (CarPlayManager.entryButtonSetup: 15 connected, 0 not).
+        // 0.22.4: or Android Auto guiding (AndroidAutoProjectedManager.projectedGuidanceActive): with CarPlay alone the
+        // window never opened for Android Auto (GitHub issue #1, a G20: "CarPlay phone: not connected" all along, while
+        // Maps on cluster had the AA map). No connection field of Android Auto's is known yet.
+        let carplayOn = null, aaGuiding = false;
         const directions = nav.start(ctx, log, { wanted: () => st.on || hudOn(), onField: (src, name, v) => {
-            if (src !== 'carplay' || name !== 'entryButtonSetup') return;
-            const on = Number(v) > 0;
-            if (on === st.phone) return;
-            st.phone = on;
-            log.info('CarPlay phone: ' + (on ? 'connected' : 'not connected') + ' (entryButtonSetup ' + v + ')');
-            if (theme) theme.setPhone(on);
+            if (src === 'carplay' && name === 'entryButtonSetup') {
+                const on = Number(v) > 0;
+                if (on === carplayOn) return;
+                carplayOn = on;
+                log.info('CarPlay phone: ' + (on ? 'connected' : 'not connected') + ' (entryButtonSetup ' + v + ')');
+            } else if (src === 'androidauto' && name === 'projectedGuidanceActive') {
+                const on = v === true;
+                if (on === aaGuiding) return;
+                aaGuiding = on;
+                log.info('Android Auto guiding: ' + (on ? 'yes' : 'no'));
+            } else return;
+            const phone = carplayOn === null && !aaGuiding ? undefined : !!carplayOn || aaGuiding;
+            if (phone === st.phone) return;
+            st.phone = phone;
+            if (theme) theme.setPhone(phone);
         } });
         let dest = null, destAt = -Infinity;
         Promise.resolve().then(() => ctx.signals.watch(GUIDANCE, 'Main_Instance', {
@@ -455,7 +468,8 @@ function engine(ctx) {
             cr.on('disconnected', () => { st.ready = false; log.warn('cluster-render: connection closed'); render(); });
             cr.on('refused', (op, ref, reason) => log.warn('cluster-render refused ' + op + ' (' + ref + '): ' + reason));
             theme.on('hosting', (h) => { st.map = h.state + (h.reason ? ' (' + h.reason + ')' : ''); render(); });
-            theme.on('window', (open) => { st.map = open ? 'in panel' : 'gone'; render(); });
+            // 0.22.4: in the log too (issue #1: whether the window opened could not be told from a QR log)
+            theme.on('window', (open) => { st.map = open ? 'in panel' : 'gone'; log.info('map window: ' + (open ? 'open' : 'closed')); render(); });
             theme.on('quarantine', (r) => { st.quarantine = r; render(); });
             cr.connect();
             let n = 0;

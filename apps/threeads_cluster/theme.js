@@ -171,7 +171,7 @@ class Theme extends EventEmitter {
         cr.on('hosting', (target, ev) => {
             if (target !== 'map') return;
             this.hosting = { state: ev.state, reason: ev.reason || '' };
-            if (ev.state !== 'live') this.log.info('map: our host is waiting: ' + (ev.reason || '?'));
+            this.log.info(ev.state === 'live' ? 'map: our host is live' : 'map: our host is waiting: ' + (ev.reason || '?'));
             this.emit('hosting', this.hosting);
         });
         cr.on('quarantine', (reason) => {
