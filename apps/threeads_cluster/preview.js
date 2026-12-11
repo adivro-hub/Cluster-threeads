@@ -242,11 +242,20 @@ function main() {
         { name: 'b8-no-map', map: false, tank: 52, temps: [-2, 92], speed: 0, rpm: 800, cons: [7.2, null], range: 611 },
         { name: 'b8-turn-lanes', map: true, tank: 52, temps: [-2, 92], speed: 52, rpm: 1800, cons: [7.2, null], range: 611, dest: { travelS: 1560, distM: 18200 },
             turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street', dtd: 18000, lanes: benzi } },
-        { name: 'b8-units-uk', units: 'uk', map: true, tank: 52, temps: [3, 88], speed: 70, rpm: 1900, cons: [6.1, null], range: 480 });
+        { name: 'b8-units-uk', units: 'uk', map: true, tank: 52, temps: [3, 88], speed: 70, rpm: 1900, cons: [6.1, null], range: 480 },
+        // 0.21.0: Noto Sans + Thai: a Thai cluster (street, card, BC title, warning, music) and Romanian diacritics
+        { name: 'th-bc-pressure', lang: 'th', map: true, tank: 52, temps: [34, 92], speed: 62, rpm: 1500, cons: [7.4, null], range: 611, bc: 1, dest: { travelS: 1560, distM: 18200 },
+            tyres: [[2.7, 2.6, 2.9, 2.9], [2.4, 2.4, 2.9, 2.9]], turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: '\u0e16\u0e19\u0e19\u0e2a\u0e38\u0e02\u0e38\u0e21\u0e27\u0e34\u0e17 \u0e0b\u0e2d\u0e22 \u0e17\u0e48\u0e32\u0e19\u0e49\u0e33\u0e1b\u0e35\u0e48', lanes: benzi } },
+        { name: 'th-warning-media', lang: 'th', map: true, tank: 34, temps: [34, 88], speed: 0, rpm: 950, cons: [7.4, null], range: 307,
+            warn: { level: 'yellow', text: 'Driver door open', fresh: true, more: 0 }, media: { show: true, title: '\u0e1b\u0e32\u0e25\u0e4c\u0e21\u0e21\u0e35 - \u0e40\u0e1e\u0e25\u0e07\u0e17\u0e35\u0e48\u0e44\u0e21\u0e48\u0e40\u0e04\u0e22\u0e40\u0e1b\u0e25\u0e35\u0e48\u0e22\u0e19', radio: false },
+            turn: { kind: 'roundabout', exit: 2, exitAngle: 60, side: 'right', dist: '1,2', unit: 'km', road: '' } },
+        { name: 'ro-diacritics', lang: 'ro', map: true, tank: 52, temps: [-2, 92], speed: 52, rpm: 1800, cons: [7.2, null], range: 611, dest: { travelS: 1560, distM: 18200 },
+            warn: { level: 'red', text: 'Presiune ulei motor scăzută', fresh: true, more: 0 },
+            turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Șoseaua Ștefan cel Mare', lanes: benzi } });
     shots.forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
-        const th = new Theme(cr, { now: () => t, units: s.units, timers: false }).build();   // 0.20.0: fades at their end
+        const th = new Theme(cr, { now: () => t, units: s.units, lang: s.lang, timers: false }).build();   // 0.20.0: fades at their end
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);

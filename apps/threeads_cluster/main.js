@@ -268,21 +268,27 @@ function engine(ctx) {
          */
         function coverTick() {
             const m = st.media;
+            if (media.preset) st.cover = 'radio preset ' + media.preset;
             if (!m || !m.show || media.fails > 5 || media.preset) return;
             const anyF = M.newestCover(fs, null, true);
+            // 0.21.0: what the cover search sees, on the status screen (Android Auto showed no cover, a user 11.12.2026)
+            const age = (f) => Math.round((Date.now() - f.mtime) / 1000) + ' s';
+            if (!media.img) st.cover = 'none (covers/: ' + (anyF ? anyF.path.split('/').pop().slice(0, 28) + ', ' + age(anyF) + ' old' : 'empty') + ')';
             if (anyF && !/\.(jpe?g|png)$/i.test(anyF.path) && anyF.path !== media.other && anyF.mtime >= media.trackAt - 5000) {
                 media.other = anyF.path;
                 log.info('cover: new file ' + anyF.path.split('/').pop() + ' ' + anyF.size + ' B (not jpg/png, not shown)' + (m.radio ? ' - radio' : ''));
             }
+            if (anyF && !/\.(jpe?g|png)$/i.test(anyF.path) && !media.img) st.cover = anyF.path.split('/').pop().slice(0, 28) + ' ' + anyF.size + ' B, not jpg/png';
             let c = M.newestCover(fs);
             // 0.8.25: for radio, the station image may be elsewhere in /var/cache/mediaramdisk: new files from
-            // after the station change are logged (at most 8), and a jpg/png image from there is used
-            if (m.radio) {
+            // after the station change are logged (at most 8), and a jpg/png image from there is used.
+            // 0.21.0: for any source when covers/ has nothing for this track (Android Auto: no cover, a user 11.12.2026)
+            if (m.radio || !c || c.mtime < media.trackAt - 5000) {
                 const nf = M.newFiles(fs, '/var/cache/mediaramdisk', media.trackAt - 5000, 2);
                 nf.forEach((f) => {
                     if (media.seen[f.path] || media.seenN >= 8) return;
                     media.seen[f.path] = true; media.seenN++;
-                    log.info('radio: new file ' + f.path + ' ' + f.size + ' B');
+                    log.info((m.radio ? 'radio' : 'media') + ': new file ' + f.path + ' ' + f.size + ' B');
                 });
                 const im = nf.filter((f) => /\.(jpe?g|png)$/i.test(f.path) && f.size > 500)[0];
                 if (im && (!c || im.mtime > c.mtime)) c = im;
@@ -297,7 +303,8 @@ function engine(ctx) {
                 media.img = img; media.logo = null;
                 if (theme) theme.setCover(img);
                 log.info('cover' + (m.radio ? ' (radio)' : '') + ': ' + c.path.split('/').pop() + ' ' + img.width + 'x' + img.height + ', ' + (Date.now() - t0) + ' ms');
-            } catch (e) { media.fails++; log.warn('cover ' + c.path.split('/').pop() + ': ' + (e && e.message || e)); }
+                st.cover = c.path.replace('/var/cache/mediaramdisk/', '').slice(-40) + ' ' + img.width + 'x' + img.height;
+            } catch (e) { media.fails++; log.warn('cover ' + c.path.split('/').pop() + ': ' + (e && e.message || e)); st.cover = 'error ' + c.path.split('/').pop().slice(0, 24) + ': ' + String(e && e.message || e).slice(0, 30); }
         }
 
         // 0.3.8: the ResetLogic subscription, as in 0.2.1 (with it there was no black square on the right; in 0.3.0 it was
@@ -337,6 +344,14 @@ function engine(ctx) {
             if (theme) theme.setBc(st.bc);
             render();
         }
+        // 0.20.8: the pressure as the car sends it, on the status screen when we can't read it (a car showing psi: all
+        // four "--", the user 11.12.2026): the 4 values, or the keys when the expected ones are missing
+        function tyreRaw(v, pre) {
+            if (!v || typeof v !== 'object') return String(v).slice(0, 16);
+            const ks = ['FLH', 'FRH', 'RLH', 'RRH'];
+            if (ks.some((k) => v[pre + k] !== undefined)) return ks.map((k) => String(v[pre + k])).join('/');
+            return Object.keys(v).slice(0, 3).join(',').slice(0, 40);
+        }
         function bcSync() {
             if (bcOn() && !bcSubs.length) {
                 bcSubs.push(Promise.resolve().then(() => ctx.signals.watch(LIGHT, '1', {
@@ -347,8 +362,8 @@ function engine(ctx) {
                     },
                 }, log)).catch((e) => { log.warn('stalk: ' + e); return null; }));
                 bcSubs.push(Promise.resolve().then(() => ctx.signals.watch(TPMS, '1', {
-                    statusTyrePressure: (v) => { logFirst('pressure', v); st.tyres = L.tyresOf(v, 'actualValuePressureTyre'); if (theme) theme.setTyres(st.tyres, null); },
-                    statusTargetTyrePressure: (v) => { logFirst('target pressure', v); st.target = L.tyresOf(v, 'targetPressureTyre'); if (theme) theme.setTyres(null, st.target); },
+                    statusTyrePressure: (v) => { logFirst('pressure', v); st.tyreRaw = tyreRaw(v, 'actualValuePressureTyre'); st.tyres = L.tyresOf(v, 'actualValuePressureTyre'); if (theme) theme.setTyres(st.tyres, null); },
+                    statusTargetTyrePressure: (v) => { logFirst('target pressure', v); st.targetRaw = tyreRaw(v, 'targetPressureTyre'); st.target = L.tyresOf(v, 'targetPressureTyre'); if (theme) theme.setTyres(null, st.target); },
                 }, log)).catch((e) => { log.warn('TPMS: ' + e); return null; }));
                 bcSubs.push(Promise.resolve().then(() => ctx.signals.watch(CDS2, '1', {
                     statusInjectionVolume: (v) => { logFirst('injection', v); flow.feed(v && typeof v === 'object' ? v.injectionVolumeFuelEngine : v, Date.now()); },
@@ -606,6 +621,7 @@ function engine(ctx) {
                 W - 60, 250, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
             line(cv, t, 305, tr('Speed / rpm'), (st.speed == null ? '--' : Math.round(st.speed) + ' km/h') + '   ' + (st.rpm == null ? '--' : Math.round(st.rpm) + ' rpm'));
             line(cv, t, 360, tr('Guidance'), T.ascii(tr(st.card)).slice(0, 60));
+            cv.text('cover: ' + (st.cover ? T.ascii(st.cover).slice(0, 60) : st.media && st.media.show ? 'looking' : 'nothing playing'), W - 60, 140, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
             const ccWhy = st.cc.gone ? 'not on this unit: ' + st.cc.gone : st.cc.err ? st.cc.err : 'list -  names ' + (st.cc.names ? 'ok' : '-') + '  new ' + (st.cc.fresh ? 'ok' : '-');
             cv.text('Check Control: ' + (st.ccSeen == null ? 'no answer (' + T.ascii(ccWhy).slice(0, 56) + ')' : ccw.active.size + ' active') + (st.warnTxt ? ' - ' + T.ascii(st.warnTxt).slice(0, 44) : ''),
                 W - 60, 195, 26, st.warnTxt ? warn : t.dim || '#8a96a8', { literal: true, align: 'right' });
@@ -614,9 +630,11 @@ function engine(ctx) {
             cv.text(tr('outside ') + (st.ext == null ? '--' : L.fmtTemp(st.ext).replace('°', '') + ' C') + tr('   oil ') + (st.oil == null ? '--' : Math.round(st.oil) + ' C'),
                 W - 60, 305, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
             line(cv, t, 470, tr('Range / consumption'), (st.range == null ? '--' : Math.round(st.range) + ' km') + (st.tank == null ? '' : ' (' + Math.round(st.tank) + '%)') + '   ' + (st.consAvg == null ? '--' : L.fmtCons(st.consAvg, null) + ' l/100 km'), null);
+            const noTyres = st.tyreRaw && (!st.tyres || st.tyres.every((x) => x == null));
             cv.text(T.ascii(st.consRaw).slice(0, 52), W - 60, 470, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
             cv.text('BC: ' + (!bcOn() ? 'off' : BC_NAMES[st.bc] + ' (' + st.bcN + ' presses)') +
-                (st.tyres ? '   ' + st.tyres.map((x) => (x == null ? '--' : x.toFixed(1))).join(' ') + ' bar' : '') +
+                (noTyres ? '   tyres raw ' + T.ascii(st.tyreRaw).slice(0, 24) + (st.targetRaw ? ' target ' + T.ascii(st.targetRaw).slice(0, 24) : '')
+                    : st.tyres ? '   ' + st.tyres.map((x) => (x == null ? '--' : x.toFixed(1))).join(' ') + ' bar' : '') +
                 (bcOn() && flow.last ? '   instant ' + L.fmtInst(st.inst) : ''),
                 W - 60, 525, 26, t.dim || '#8a96a8', { literal: true, align: 'right' });
             line(cv, t, 525, tr('Version'), (ctx.spec.version || '-') + (st.carPic ? '   car ' + st.carPic : '') + (st.err ? '   error: ' + T.ascii(st.err).slice(0, 50) : ''), st.err ? bad : null);

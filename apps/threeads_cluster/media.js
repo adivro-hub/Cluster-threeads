@@ -21,12 +21,12 @@ const str = (o, k) => (o && typeof o === 'object' && o[k] !== undefined && o[k] 
  * show = false when nothing is playing (uiType UNDEFINED, "Niciun dispozitiv", no text).
  */
 function metaOf(menu, player) {
-    const first = T.ascii(str(menu, 'firstLineText')), second = T.ascii(str(menu, 'secondLineText'));
+    const first = T.clean(str(menu, 'firstLineText')), second = T.clean(str(menu, 'secondLineText'));
     const ui = str(player, 'uiType');
     const radio = ui === 'THREE_ROWS_TEXT' || /\b\d+([.,]\d+)?\s*(MHz|kHz)\b/i.test(first);
     // 0.8.25: on radio the station name is the first line that isn't just the frequency (Guerilla: "94.8 MHz" on the second,
     // the name on the third); with no name, the frequency
-    const third = T.ascii(str(menu, 'thirdLineText')), FQ = /^\D{0,20}\d+([.,]\d+)?\s*(MHz|kHz)\s*$/i;
+    const third = T.clean(str(menu, 'thirdLineText')), FQ = /^\D{0,20}\d+([.,]\d+)?\s*(MHz|kHz)\s*$/i;
     const station = [second, third].filter((x) => x && !FQ.test(x))[0];
     const title = radio ? (station || second || first) : first;
     const none = !title || ui === 'UNDEFINED' || /niciun dispozitiv|no device/i.test(second);

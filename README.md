@@ -141,8 +141,10 @@ on. Size 100-150 %, position (left / right, up / down), white or amber. It works
 ## Language
 
 English by default. Settings → **Language / Limba** → *Romana* switches the texts on the cluster (turn card, date,
-BC cards, volume) and the app's screen to Romanian, without diacritics (the fonts have none). The settings' own labels
-stay in English. Check Control message names come from the car, in the language set in iDrive.
+BC cards, volume) and the app's screen to Romanian (without diacritics, as the app's screen has none). *Thai* switches the
+texts on the cluster to Thai; the app's screen stays in English (its fonts have no Thai). The cluster's font is Noto Sans
+with Noto Sans Thai, so street names, songs and car messages show with their diacritics or in Thai whatever the language.
+The settings' own labels stay in English. Check Control message names come from the car, in the language set in iDrive.
 
 ## Car warnings (Check Control)
 
@@ -209,6 +211,6 @@ The head unit runs Node.js 8: no `?.`, `??`, `catch {}` without a parameter, `.f
 - `kit/`, `deploy/`: [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) at 22f120e, MIT
   ([LICENSE-kit](LICENSE-kit)).
 - `apps/threeads_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/threeads_cluster/LICENSE-nav.txt)).
-- Barlow font: SIL OFL ([OFL-Barlow.txt](apps/threeads_cluster/OFL-Barlow.txt)).
+- Noto Sans and Noto Sans Thai fonts: SIL OFL ([OFL-Noto.txt](apps/threeads_cluster/OFL-Noto.txt)).
 
 Not affiliated with or endorsed by BMW AG. BMW and iDrive are trademarks of BMW AG.

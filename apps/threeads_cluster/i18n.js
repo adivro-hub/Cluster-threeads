@@ -1,15 +1,16 @@
 'use strict';
 /**
- * 0.17.0: the language of the texts the app draws (setting "Language": English, default, or Romanian).
+ * 0.17.0: the language of the texts the app draws (setting "Language": English, default, or Romanian). 0.21.0: Thai,
+ * on the cluster only (the cluster font is Noto Sans + Thai; the status screen uses the kit's fonts: English there).
  *
  *   tr(lang, text)   the English text in the language, or the English text when there is no translation
  *   days(lang)       the weekday names, Sunday first
  *
- * The kit's fonts have no Romanian diacritics, so the Romanian texts are written without them. The settings' own
+ * The kit's fonts (the app's screen) have no Romanian diacritics, so the Romanian texts are written without them. The settings' own
  * labels (app.json) are fixed at build time and stay in English; Check Control names come from the car, in the
  * iDrive language.
  */
-const LANGS = ['en', 'ro'];
+const LANGS = ['en', 'ro', 'th'];
 
 const RO = {
     // cluster
@@ -78,17 +79,46 @@ const RO = {
         'Poti schimba oricand: Setari > Data sharing. Tema merge oricum.',
 };
 
+// 0.21.0 (a user in Thailand, 11.12.2026): the texts drawn on the cluster; the status screen and the data sharing question
+// stay in English (the kit's fonts have no Thai)
+const TH = {
+    'Connect your phone to CarPlay': 'เชื่อมต่อโทรศัพท์กับ CarPlay',
+    'Volume ': 'ระดับเสียง ',
+    'PRESSURE': 'แรงดันลมยาง',
+    'CONSUMPTION': 'อัตราสิ้นเปลือง',
+    'instant': 'ขณะนี้',
+    'avg speed': 'ความเร็วเฉลี่ย',
+    'l/100 km average': 'l/100 km เฉลี่ย',
+    'mpg average': 'mpg เฉลี่ย',
+    'then': 'จากนั้น',
+    'Exit ': 'ทางออก ',
+    'Stop': 'จุดแวะ',
+    'Destination': 'จุดหมาย',
+    'Warning': 'คำเตือน',
+    'Last drive': 'การขับขี่ล่าสุด',
+    'Driver door open': 'ประตูคนขับเปิดอยู่',
+    'Passenger door open': 'ประตูผู้โดยสารเปิดอยู่',
+    'Rear left door open': 'ประตูหลังซ้ายเปิดอยู่',
+    'Rear right door open': 'ประตูหลังขวาเปิดอยู่',
+    'Tailgate open': 'ฝาท้ายเปิดอยู่',
+    'Bonnet open': 'ฝากระโปรงหน้าเปิดอยู่',
+    'doors open': 'ประตูเปิดอยู่',
+    'Doors open': 'ประตูเปิดอยู่',
+};
+
 const DAYS = {
     en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     ro: ['Duminica', 'Luni', 'Marti', 'Miercuri', 'Joi', 'Vineri', 'Sambata'],
+    th: ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'],
 };
 
 const of = (lang) => (LANGS.indexOf(lang) >= 0 ? lang : 'en');
 
 function tr(lang, text) {
-    return of(lang) === 'ro' && Object.prototype.hasOwnProperty.call(RO, text) ? RO[text] : text;
+    const d = { ro: RO, th: TH }[of(lang)];
+    return d && Object.prototype.hasOwnProperty.call(d, text) ? d[text] : text;
 }
 
 function days(lang) { return DAYS[of(lang)]; }
 
-module.exports = { tr, days, of, LANGS, RO };
+module.exports = { tr, days, of, LANGS, RO, TH };

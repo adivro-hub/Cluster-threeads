@@ -1,6 +1,6 @@
 'use strict';
 /**
- * art.js - pixels sent ONLY ONCE: the digit atlas (r8, Barlow Medium, OFL, from barlow.js) and
+ * art.js - pixels sent ONLY ONCE: the digit atlas (r8, Noto Sans Medium, OFL, from noto.js) and
  * the small labels ("km/h", "x1000 rpm") as RGBA images. Drawn with the kit's canvas.js, so identical on the unit
  * and in the preview.
  *
@@ -11,11 +11,11 @@ try { canvasMod = require('./kit/canvas'); } catch (e) { canvasMod = require('..
 const Canvas = canvasMod.Canvas;
 const { CHARS } = require('./shaders');
 const zlib = require('zlib');
-const BARLOW = require('./barlow');
+const BARLOW = require('./noto');   // 0.21.0: Noto Sans + Noto Sans Thai (the name kept below)
 
 /*
- * Theme font: Barlow Medium (OFL, close to the BMW cluster font, chosen by the user 07.12.2026), baked by
- * scripts/bake-barlow.py into barlow.js. The kit only has Ubuntu; we draw our glyphs with the kit canvas's _blit.
+ * Theme font: Barlow Medium up to 0.20.x (chosen by the user 07.12.2026); 0.21.0: Noto Sans Medium + Noto Sans Thai
+ * (OFL, one font for every language, the user 11.12.2026), baked by scripts/bake-fonts.py into noto.js. The kit only has Ubuntu; we draw our glyphs with the kit canvas's _blit.
  */
 /** The smallest baked size >= size (downscaling looks better), else the largest; only sizes with all the characters. */
 function bfont(size, chars) {
@@ -46,7 +46,7 @@ function drawText(cv, s, x, y, size, color, align) {
 
 /** Atlas cell height and width/height ratio (u_fmt.z). */
 const CELL_H = 96;
-const CELL_ASPECT = 0.66;   // Barlow digits are wider than Ubuntu
+const CELL_ASPECT = 0.58;   // 0.21.0: Noto Sans (width 80) digits, 55 px advance at 110 px (Barlow: 0.66)
 
 /** { w, h, d (r8), aspect }: CHARS in equal cells, white on transparent, centred. */
 function digitAtlas(cellH) {
@@ -83,7 +83,14 @@ function carOutline(w, h) {
 }
 
 /* Which characters each text font of the turn card has (PROTOCOL.md "Text": an r8 atlas + the glyph table). */
-const ASCII_CHARS = (() => { let s = ''; for (let c = 32; c < 127; c++) s += String.fromCharCode(c); return s + '°'; })();   // + the degree sign
+// 0.21.0: + Latin-1, Latin Extended-A, the Romanian commas, a few quotes, Thai and its extra marks (bake-fonts.py, turn.thai)
+const ASCII_CHARS = (() => {
+    let s = '';
+    const add = (a, b) => { for (let c = a; c <= b; c++) s += String.fromCharCode(c); };
+    add(32, 126); add(0xA0, 0x17F); add(0x218, 0x21B); s += '\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u2022\u20ac';
+    add(0x0E01, 0x0E3A); add(0x0E3F, 0x0E5B); add(0xF70A, 0xF70E); add(0xF720, 0xF726); add(0xF728, 0xF72C); add(0xF730, 0xF734);
+    return s;
+})();
 /** Distance, arrival time, consumption ("7.2") and gear ("D4"): digits, units (km, m, mi, yd, ft) and P R N D S M, so a small atlas at a large size. */
 const DIST_CHARS = '0123456789.,: kmiydft/-PRNDSM';
 
@@ -126,7 +133,7 @@ function textFont(family, size, chars) {
     const space = adv[32] || Math.round(size / 4);
     return {
         w: W, h: H, pixels: px, line: line, glyphs: glyphs, size: f.size,
-        width(str, em) { let w = 0; for (const ch of String(str)) w += adv[ch.codePointAt(0)] || space; return w * em / f.size; },
+        width(str, em) { let w = 0; for (const ch of String(str)) { const a = adv[ch.codePointAt(0)]; w += a != null ? a : space; } return w * em / f.size; },
         px(em) { return Math.round(em * line / f.size); },
     };
 }

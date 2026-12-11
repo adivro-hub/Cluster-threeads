@@ -247,15 +247,16 @@ test('ETA: Romania time (winter +2, summer +3) + remaining time; finalDestinatio
     assert.strictEqual(T.fmtKm(null), '');
 });
 
-test('card: texts (street without diacritics, shortened), roundabout with exit, no ETA when missing', () => {
+test('card: texts (street with its diacritics since 0.21.0, shortened), roundabout with exit, no ETA when missing', () => {
     const now = Date.UTC(2026, 11, 7, 12, 32), w = (s) => s.length * 10;
     const c = T.cardView({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Șoseaua Ștefan cel Mare', dtd: 18000 }, { travelS: 1560, distM: null }, now, w, 150);
     assert.deepStrictEqual([c.dist, c.eta, c.left, c.km], ['300 m', '14:58', '26 min', '18 km']);
-    assert.ok(c.road.length * 10 <= 150 && /^Soseaua Stef.*\.\.\.$/.test(c.road), c.road);
+    assert.ok(c.road.length * 10 <= 150 && /^Șoseaua Ștef.*\.\.\.$/.test(c.road), c.road);
     const r = T.cardView({ kind: 'roundabout', exit: 2, exitAngle: 60, side: 'right', dist: '1,2', unit: 'km', road: 'Pipera' }, null, now);
     assert.deepStrictEqual([r.dist, r.road, r.eta, r.left, r.km], ['1,2 km', 'Exit 2 - Pipera', '', '', '']);
     assert.strictEqual(T.cardView(null, { travelS: 60 }, now), null, 'no maneuver: hidden');
     assert.strictEqual(T.ascii('Câmpineanu – nr. 11 ✓'), 'Campineanu nr. 11');
+    assert.strictEqual(T.clean('Câmpineanu – nr. 11 ✓'), 'Câmpineanu – nr. 11', '0.21.0: the cluster font has the diacritics');
 });
 
 test('card in the theme: hidden until a maneuver arrives, then only changes; null hides it; no fonts, no card', () => {
@@ -297,7 +298,7 @@ test('card in the theme: hidden until a maneuver arrives, then only changes; nul
 
 test('card fonts: from the kit atlases, small, with the needed characters', () => {
     const f = realArt.turnFonts();
-    assert.ok(f.big.w * f.big.h < 64 * 1024 && f.small.w * f.small.h < 64 * 1024);
+    assert.ok(f.big.w * f.big.h < 64 * 1024 && f.small.w * f.small.h < 256 * 1024, "0.21.0: with Latin diacritics and Thai, under 256 K");
     const has = (font, ch) => new RegExp('(^| )' + ch.charCodeAt(0) + ':').test(font.glyphs);
     '0123456789.,: km'.split('').forEach((ch) => assert.ok(has(f.big, ch), 'big ' + ch));
     realArt.ASCII_CHARS.split('').forEach((ch) => assert.ok(has(f.small, ch), 'small ' + ch));
@@ -509,7 +510,7 @@ test('temperatures: outside and oil line above the speed; hidden until values ar
     assert.strictEqual(cr.layers.get(r.ext).opts.visible, false);
     assert.strictEqual(cr.layers.get(r.oil).opts.visible, false);
     // the font has the degree sign
-    assert.ok(require('../apps/threeads_cluster/barlow').sizes[0].glyphs[176]);
+    assert.ok(require('../apps/threeads_cluster/noto').sizes[0].glyphs[176]);
     // the line: filled blue on the left, gray on the right, transparent outside
     const bar = S.js.bar({ u_size: [180, 12], u_val: [0.5, 1, 0, 0], u_color: [0.31, 0.64, 1, 1] });
     assert.deepStrictEqual(bar(40, 6).slice(0, 3), [0.31, 0.64, 1]);
@@ -806,7 +807,7 @@ test('0.8.18: media - texts, time, title on two lines, volume', () => {
     assert.deepStrictEqual(M.metaOf({ firstLineText: '90.8 MHz', secondLineText: 'MAGIC FM BUCUREST' }, { uiType: 'THREE_ROWS_TEXT' }), { song: 'MAGIC FM BUCUREST', artist: '', show: true, title: 'MAGIC FM BUCUREST', radio: true, freq: '90.8', unit: 'MHz' });
     assert.strictEqual(M.metaOf({ firstLineText: 'Media/Radio', secondLineText: 'Niciun dispozitiv' }, { uiType: 'UNDEFINED' }).show, false);
     assert.strictEqual(M.metaOf(null, null).show, false);
-    assert.strictEqual(M.metaOf({ firstLineText: 'Dorul și țara' }, { uiType: 'TWO_LINES' }).title, 'Dorul si tara');
+    assert.strictEqual(M.metaOf({ firstLineText: 'Dorul și țara' }, { uiType: 'TWO_LINES' }).title, 'Dorul și țara', '0.21.0: with its diacritics');
     assert.strictEqual(M.fmtTime(114), '1:54'); assert.strictEqual(M.fmtTime(5), '0:05'); assert.strictEqual(M.fmtTime(3725), '1:02:05');
     assert.deepStrictEqual(M.progressOf({ elapsed: 30, total: 200, hasProgress: true }), { elapsed: 30, total: 200 });
     assert.strictEqual(M.progressOf({ elapsed: 0, total: 0 }), null);
@@ -1104,7 +1105,7 @@ test('0.17.0: Romanian (setting "Language"): the texts on the cluster, the date,
     assert.strictEqual(T.dateRO(Date.UTC(2026, 11, 8, 11, 30)), 'Tuesday, 08.12.2026 13:30', 'a theme without lang: English again');
     assert.ok(en);
     const app = require('../apps/threeads_cluster/app.json'), set = app.settings.filter((x) => x.key === 'lang')[0];
-    assert.ok(set && set.default === 'en' && set.options.map((o) => o[0]).join() === 'en,ro');
+    assert.ok(set && set.default === 'en' && set.options.map((o) => o[0]).join() === 'en,ro,th');
 });
 test('0.20.4: BC cards: the old contents out first, then the new in (no overlap); the card has a shadow', () => {
     let t = 0;
@@ -1135,6 +1136,23 @@ test('0.20.4: BC cards: the old contents out first, then the new in (no overlap)
     assert.strictEqual(px[3], 0, 'corner clear');
     assert.ok(px[((36 + 318 + 10) * W + 36 + 162) * 4 + 3] > 60, 'shadow under the card');
     th.stop();
+});
+
+test('0.21.0: Noto Sans with Thai; tone marks low without an upper vowel, moved left after a tall consonant', () => {
+    const T = require('../apps/threeads_cluster/turn'), f = realArt.turnFonts().small;
+    const cp = (s) => Array.from(s).map((c) => c.codePointAt(0).toString(16));
+    assert.deepStrictEqual(cp(T.thai('\u0e01\u0e48')), ['e01', 'f70a'], 'ก่ : low tone');
+    assert.deepStrictEqual(cp(T.thai('\u0e17\u0e35\u0e48')), ['e17', 'e35', 'e48'], 'ที่ : high tone over the vowel');
+    assert.deepStrictEqual(cp(T.thai('\u0e19\u0e49\u0e33')), ['e19', 'e49', 'e33'], 'น้ำ : high (sara am)');
+    assert.deepStrictEqual(cp(T.thai('\u0e1b\u0e35\u0e48')), ['e1b', 'f722', 'f728'], 'ปี่ : tall consonant, both left');
+    assert.deepStrictEqual(cp(T.thai('\u0e1b\u0e48')), ['e1b', 'f730'], 'ป่ : low and left');
+    assert.strictEqual(T.clean(T.thai('\u0e01\u0e48')), T.thai('\u0e01\u0e48'), 'clean keeps the extra marks, thai twice is the same');
+    const has = (ch) => new RegExp('(^| )' + ch.codePointAt(0) + ':').test(f.glyphs);
+    ['ก', 'ฮ', 'ั', '่', '\uf70a', '\uf734', 'ș', 'ț', 'Ă', 'é', '€'].forEach((ch) => assert.ok(has(ch), 'font has ' + ch.codePointAt(0).toString(16)));
+    assert.strictEqual(f.width('\u0e01\u0e48', 32), f.width('\u0e01', 32), 'marks take no width');
+    const I = require('../apps/threeads_cluster/i18n');
+    assert.strictEqual(I.tr('th', 'PRESSURE'), 'แรงดันลมยาง'); assert.strictEqual(I.tr('th', 'Map'), 'Map', 'status screen: English');
+    assert.strictEqual(I.days('th')[5], 'วันศุกร์');
 });
 
 console.log('\n' + n + ' tests OK');

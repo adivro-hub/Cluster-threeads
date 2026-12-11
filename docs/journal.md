@@ -12,6 +12,35 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-11 – 0.21.0: Noto Sans for the cluster, Thai (with 0.20.8)
+
+- The user: "one universal font, Noto Sans" (Thai asked by the user in Thailand). Barlow (barlow.js, bake-barlow.py) is
+  replaced by Noto Sans Medium + Noto Sans Thai Medium (OFL, google/fonts), baked by `scripts/bake-fonts.py` into
+  `noto.js`: Latin-1, Latin Extended-A, the Romanian commas, Thai. Width axis 80 (narrower than SemiCondensed): about as
+  wide as Barlow, so the texts keep their places (at 100 the longest bottom row and a warning did not fit). The speed
+  digit cells: CELL_ASPECT 0.66 -> 0.58.
+- Thai without a shaping engine: marks have advance 0 and are drawn where the font puts them. Noto's tone marks sit low
+  (its tables raise them over an upper vowel): U+0E48-0E4C baked raised, low ones as extra glyphs U+F70A-F70E; after
+  ป ฝ ฟ ฬ the upper vowels and tones move left (U+F720-F734). `turn.thai()` picks them, `turn.clean()` keeps what the
+  font has (in place of `ascii()` on the cluster: street, music, warnings, door text). The status screen keeps the
+  kit's fonts and `ascii()`.
+- Setting "Language": *Thai (cluster only)*: the cluster texts and days in Thai (my translations, to be checked by a
+  native speaker); the status screen stays in English. Previews th-bc-pressure, th-warning-media, ro-diacritics.
+  Not tried in the car (the Thai glyphs make the small font's atlas 512 x ~350 instead of 512 x ~100).
+- Covers: the same user sees no cover with Android Auto (the card has the title, the placeholder instead of the cover).
+  The search in /var/cache/mediaramdisk for new jpg/png files, so far for radio only, now also runs for any source
+  when covers/ has nothing for the track; the new files are logged ("media: new file ..."). The status screen shows
+  "cover: ..." on the cluster-render row (right): the file shown and its size, "none (covers/: newest file, age)", a file that is
+  not jpg/png, or a decoding error.
+
+## 2026-12-11 – 0.20.8: the raw tyre pressure on the status screen when it can't be read
+
+- A user in Thailand (hybrid, the car shows psi): BC pressure "-- -- -- --": the TPMS signal arrives, but all four
+  values are refused (we accept 0-255, x0.1 bar). Likely another scale (kPa?). The status screen now shows, on the BC
+  row, "tyres raw FL/FR/RL/RR target ..." (or the keys if FLH... are missing) while none can be read; a
+  photo tells the scale. Same report: Android Auto gives no map (Map "live", never "in panel": Maps on cluster gets
+  nothing from AA, not ours); data sharing "ECONNREFUSED" on the DNS query (no internet on that unit); Thai asked.
+
 ## 2026-12-11 – 0.20.7: BC: the card first, then its contents
 
 - In the car the pressure texts appeared before the card background (the texts likely ignore the opacity, the card

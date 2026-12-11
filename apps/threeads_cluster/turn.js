@@ -13,7 +13,7 @@
  *   - km left: the distance from finalDestinationInfo if present (field name not confirmed on the X5), otherwise
  *     distanceToDestination from the next turn (approximate). To be confirmed in the car.
  *
- * The kit's fonts have no diacritics: the street goes through ascii() and is shortened with "..." to the card width.
+ * The street goes through clean() (0.21.0: the cluster font is Noto, with diacritics and Thai) and is shortened with "..." to the card width.
  *
  * Node 8.
  */
@@ -142,7 +142,7 @@ function setLang(l) { lang = I.of(l); }
 /** "Monday, 08.12.2026 13:30" in the car's time at time ms. */
 function dateRO(ms) {
     const d = new Date(ms + localOffsetMs(ms));
-    return I.days(lang)[d.getUTCDay()] + ', ' + pad2(d.getUTCDate()) + '.' + pad2(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear() + ' ' +
+    return thai(I.days(lang)[d.getUTCDay()]) + ', ' + pad2(d.getUTCDate()) + '.' + pad2(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear() + ' ' +
         pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
 }
 
@@ -192,6 +192,39 @@ const ASCII = { 'ă': 'a', 'â': 'a', 'î': 'i', 'ș': 's', 'ş': 's', 'ț': 't'
 function ascii(s) {
     return String(s == null ? '' : s).replace(/[ăâîșşțţĂÂÎȘŞȚŢ]/g, (c) => ASCII[c]).replace(/[^\x20-\x7e]/g, '').replace(/\s+/g, ' ').trim();
 }
+/*
+ * 0.21.0: the cluster font is Noto Sans + Noto Sans Thai (noto.js): Latin with diacritics and Thai. clean() keeps what it has
+ * (the status screen on the central display still uses the kit's fonts: ascii() there). thai() picks the extra marks
+ * bake-fonts.py made, in place of a shaping engine: a tone mark with no upper vowel under it sits lower, and after a tall
+ * consonant the upper vowels and tone marks move left.
+ */
+const KEEP = /[^\x20-\x7e\u00a0-\u017f\u0218-\u021b\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u2022\u20ac\u0e01-\u0e3a\u0e3f-\u0e5b\uf70a-\uf70e\uf720-\uf734]/g;
+const T_UPPER = [0x0E31, 0x0E34, 0x0E35, 0x0E36, 0x0E37, 0x0E47, 0x0E4D];
+const T_TALL = [0x0E1B, 0x0E1D, 0x0E1F, 0x0E2C];
+const T_MARK = (c) => (c >= 0xF70A && c <= 0xF734) || T_UPPER.indexOf(c) >= 0 || (c >= 0x0E48 && c <= 0x0E4C) || (c >= 0x0E38 && c <= 0x0E3A) || c === 0x0E4E;
+function thai(s) {
+    if (!/[\u0e31-\u0e4e]/.test(s)) return s;
+    const cs = Array.from(s).map((ch) => ch.codePointAt(0));
+    let base = 0, out = '';
+    cs.forEach((c, i) => {
+        let o = c;
+        const up = T_UPPER.indexOf(c), tall = T_TALL.indexOf(base) >= 0;
+        if (up >= 0 && tall) o = 0xF720 + up;
+        else if (c >= 0x0E48 && c <= 0x0E4C) {
+            const k = c - 0x0E48, high = T_UPPER.indexOf(cs[i - 1]) >= 0 || cs[i + 1] === 0x0E33;
+            o = tall ? (high ? 0xF728 : 0xF730) + k : high ? c : 0xF70A + k;
+        }
+        if (!T_MARK(c)) base = c;
+        out += String.fromCharCode(o);
+    });
+    return out;
+}
+/** Text for the cluster's font (0.21.0): what Noto has, spaces collapsed, Thai marks placed. */
+function clean(s) {
+    let t = String(s == null ? '' : s);
+    if (t.normalize) t = t.normalize('NFC');
+    return thai(t.replace(KEEP, '').replace(/\s+/g, ' ').trim());
+}
 /** s shortened with "..." until it fits in maxW, per width(str). */
 function fit(s, maxW, width) {
     if (width(s) <= maxW) return s;
@@ -213,9 +246,9 @@ function cardView(m, dest, now, width, roadW) {
     const d = dest || { travelS: null, distM: null };
     // distance: only digits and units (its big font has only those, art.js DIST_CHARS)
     const dist = m.dist ? ascii(m.dist).replace(/[^0-9.,]/g, '') + ' ' + m.unit : '';
-    let road = ascii(m.road || '');
-    if (m.kind === 'roundabout' && m.exit) road = I.tr(lang, 'Exit ') + m.exit + (road ? ' - ' + road : '');
-    if (m.kind === 'destination') road = road || (m.flag === false ? I.tr(lang, 'Stop') + (m.stop ? ' ' + m.stop : '') : I.tr(lang, 'Destination'));
+    let road = clean(m.road || '');
+    if (m.kind === 'roundabout' && m.exit) road = thai(I.tr(lang, 'Exit ')) + m.exit + (road ? ' - ' + road : '');
+    if (m.kind === 'destination') road = road || thai(m.flag === false ? I.tr(lang, 'Stop') + (m.stop ? ' ' + m.stop : '') : I.tr(lang, 'Destination'));
     // 0.8.35: in the car (09.12.2026) finalDestinationInfo gave 0 m with 9 min left (after a recalculation): 0 with more
     // than a minute to go is not believable. Then the manoeuvre's distance to destination, then (when the manoeuvre is
     // the destination itself) its own distance; otherwise nothing, not "0 m"
@@ -235,4 +268,4 @@ function cardView(m, dest, now, width, roadW) {
     };
 }
 
-module.exports = { MODE, LANE_DIRS, LANES_MAX, laneWindow, lanesOf, arrowOf, clockRO, dateRO, bucharestOffset, setCarClock, setUnits, setLang, destinationOf, fmtLeft, fmtKm, ascii, fit, cardView };
+module.exports = { MODE, LANE_DIRS, LANES_MAX, laneWindow, lanesOf, arrowOf, clockRO, dateRO, bucharestOffset, setCarClock, setUnits, setLang, destinationOf, fmtLeft, fmtKm, ascii, clean, thai, fit, cardView };

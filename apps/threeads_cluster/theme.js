@@ -72,7 +72,7 @@ class Theme extends EventEmitter {
         // 0.17.0: the language of the texts (setting "Language", i18n.js)
         this.lang = I.of(o.lang);
         T.setLang(this.lang);
-        this.tr = (s) => I.tr(this.lang, s);
+        this.tr = (s) => T.thai(I.tr(this.lang, s));   // 0.21.0: Thai marks placed (turn.thai)
         this.v = U.labels(L.B8, this.u);
         this.C = L.turnCard(this.v);
         this.art = o.art || require('./art');
@@ -388,7 +388,7 @@ class Theme extends EventEmitter {
         if (w) {
             const more = w.more ? '+' + w.more : '', wm = more ? f.width(more, K.moreEm) : 0;
             const room = K.maxW - K.tri.w - K.gap - (more ? K.gap + wm : 0);
-            const text = T.fit(T.ascii(this.tr(w.text)), room, (x) => f.width(x, K.em));
+            const text = T.fit(T.clean(this.tr(w.text)), room, (x) => f.width(x, K.em));
             const wt = f.width(text, K.em), tx = K.right - (more ? wm + K.gap : 0) - wt;
             const tone = w.level === 'red' || w.fresh ? 'white' : 'dim', tri = w.level === 'red' ? 'red' : 'yellow';
             this.cr.setText(r[tone], text); this.cr.set(r[tone], { x: Math.round(tx) });
@@ -472,7 +472,7 @@ class Theme extends EventEmitter {
         const u = this.u, d = U.dist(t.km, u), c = t.cons == null ? null : U.cons(t.cons, u);
         const parts = [(d < 10 ? d.toFixed(1) : String(Math.round(d))) + ' ' + u.dist, t.min + ' min'];
         if (c != null) parts.push(u.cons === 'mpg' ? Math.round(Math.min(c, 999)) + ' mpg' : L.fmtCons(c, null) + ' l/100 km');
-        return T.ascii(this.tr('Last drive')) + '   ' + parts.join('   ');
+        return T.clean(this.tr('Last drive')) + '   ' + parts.join('   ');
     }
 
     _warnAgain() { if (this.warnIn !== undefined) this.setWarn(this.warnIn); }
@@ -482,7 +482,7 @@ class Theme extends EventEmitter {
      * last drive; the discreet warning row leaves it out meanwhile. Text only (the user's choice, 10.12.2026).
      */
     setDoorText(txt) {
-        txt = txt ? T.ascii(txt) : '';
+        txt = txt ? T.clean(txt) : '';
         if (txt === (this.doorTxt || '')) return;
         this.doorTxt = txt;
         this._tripText();

@@ -84,7 +84,7 @@ test('B8 theme: the warning row (triangle + text + "+N"), hidden without a warni
     th.setWarn({ level: 'red', text: 'Presiune ulei motor scăzută', fresh: true, more: 1 });
     assert.strictEqual(o('red').visible, true); assert.strictEqual(o('yellow').visible, false);
     assert.strictEqual(o('white').visible, true); assert.strictEqual(o('dim').visible, false);
-    assert.strictEqual(o('white').text, 'Presiune ulei motor scazuta', 'no diacritics');
+    assert.strictEqual(o('white').text, 'Presiune ulei motor scăzută', '0.21.0: with its diacritics (Noto)');
     assert.strictEqual(o('more').text, '+1');
     const f = th.fonts.small, wm = f.width('+1', K.moreEm), wt = f.width(o('white').text, K.em);
     assert.strictEqual(o('more').x, Math.round(K.right - wm), '+1 on the right');
