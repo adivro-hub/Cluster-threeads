@@ -11,6 +11,17 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.20.6: the stalk signal listen-only (another car could not install)
+
+A user reported that 0.20.5 "will not install: its manifest asks for a steering column signal that this head unit does
+not have". The only such signal is `de.bmw.body.Light . IndicatorSteeringColumn`, asked as `rs`. On the developer's car
+the build already took the read out (`not on this unit: ... IndicatorSteeringColumn (r)`: no getter), and the BC button
+works on the notifier alone. The Store's check (mgu-deploy `checkSomeip`) and the kit's build (`fit_to_unit`) don't
+judge a field the same way (the deploy follows `extends` and wants a getter that is set, the build only looks for the
+key), so on some units the build can leave in what the Store then refuses. Now `"s"` only: nothing is lost. If that
+unit lacks the field altogether, the next report will say so (ask for the Store's full message).
+
 ## 2026-12-10 – 0.20.5: BC: the new contents visible only when their turn comes
 
 - In the car (0.20.4) the BC contents still showed over each other. The order in the code was right (old out 120 ms,
