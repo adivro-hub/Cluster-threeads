@@ -25,6 +25,14 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.13: the Android Auto cover, from its player interface
+
+- Android Auto writes no cover to /var/cache/mediaramdisk. The unit's catalog (0.22.10) has AndroidAutoProjectedMediaPlayer
+  .currentItemMetadata: watched now (package name guessed, two candidates in app.json, the build keeps the real one;
+  instance from the catalog's instanceIDs). Its shape is logged ("Android Auto media: {...}", keys, types, sizes, no
+  texts) and a JPEG / PNG in it, or a path to one, becomes the cover.
+
 ## 2026-12-11 – 0.22.12: the map with a phone, engine off too
 
 - The user: the map the whole time the phone is connected, engine off and a door open too. "Map window" gets "With a

@@ -330,6 +330,61 @@ function engine(ctx) {
         Promise.resolve().then(() => ctx.signals.watch(AUDIO_CMD, '1', {
             volumeChanged: (v) => { const n = M.volumeOf(v); if (n !== null && theme) theme.setVolume(n); },
         }, log)).catch((e) => log.warn('volume: ' + e));
+        // 0.22.13: the Android Auto cover. Android Auto writes none to /var/cache/mediaramdisk (a user, 11.12.2026); its
+        // player interface (AndroidAutoProjectedMediaPlayer.currentItemMetadata, in the unit's catalog) may carry it. The
+        // value's shape is logged once per kind (keys, types, sizes; no texts), and a JPEG / PNG found in it is the cover.
+        const AA_MP = ['de.bmw.infotainment.sdi.aap.androidautoprojectedmediaplayer.AndroidAutoProjectedMediaPlayer',
+            'de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedMediaPlayer'];
+        function aaShape(v, depth) {
+            if (v === null || v === undefined) return String(v);
+            if (Buffer.isBuffer(v) || ArrayBuffer.isView(v)) return 'bytes[' + v.length + ']';
+            if (Array.isArray(v)) return v.length > 16 && typeof v[0] === 'number' ? 'nums[' + v.length + ']' : '[' + v.length + ']' + (v.length && depth < 3 ? aaShape(v[0], depth + 1) : '');
+            if (typeof v === 'object') return depth >= 3 ? '{..}' : '{' + Object.keys(v).slice(0, 20).map((k) => k + ':' + aaShape(v[k], depth + 1)).join(',') + '}';
+            if (typeof v === 'string') return 'str' + v.length + (/^(\/|file:|content:|https?:)/.test(v) ? '(' + v.slice(0, 48) + ')' : '');
+            return typeof v;
+        }
+        function aaImage(v, depth) {
+            if (v === null || v === undefined || depth > 4) return null;
+            let b = null;
+            if (Buffer.isBuffer(v)) b = v;
+            else if (ArrayBuffer.isView(v)) b = Buffer.from(v.buffer, v.byteOffset, v.byteLength);
+            else if (Array.isArray(v) && v.length > 500 && typeof v[0] === 'number') b = Buffer.from(v);
+            if (b) return b.length > 500 && ((b[0] === 0xff && b[1] === 0xd8) || (b[0] === 0x89 && b[1] === 0x50)) ? { buf: b } : null;
+            if (typeof v === 'string' && /^(\/|file:\/\/)/.test(v) && /\.(jpe?g|png)$/i.test(v)) return { path: v.replace(/^file:\/\//, '') };
+            if (typeof v === 'object') for (const k of Object.keys(v)) { const r = aaImage(v[k], depth + 1); if (r) return r; }
+            return null;
+        }
+        function aaCover(v) {
+            try {
+                const shape = aaShape(v, 0).slice(0, 600);
+                if (shape !== media.aaShape) { media.aaShape = shape; log.info('Android Auto media: ' + shape); }
+                const f = aaImage(v, 0);
+                if (!f) return;
+                const buf = f.buf || fs.readFileSync(f.path);
+                const key = buf.length + ':' + buf.slice(-16).toString('hex');
+                if (key === media.aaKey) return;
+                media.aaKey = key;
+                const img = J.decode(buf);
+                media.aaImg = img; media.aaAt = Date.now();
+                media.img = img; media.logo = null; media.key = 'aa ' + key;
+                if (theme) theme.setCover(img);
+                st.cover = 'Android Auto ' + img.width + 'x' + img.height;
+                log.info('cover (Android Auto): ' + img.width + 'x' + img.height + (f.path ? ' from ' + f.path.split('/').pop() : ''));
+            } catch (e) { log.info('Android Auto cover: ' + String(e && e.message || e).slice(0, 100)); }
+        }
+        (function aaWatch() {
+            let inst = '*';
+            try {
+                const db = JSON.parse(fs.readFileSync('/etc/oap/someip/someip-interfaces.json', 'utf8'));
+                const ids = db && db.instanceIDs;
+                AA_MP.forEach((i) => { const o = ids && ids[i]; if (o && typeof o === 'object' && inst === '*') inst = Object.keys(o)[0] || '*'; });
+            } catch (e) { /* no catalog: '*' */ }
+            AA_MP.forEach((iface) => {
+                Promise.resolve().then(() => ctx.signals.watch(iface, inst, { currentItemMetadata: aaCover }, null)).then((res) => {
+                    if (res && !res.error) log.info('Android Auto media: watching ' + iface.split('.').slice(-2).join('.') + ' / ' + inst);
+                }).catch(() => { /* not this name */ });
+            });
+        })();
         /**
          * Every 2 s, while something plays: the newest cover, if it belongs to the current track, decoded once. 0.8.21: also
          * for radio (the station logo, if iDrive writes it there too), but only a file that appeared after the station
@@ -339,6 +394,12 @@ function engine(ctx) {
             const m = st.media;
             if (media.preset) st.cover = 'radio preset ' + media.preset;
             if (!m || !m.show || media.fails > 5 || media.preset) return;
+            // 0.22.13: Android Auto's cover, if it came with this track (its metadata may arrive before the title changes)
+            if (media.aaImg && media.aaAt >= media.trackAt - 5000) {
+                if (!media.img) { media.img = media.aaImg; if (theme) theme.setCover(media.aaImg); }
+                st.cover = 'Android Auto ' + media.aaImg.width + 'x' + media.aaImg.height;
+                return;
+            }
             const anyF = M.newestCover(fs, null, true);
             // 0.21.0: what the cover search sees, on the status screen (Android Auto showed no cover, a user 11.12.2026)
             const age = (f) => Math.round((Date.now() - f.mtime) / 1000) + ' s';
