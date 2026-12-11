@@ -24,6 +24,12 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.12: the map with a phone, engine off too
+
+- The user: the map the whole time the phone is connected, engine off and a door open too. "Map window" gets "With a
+  phone, engine off too": with a phone connected the car-ready rule (0.8.36, engine off + door) does not close it.
+
 ## 2026-12-11 – 0.22.11: the map window always, as a setting
 
 - 0.22.10 in the user's car: Android Auto connected without a route still "Connect your phone" (no entryButtonSetup

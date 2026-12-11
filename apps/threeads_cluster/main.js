@@ -537,7 +537,9 @@ function engine(ctx) {
                 if (drive !== false) leaving = false;
                 else if (!doorsKnown || doorsOpen.some((x) => x === 'FL' || x === 'FR' || x === 'RL' || x === 'RR')) leaving = true;
                 if (leaving !== st.leaving) { st.leaving = leaving; if (leaving) log.info('engine off and a door opened: map closed'); }
-                theme.setReady(drive === false && !leaving ? true : drive);
+                // 0.22.12: "With a phone, engine off too": a phone connected keeps the map with the engine off and a door open
+                const phoneKeeps = settings.get('mapwin') === 'phoneoff' && st.phone === true;
+                theme.setReady(phoneKeeps ? true : drive === false && !leaving ? true : drive);
                 theme.tick();
                 if (n % 4 === 0 && bcOn()) flowTick(Date.now());
                 if (n % 8 === 0) coverTick();
