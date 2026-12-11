@@ -1228,4 +1228,18 @@ test('0.22.6: the fuel tank size as a setting', () => {
     assert.strictEqual(L.tankSize('auto', 'ZZZZ'), 80); assert.strictEqual(L.tankSize('auto', ''), 80); assert.strictEqual(L.tankSize('59', '54EB'), 59, 'the setting wins');
 });
 
+test('0.22.9: the turn card / ETA can be turned off', () => {
+    const cr = new FakeCR(), th = new Theme(cr, { now: () => Date.UTC(2026, 11, 7, 12, 32), timers: false }).build();
+    cr.serviceHost('panel');
+    const m = { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street' };
+    assert.ok(th.setTurn(m, { travelS: 600, distM: 5000 }), 'on by default');
+    th.setCardOff(true);
+    assert.strictEqual(cr.layers.get(th.refs.turn.arrow).opts.visible, false, 'hidden');
+    assert.strictEqual(th.setTurn(m, null), null);
+    th.setCardOff(false);
+    assert.strictEqual(cr.layers.get(th.refs.turn.arrow).opts.visible, true, 'back');
+    const set = require('../apps/threeads_cluster/app.json').settings.filter((o) => o.key === 'card')[0];
+    assert.ok(set && set.default === 'on' && set.options.map((o) => o[0]).join() === 'on,noaa,off');
+});
+
 console.log('\n' + n + ' tests OK');

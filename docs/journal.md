@@ -21,6 +21,13 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.9: the turn card / ETA as a setting
+
+- The Thai user (0.22.7, Google Maps over Android Auto on the cluster: works; tank 40 l (54EB), 65 %): Google Maps draws
+  its own turn card, so two showed. New setting "Turn card / ETA": On (default), Off with Android Auto (while
+  projectedGuidanceActive or guidingProvider says Android Auto), Off. The HUD's turn stays.
+
 ## 2026-12-11 – 0.22.8: Google Maps over Android Auto
 
 - The user, own car, Android phone: Waze over Android Auto showed its map in the theme (0.22.4's rule worked), Google

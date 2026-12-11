@@ -624,6 +624,15 @@ class Theme extends EventEmitter {
     /** 0.19.2: the guidance (card, lanes, ETA row) is hidden while the car picture shows; re-applied when it goes. */
     _turnAgain() { if (this.lastTurn) this.setTurn(this.lastTurn[0], this.lastTurn[1]); }
 
+    /** 0.22.9: the turn card and the arrival row off (setting "Turn card / ETA"; a user: Google Maps over Android Auto
+     *  draws its own). The HUD's turn is not touched. */
+    setCardOff(off) {
+        off = !!off;
+        if (off === !!this.cardOff) return;
+        this.cardOff = off;
+        this._turnAgain();
+    }
+
     /*
      * 0.8.18: now playing (Figma 82:376). The card (cover, two-line title, time, progress) takes the place of the
      * BC circle, shown as long as something plays, hidden while the circle is up. Behind it, on the black panel, the blurred
@@ -1072,7 +1081,7 @@ class Theme extends EventEmitter {
         if (!r) return null;
         const C = this.C, small = this.fonts.small;
         this.lastTurn = [m, dest];
-        const card = this.carSt ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w);
+        const card = this.carSt || this.cardOff ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w);
         const sh = this.turnShown, vis = !!card;
         sh.visible = vis;
         [r.arrow, r.trip].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));

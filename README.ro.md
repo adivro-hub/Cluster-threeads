@@ -87,6 +87,7 @@ tema revine la următoarea pornire.
 În aplicație: **Settings**. Valorile implicite sunt cele recomandate.
 
 - **Start with the car**: activat = tema pornește singură; dezactivat = apeși **Start theme** de fiecare dată.
+- **Turn card / ETA**: pornit, oprit, sau oprit cât ghidează Android Auto (Google Maps își desenează propriul card pe harta de pe cluster).
 - **Traffic signs**: stop, cedează trecerea, sens giratoriu, depășirea interzisă, trecerea de pietoni, lucrări, denivelare, sfârșitul tuturor restricțiilor, oprirea interzisă și intrarea pe autostradă, citite de camera din față, clipesc câteva secunde în stânga vitezei, apoi dispar.
 - **Fuel tank size**: pentru procentul din rezervor de pe rândul de jos (mașina trimite litri): automat după model (caracterele 4-7 din VIN, citite local, se păstrează doar codul) unde rezervorul e cunoscut, altfel 80 l; sau litrii aleși de mână.
 - **Tyre pressure unit**: ca unitățile (implicit), sau bar, psi ori kPa, separat de ele.

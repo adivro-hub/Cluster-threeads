@@ -115,6 +115,8 @@ function engine(ctx) {
         // 0.22.8: Google Maps over Android Auto left the window closed ("Connect your phone", the user 11.12.2026; Waze over
         // Android Auto opened it): also BMW's own Guidance.guidingProvider naming Android Auto counts; its changes are logged
         let carplayOn = null, aaGuiding = false, aaProvider = false;
+        // 0.22.9: the turn card / ETA: on, off, or off while Android Auto guides (it draws its own on the cluster map)
+        function cardSync() { const c = settings.get('card'); if (theme) theme.setCardOff(c === 'off' || (c === 'noaa' && st.aa)); }
         const directions = nav.start(ctx, log, { wanted: () => st.on || hudOn(), onField: (src, name, v) => {
             if (src === 'carplay' && name === 'entryButtonSetup') {
                 const on = Number(v) > 0;
@@ -133,6 +135,7 @@ function engine(ctx) {
                 aaProvider = on;
             } else return;
             const aa = aaGuiding || aaProvider;
+            st.aa = aa; cardSync();
             const phone = carplayOn === null && !aa ? undefined : !!carplayOn || aa;
             if (phone === st.phone) return;
             st.phone = phone;
@@ -467,6 +470,7 @@ function engine(ctx) {
                 theme.setTyres(st.tyres, st.target);
                 theme.setBc(st.bc);
                 theme.setPhone(st.phone);
+                cardSync();
                 warnSync();
                 if (st.media) { theme.setMedia(st.media); theme.setProgress(st.progress || null); if (media.img || media.logo) theme.setCover(media.img, media.logo); }
             } catch (e) {
@@ -537,6 +541,7 @@ function engine(ctx) {
             if (k !== lastKey) { lastKey = k; if (theme) { stopTheme(); startTheme(); } }
             // 0.22.6: the tank size changed: the percentage again from the last reading
             tankAgain();
+            cardSync();
             bcSync();
             cameraSync();
             consentChanged();
