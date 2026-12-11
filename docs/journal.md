@@ -14,6 +14,16 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.2: the user's second set of traffic signs
+
+- The user's 10 pictures (110 px, all 5 earlier ones redrawn): data/signs/ -> sign_img.js (9 signs, 133 KiB, 100 px on
+  the cluster). New: road works (DS_ROAD_WORKS, 64 readings in the shared data), speed bump (DS_ONE_BUMP 42,
+  DS_TWO_BUMP 7), end of all restrictions (GENERAL_WITHDRAWAL 13), no stopping (NO_STANDING_ANYTIME 68). Priority after
+  the first five, in that order. The pedestrian crossing is the warning triangle: the camera reports only
+  DS_PEDESTRIAN_CROSSING; the blue square (data/signs/crossing.png) is kept, not used.
+- Still to come: the motorway entry (MOTORWAY_START_OF, 8 readings), no picture yet.
+
 ## 2026-12-11 – 0.22.1: the car picture off
 
 - The shared data (D1 incidents): "cluster-render refused layer (66): the service's pixel memory is full" on the

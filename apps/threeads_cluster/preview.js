@@ -255,7 +255,7 @@ function main() {
     // 0.22.1: engine off without the car picture: the last drive alone
     shots.push({ name: 'b8-engine-off-trip', map: true, tank: 52, temps: [-2, 92], speed: 0, rpm: 0, cons: [7.2, null], range: 611, ready: false, trip: { km: 18.2, min: 26, cons: 7.4 } });
     // 0.22.0: the traffic signs (signs.js), one per shot, left of the speed
-    ['stop', 'give_way', 'roundabout', 'no_passing', 'pedestrian'].forEach((k) => shots.push({ name: 'sign-' + k, map: true, tank: 52,
+    Object.keys(require('./sign_img')).forEach((k) => shots.push({ name: 'sign-' + k, map: true, tank: 52,
         temps: [-2, 92], speed: 48, rpm: 1500, cons: [7.2, null], range: 611, sign: k, dest: { travelS: 1560, distM: 18200 },
         turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street', lanes: benzi } }));
     shots.forEach((s) => {
