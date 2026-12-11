@@ -2,7 +2,7 @@
   "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render): the Maps on cluster map on the left 2/3 with the turn card, ETA and lanes (Apple / Google Maps via CarPlay), a slanted edge with M stripes, speed, rpm and range on the right; full screen. Needs cluster-render >= 0.8.19 (Maps on cluster).",
-  "version": "0.22.5",
+  "version": "0.22.6",
   "vendor": "custom",
   "loggingId": "OATC",
   "iconGlyph": "MAP",
@@ -336,6 +336,55 @@
         [
           "kpa",
           "kPa"
+        ]
+      ]
+    },
+    {
+      "key": "tank",
+      "label": "Fuel tank size",
+      "type": "choice",
+      "default": "80",
+      "markDefault": true,
+      "options": [
+        [
+          "80",
+          "80 l (X5 / X6 G05 / G06)"
+        ],
+        [
+          "40",
+          "40 l (330e G20)"
+        ],
+        [
+          "50",
+          "50 l"
+        ],
+        [
+          "59",
+          "59 l (3 Series G20)"
+        ],
+        [
+          "60",
+          "60 l"
+        ],
+        [
+          "65",
+          "65 l"
+        ],
+        [
+          "68",
+          "68 l"
+        ],
+        [
+          "69",
+          "69 l (X5 45e / 50e)"
+        ],
+        [
+          "74",
+          "74 l"
+        ],
+        [
+          "83",
+          "83 l"
         ]
       ]
     },

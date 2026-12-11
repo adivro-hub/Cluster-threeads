@@ -182,12 +182,14 @@ function rangeOf(v) {
 }
 
 /** Fuel tank (KombiIF . statusRangeTankStatus . fluidLevelFuelTank, litres, like Live Data; 255 = no data) as a percentage
- *  of TANK_L (X5 G05 30d: 80 l): 0-100 or null. */
+ *  of the tank's size (setting "Fuel tank size", 0.22.6; TANK_L = X5 G05 30d: 80 l, the default): 0-100 or null.
+ *  0.22.6: a G20 330e (40 l) showed 33 % with 26 l in its tank (GitHub issue #1). */
 const TANK_L = 80;
-function tankOf(v) {
+function tankOf(v, size) {
     const x = v && typeof v === 'object' ? v.fluidLevelFuelTank : null;
     const n = typeof x === 'string' ? Number(x) : x;
-    return typeof n === 'number' && isFinite(n) && n >= 0 && n < 255 ? Math.min(100, n / TANK_L * 100) : null;
+    const cap = Number(size) >= 20 && Number(size) <= 150 ? Number(size) : TANK_L;
+    return typeof n === 'number' && isFinite(n) && n >= 0 && n < 255 ? Math.min(100, n / cap * 100) : null;
 }
 
 /** Average speed (KombiIF . statusBordcomputerAverage . speedAverage1BC1, x0.1 km/h, 65535 = no data): km/h or null. */

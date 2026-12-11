@@ -233,7 +233,7 @@ function engine(ctx) {
                     log.info('range: first raw ' + String(s).slice(0, 160));
                 }
                 st.range = L.rangeOf(v);
-                st.tank = L.tankOf(v);
+                st.tankRaw = v; st.tank = L.tankOf(v, settings.get('tank'));
                 if (theme) { theme.setRange(st.range); theme.setTank(st.tank); }
             },
         }, log, { pollMs: 10000 })).catch((e) => log.warn('consumption: ' + e));
@@ -523,6 +523,8 @@ function engine(ctx) {
             if (theme) theme.setCar(carPic());
             const k = themeKey();
             if (k !== lastKey) { lastKey = k; if (theme) { stopTheme(); startTheme(); } }
+            // 0.22.6: the tank size changed: the percentage again from the last reading
+            if (st.tankRaw) { st.tank = L.tankOf(st.tankRaw, settings.get('tank')); if (theme) theme.setTank(st.tank); }
             bcSync();
             cameraSync();
             consentChanged();

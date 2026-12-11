@@ -18,6 +18,13 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.6: the fuel tank size as a setting
+
+- GitHub issue #1 (a G20 330e): "around 80% full (292 km left), the percentage shows 33%". The car sends litres
+  (fluidLevelFuelTank 26, the same values in its shared data, install e8f5); the theme divided by the X5 G05's 80 l.
+  New setting "Fuel tank size" (80 l default; 40 l for a 330e G20 -> 65 %). No signal with the tank's size is known.
+
 ## 2026-12-11 – 0.22.5: the tyre pressure unit on its own
 
 - A user's request: psi with km/h and °C. New setting "Tyre pressure unit": as the units (default), bar, psi or kPa

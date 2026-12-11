@@ -88,6 +88,7 @@ tema revine la următoarea pornire.
 
 - **Start with the car**: activat = tema pornește singură; dezactivat = apeși **Start theme** de fiecare dată.
 - **Traffic signs**: stop, cedează trecerea, sens giratoriu, depășirea interzisă, trecerea de pietoni, lucrări, denivelare, sfârșitul tuturor restricțiilor, oprirea interzisă și intrarea pe autostradă, citite de camera din față, clipesc câteva secunde în stânga vitezei, apoi dispar.
+- **Fuel tank size**: pentru procentul din rezervor de pe rândul de jos (mașina trimite litri); implicit 80 l (X5 G05).
 - **Tyre pressure unit**: ca unitățile (implicit), sau bar, psi ori kPa, separat de ele.
 - **BC button**: butonul BC de pe maneta semnalizării trece prin muzică → presiunea în pneuri → consum → ascuns.
 - **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, mile, °C, mpg, psi) sau US (mph, mile, °F, mpg, psi).

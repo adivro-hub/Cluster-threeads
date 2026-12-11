@@ -1217,4 +1217,12 @@ test('0.22.5: the tyre pressure unit apart from the other units', () => {
     assert.ok(set && set.default === 'auto' && set.options.map((o) => o[0]).join() === 'auto,bar,psi,kpa');
 });
 
+test('0.22.6: the fuel tank size as a setting', () => {
+    assert.ok(Math.abs(L.tankOf({ fluidLevelFuelTank: 26 }, '40') - 65) < 1e-9, '330e');
+    assert.ok(Math.abs(L.tankOf({ fluidLevelFuelTank: 26 }) - 32.5) < 1e-9, '80 l by default');
+    assert.ok(Math.abs(L.tankOf({ fluidLevelFuelTank: 26 }, 'x') - 32.5) < 1e-9, 'unknown: 80 l');
+    const set = require('../apps/threeads_cluster/app.json').settings.filter((o) => o.key === 'tank')[0];
+    assert.ok(set && set.default === '80' && set.options.every((o) => L.tankOf({ fluidLevelFuelTank: Number(o[0]) }, o[0]) === 100));
+});
+
 console.log('\n' + n + ' tests OK');
