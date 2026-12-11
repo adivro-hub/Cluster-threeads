@@ -15,6 +15,12 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.3: the motorway entry sign
+
+- MOTORWAY_START_OF (8 readings in the shared data) -> data/signs/motorway.png: drawn by scripts/draw-motorway.py after the
+  user's green picture (its inside had transparent blotches), in the frame of the other signs. Last in priority.
+
 ## 2026-12-11 – 0.22.2: the user's second set of traffic signs
 
 - The user's 10 pictures (110 px, all 5 earlier ones redrawn): data/signs/ -> sign_img.js (9 signs, 133 KiB, 100 px on

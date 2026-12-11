@@ -6,14 +6,14 @@ signs.py - the traffic sign pictures for Cluster Threeads (threeads_cluster, 0.2
 
 data/signs/<key>.png: the sign on a transparent background, with its white outline (the user's set of 11.12.2026, 110 px:
 stop, give_way, roundabout, no_passing, pedestrian (the warning triangle), road_works, bump, end_restrictions, no_stopping;
-crossing.png, the blue square, is not used: the camera reports only the warning, DS_PEDESTRIAN_CROSSING). Each one scaled to SIZE x SIZE and stored as raw RGBA, zlib,
+motorway (0.22.3, scripts/draw-motorway.py); crossing.png, the blue square, is not used: the camera reports only the warning, DS_PEDESTRIAN_CROSSING). Each one scaled to SIZE x SIZE and stored as raw RGBA, zlib,
 base64: the Store build only takes .js files. Needs Pillow (pip install pillow).
 """
 import base64, os, zlib
 from PIL import Image
 
 SIZE = 100
-KEYS = ['stop', 'give_way', 'roundabout', 'no_passing', 'pedestrian', 'road_works', 'bump', 'end_restrictions', 'no_stopping']
+KEYS = ['stop', 'give_way', 'roundabout', 'no_passing', 'pedestrian', 'road_works', 'bump', 'end_restrictions', 'no_stopping', 'motorway']
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, 'data', 'signs')
 OUT = os.path.join(ROOT, 'apps', 'threeads_cluster', 'sign_img.js')

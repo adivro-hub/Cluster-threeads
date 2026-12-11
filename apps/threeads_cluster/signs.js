@@ -2,7 +2,7 @@
 /**
  * signs.js - 0.22.0: some traffic signs read by the front camera, shown for a few seconds on the cluster (the user,
  * 11.12.2026, Figma "6 · Semne de circulatie"): stop, give way, roundabout, no overtaking, pedestrian crossing; 0.22.2
- * (the user's second set): road works, speed bump, end of all restrictions, no stopping. Not
+ * (the user's second set): road works, speed bump, end of all restrictions, no stopping; 0.22.3: motorway entry. Not
  * permanent: the camera does not report when a no-overtaking zone ends (seen in the car), so each sign blinks for
  * BLINK_MS, stays on for HOLD_MS and goes away by itself.
  *
@@ -19,10 +19,10 @@
  */
 // the camera's names (all seen in the shared data, 11.12.2026); DS_GIVE_WAY_ROUNDABOUT = warning of a roundabout ahead
 const TYPES = ['STOP_SIGN', 'GIVE_WAY', 'ROUNDABOUT_SIGN', 'DS_GIVE_WAY_ROUNDABOUT', 'NO_PASSING_SIGN', 'DS_PEDESTRIAN_CROSSING',
-    'DS_ROAD_WORKS', 'DS_ONE_BUMP', 'DS_TWO_BUMP', 'GENERAL_WITHDRAWAL', 'NO_STANDING_ANYTIME'];
+    'DS_ROAD_WORKS', 'DS_ONE_BUMP', 'DS_TWO_BUMP', 'GENERAL_WITHDRAWAL', 'NO_STANDING_ANYTIME', 'MOTORWAY_START_OF'];
 const KEYS = { STOP_SIGN: 'stop', GIVE_WAY: 'give_way', ROUNDABOUT_SIGN: 'roundabout', DS_GIVE_WAY_ROUNDABOUT: 'roundabout', NO_PASSING_SIGN: 'no_passing',
     DS_PEDESTRIAN_CROSSING: 'pedestrian', DS_ROAD_WORKS: 'road_works', DS_ONE_BUMP: 'bump', DS_TWO_BUMP: 'bump',
-    GENERAL_WITHDRAWAL: 'end_restrictions', NO_STANDING_ANYTIME: 'no_stopping' };
+    GENERAL_WITHDRAWAL: 'end_restrictions', NO_STANDING_ANYTIME: 'no_stopping', MOTORWAY_START_OF: 'motorway' };
 const BLINK_MS = 3000, HOLD_MS = 5000, PERIOD_MS = 1000, AGAIN_MS = 30000, SEEN_MS = 5 * 60000;
 
 class Signs {
