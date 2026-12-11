@@ -120,6 +120,10 @@ function engine(ctx) {
         let carplayOn = null, aaGuiding = false, aaProvider = false, aaOn = null;
         setTimeout(aaFields, 20000);
         // 0.22.9: the turn card / ETA: on, off, or off while Android Auto guides (it draws its own on the cluster map)
+        // 0.22.11: setting "Map window": with a phone (default, as before) or always (the user: "Harta mereu"); the car not
+        // ready to drive still closes it
+        const phoneFor = (p) => settings.get('mapwin') === 'always' ? true : p;
+        function phoneSync() { if (theme) theme.setPhone(phoneFor(st.phone)); }
         function cardSync() { const c = settings.get('card'); if (theme) theme.setCardOff(c === 'off' || (c === 'noaa' && st.aa)); }
         /** 0.22.10: Android Auto's fields in this unit's interface catalog, logged once per version (a warning, so the
          *  log reaches the telemetry when data sharing is on). Names only. */
@@ -146,11 +150,15 @@ function engine(ctx) {
                 if (on === carplayOn) return;
                 carplayOn = on;
                 log.info('CarPlay phone: ' + (on ? 'connected' : 'not connected') + ' (entryButtonSetup ' + v + ')');
-            } else if (src === 'androidauto' && name === 'entryButtonSetup') {
-                const on = Number(v) > 0;
+            } else if (src === 'androidauto' && name === 'isVideoStreaming') {
+                // 0.22.11: Android Auto's picture going to the car = a phone connected (the unit's catalog, 11.12.2026)
+                const on = v === true || v === 1 || v === 'true';
+                log.info('Android Auto streaming: ' + JSON.stringify(v));
                 if (on === aaOn) return;
                 aaOn = on;
-                log.info('Android Auto phone: ' + (on ? 'connected' : 'not connected') + ' (entryButtonSetup ' + JSON.stringify(v) + ')');
+            } else if (src === 'androidauto' && name === 'entryButtonVisibility') {
+                log.info('Android Auto entry button: ' + JSON.stringify(v).slice(0, 60));
+                return;
             } else if (src === 'androidauto' && name === 'projectedGuidanceActive') {
                 const on = v === true || v === 1 || v === 'true';
                 log.info('Android Auto guiding: ' + JSON.stringify(v));
@@ -167,7 +175,7 @@ function engine(ctx) {
             const phone = carplayOn === null && aaOn === null && !aa ? undefined : !!carplayOn || !!aaOn || aa;
             if (phone === st.phone) return;
             st.phone = phone;
-            if (theme) theme.setPhone(phone);
+            phoneSync();
         } });
         let dest = null, destAt = -Infinity;
         Promise.resolve().then(() => ctx.signals.watch(GUIDANCE, 'Main_Instance', {
@@ -497,7 +505,7 @@ function engine(ctx) {
                 theme.setAvgSpeed(st.avgSpeed);
                 theme.setTyres(st.tyres, st.target);
                 theme.setBc(st.bc);
-                theme.setPhone(st.phone);
+                phoneSync();
                 cardSync();
                 warnSync();
                 if (st.media) { theme.setMedia(st.media); theme.setProgress(st.progress || null); if (media.img || media.logo) theme.setCover(media.img, media.logo); }
@@ -569,6 +577,7 @@ function engine(ctx) {
             if (k !== lastKey) { lastKey = k; if (theme) { stopTheme(); startTheme(); } }
             // 0.22.6: the tank size changed: the percentage again from the last reading
             tankAgain();
+            phoneSync();
             cardSync();
             bcSync();
             cameraSync();

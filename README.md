@@ -87,6 +87,7 @@ on, the theme comes back at the next start.
 In the app: **Settings**. The defaults are the recommended ones.
 
 - **Start with the car**: on = the theme starts by itself; off = press **Start theme** each time.
+- **Map window**: with a phone (CarPlay, or Android Auto guiding; default) or always, when the car is ready to drive.
 - **Turn card / ETA**: on, off, or off while Android Auto guides (Google Maps draws its own on the cluster map).
 - **Traffic signs**: stop, give way, roundabout, no overtaking, pedestrian crossing, road works, speed bump, end of all restrictions, no stopping and motorway entry, read by the front camera, blink left of the speed for a few seconds, then go away.
 - **Fuel tank size**: for the tank percentage on the bottom row (the car sends litres): Automatic by the car model (VIN characters 4-7, read locally, only the code kept) where the tank is known, else 80 l; or the litres by hand.

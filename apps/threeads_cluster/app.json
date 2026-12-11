@@ -2,7 +2,7 @@
   "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render): the Maps on cluster map on the left 2/3 with the turn card, ETA and lanes (Apple / Google Maps via CarPlay), a slanted edge with M stripes, speed, rpm and range on the right; full screen. Needs cluster-render >= 0.8.19 (Maps on cluster).",
-  "version": "0.22.10",
+  "version": "0.22.11",
   "vendor": "custom",
   "loggingId": "OATC",
   "iconGlyph": "MAP",
@@ -87,10 +87,11 @@
       "entryButtonSetup": "rs"
     },
     "de.bmw.infotainment.sdi.aap.androidautoprojectedmanager.AndroidAutoProjectedManager": {
-      "_optional": "turn card: whether Android Auto is guiding; phone connected (entryButtonSetup, if there)",
+      "_optional": "turn card: whether Android Auto is guiding; phone connected (isVideoStreaming)",
       "_instances": "AndroidAutoProjectedManagerInst1",
       "projectedGuidanceActive": "rs",
-      "entryButtonSetup": "rs"
+      "isVideoStreaming": "rs",
+      "entryButtonVisibility": "rs"
     },
     "de.bmw.infotainment.hmi.hmimediastate.HmiMediaState": {
       "_optional": "now playing (the iDrive texts, progress), read-only",
@@ -158,6 +159,23 @@
         [
           "off",
           "Off: press Start theme"
+        ]
+      ]
+    },
+    {
+      "key": "mapwin",
+      "label": "Map window",
+      "type": "choice",
+      "default": "phone",
+      "markDefault": true,
+      "options": [
+        [
+          "phone",
+          "With a phone (CarPlay, or Android Auto guiding)"
+        ],
+        [
+          "always",
+          "Always (when the car is ready)"
         ]
       ]
     },

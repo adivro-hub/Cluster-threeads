@@ -23,6 +23,17 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+
+## 2026-12-11 – 0.22.11: the map window always, as a setting
+
+- 0.22.10 in the user's car: Android Auto connected without a route still "Connect your phone" (no entryButtonSetup
+  of Android Auto's, or 0). The user: "Harta mereu". New setting "Map window": With a phone (default, as before) or
+  Always (when the car is ready: engine off with a door open still closes it).
+- 0.22.10's catalog line from the user's unit: AndroidAutoProjectedManager has entryButtonVisibility, featureConfiguration,
+  isVideoStreaming, projectedGuidanceActive, projectedGuidanceMetadataAvailable, projectedSpeechActive, showAttentionScreen;
+  AndroidAutoProjectedMediaPlayer has currentItemMetadata, deviceInfo, playbackStatus. No entryButtonSetup. Now
+  isVideoStreaming counts as Android Auto connected (with "With a phone" too); entryButtonVisibility is only logged.
+
 ## 2026-12-11 – 0.22.10: Android Auto without a route
 
 - The user: Google Maps over Android Auto now on the cluster (after reconnecting the phone), but without a route the
