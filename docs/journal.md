@@ -2,6 +2,19 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-12 – 0.22.16: the BC card's background back; traffic signs off
+
+- The user's photos (0.22.15, music playing): the pressure and consumption screens had no card, their texts over the
+  M stripes and the map. The media card (same place) had its background. Counted with fake_cr: with a song and its
+  cover the theme's pictures were ~6.4 MB (two blurred backgrounds of 776 x 656 = 2 MB each, the two card images
+  0.6 MB each, the small font 0.47 MB since 0.22.15); the BC card's image is sent last (first BC press), so it is the
+  one cluster-render refuses (as the car picture in 0.22.1: "pixel memory is full"). The blurred background is now
+  388 x 328, stretched by the cluster: ~3.3 MB in all. A test keeps it under 4 MB.
+- Traffic signs off (main.js SIGNS = false, the setting removed): the user: stop and give way come after the car has
+  passed them. The shared data agrees: most stop / give way readings are 4-6 m ahead (one 87 m, then 43, 18).
+  signs.js, sign_img.js and the theme's code stay; the camera is still read for data sharing.
+- **Untested in the car.**
+
 
 
 

@@ -117,7 +117,10 @@ const B8 = {
         bar: { x: 34, y: 284, w: 256, h: 6, color: [0.95, 0.33, 0.12, 1] },
         // down to y 656: the free BMW zone (mode and P, y 660-720) stays untouched
         // 0.8.22 (Figma 82:376): across the whole panel; full up to x 1400, then fades to 45% by x 1700 (also behind the speed)
-        bg: { x: 1144, y: 0, w: 776, h: 656, iw: 776, ih: 656, fadeFrom: 1400, fadeTo: 1700, floor: 0.45, bottom: 540, dim: 0.75, alpha: 0.9,
+        // 0.22.16: the picture at half size (388 x 328), stretched by the cluster: it is blurred anyway, and the two of them
+        // (cover, placeholder) took 4 MB of cluster-render's pixel memory; with 0.22.15's bigger font the BC card's
+        // background was then refused (the user's photos 12.12.2026: pressure and consumption with no card)
+        bg: { x: 1144, y: 0, w: 776, h: 656, iw: 388, ih: 328, fadeFrom: 1400, fadeTo: 1700, floor: 0.45, bottom: 540, dim: 0.75, alpha: 0.9,
             grid: [100, 85], soft: 1 },   // 0.8.24: cover scaled down to 100x85: slightly blurred, you can still see what is on it
         // 0.8.21: radio (coordinates relative to the card). With a logo (Figma 92:1149): square logo, title lower, "90.8 MHz";
         // with a wide picture (0.8.25): like music, "90.8 MHz" on the time row

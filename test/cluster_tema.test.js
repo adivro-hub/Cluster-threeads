@@ -899,7 +899,7 @@ test('0.8.27: radio with logo and cover: logo on the card, background from the c
     th.setCover(cover, logo);
     assert.ok(vis(r.logo) && vis(r.bg) && !vis(r.cover) && !vis(r.phCover) && vis(r.label));
     const lp = cr.layers.get(r.logo).pixels, bp = cr.layers.get(r.bg).pixels, Bg = L.B8.media.bg;
-    const o = (72 * 144 + 72) * 4, ob = ((300 - Bg.y) * Bg.w + 200) * 4;
+    const o = (72 * 144 + 72) * 4, ob = (Math.floor((300 - Bg.y) * Bg.ih / Bg.h) * Bg.iw + Math.floor(200 * Bg.iw / Bg.w)) * 4;
     assert.ok(lp[o + 2] > 200 && lp[o] < 50, 'logo on the card');
     assert.ok(bp[ob] > 100 && bp[ob + 2] < 30, 'background from the cover');
     th.setCover(null, logo); assert.ok(vis(r.logo) && vis(r.bg), 'logo only: background from the logo too');
@@ -1188,7 +1188,8 @@ test('0.22.0: traffic signs: chosen, blinking, gone by themselves, not repeated'
     assert.strictEqual(cr.layers.get(th.refs.signs.give_way).opts.visible, true);
     const imgs = require('../apps/threeads_cluster/sign_img');
     Sg.TYPES.forEach((t) => assert.ok(imgs[Sg.KEYS[t]] && imgs[Sg.KEYS[t]].w === 100, t));
-    assert.ok(require('../apps/threeads_cluster/app.json').settings.some((o) => o.key === 'signs'), 'setting');
+    // 0.22.16: signs off, the setting gone (the camera reports them too late)
+    assert.ok(!require('../apps/threeads_cluster/app.json').settings.some((o) => o.key === 'signs'), 'no setting');
 });
 
 test('0.22.1: the last drive without the car picture, engine off only', () => {
@@ -1277,6 +1278,21 @@ test('0.22.15: Chinese / Japanese titles: the card and its cover stay, the chara
     const want = hz.slice(39 * 7, 39 * 7 + 7).join('');
     assert.strictEqual(Array.from(cr.layers.get(r.title[0]).text).map((c) => th.cjk.ch[c.codePointAt(0) - CJK.BASE]).join(''), want);
     assert.ok(th.fonts.small.width('晴天', 25) > th.fonts.small.width('ab', 25), 'width counts CJK full width');
+});
+
+test('0.22.16: the pictures fit cluster-render\'s pixel memory with the media card, its backgrounds and the BC card', () => {
+    // the user's car (0.22.15): ~6.4 MB with music playing, the BC card's background refused. Keep well under that.
+    const cr = new FakeCR(), th = new Theme(cr, { art: realArt, now: () => Date.UTC(2026, 11, 12, 10, 0) }).build();
+    th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
+    th.setCover({ width: 256, height: 256, data: Buffer.alloc(256 * 256 * 4, 128) });
+    th.setBc(1); th.setBc(2);
+    let px = 0;
+    cr.layers.forEach((l) => {
+        if (l.kind !== 'image' && l.kind !== 'asset') return;
+        px += (l.opts.iw || l.opts.w) * (l.opts.ih || l.opts.h) * (l.opts.format === 'r8' ? 1 : 4);
+    });
+    assert.ok(th.refs.bc.card, 'the BC card exists');
+    assert.ok(px < 4 * 1024 * 1024, 'pixel memory ' + px);
 });
 
 console.log('\n' + n + ' tests OK');

@@ -652,7 +652,10 @@ function engine(ctx) {
         // speed; removed, the camera does not read well enough (x5-termene's journal)
         let camSub = null;
         const camTypes = {}, signs = new Sg.Signs();
-        const signsOn = () => settings.get('signs') !== 'off';
+        // 0.22.16: off (the user: the camera reports stop / give way when the car is already at them, so they come too
+        // late to be of use); signs.js, sign_img.js and the theme's code stay, the setting is gone
+        const SIGNS = false;
+        const signsOn = () => SIGNS && settings.get('signs') !== 'off';
         function cameraSync() {
             const want = tel.on || signsOn();
             if (want && !camSub) {
