@@ -198,7 +198,8 @@ function ascii(s) {
  * bake-fonts.py made, in place of a shaping engine: a tone mark with no upper vowel under it sits lower, and after a tall
  * consonant the upper vowels and tone marks move left.
  */
-const KEEP = /[^\x20-\x7e\u00a0-\u017f\u0218-\u021b\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u2022\u20ac\u0e01-\u0e3a\u0e3f-\u0e5b\uf70a-\uf70e\uf720-\uf734]/g;
+// 0.22.15: + Greek, Cyrillic, Vietnamese (in the font) and Chinese / Japanese (cjk.js: drawn through the font's slots)
+const KEEP = /[^\x20-\x7e\u00a0-\u017f\u0218-\u021b\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u2022\u20ac\u0e01-\u0e3a\u0e3f-\u0e5b\uf70a-\uf70e\uf720-\uf734\u01a0\u01a1\u01af\u01b0\u0384-\u03ce\u0400-\u045f\u0490\u0491\u1ea0-\u1ef9\u20ab\u3000-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\uff01-\uff5e]/g;
 const T_UPPER = [0x0E31, 0x0E34, 0x0E35, 0x0E36, 0x0E37, 0x0E47, 0x0E4D];
 const T_TALL = [0x0E1B, 0x0E1D, 0x0E1F, 0x0E2C];
 const T_MARK = (c) => (c >= 0xF70A && c <= 0xF734) || T_UPPER.indexOf(c) >= 0 || (c >= 0x0E48 && c <= 0x0E4C) || (c >= 0x0E38 && c <= 0x0E3A) || c === 0x0E4E;

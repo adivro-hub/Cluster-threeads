@@ -199,9 +199,27 @@ class Theme extends EventEmitter {
             const a = cr.asset({ target: 'panel', format: 'r8', w: f.w, h: f.h, sampling: 'bilinear' });
             cr.pixels(a, null, f.pixels);
             refs[k] = cr.font(a, { line: f.line, glyphs: f.glyphs });
+            if (f.slots) this._cjkSlots(a, f.slots);
         });
         this.fontRefs = refs;
         return refs;
+    }
+
+    /**
+     * 0.22.15: Chinese / Japanese in any text of the small font (song, artist, street, warnings): each setText goes
+     * through cjk.Slots, which draws the characters into the font's empty cells (one pixels update) and swaps them for
+     * the cells' code points. A theme started again takes cr.setText over with its own atlas.
+     */
+    _cjkSlots(asset, slots) {
+        const cr = this.cr, CJK = require('./cjk'), sl = new CJK.Slots(slots.cells);
+        const set0 = cr._setText0 || cr.setText;
+        cr._setText0 = set0;
+        cr.setText = (ref, text) => {
+            const m = sl.map(ref, text);
+            if (m.rects) cr.pixels(asset, m.rects, m.px);
+            return set0.call(cr, ref, m.text);
+        };
+        this.cjk = sl;
     }
 
     /** Average consumption (l/100 km, null = unknown): bottom row and the BC consumption card. Sends only on change. */
@@ -699,7 +717,7 @@ class Theme extends EventEmitter {
     /** What is playing: { show, title, radio } (media.metaOf); null = nothing. */
     setMedia(m) {
         if (!this.v.media) return;
-        const show = !!(m && m.show && m.title);
+        const show = !!(m && m.show);   // 0.22.15: also with no title we can draw (the cover stays)
         if (!show && !this.refs.media) return;
         const r = this._buildMedia();
         if (!r) return;

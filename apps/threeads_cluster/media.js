@@ -29,7 +29,10 @@ function metaOf(menu, player) {
     const third = T.clean(str(menu, 'thirdLineText')), FQ = /^\D{0,20}\d+([.,]\d+)?\s*(MHz|kHz)\s*$/i;
     const station = [second, third].filter((x) => x && !FQ.test(x))[0];
     const title = radio ? (station || second || first) : first;
-    const none = !title || ui === 'UNDEFINED' || /niciun dispozitiv|no device/i.test(second);
+    // 0.22.15: "nothing playing" from the raw lines: a title in a script the font doesn't have (Korean, Arabic...) cleans
+    // to '' but the card (and its cover) stays; until 0.22.14 a Chinese title hid the card, cover too (a user, 12.12.2026)
+    const raw = ['firstLineText', 'secondLineText', 'thirdLineText'].map((k) => str(menu, k).trim());
+    const none = !(title || (radio ? raw[1] || raw[2] || raw[0] : raw[0])) || ui === 'UNDEFINED' || /niciun dispozitiv|no device/i.test(second);
     // 0.8.21: the frequency ("90.8" + "MHz"), for the radio card without a logo
     const fm = radio ? /(\d+(?:[.,]\d+)?)\s*(MHz|kHz)/i.exec(first) : null;
     // 0.8.30: song and artist separately (Figma 112:2): "Artist - Song" + the artist on the second line, song + artist,
@@ -41,7 +44,9 @@ function metaOf(menu, player) {
         else if (second && second !== first) { artist = second; song = first; }
         else if (dash > 0) { artist = first.slice(0, dash); song = first.slice(dash + 3); }
     }
-    return { song: none ? '' : song.trim(), artist: artist.trim(), show: !none, title: none ? '' : title, radio: radio, freq: fm ? fm[1].replace(',', '.') : '', unit: fm ? (fm[2].toLowerCase() === 'khz' ? 'kHz' : 'MHz') : '' };
+    // id: the track: music by its raw first line (two titles that clean to the same text are still two tracks), radio by
+    // the station (its other lines change with the RDS text)
+    return { song: none ? '' : song.trim(), artist: artist.trim(), show: !none, title: none ? '' : title, id: none ? '' : radio ? title : raw[0], radio: radio, freq: fm ? fm[1].replace(',', '.') : '', unit: fm ? (fm[2].toLowerCase() === 'khz' ? 'kHz' : 'MHz') : '' };
 }
 
 /** trackProgress -> { elapsed, total } in seconds (null if there's no progress). */

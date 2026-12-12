@@ -27,6 +27,22 @@ Newest first. No personal data (the repo is becoming public).
 
 
 
+## 2026-12-12 – 0.22.15: Chinese / Japanese on the cluster; the cover no longer hides with a title the font lacks
+
+- A user in Thailand: with a Chinese song title the cover disappeared. T.clean() drops the characters the font lacks, the
+  title became '' and metaOf() took that for "nothing playing": the whole card hid, cover too. Now "nothing playing" is
+  decided from the raw lines (a Korean title: the card and the cover stay, no title) and the track is told apart by its
+  raw first line (radio: by the station, as before).
+- Chinese (Simplified and Traditional) and Japanese: a CJK atlas doesn't fit on the GPU (20 000+ characters). The small
+  font has 128 empty cells (U+E000-E07F, U+E0FF a blank as wide); cjk.js draws the characters of each text into free
+  cells (one pixels update of the font's atlas) and sends the cell code points. The glyphs: cjk_glyphs.js, 9566 from
+  Noto Sans SC Medium at 32 px, 4-bit, zlib in chunks of 64 (scripts/bake-cjk.py: GB2312 + Big5 level 1 + JIS level 1,
+  kana, CJK punctuation, full-width forms; ~2.7 MB, loaded at the first CJK character). Works for every text of the
+  small font: song, artist, street, warnings.
+- Greek, Cyrillic, Vietnamese added to the font (bake-fonts.py EXTRA). The small font's atlas: 512 x 940 (was ~512 x 350),
+  sent once.
+- Preview: zh-media, ja-media, ru-vi-media. Not tried in the car.
+
 ## 2026-12-11 – 0.22.14: Android Auto connected = entryButtonVisibility.main
 
 - 0.22.13 in the user's car: the Android Auto cover works (currentItemMetadata = {songName, artistName, albumName,

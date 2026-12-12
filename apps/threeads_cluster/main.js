@@ -293,9 +293,9 @@ function engine(ctx) {
         const media = { preset: null, seen: {}, seenN: 0, menu: null, player: null, title: null, trackAt: Date.now(), first: true, key: '', img: null, fails: 0 };
         function mediaMeta() {
             const m = M.metaOf(media.menu, media.player);
-            if (m.title !== media.title) {
+            if (m.id !== media.title) {
                 const was = media.title;
-                media.title = m.title;
+                media.title = m.id;   // 0.22.15: the raw lines (a title in Chinese / Korean cleans to less)
                 media.trackAt = Date.now();
                 log.info('media: ' + (m.show ? (m.radio ? 'radio ' : '') + m.title.slice(0, 60) : 'nothing'));
                 // 0.8.25: for radio, also the raw lines (the station name may come on any of them)

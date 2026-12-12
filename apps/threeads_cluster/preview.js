@@ -252,6 +252,16 @@ function main() {
         { name: 'ro-diacritics', lang: 'ro', map: true, tank: 52, temps: [-2, 92], speed: 52, rpm: 1800, cons: [7.2, null], range: 611, dest: { travelS: 1560, distM: 18200 },
             warn: { level: 'red', text: 'Presiune ulei motor scăzută', fresh: true, more: 0 },
             turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Șoseaua Ștefan cel Mare', lanes: benzi } });
+    // 0.22.15: Chinese (Simplified / Traditional) and Japanese through the font's slots, with a cover; Cyrillic / Greek / Vietnamese
+    shots.push({ name: 'zh-media', map: true, tank: 52, temps: [30, 90], speed: 48, rpm: 1500, cons: [7.4, null], range: 480, dest: { travelS: 1560, distM: 18200 },
+        media: { show: true, title: '晴天', song: '晴天', artist: '周杰倫', radio: false }, cover: true,
+        turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: '中山北路二段', lanes: benzi } });
+    shots.push({ name: 'ja-media', map: true, tank: 52, temps: [30, 90], speed: 48, rpm: 1500, cons: [7.4, null], range: 480,
+        media: { show: true, title: '夜に駆ける', song: '夜に駆ける', artist: 'YOASOBI', radio: false }, cover: true,
+        turn: { kind: 'turn', dir: 'LEFT', dist: '150', unit: 'm', road: '東京都道 新宿通り', lanes: benzi } });
+    shots.push({ name: 'ru-vi-media', map: true, tank: 52, temps: [-5, 90], speed: 48, rpm: 1500, cons: [7.4, null], range: 480,
+        media: { show: true, title: 'Nơi này có anh', song: 'Nơi này có anh', artist: 'Sơn Tùng M-TP', radio: false }, cover: true,
+        turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Тверская улица', lanes: benzi } });
     // 0.22.5: the pressure unit alone (kPa, three digits, the widest)
     // 0.22.10: the volume pill as wide as its text, in each language
     ['en', 'ro', 'th'].forEach((lang) => shots.push({ name: 'volume-' + lang, lang: lang, map: true, tank: 52, temps: [3, 88], speed: 50, rpm: 1500,
@@ -281,6 +291,11 @@ function main() {
         if (s.inst) th.setInstCons(s.inst);
         if (s.warn) th.setWarn(s.warn);
         if (s.media) th.setMedia(s.media);
+        if (s.cover) {   // a gradient as the cover
+            const W = 64, d = Buffer.alloc(W * W * 4, 255);   // RGBA, as jpeg.decode
+            for (let i = 0; i < W * W; i++) { d[i * 4] = 40 + (i % W) * 3; d[i * 4 + 1] = 60; d[i * 4 + 2] = 120 + Math.floor(i / W) * 2; }
+            th.setCover({ width: W, height: W, data: d });
+        }
         if (s.volume !== undefined) th.setVolume(s.volume);   // 0.22.10
         if (s.trip) th.setTrip(s.trip);
         if (s.ready === false) th.setReady(false);

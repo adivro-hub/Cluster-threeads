@@ -40,6 +40,7 @@ B2–B8) and of the in-car tests: [docs/journal.md](../../docs/journal.md) and x
 | `hud.js`, `card.js`, `hud-nav.js`, `palettes.js` | the turn on the HUD (setting "HUD turn info"): the layer on cluster-render's `hud` target, the picture (from the HUD Navigation app; `hud-nav.js` from Redline, MIT) |
 | `telemetry.js` | data sharing (only after the driver's Yes): collection and the outbox |
 | `art.js`, `noto.js` | what is sent once: the digit atlas (r8), labels, fonts (Noto Sans + Noto Sans Thai, SIL OFL), the car outline |
+| `cjk.js`, `cjk_glyphs.js` | 0.22.15: Chinese / Japanese (Noto Sans SC, SIL OFL, scripts/bake-cjk.py): the characters on screen drawn into 128 empty cells of the small font |
 | `fake_cr.js`, `preview.js` | a fake cluster-render client and the compositor that makes the PNGs |
 | `main.js` | the kit app: background start with the car, the status screen, the car signals, the settings |
 | `cluster_render_client.js` | the Node 8 client of cluster-render, copied unchanged (MPL-2.0, idrive-apps@067c04a) |

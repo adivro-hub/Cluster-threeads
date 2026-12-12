@@ -298,7 +298,7 @@ test('card in the theme: hidden until a maneuver arrives, then only changes; nul
 
 test('card fonts: from the kit atlases, small, with the needed characters', () => {
     const f = realArt.turnFonts();
-    assert.ok(f.big.w * f.big.h < 64 * 1024 && f.small.w * f.small.h < 256 * 1024, "0.21.0: with Latin diacritics and Thai, under 256 K");
+    assert.ok(f.big.w * f.big.h < 64 * 1024 && f.small.w * f.small.h < 512 * 1024, "0.22.15: with Latin diacritics, Thai, Greek, Cyrillic, Vietnamese and 128 CJK cells, under 512 K");
     const has = (font, ch) => new RegExp('(^| )' + ch.charCodeAt(0) + ':').test(font.glyphs);
     '0123456789.,: km'.split('').forEach((ch) => assert.ok(has(f.big, ch), 'big ' + ch));
     realArt.ASCII_CHARS.split('').forEach((ch) => assert.ok(has(f.small, ch), 'small ' + ch));
@@ -803,8 +803,8 @@ test('0.8.17: without CarPlay the window stays closed and the text appears', () 
 const TINY_JPG = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr/wAARCAAQABgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD9IK+Z/wDgop/zJ/8A3EP/AG2r4jr5l/4KL/8AMnf9xD/22r+WOCPB/wD4yjD/AO3fz/8ALr+5L/p4f1F9KTwG/wCNE5v/AMKP/QP/AMuf+oqh/wBPT7eor8h6K/oH/iD/AP1Hf+Uv/uh/j/8A8QG/6mP/AJR/+6n/2Q==';
 test('0.8.18: media - texts, time, title on two lines, volume', () => {
     const M = require('../apps/threeads_cluster/media');
-    assert.deepStrictEqual(M.metaOf({ firstLineText: 'Mihail - Dorul', secondLineText: 'Mihail' }, { uiType: 'TWO_LINES' }), { song: 'Dorul', artist: 'Mihail', show: true, title: 'Mihail - Dorul', radio: false, freq: '', unit: '' });
-    assert.deepStrictEqual(M.metaOf({ firstLineText: '90.8 MHz', secondLineText: 'MAGIC FM BUCUREST' }, { uiType: 'THREE_ROWS_TEXT' }), { song: 'MAGIC FM BUCUREST', artist: '', show: true, title: 'MAGIC FM BUCUREST', radio: true, freq: '90.8', unit: 'MHz' });
+    assert.deepStrictEqual(M.metaOf({ firstLineText: 'Mihail - Dorul', secondLineText: 'Mihail' }, { uiType: 'TWO_LINES' }), { song: 'Dorul', artist: 'Mihail', show: true, title: 'Mihail - Dorul', id: 'Mihail - Dorul', radio: false, freq: '', unit: '' });
+    assert.deepStrictEqual(M.metaOf({ firstLineText: '90.8 MHz', secondLineText: 'MAGIC FM BUCUREST' }, { uiType: 'THREE_ROWS_TEXT' }), { song: 'MAGIC FM BUCUREST', artist: '', show: true, title: 'MAGIC FM BUCUREST', id: 'MAGIC FM BUCUREST', radio: true, freq: '90.8', unit: 'MHz' });
     assert.strictEqual(M.metaOf({ firstLineText: 'Media/Radio', secondLineText: 'Niciun dispozitiv' }, { uiType: 'UNDEFINED' }).show, false);
     assert.strictEqual(M.metaOf(null, null).show, false);
     assert.strictEqual(M.metaOf({ firstLineText: 'Dorul și țara' }, { uiType: 'TWO_LINES' }).title, 'Dorul și țara', '0.21.0: with its diacritics');
@@ -1240,6 +1240,43 @@ test('0.22.9: the turn card / ETA can be turned off', () => {
     assert.strictEqual(cr.layers.get(th.refs.turn.arrow).opts.visible, true, 'back');
     const set = require('../apps/threeads_cluster/app.json').settings.filter((o) => o.key === 'card')[0];
     assert.ok(set && set.default === 'on' && set.options.map((o) => o[0]).join() === 'on,noaa,off');
+});
+
+test('0.22.15: Chinese / Japanese titles: the card and its cover stay, the characters through the font slots', () => {
+    const CJK = require('../apps/threeads_cluster/cjk'), G = require('../apps/threeads_cluster/cjk_glyphs');
+    const M = require('../apps/threeads_cluster/media');
+    assert.deepStrictEqual(CJK.CELL, G.cell, 'cjk.CELL = cjk_glyphs.cell (bake-cjk.py)');
+    assert.strictEqual(CJK.SIZE, G.size);
+    ['中', '愛', '說', 'の', 'カ', '！'].forEach((ch) => assert.ok(CJK.glyph(ch) && CJK.glyph(ch).a.some((v) => v > 0), 'glyph ' + ch));
+    // the song from the user in Thailand: only Chinese characters; before 0.22.15 clean() left '' and the card hid (cover too)
+    const T2 = { uiType: 'TWO_LINES' };
+    const zh = M.metaOf({ firstLineText: '晴天', secondLineText: '周杰倫' }, T2);
+    assert.ok(zh.show && zh.song === '晴天' && zh.artist === '周杰倫', JSON.stringify(zh));
+    const ko = M.metaOf({ firstLineText: '사랑해' }, T2);
+    assert.ok(ko.show && ko.title === '' && ko.id === '사랑해', 'Korean (not in the font): the card stays, without a title');
+    assert.ok(M.metaOf({ firstLineText: 'Привет мир' }, T2).title === 'Привет мир', 'Cyrillic in the font');
+    assert.ok(T.clean('Ελλάδα Tiếng Việt') === 'Ελλάδα Tiếng Việt', 'Greek, Vietnamese');
+
+    const cr = new FakeCR(), th = new Theme(cr, { now: () => Date.UTC(2026, 11, 7, 12, 32), timers: false }).build();
+    cr.serviceHost('panel');
+    th.setMedia(Object.assign({}, zh));
+    const r = th.refs.media, small = th.fontRefs.small, asset = cr.layers.get(cr.layers.get(small).opts.asset);
+    const txt = cr.layers.get(r.title[0]).text, cps = Array.from(txt).map((c) => c.codePointAt(0));
+    assert.ok(cps.length === 2 && cps.every((c) => c >= CJK.BASE && c < CJK.BASE + 128), 'slot code points: ' + cps);
+    const g = cr.layers.get(small).glyphs[String(cps[0])];
+    let ink = 0;
+    for (let y = 0; y < g[3]; y++) for (let x = 0; x < g[2]; x++) ink += asset.pixels[(g[1] + y) * asset.opts.w + g[0] + x];
+    assert.ok(ink > 0, 'the cell has the glyph');
+    th.setCover({ width: 4, height: 4, data: Buffer.alloc(64, 200) });
+    assert.ok(cr.layers.get(r.card).opts.visible && cr.layers.get(r.cover).opts.visible, 'card and cover visible');
+    // many tracks: slots reused, never more than 128, the characters on screen stay theirs
+    const hz = Array.from(G.codes).filter((c) => c >= '一');
+    for (let i = 0; i < 40; i++) th.setMedia({ show: true, song: hz.slice(i * 7, i * 7 + 7).join(''), artist: hz.slice(i * 7 + 300, i * 7 + 303).join(''), title: 'x' + i });
+    const shown = Array.from(cr.layers.get(r.title[0]).text).concat(Array.from(cr.layers.get(r.artist).text));
+    assert.ok(shown.length >= 10 && shown.every((c) => th.cjk.ch[c.codePointAt(0) - CJK.BASE] !== null), 'every char shown has its slot');
+    const want = hz.slice(39 * 7, 39 * 7 + 7).join('');
+    assert.strictEqual(Array.from(cr.layers.get(r.title[0]).text).map((c) => th.cjk.ch[c.codePointAt(0) - CJK.BASE]).join(''), want);
+    assert.ok(th.fonts.small.width('晴天', 25) > th.fonts.small.width('ab', 25), 'width counts CJK full width');
 });
 
 console.log('\n' + n + ' tests OK');

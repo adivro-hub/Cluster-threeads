@@ -12,6 +12,7 @@ const Canvas = canvasMod.Canvas;
 const { CHARS } = require('./shaders');
 const zlib = require('zlib');
 const BARLOW = require('./noto');   // 0.21.0: Noto Sans + Noto Sans Thai (the name kept below)
+const CJK = require('./cjk');
 
 /*
  * Theme font: Barlow Medium up to 0.20.x (chosen by the user 07.12.2026); 0.21.0: Noto Sans Medium + Noto Sans Thai
@@ -88,6 +89,9 @@ const ASCII_CHARS = (() => {
     let s = '';
     const add = (a, b) => { for (let c = a; c <= b; c++) s += String.fromCharCode(c); };
     add(32, 126); add(0xA0, 0x17F); add(0x218, 0x21B); s += '\u2013\u2014\u2018\u2019\u201c\u201d\u2026\u2022\u20ac';
+    // 0.22.15: Greek, Cyrillic, Vietnamese (bake-fonts.py EXTRA)
+    add(0x1A0, 0x1A1); add(0x1AF, 0x1B0); add(0x384, 0x38A); add(0x38C, 0x38C); add(0x38E, 0x3A1); add(0x3A3, 0x3CE);
+    add(0x400, 0x45F); add(0x490, 0x491); add(0x1EA0, 0x1EF9); add(0x20AB, 0x20AB);
     add(0x0E01, 0x0E3A); add(0x0E3F, 0x0E5B); add(0xF70A, 0xF70E); add(0xF720, 0xF726); add(0xF728, 0xF72C); add(0xF730, 0xF734);
     return s;
 })();
@@ -101,7 +105,7 @@ const DIST_CHARS = '0123456789.,: kmiydft/-PRNDSM';
  *   width(str, em) (width in px at size em), px(em) (line height at em: the text layer's `size`) }.
  * Glyphs without pixels (space) get a 1x1 box on an empty pixel (0, 0).
  */
-function textFont(family, size, chars) {
+function textFont(family, size, chars, slots) {
     const f = bfont(size, chars);
     if (!f) return null;
     const W = 512, list = [];
@@ -115,7 +119,17 @@ function textFont(family, size, chars) {
         e.x = x; e.y = y; e.w = gw; e.h = gh;
         x += gw + 1; rowH = Math.max(rowH, gh);
     });
-    const H = Math.max(2, y + rowH);
+    // 0.22.15: `slots` empty cells for Chinese / Japanese (cjk.js), on a grid under the glyphs; U+E0FF a blank as wide
+    const C = CJK.CELL, cells = [];
+    if (slots && f.size === CJK.SIZE) {
+        let cx = 2, cy = y + rowH + 1;
+        for (let i = 0; i < slots; i++) {
+            if (cx + C[2] + 1 > W) { cx = 2; cy += C[3] + 1; }
+            cells.push({ x: cx, y: cy });
+            cx += C[2] + 1;
+        }
+    }
+    const H = Math.max(2, cells.length ? cells[cells.length - 1].y + C[3] : y + rowH);
     const px = Buffer.alloc(W * H);
     list.forEach((e) => {
         const g = e.g;
@@ -129,18 +143,24 @@ function textFont(family, size, chars) {
     const glyphs = list.map((e) => {
         adv[e.code] = Math.round(e.g[6]);
         return e.code + ':' + [e.x, e.y, e.w, e.h, Math.round(e.g[4]), f.ascent + e.g[5], adv[e.code]].join(',');
-    }).join(' ');
-    const space = adv[32] || Math.round(size / 4);
+    }).join(' ') + cells.map((c, i) => ' ' + (CJK.BASE + i) + ':' + [c.x, c.y, C[2], C[3], C[0], f.ascent + C[1], CJK.SIZE].join(',')).join('')
+        + (cells.length ? ' ' + CJK.BLANK + ':0,0,1,1,0,0,' + CJK.SIZE : '');
+    const space = adv[32] || Math.round(size / 4), cjkAdv = cells.length ? CJK.SIZE : null;
     return {
         w: W, h: H, pixels: px, line: line, glyphs: glyphs, size: f.size,
-        width(str, em) { let w = 0; for (const ch of String(str)) { const a = adv[ch.codePointAt(0)]; w += a != null ? a : space; } return w * em / f.size; },
+        slots: cells.length ? { cells: cells } : null,
+        width(str, em) {
+            let w = 0;
+            for (const ch of String(str)) { const a = adv[ch.codePointAt(0)]; w += a != null ? a : cjkAdv && CJK.isCjk(ch) ? cjkAdv : space; }
+            return w * em / f.size;
+        },
         px(em) { return Math.round(em * line / f.size); },
     };
 }
 
 /** Card fonts: `big` (distance, arrival time) and `small` (street, remaining time and km). */
 function turnFonts() {
-    return { big: textFont('bold', 64, DIST_CHARS), small: textFont('label', 32, ASCII_CHARS) };
+    return { big: textFont('bold', 64, DIST_CHARS), small: textFont('label', 32, ASCII_CHARS, 128) };
 }
 
 /** Speed limit sign (0.8.7): white disc with a red rim (like the road sign), d x d, RGBA; the number is a text layer on top. */

@@ -98,7 +98,18 @@ class FakeCR extends EventEmitter {
     pixels(ref, rects, px) {
         const l = this.layers.get(ref);
         const o = l.opts, bpp = o.format === 'r8' ? 1 : 4, w = o.iw || o.w, h = o.ih || o.h;
-        if (rects || px.length !== w * h * bpp) throw new Error('wrong pixels for ' + ref);
+        if (rects && rects.length) {
+            // 0.22.15: rects (the CJK cells of a font atlas), their rows packed one rect after another
+            let off = 0;
+            rects.forEach((r) => {
+                if (!(r.x >= 0 && r.y >= 0 && r.x + r.w <= w && r.y + r.h <= h)) throw new Error('rect out of ' + ref);
+                for (let y = 0; y < r.h; y++, off += r.w * bpp) px.copy(l.pixels, ((r.y + y) * w + r.x) * bpp, off, off + r.w * bpp);
+            });
+            if (off !== px.length) throw new Error('wrong pixels for ' + ref);
+            this._msg({ op: 'F', ref: ref }, 16 + px.length);
+            return true;
+        }
+        if (px.length !== w * h * bpp) throw new Error('wrong pixels for ' + ref);
         l.pixels = Buffer.from(px);
         this._msg({ op: 'F', ref: ref }, 16 + px.length);
         return true;

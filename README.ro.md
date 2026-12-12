@@ -147,7 +147,9 @@ Implicit în engleză. Setări → **Language / Limba** → *Romana* trece texte
 cardurile BC, volumul) și ecranul aplicației în română (fără diacritice, ecranul aplicației nu le are). *Thai* trece textele
 de pe cluster în thailandeză; ecranul aplicației rămâne în engleză (fonturile lui nu au thailandeză). Fontul clusterului e
 Noto Sans cu Noto Sans Thai, așa că numele de străzi, melodiile și mesajele mașinii apar cu diacritice sau în thailandeză,
-oricare ar fi limba. Etichetele setărilor rămân în engleză. Numele mesajelor Check Control vin de la mașină, în limba setată în iDrive.
+oricare ar fi limba. Greaca, chirilica și vietnameza sunt și ele în font, iar chineza (simplificată și tradițională) și
+japoneza (~9.500 de caractere uzuale, Noto Sans SC) se desenează în font pe măsură ce apar. Alte scrieri (coreeană,
+arabă...) nu se afișează; coperta melodiei apare totuși. Etichetele setărilor rămân în engleză. Numele mesajelor Check Control vin de la mașină, în limba setată în iDrive.
 
 ## Avertizările mașinii (Check Control)
 
@@ -215,6 +217,6 @@ Pe unitate rulează Node.js 8: fără `?.`, `??`, `catch {}` fără parametru, `
 - `kit/`, `deploy/`: [idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) la 22f120e, MIT
   ([LICENSE-kit](LICENSE-kit)).
 - `apps/threeads_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/threeads_cluster/LICENSE-nav.txt)).
-- Fonturile Noto Sans și Noto Sans Thai: SIL OFL ([OFL-Noto.txt](apps/threeads_cluster/OFL-Noto.txt)).
+- Fonturile Noto Sans, Noto Sans Thai și Noto Sans SC: SIL OFL ([OFL-Noto.txt](apps/threeads_cluster/OFL-Noto.txt)).
 
 Fără legătură cu BMW AG. BMW și iDrive sunt mărci ale BMW AG.

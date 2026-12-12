@@ -24,8 +24,11 @@ OUT = os.path.join(HERE, '..', 'apps', 'threeads_cluster', 'noto.js')
 WEIGHT, WIDTH = 500, 80   # Medium, a bit narrower than SemiCondensed (about as wide as Barlow: the texts keep their places)
 
 ASCII = ''.join(chr(c) for c in range(32, 127))
+# 0.22.15: + Greek, Cyrillic, Vietnamese (Latin Extended Additional, ơ ư) and ₫; Chinese / Japanese: bake-cjk.py
+EXTRA = [(0x1A0, 0x1A1), (0x1AF, 0x1B0), (0x384, 0x38A), (0x38C, 0x38C), (0x38E, 0x3A1), (0x3A3, 0x3CE),
+         (0x400, 0x45F), (0x490, 0x491), (0x1EA0, 0x1EF9), (0x20AB, 0x20AB)]
 LATIN = (ASCII + ''.join(chr(c) for c in range(0xA0, 0x180)) + ''.join(chr(c) for c in range(0x218, 0x21C))
-         + '–—‘’“”…•€')
+         + '–—‘’“”…•€' + ''.join(chr(c) for a, b in EXTRA for c in range(a, b + 1)))
 THAI = ''.join(chr(c) for c in list(range(0x0E01, 0x0E3B)) + list(range(0x0E3F, 0x0E5C)))
 TONES = [0x0E48, 0x0E49, 0x0E4A, 0x0E4B, 0x0E4C]
 UPPER = [0x0E31, 0x0E34, 0x0E35, 0x0E36, 0x0E37, 0x0E47, 0x0E4D]
