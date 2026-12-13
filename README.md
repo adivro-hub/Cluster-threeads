@@ -88,9 +88,12 @@ In the app: **Settings**. The defaults are the recommended ones.
 
 - **Start with the car**: on = the theme starts by itself; off = press **Start theme** each time.
 - **Map window**: with a phone (default) or always, when the car is ready to drive; or with a phone, engine off too (a door open does not close it).
-- **Turn card / ETA**: on, off, or off while Android Auto guides (Google Maps draws its own on the cluster map).
+- **Turn card**: on, off, or off while Android Auto guides (Google Maps draws its own on the cluster map).
+- **Arrival time (ETA)**: the row with the arrival time, time and distance left, on its own: like the turn card (default), on, off, or off while Android Auto guides. For example the turn card on the map without the ETA row.
 - **Fuel tank size**: for the tank percentage on the bottom row (the car sends litres): Automatic by the car model (VIN characters 4-7, read locally, only the code kept) where the tank is known, else 80 l; or the litres by hand.
 - **Tyre pressure unit**: as the units (default), or bar, psi or kPa on their own.
+- **Consumption unit**: as the units (default), or l/100 km, km/l or mpg on their own. The car's average is read in
+  whatever unit its on-board computer is set to (l/100 km, km/l or mpg) and converted.
 - **BC button**: the BC button on the indicator stalk cycles music → tyre pressure → consumption → hidden.
 - **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, miles, °C, mpg, psi) or US (mph, miles, °F, mpg, psi).
 - **Data sharing**: ask me / on / off (see [Data](#data)).

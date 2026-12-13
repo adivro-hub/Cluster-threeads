@@ -88,9 +88,12 @@ tema revine la următoarea pornire.
 
 - **Start with the car**: activat = tema pornește singură; dezactivat = apeși **Start theme** de fiecare dată.
 - **Map window**: cu telefonul (implicit) sau mereu, când mașina e gata de drum; sau cu telefonul și cu motorul oprit (ușa deschisă nu o mai închide).
-- **Turn card / ETA**: pornit, oprit, sau oprit cât ghidează Android Auto (Google Maps își desenează propriul card pe harta de pe cluster).
+- **Turn card**: pornit, oprit, sau oprit cât ghidează Android Auto (Google Maps își desenează propriul card pe harta de pe cluster).
+- **Arrival time (ETA)**: rândul cu ora sosirii, timpul și distanța rămase, separat: ca la turn card (implicit), pornit, oprit, sau oprit cât ghidează Android Auto. De exemplu cardul de viraj pe hartă fără rândul ETA.
 - **Fuel tank size**: pentru procentul din rezervor de pe rândul de jos (mașina trimite litri): automat după model (caracterele 4-7 din VIN, citite local, se păstrează doar codul) unde rezervorul e cunoscut, altfel 80 l; sau litrii aleși de mână.
 - **Tyre pressure unit**: ca unitățile (implicit), sau bar, psi ori kPa, separat de ele.
+- **Consumption unit**: ca unitățile (implicit), sau l/100 km, km/l ori mpg, separat de ele. Consumul mediu al mașinii
+  e citit în unitatea setată în computerul de bord (l/100 km, km/l sau mpg) și convertit.
 - **BC button**: butonul BC de pe maneta semnalizării trece prin muzică → presiunea în pneuri → consum → ascuns.
 - **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, mile, °C, mpg, psi) sau US (mph, mile, °F, mpg, psi).
 - **Data sharing**: întreabă-mă / activat / dezactivat (vezi [Date](#date)).

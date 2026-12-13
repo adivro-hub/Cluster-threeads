@@ -2,7 +2,7 @@
   "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render): the Maps on cluster map on the left 2/3 with the turn card, ETA and lanes (Apple / Google Maps via CarPlay), a slanted edge with M stripes, speed, rpm and range on the right; full screen. Needs cluster-render >= 0.8.19 (Maps on cluster).",
-  "version": "0.22.16",
+  "version": "0.22.17",
   "vendor": "custom",
   "loggingId": "OATC",
   "iconGlyph": "MAP",
@@ -190,7 +190,7 @@
     },
     {
       "key": "card",
-      "label": "Turn card / ETA",
+      "label": "Turn card",
       "type": "choice",
       "default": "on",
       "markDefault": true,
@@ -202,6 +202,31 @@
         [
           "noaa",
           "Off with Android Auto (it draws its own)"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "eta",
+      "label": "Arrival time (ETA)",
+      "type": "choice",
+      "default": "same",
+      "markDefault": true,
+      "options": [
+        [
+          "same",
+          "Like the turn card"
+        ],
+        [
+          "on",
+          "On"
+        ],
+        [
+          "noaa",
+          "Off with Android Auto"
         ],
         [
           "off",
@@ -368,6 +393,31 @@
         [
           "kpa",
           "kPa"
+        ]
+      ]
+    },
+    {
+      "key": "cons",
+      "label": "Consumption unit",
+      "type": "choice",
+      "default": "auto",
+      "markDefault": true,
+      "options": [
+        [
+          "auto",
+          "As the units above"
+        ],
+        [
+          "l100",
+          "l/100 km"
+        ],
+        [
+          "kml",
+          "km/l"
+        ],
+        [
+          "mpg",
+          "mpg"
         ]
       ]
     },

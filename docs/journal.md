@@ -2,6 +2,28 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-13 – 0.22.17: turn card and ETA apart; Thai / Chinese on the HUD; consumption in km/l
+
+A user's requests (a 330e G20 in Thailand):
+- **Turn card and arrival time apart.** New setting "Arrival time (ETA)" (Like the turn card / On / Off with Android
+  Auto / Off), next to "Turn card". The default ("Like the turn card") keeps the old behaviour. With the card off and
+  the ETA on, the ETA row stays alone at the bottom of the map; with the ETA off, the card alone.
+- **The street name on the HUD in Thai, Chinese / Japanese, Greek and Cyrillic.** The kit's fonts have Latin only:
+  the HUD card now draws such names with the theme's own fonts (hud_text.js: Noto 32 px with the Thai marks placed,
+  the CJK glyphs of 0.22.15), on the same kit canvas. Tested on the PC (test/hud.test.js, a picture); not yet in a car.
+- **Average consumption.** The shared data of that car: the on-board computer sends 304, 248, 205 (tenths) at 30-38
+  km/h average speed, i.e. km/l, and 4093 when it has nothing. bcAvgOf took only l/100 km, so nothing was shown.
+  Now km/l and mpg (by the name of statusUnitOfMeasurementConsumptionBC) are converted, and 4093 means no data. The
+  unit's exact name was cut in the log (160 characters): the log line is now 400 characters, and the unit is logged
+  on its own. If the name is not recognised, the average still stays empty: the next log will tell.
+- **Display in km/l**: new setting "Consumption unit" (As the units above / l/100 km / km/l / mpg). The BC card shows
+  one decimal ("30.3 km/l average"); the bottom row a whole number at most 99 ("30 km/l"), so it ends right of x 1450.
+- **Instant consumption.** On that car the injection counter (statusInjectionVolume) stayed at 0 (once 21720, once
+  65535): it may not count on that engine, or the car drove on electricity. Nothing to show it from yet. ResetLogic
+  sends consumptionCombustionCurrent* / consumptionElectricCurrent* there (0 standing): now logged in full and on
+  change (at most every 30 s, 40 times, with the speed), and once per start a warning when the counter did not move in
+  3 km of driving, so the shared log shows what ResetLogic did while driving.
+
 ## 2026-12-12 – 0.22.16: the BC card's background back; traffic signs off
 
 - The user's photos (0.22.15, music playing): the pressure and consumption screens had no card, their texts over the

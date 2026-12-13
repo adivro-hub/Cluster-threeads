@@ -70,7 +70,7 @@ class Theme extends EventEmitter {
         const o = opts || {};
         this.cr = cr;
         // 0.12.0: the units shown (setting "Units"): the car's metric values converted for display only
-        this.u = U.of(o.units, o.pressure);
+        this.u = U.of(o.units, o.pressure, o.cons);
         T.setUnits(this.u.id);
         // 0.17.0: the language of the texts (setting "Language", i18n.js)
         this.lang = I.of(o.lang);
@@ -493,7 +493,7 @@ class Theme extends EventEmitter {
     _tripLine(t) {
         const u = this.u, d = U.dist(t.km, u), c = t.cons == null ? null : U.cons(t.cons, u);
         const parts = [(d < 10 ? d.toFixed(1) : String(Math.round(d))) + ' ' + u.dist, t.min + ' min'];
-        if (c != null) parts.push(u.cons === 'mpg' ? Math.round(Math.min(c, 999)) + ' mpg' : L.fmtCons(c, null) + ' l/100 km');
+        if (c != null) parts.push(u.cons === 'mpg' ? Math.round(Math.min(c, 999)) + ' mpg' : L.fmtCons(c, null) + (u.kml ? ' km/l' : ' l/100 km'));
         return T.clean(this.tr('Last drive')) + '   ' + parts.join('   ');
     }
 
@@ -648,6 +648,14 @@ class Theme extends EventEmitter {
         off = !!off;
         if (off === !!this.cardOff) return;
         this.cardOff = off;
+        this._turnAgain();
+    }
+
+    /** 0.22.17: the arrival row (ETA, time and km left) off on its own (setting "Arrival time (ETA)"). */
+    setEtaOff(off) {
+        off = !!off;
+        if (off === !!this.etaOff) return;
+        this.etaOff = off;
         this._turnAgain();
     }
 
@@ -1103,14 +1111,23 @@ class Theme extends EventEmitter {
         if (!r) return null;
         const C = this.C, small = this.fonts.small;
         this.lastTurn = [m, dest];
-        const card = this.carSt || this.cardOff ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w);
+        // 0.22.17: the card (arrow, distance, street, lanes) and the arrival row (eta, time and km left) each on their own
+        // (a user: the card on the map, no ETA row)
+        const off = this.carSt || (this.cardOff && this.etaOff);
+        const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w);
+        const card = full && !this.cardOff ? full : null, tripVis = !!full && !this.etaOff;
         const sh = this.turnShown, vis = !!card;
         sh.visible = vis;
-        [r.arrow, r.trip].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
+        [r.arrow].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
+        this._vis(r.trip, tripVis);
         this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
         this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card
         this._strip(card);
-        if (!card) return null;
+        if (tripVis) {
+            const tl0 = ['eta', 'left', 'km'].map((k) => full[k]).filter(Boolean).join('   ');
+            if (sh.trip !== tl0) { sh.trip = tl0; this.cr.setText(r.trip, tl0); }
+        }
+        if (!card) return full && tripVis ? full : null;
         const a = card.arrow, ak = [a.mode, a.angle, a.side].join(',');
         if (ak !== sh.arrow) { sh.arrow = ak; this.cr.uniform(r.arrow, 'u_arrow', [a.mode, a.angle, a.side, 0]); }
         Object.keys(r.texts).forEach((k) => {
@@ -1118,8 +1135,6 @@ class Theme extends EventEmitter {
             sh.texts[k] = card[k];
             this.cr.setText(r.texts[k], card[k]);
         });
-        const tl = ['eta', 'left', 'km'].map((k) => card[k]).filter(Boolean).join('   ');
-        if (sh.trip !== tl) { sh.trip = tl; this.cr.setText(r.trip, tl); }
         this._center(card);
         return card;
     }

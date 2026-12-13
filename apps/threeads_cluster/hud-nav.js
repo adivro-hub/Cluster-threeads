@@ -425,6 +425,8 @@ function drawLanes(cv, L, x, cy, w, col, dim) {
  * it is where the build carries the Korean atlas (the Korean builds: kit/fonts picks it for Hangul text by itself), #287;
  * o.hangul overrides that check (the tests).
  */
+let HT = null;
+try { HT = require('./hud_text'); } catch (e) { HT = null; }
 let fonts = null;
 try { fonts = require('./kit/fonts'); } catch (e) { try { fonts = require('../../kit/runtime/fonts'); } catch (e2) { fonts = null; } }
 const HANGUL = /[\u1100-\u11ff\u3130-\u318f\uac00-\ud7a3]/;
@@ -509,11 +511,15 @@ function drawNav(cv, m, opts) {
     const th = m.then || null, thLine = th && !nL, thGap = th ? gapText(th.gap, unit, m.uk) : '';
     const thW = thLine ? cv.textWidth('then', THEN_T, ROPTS) + 4 + THEN_A + (thGap ? 4 + cv.textWidth(thGap, THEN_T, ROPTS) : 0) : 0;
     // the street: one line when it fits, else two a size smaller (2026-11-11: "On your left: 32..." was cut short)
-    const roadS = !nL && !th && m.road ? foldText(m.road) : '';
-    const big = !!roadS && cv.textWidth(roadS, ROAD, ROPTS) <= textMax;
-    const roadLines = !roadS ? [] : big ? [roadS] : wrap(cv, roadS, ROAD2, textMax, ROPTS, 2);
+    // 0.22.17: a Thai, Chinese / Japanese, Greek or Cyrillic name in the cluster's own fonts (hud_text.js; a user in
+    // Thailand), not left out; a Hangul name as before (the kit's Korean atlas where the build has it)
+    const own = !nL && !th && m.road && HT && HT.needs(m.road) && !(HANGUL.test(m.road) && hangulFont());
+    const rcv = own ? HT.canvasFor(cv) : cv;
+    const roadS = !nL && !th && m.road ? (own ? HT.prep(m.road) : foldText(m.road)) : '';
+    const big = !!roadS && rcv.textWidth(roadS, ROAD, ROPTS) <= textMax;
+    const roadLines = !roadS ? [] : big ? [roadS] : wrap(rcv, roadS, ROAD2, textMax, ROPTS, 2);
     const roadSize = big ? ROAD : ROAD2, road = roadLines.join(' ');
-    const roadW = roadLines.reduce((a, l) => Math.max(a, cv.textWidth(l, roadSize, ROPTS)), 0);
+    const roadW = roadLines.reduce((a, l) => Math.max(a, rcv.textWidth(l, roadSize, ROPTS)), 0);
     // at least TEXT_MIN wide, so the arrow stays put while the distance counts down (800 m, 50 m, 1.2 km)
     const tw = Math.min(textMax, Math.max(distW + (th && nL ? 4 + THEN_A : 0), roadW, nL * lw, thW, dist ? TEXT_MIN : 0));
     let x = Math.round(NW - 2 - tw - (tw ? GAP : 0) - AW);
@@ -529,8 +535,8 @@ function drawNav(cv, m, opts) {
         const dw = cv.text(dist, x, dy, DIST, col, DOPTS);
         dEnd = x + dw + 4 + cv.text(unit, x + dw + 4, dy, UNIT, col, UOPTS);
     }
-    if (two) roadLines.forEach((l, i) => cv.text(l, x, (dist ? 50 : 36) + i * 17, ROAD2, withAlpha(col, 0.85), ROPTS));
-    else if (road) cv.text(road, x, dist ? 60 : 46, roadSize, withAlpha(col, 0.85), ROPTS);
+    if (two) roadLines.forEach((l, i) => rcv.text(l, x, (dist ? 50 : 36) + i * 17, ROAD2, withAlpha(col, 0.85), ROPTS));
+    else if (road) rcv.text(road, x, dist ? 60 : 46, roadSize, withAlpha(col, 0.85), ROPTS);
     if (thLine) {
         const y = dist ? 60 : 46, tx = x + cv.text('then', x, y, THEN_T, withAlpha(col, 0.85), ROPTS) + 4;
         drawArrow(cv, th, tx + THEN_A / 2, y - 7, THEN_S, col, dim);

@@ -17,13 +17,25 @@ const UNITS = {
 const IDS = Object.keys(UNITS);
 
 const PRESS = ['bar', 'psi', 'kpa'];
+/** 0.22.17: setting "Consumption unit" (a user in Thailand, where cars show km/l): 'l100', 'kml', 'mpg'; 'auto' = the units'. */
+const CONS = {
+    l100: { cons: 'l', consLabel: 'l/100 km average', kml: false },
+    kml: { cons: 'km/l', consLabel: 'km/l average', kml: true },
+    mpg: { cons: 'mpg', consLabel: 'mpg average', kml: false },
+};
 /**
  * The units for a setting value; metric for anything unknown. 0.22.5: `press` (setting "Tyre pressure unit": 'bar',
  * 'psi' or 'kpa'; 'auto' / anything else = the one of the units) changes the pressure alone (a user's request, 11.12.2026).
+ * 0.22.17: `cons` the same for consumption (CONS); mpg in metric = UK gallons.
  */
-function of(id, press) {
-    const u = UNITS[id] || UNITS.metric;
-    return PRESS.indexOf(press) >= 0 && press !== u.press ? Object.assign({}, u, { press: press }) : u;
+function of(id, press, cons) {
+    let u = UNITS[id] || UNITS.metric;
+    if (PRESS.indexOf(press) >= 0 && press !== u.press) u = Object.assign({}, u, { press: press });
+    const c = CONS[cons];
+    if (c && (c.cons !== u.cons || c.kml)) {
+        u = Object.assign({}, u, c, { gal: cons === 'mpg' ? (u.gal || UNITS.uk.gal) : null });
+    }
+    return u;
 }
 
 const num = (x) => typeof x === 'number' && isFinite(x);
@@ -33,9 +45,10 @@ function speed(kmh, u) { return !num(kmh) ? kmh : u.speed === 'mph' ? kmh / MI :
 function dist(km, u) { return !num(km) ? km : u.dist === 'mi' ? km / MI : km; }
 /** deg C -> the unit's temperature. */
 function temp(c, u) { return !num(c) ? c : u.temp === 'F' ? c * 9 / 5 + 32 : c; }
-/** l/100 km -> l/100 km or mpg (0 / unknown = null). */
+/** l/100 km -> l/100 km, km/l or mpg (0 / unknown = null). */
 function cons(l100, u) {
     if (!num(l100)) return l100;
+    if (u.kml) return l100 > 0 ? Math.min(100 / l100, 99.9) : null;
     if (!u.gal) return l100;
     return l100 > 0 ? 100 * u.gal / MI / l100 : null;
 }
@@ -43,6 +56,7 @@ function cons(l100, u) {
 function press(bar, u) { return !num(bar) ? bar : u.press === 'psi' ? bar * PSI : u.press === 'kpa' ? bar * 100 : bar; }
 /** Instant consumption ({ n, u: 'l/100' | 'l/h' }, layout.instCons) in the unit: mpg when moving, gal/h when standing. */
 function inst(c, u) {
+    if (c && u.kml) return c.u === 'l/h' ? c : (c.n > 0 ? { n: Math.min(100 / c.n, 99.9), u: 'km/l' } : null);
     if (!c || !u.gal) return c;
     if (c.u === 'l/h') return { n: c.n / u.gal, u: 'gal/h' };
     const m = cons(c.n, u);
@@ -88,4 +102,4 @@ function labels(v, u) {
     return out;
 }
 
-module.exports = { UNITS, IDS, of, speed, dist, temp, cons, press, inst, pressText, fmtDist, labels };
+module.exports = { UNITS, IDS, CONS, of, speed, dist, temp, cons, press, inst, pressText, fmtDist, labels };

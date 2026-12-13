@@ -165,16 +165,32 @@ function stripY(v) { return v && v.stripY ? v.stripY : STRIP_Y; }
  * Average consumption: the car's on-board computer (KombiIF . statusBordcomputerAverage . consumptionAverage1BC1, in
  * tenths, 65535 = no data), same as the kit's Live Data app; it is the "since start" average shown on the cluster.
  * In 0.2.x we read ResetLogic averageConsumption / currentConsumption: in the car it came as 0 (07.12.2026).
- * Returns l/100 km or null (no data, 0, a unit other than l/100 km).
+ * Returns l/100 km or null (no data, 0, an unknown unit).
+ * 0.22.17: the on-board computer sends the average in the unit set in the car. A 330e G20 from Thailand sent 304, 248,
+ * 205 (km/l at 30-38 km/h average speed) and nothing was shown, because only l/100 km was accepted; 4093 (0xFFD) is
+ * its "no data". Now km/l and mpg are converted to l/100 km (bcUnitOf); a unit not recognised stays null.
  */
+const BC_NONE = 4093;
+/** The car's consumption unit: 'l100', 'kml', 'mpguk', 'mpgus', null (no field) or '?' (not recognised). */
+function bcUnitOf(v) {
+    const u = v && typeof v === 'object' ? v.statusUnitOfMeasurementConsumptionBC : null;
+    if (u == null) return null;
+    if (u === 1) return 'l100';
+    const s = String(u).toUpperCase();
+    if (/100/.test(s)) return 'l100';
+    if (/MPG|MEILE|MILE/.test(s)) return /US/.test(s) ? 'mpgus' : 'mpguk';
+    if (/KM.*_S_L|KM_PRO_L|KML|KM_L|KILOMETER.*LIT/.test(s)) return 'kml';
+    return '?';
+}
 function bcAvgOf(v) {
     if (!v || typeof v !== 'object') return null;
-    const u = v.statusUnitOfMeasurementConsumptionBC;
-    if (u != null && u !== 'VERBRAUCH_IN_L_S_100KM' && u !== 1) return null;
+    const u = bcUnitOf(v);
+    if (u === '?') return null;
     const n = typeof v.consumptionAverage1BC1 === 'string' ? Number(v.consumptionAverage1BC1) : v.consumptionAverage1BC1;
-    if (typeof n !== 'number' || !isFinite(n) || n <= 0 || n >= 65535) return null;
-    const l = n / 10;
-    return l < 100 ? l : null;
+    if (typeof n !== 'number' || !isFinite(n) || n <= 0 || n >= BC_NONE) return null;
+    const x = n / 10;
+    const l = u === 'kml' ? 100 / x : u === 'mpguk' ? 282.481 / x : u === 'mpgus' ? 235.215 / x : x;
+    return l < 100 ? Math.round(l * 100) / 100 : null;
 }
 
 /** Range (KombiIF . statusRangeTankStatus . range, km, like Live Data; 4095 = no data): km or null. */
@@ -280,14 +296,15 @@ function bottomParts(range, rpm, cons, tank, units) {
     const before = [], after = [], r = rpm != null ? (Math.round(rpm / 100) / 10).toFixed(1) : null;
     // 0.12.0: mpg is longer than "l": whole mpg and tighter spaces, so the row still ends right of x 1450 (the free zone)
     const mpg = un.cons === 'mpg';
-    const sep = mpg ? '  ' : '   ';
+    const sep = un.cons !== 'l' ? '  ' : '   ';   // 0.22.17: km/l too
     if (r != null) before.push(r);
     // 0.8.6: tank percentage next to the range ("611 km  52%"); without range, on its own
     const tk = tank != null ? Math.round(tank) + '%' : null;
     const mid = range != null ? Math.round(range) + ' ' + un.dist : '';
     if (range != null) { if (tk) after.push(tk); } else if (tk) before.push(tk);
     const rest = [];
-    if (cons != null) rest.push((mpg ? String(Math.round(Math.min(cons, 999))) : fmtCons(cons, null)) + ' ' + un.cons);
+    // 0.22.17: km/l whole as well ("30 km/l", at most 99), so the row still ends right of x 1450
+    if (cons != null) rest.push((un.cons !== 'l' ? String(Math.round(Math.min(cons, mpg ? 999 : 99))) : fmtCons(cons, null)) + ' ' + un.cons);
     if (!mid) return { pre: before.concat(rest).join(sep), preSep: '', mid: '', postSep: '', post: '' };
     const post = (tk ? tk + (rest.length ? sep : '') : '') + rest.join(sep);
     return { pre: before.join(sep), preSep: before.length ? sep : '', mid: mid,
@@ -431,4 +448,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
+module.exports = { B8, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };

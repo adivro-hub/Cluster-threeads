@@ -268,6 +268,8 @@ function main() {
         cons: [7.4, null], range: 480, media: { show: true, title: 'Freehand - Finally Shine', radio: false }, volume: 12 }));
     shots.push({ name: 'b8-bc-pressure-kpa', pressure: 'kpa', map: true, tank: 52, temps: [-2, 92], speed: 62, rpm: 1500, cons: [7.4, null], range: 611, bc: 1,
         tyres: [[2.7, 2.6, 2.9, 2.9], [2.4, 2.4, 2.9, 2.9]] });
+    // 0.22.17: km/l (setting "Consumption unit"), the bottom row and the BC consumption card, in Thai
+    shots.push({ name: 'b8-bc-consumption-kml', consUnit: 'kml', lang: 'th', map: true, inst: { n: 4.2, u: 'l/100' }, temps: [30, 92], speed: 62, rpm: 1500, cons: [3.3, null], range: 303, tank: 65, bc: 2, avgSpeed: 38 });
     // 0.22.1: engine off without the car picture: the last drive alone
     shots.push({ name: 'b8-engine-off-trip', map: true, tank: 52, temps: [-2, 92], speed: 0, rpm: 0, cons: [7.2, null], range: 611, ready: false, trip: { km: 18.2, min: 26, cons: 7.4 } });
     // 0.22.0: the traffic signs (signs.js), one per shot, left of the speed
@@ -277,7 +279,7 @@ function main() {
     shots.forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
-        const th = new Theme(cr, { now: () => t, units: s.units, pressure: s.pressure, lang: s.lang, timers: false }).build();   // 0.20.0: fades at their end
+        const th = new Theme(cr, { now: () => t, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, timers: false }).build();   // 0.20.0: fades at their end
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);

@@ -438,8 +438,8 @@ test('everything we draw is under the hood (the cowl hides the top corners)', ()
 test('car data: average consumption (BC), range, defensive signal reading', () => {
     assert.strictEqual(L.bcAvgOf({ consumptionAverage1BC1: 98, statusUnitOfMeasurementConsumptionBC: 'VERBRAUCH_IN_L_S_100KM' }), 9.8);
     assert.strictEqual(L.bcAvgOf({ consumptionAverage1BC1: '72' }), 7.2);
-    assert.strictEqual(L.bcAvgOf({ consumptionAverage1BC1: 98, statusUnitOfMeasurementConsumptionBC: 'VERBRAUCH_IN_MPG_UK' }), null, 'other unit');
-    [{ consumptionAverage1BC1: 65535 }, { consumptionAverage1BC1: 0 }, { consumptionAverage1BC1: -3 }, {}, null, 0, 74, 'x']
+    assert.strictEqual(L.bcAvgOf({ consumptionAverage1BC1: 98, statusUnitOfMeasurementConsumptionBC: 'SOMETHING_ELSE' }), null, 'unknown unit');
+    [{ consumptionAverage1BC1: 65535 }, { consumptionAverage1BC1: 4093 }, { consumptionAverage1BC1: 0 }, { consumptionAverage1BC1: -3 }, {}, null, 0, 74, 'x']
         .forEach((x) => assert.strictEqual(L.bcAvgOf(x), null, JSON.stringify(x)));
     assert.strictEqual(L.fmtCons(null, null), '');
     assert.strictEqual(L.fmtCons(7.24, null), '7.2');
@@ -1234,13 +1234,34 @@ test('0.22.9: the turn card / ETA can be turned off', () => {
     cr.serviceHost('panel');
     const m = { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street' };
     assert.ok(th.setTurn(m, { travelS: 600, distM: 5000 }), 'on by default');
-    th.setCardOff(true);
+    th.setCardOff(true); th.setEtaOff(true);   // 0.22.17: the setting's default for the ETA row follows the card
     assert.strictEqual(cr.layers.get(th.refs.turn.arrow).opts.visible, false, 'hidden');
     assert.strictEqual(th.setTurn(m, null), null);
-    th.setCardOff(false);
+    th.setCardOff(false); th.setEtaOff(false);
     assert.strictEqual(cr.layers.get(th.refs.turn.arrow).opts.visible, true, 'back');
     const set = require('../apps/threeads_cluster/app.json').settings.filter((o) => o.key === 'card')[0];
     assert.ok(set && set.default === 'on' && set.options.map((o) => o[0]).join() === 'on,noaa,off');
+});
+
+test('0.22.17: the turn card and the ETA row each on their own', () => {
+    const cr = new FakeCR(), th = new Theme(cr, { now: () => Date.UTC(2026, 11, 7, 12, 32), timers: false }).build();
+    cr.serviceHost('panel');
+    const m = { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street' }, d = { travelS: 600, distM: 5000 };
+    const vis = (ref) => cr.layers.get(ref).opts.visible;
+    th.setTurn(m, d);
+    assert.ok(vis(th.refs.turn.arrow) && vis(th.refs.turn.trip), 'both by default');
+    th.setEtaOff(true);
+    assert.strictEqual(vis(th.refs.turn.arrow), true, 'card stays');
+    assert.strictEqual(vis(th.refs.turn.trip), false, 'ETA row hidden');
+    th.setEtaOff(false); th.setCardOff(true);
+    assert.strictEqual(vis(th.refs.turn.arrow), false, 'card hidden');
+    assert.strictEqual(vis(th.refs.turn.trip), true, 'ETA row alone');
+    assert.ok(th.setTurn(m, d), 'the ETA row alone still returns the card data (status line)');
+    th.setEtaOff(true);
+    assert.strictEqual(vis(th.refs.turn.trip), false);
+    assert.strictEqual(th.setTurn(m, d), null, 'both off');
+    const set = require('../apps/threeads_cluster/app.json').settings.filter((o) => o.key === 'eta')[0];
+    assert.ok(set && set.default === 'same' && set.options.map((o) => o[0]).join() === 'same,on,noaa,off');
 });
 
 test('0.22.15: Chinese / Japanese titles: the card and its cover stay, the characters through the font slots', () => {
@@ -1293,6 +1314,41 @@ test('0.22.16: the pictures fit cluster-render\'s pixel memory with the media ca
     });
     assert.ok(th.refs.bc.card, 'the BC card exists');
     assert.ok(px < 4 * 1024 * 1024, 'pixel memory ' + px);
+});
+
+test('0.22.17: average consumption in km/l or mpg (a 330e in Thailand), the "Consumption unit" setting', () => {
+    const U = require('../apps/threeads_cluster/units');
+    const v = (n, u) => ({ consumptionAverage1BC1: n, statusUnitOfMeasurementConsumptionBC: u });
+    assert.strictEqual(L.bcUnitOf(v(1, 'VERBRAUCH_IN_KM_S_L')), 'kml');
+    assert.strictEqual(L.bcUnitOf(v(1, 'VERBRAUCH_IN_L_S_100KM')), 'l100');
+    assert.strictEqual(L.bcUnitOf(v(1, 'VERBRAUCH_IN_MPG_US')), 'mpgus');
+    assert.strictEqual(L.bcUnitOf(v(1, 'VERBRAUCH_IN_MPG_UK')), 'mpguk');
+    assert.strictEqual(L.bcUnitOf({ consumptionAverage1BC1: 1 }), null);
+    assert.ok(Math.abs(L.bcAvgOf(v(304, 'VERBRAUCH_IN_KM_S_L')) - 3.29) < 0.01, '30.4 km/l = 3.29 l/100');
+    assert.ok(Math.abs(L.bcAvgOf(v(400, 'VERBRAUCH_IN_MPG_UK')) - 7.06) < 0.01, '40 mpg UK');
+    assert.ok(Math.abs(L.bcAvgOf(v(300, 'VERBRAUCH_IN_MPG_US')) - 7.84) < 0.01, '30 mpg US');
+    assert.strictEqual(L.bcAvgOf(v(4093, 'VERBRAUCH_IN_KM_S_L')), null, '4093 = no data');
+    // the display unit
+    const k = U.of('metric', 'auto', 'kml');
+    assert.strictEqual(k.cons, 'km/l'); assert.strictEqual(k.consLabel, 'km/l average');
+    assert.ok(Math.abs(U.cons(3.29, k) - 30.4) < 0.1);
+    assert.deepStrictEqual(U.inst({ n: 5, u: 'l/100' }, k), { n: 20, u: 'km/l' });
+    assert.deepStrictEqual(U.inst({ n: 0.8, u: 'l/h' }, k), { n: 0.8, u: 'l/h' });
+    assert.strictEqual(U.inst({ n: 0, u: 'l/100' }, k), null);
+    assert.strictEqual(U.of('metric', 'auto', 'auto'), U.UNITS.metric, 'auto = as the units');
+    assert.strictEqual(U.of('uk', 'auto', 'l100').cons, 'l');
+    assert.strictEqual(U.of('uk', 'auto', 'l100').gal, null);
+    assert.strictEqual(U.of('metric', 'auto', 'mpg').gal, U.UNITS.uk.gal);
+    assert.strictEqual(U.of('us', 'auto', 'mpg'), U.UNITS.us);
+    assert.strictEqual(L.bottomParts(611, null, 30.4, null, { dist: 'km', cons: 'km/l' }).post, '30 km/l');
+    const f = realArt.turnFonts().small, K = L.B8.info, row = L.bottomText(999, 7900, 99.9, 100, { dist: 'km', cons: 'km/l' });
+    assert.ok(K.right - f.width(row, K.em) >= 1450, 'the longest km/l bottom row stays right of x 1450: ' + (K.right - f.width(row, K.em)));
+    const cs = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'cons')[0];
+    assert.strictEqual(cs.default, 'auto');
+    assert.deepStrictEqual(cs.options.map((o) => o[0]), ['auto', 'l100', 'kml', 'mpg']);
+    // the theme with km/l: the label and the bottom row
+    const th = new Theme(new FakeCR(), { units: 'metric', cons: 'kml', timers: false }).build();
+    assert.strictEqual(th.u.cons, 'km/l');
 });
 
 console.log('\n' + n + ' tests OK');

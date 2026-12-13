@@ -83,7 +83,7 @@ function engine(ctx) {
         let ui = null, screen = null;    // the app's screen, once it is opened (attach)
         // the state shown on screen
         const st = { on: false, ready: false, texts: false, cuts: false, map: '', quarantine: '', card: 'no route',
-            destKeys: '', speed: null, rpm: null, err: '', consAvg: null, consRaw: '', range: undefined, ext: null, oil: null,
+            destKeys: '', speed: null, rpm: null, err: '', consAvg: null, consRaw: '', consUnit: '', range: undefined, ext: null, oil: null,
             bc: 0, bcN: 0, inst: null, tank: null, tyres: null, target: null, avgSpeed: null };
         let cr = null, theme = null, timer = null;
 
@@ -124,7 +124,13 @@ function engine(ctx) {
         // ready to drive still closes it
         const phoneFor = (p) => settings.get('mapwin') === 'always' ? true : p;
         function phoneSync() { if (theme) theme.setPhone(phoneFor(st.phone)); }
-        function cardSync() { const c = settings.get('card'); if (theme) theme.setCardOff(c === 'off' || (c === 'noaa' && st.aa)); }
+        // 0.22.17: the arrival row has its own setting ("Like the turn card" by default: as before)
+        function cardSync() {
+            if (!theme) return;
+            const offBy = (v) => v === 'off' || (v === 'noaa' && st.aa), c = settings.get('card'), e = settings.get('eta');
+            theme.setCardOff(offBy(c));
+            theme.setEtaOff(!e || e === 'same' ? offBy(c) : offBy(e));
+        }
         /** 0.22.10: Android Auto's fields in this unit's interface catalog, logged once per version (a warning, so the
          *  log reaches the telemetry when data sharing is on). Names only. */
         function aaFields() {
@@ -269,10 +275,13 @@ function engine(ctx) {
         Promise.resolve().then(() => ctx.signals.watch(KOMBI, '1', {
             statusBordcomputerAverage: (v) => {
                 const s = (() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })();
-                if (!rawCons) log.info('average consumption: first raw ' + String(s).slice(0, 160));
+                if (!rawCons) log.info('average consumption: first raw ' + String(s).slice(0, 400));
                 rawCons = s;
                 const m = v && typeof v === 'object' ? v.consumptionAverage1BC1 : v;
-                st.consRaw = 'raw ' + String(m == null ? '-' : m).slice(0, 12);
+                // 0.22.17: the car's unit too (a 330e in Thailand sends km/l); logged when it changes
+                const cu = v && typeof v === 'object' ? v.statusUnitOfMeasurementConsumptionBC : undefined;
+                if (String(cu) !== st.consUnit) { st.consUnit = String(cu); log.info('average consumption: unit ' + st.consUnit + ' (' + (L.bcUnitOf(v) || 'none') + ')'); }
+                st.consRaw = 'raw ' + String(m == null ? '-' : m).slice(0, 12) + ' ' + String(cu == null ? '' : cu).replace('VERBRAUCH_IN_', '').slice(0, 24);
                 st.consAvg = L.bcAvgOf(v);
                 st.avgSpeed = L.avgSpeedOf(v);
                 if (theme) { theme.setCons(st.consAvg, null); theme.setAvgSpeed(st.avgSpeed); }
@@ -437,9 +446,18 @@ function engine(ctx) {
         }
 
         // 0.3.8: the ResetLogic subscription, as in 0.2.1 (with it there was no black square on the right; in 0.3.0 it was
-        // removed and the square appeared). The values are only logged once.
-        const rlSeen = {};
-        const onRl = (k) => (v) => { if (!rlSeen[k]) { rlSeen[k] = true; log.info('ResetLogic ' + k + ': ' + String((() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })()).slice(0, 120)); } };
+        // removed and the square appeared). 0.22.17: logged in full, then on change (at most every 30 s, 40 times): a 330e
+        // plug-in hybrid sends consumptionCombustionCurrent* / consumptionElectricCurrent* here, maybe its instant value.
+        const rlSeen = {}, rlLast = {}, rlAt = {};
+        let rlN = 0;
+        const onRl = (k) => (v) => {
+            const s = String((() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })());
+            const now = Date.now();
+            if (!rlSeen[k]) { rlSeen[k] = true; rlLast[k] = s; rlAt[k] = now; log.info('ResetLogic ' + k + ': ' + s.slice(0, 500)); return; }
+            if (s === rlLast[k] || now - rlAt[k] < 30000 || rlN >= 40) return;
+            rlLast[k] = s; rlAt[k] = now; rlN++;
+            log.info('ResetLogic ' + k + ' now (' + (st.speed == null ? '-' : Math.round(st.speed)) + ' km/h): ' + s.slice(0, 500));
+        };
         Promise.resolve().then(() => ctx.signals.watch(RESETLOGIC, '1', {
             averageConsumption: onRl('avg'),
             currentConsumption: onRl('cur'),
@@ -451,10 +469,17 @@ function engine(ctx) {
         let bcSubs = [], bcPrev = 0;
         // 0.8.5: instant consumption in the circle, from the injection counter (L.FuelFlow); km since start for the log
         const flow = new L.FuelFlow();
-        let flowKm = 0, flowT = 0, flowLog = 0;
+        let flowKm = 0, flowT = 0, flowLog = 0, flowWarned = false;
         function flowTick(now) {
             if (flowT && st.speed != null) flowKm += st.speed * (now - flowT) / 3600000;
             flowT = now;
+            // 0.22.17: a 330e (plug-in hybrid) showed no instant consumption: its counter may not count, or it drove
+            // on electricity. Once per start, a warning (with the log before it, if data sharing is on)
+            if (!flowWarned && flow.last && flowKm > 3 && flow.total === 0) {
+                flowWarned = true;
+                log.warn('instant consumption: the injection counter did not move in ' + flowKm.toFixed(1) + ' km (last raw ' +
+                    (flow.last ? flow.last.raw : '-') + ', BC average ' + (st.consAvg == null ? '-' : st.consAvg) + ', ' + T.ascii(st.consRaw) + ')');
+            }
             st.inst = L.instCons(flow.lph(now), st.speed);
             if (theme) theme.setInstCons(st.inst);
             if (flow.last && now - flowLog >= 60000) {
@@ -557,7 +582,7 @@ function engine(ctx) {
             if (theme) return;
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
-                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), lang: lang(), car: carPic() }).build();
+                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), cons: settings.get('cons'), lang: lang(), car: carPic() }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -630,7 +655,7 @@ function engine(ctx) {
         if (ctx.onPanic) ctx.onPanic((on) => { hudPanic = on; if (on) { stopTheme(); if (hud) hud.hide(); } });
 
         // units or language changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + lang();
+        const themeKey = () => String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('cons')) + '|' + lang();
         let lastKey = themeKey();
         settings.onChange(() => {
             hudSettings();

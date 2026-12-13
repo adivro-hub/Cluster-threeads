@@ -116,4 +116,17 @@ test('HUD not found: the target list is not enough; 3 refusals pause it, tried a
     assert.ok(!hud.status().absent, 'tried again later');
     assert.strictEqual(images(), n0 + 1);
 });
+test('0.22.17: Thai, Chinese, Greek and Cyrillic street names drawn on the HUD (the cluster\'s fonts)', () => {
+    const { Canvas } = require('../kit/runtime/canvas');
+    const HT = require('../apps/threeads_cluster/hud_text');
+    const lit = (cv) => { let k = 0; for (let i = 3; i < cv.d.length; i += 4) if (cv.d[i] > 0) k++; return k; };
+    const draw = (road) => { const cv = new Canvas(Card.CW, Card.CH); Card.drawCard(cv, Object.assign({}, M, { road: road }), null, {}); return lit(cv); };
+    const none = draw('');
+    ['ถนนสุขุมวิท', '人民路', '東京駅', 'Οδός Αθηνάς', 'Невский проспект'].forEach((r) => {
+        assert.ok(HT.needs(r), r + ': needs the own fonts');
+        assert.ok(HT.width(HT.prep(r), 18) > 10, r + ': has a width');
+        assert.ok(draw(r) > none + 40, r + ': drawn');
+    });
+    assert.ok(!HT.needs('Strada Exemplu'), 'Latin: the kit font as before');
+});
 console.log('\n' + n + ' tests OK');
