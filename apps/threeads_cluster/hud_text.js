@@ -27,11 +27,20 @@ let font = null;
 function noto() {
     if (font) return font;
     const N = require('./noto'), s = N.sizes.filter((z) => z.size === 32)[0] || N.sizes[0];
-    font = { size: s.size, ascent: s.ascent, atlasW: s.atlasW, glyphs: s.glyphs, alpha: zlib.inflateSync(Buffer.from(s.alpha, 'base64')) };
+    // 0.22.18: art.js (the theme) moves the packed atlas to alpha0 when it loads and puts the inflated one in alpha
+    // when it first uses it, on the same object: inflating that again threw "unknown compression method" on every HUD
+    // frame with a Thai name (the 330e in Thailand, 0.22.17); the tests drew the HUD without the theme
+    let a = s.alpha;
+    if (typeof a === 'string') a = zlib.inflateSync(Buffer.from(a, 'base64'));
+    else if (!a && typeof s.alpha0 === 'string') { a = zlib.inflateSync(Buffer.from(s.alpha0, 'base64')); s.alpha = a; }
+    font = { size: s.size, ascent: s.ascent, atlasW: s.atlasW, glyphs: s.glyphs, alpha: a };
     return font;
 }
 
 function needs(s) { return NEEDS.test(String(s || '')); }
+/** 0.22.18: the fonts load (else hud-nav.js leaves the name out, as before 0.22.17, and the HUD still draws). */
+let okLoad = null;
+function ready() { if (okLoad === null) { try { noto(); okLoad = true; } catch (e) { okLoad = false; } } return okLoad; }
 function prep(s) { return T.clean(s); }
 
 /** The pieces of s: [{ kind: 'noto', g } | { kind: 'cjk', ch } | { kind: 'space' }] with their advance at 32 px. */
@@ -83,4 +92,4 @@ function rgba(c) {
     return [n(0), n(2), n(4), h.length >= 8 ? n(6) : 255];
 }
 
-module.exports = { needs, prep, width, text, canvasFor, rgba, NEEDS };
+module.exports = { needs, ready, prep, width, text, canvasFor, rgba, NEEDS };

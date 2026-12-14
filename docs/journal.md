@@ -2,6 +2,23 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-14 – 0.22.18: Thai / Chinese on the HUD for real; looking for the hybrid's electric range
+
+The 330e in Thailand, testing 0.22.17: turn card / ETA apart, average and instant consumption work; the HUD still
+showed no Thai name, and a request: the electric range in place of the consumption at the bottom.
+- **The HUD.** Its telemetry: 125 x "hud tick: Error: unknown compression method" in hud_text.js noto(). art.js (the
+  theme) moves noto.js's packed atlas to `alpha0` when it loads and puts the inflated one in `alpha` when it first
+  draws, on the same shared object; hud_text.js then inflated the inflated bytes, and every HUD frame with such a
+  name failed. The tests drew the HUD without the theme. Now hud_text.js takes the atlas in either form, and a failed
+  load leaves the name out instead of the frame (`HT.ready()`). New test: a fresh process, the theme first, then a
+  long Thai name on the HUD (fails on 0.22.17 with the zlib error). Long names were never the problem: wrapped on two
+  lines, cut with ... when longer.
+- **Electric range.** No field for it is known: statusRangeTankStatus is the fuel range (the log line was cut at 160
+  characters; now 600), the kit's eDrive app estimates the range from the battery read by diagnosis. 0.22.18 logs,
+  once per version and as warnings (so they reach the telemetry): statusRangeTankStatus's keys on that car and the
+  catalog's fields whose names look like range / electric / charge / SoC / hybrid. The range itself in the next
+  version, from what that shows.
+
 ## 2026-12-13 – 0.22.17: turn card and ETA apart; Thai / Chinese on the HUD; consumption in km/l
 
 A user's requests (a 330e G20 in Thailand):

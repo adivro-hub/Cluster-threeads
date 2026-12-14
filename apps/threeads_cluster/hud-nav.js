@@ -513,7 +513,7 @@ function drawNav(cv, m, opts) {
     // the street: one line when it fits, else two a size smaller (2026-11-11: "On your left: 32..." was cut short)
     // 0.22.17: a Thai, Chinese / Japanese, Greek or Cyrillic name in the cluster's own fonts (hud_text.js; a user in
     // Thailand), not left out; a Hangul name as before (the kit's Korean atlas where the build has it)
-    const own = !nL && !th && m.road && HT && HT.needs(m.road) && !(HANGUL.test(m.road) && hangulFont());
+    const own = !nL && !th && m.road && HT && HT.needs(m.road) && HT.ready() && !(HANGUL.test(m.road) && hangulFont());
     const rcv = own ? HT.canvasFor(cv) : cv;
     const roadS = !nL && !th && m.road ? (own ? HT.prep(m.road) : foldText(m.road)) : '';
     const big = !!roadS && rcv.textWidth(roadS, ROAD, ROPTS) <= textMax;

@@ -129,4 +129,19 @@ test('0.22.17: Thai, Chinese, Greek and Cyrillic street names drawn on the HUD (
     });
     assert.ok(!HT.needs('Strada Exemplu'), 'Latin: the kit font as before');
 });
+test('0.22.18: a Thai name on the HUD with the theme loaded first (art.js keeps the atlas inflated on the same object)', () => {
+    // a fresh process: the order of the car (theme, then HUD), which the test above did not have
+    const r = require('child_process').spawnSync(process.execPath, ['-e', `
+        const art = require('./apps/threeads_cluster/art');
+        art.label('80', 60, 22, '#ffffff');          // a small label: the 32 px atlas inflated, as on the car          // the theme draws: its atlas inflated into noto.js's object
+        const { Canvas } = require('./kit/runtime/canvas');
+        const Card = require('./apps/threeads_cluster/card'), HN = require('./apps/threeads_cluster/hud-nav');
+        const HT = require('./apps/threeads_cluster/hud_text');
+        if (!(HT.width('ถนน', 18) > 0)) throw new Error('no width');
+        const lit = (cv) => { let k = 0; for (let i = 3; i < cv.d.length; i += 4) if (cv.d[i] > 0) k++; return k; };
+        const draw = (road) => { const cv = new Canvas(Card.CW, Card.CH); Card.drawCard(cv, Object.assign({}, HN.SAMPLE, { lanes: null, then: null, road: road }), null, {}); return lit(cv); };
+        if (!(draw('ถนนเฉลิมพระเกียรติรัชกาลที่ 9') > draw('') + 40)) throw new Error('not drawn');
+    `], { cwd: require('path').join(__dirname, '..'), encoding: 'utf8' });
+    assert.strictEqual(r.status, 0, r.stderr);
+});
 console.log('\n' + n + ' tests OK');

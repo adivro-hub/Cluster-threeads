@@ -150,6 +150,39 @@ function engine(ctx) {
                 if (mark) fs.writeFileSync(mark, ver);
             } catch (e) { log.info('Android Auto fields: ' + String(e && e.message || e).slice(0, 120)); }
         }
+        /** 0.22.18: a plug-in hybrid's electric range (a 330e in Thailand asked for it in place of the consumption): no
+         *  field for it is known yet. Once per version, a warning (it reaches the telemetry when data sharing is on) with
+         *  the catalog's fields that may carry it, and the keys statusRangeTankStatus has on that car. Names only. */
+        let evProbed = false;
+        function evFields(rangeV) {
+            if (evProbed) return;
+            evProbed = true;
+            try {
+                const fs = require('fs'), path = require('path');
+                const mark = ctx.dataDir ? path.join(ctx.dataDir, 'evfields.txt') : '';
+                const ver = String(ctx.spec && ctx.spec.version);
+                try { if (mark && fs.readFileSync(mark, 'utf8') === ver) return; } catch (e) { /* first time */ }
+                const keys = rangeV && typeof rangeV === 'object' ? Object.keys(rangeV).join(',') : typeof rangeV;
+                let out = [];
+                try {
+                    const db = JSON.parse(fs.readFileSync('/etc/oap/someip/someip-interfaces.json', 'utf8'));
+                    const have = (db && db.interfaces) || {}, RX = /range|reichweite|electric|elektr|charg|soc$|stateofcharge|hvbat|hybrid|edrive/i;
+                    out = Object.keys(have).map((k) => {
+                        const f = have[k] && have[k].fields;
+                        const names = (f && typeof f === 'object' ? (Array.isArray(f) ? f.map((x) => x && x.name) : Object.keys(f)) : []).filter((n) => n && RX.test(n));
+                        return names.length ? k.split('.').slice(-2).join('.') + ': ' + names.join(',') : '';
+                    }).filter(Boolean);
+                    // the ones with "range" first: the likeliest
+                    out.sort((a, b) => (/range|reichweite/i.test(b) ? 1 : 0) - (/range|reichweite/i.test(a) ? 1 : 0));
+                } catch (e) { out = ['no catalog: ' + String(e && e.message || e).slice(0, 60)]; }
+                // the telemetry keeps 400 characters a line: the keys, then the catalog in pieces (at most 4)
+                log.warn('electric range: statusRangeTankStatus keys ' + String(keys).slice(0, 340));
+                const parts = [];
+                (out.length ? out : ['none']).forEach((x) => { if (parts.length && (parts[parts.length - 1] + ' | ' + x).length <= 360) parts[parts.length - 1] += ' | ' + x; else parts.push(x.slice(0, 360)); });
+                parts.slice(0, 4).forEach((x, i) => log.warn('electric range: catalog ' + (i + 1) + '/' + Math.min(parts.length, 4) + ' ' + x));
+                if (mark) fs.writeFileSync(mark, ver);
+            } catch (e) { log.info('electric range: ' + String(e && e.message || e).slice(0, 120)); }
+        }
         const directions = nav.start(ctx, log, { wanted: () => st.on || hudOn(), onField: (src, name, v) => {
             if (src === 'carplay' && name === 'entryButtonSetup') {
                 const on = Number(v) > 0;
@@ -290,8 +323,9 @@ function engine(ctx) {
             statusRangeTankStatus: (v) => {
                 if (st.range === undefined) {
                     const s = (() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })();
-                    log.info('range: first raw ' + String(s).slice(0, 160));
+                    log.info('range: first raw ' + String(s).slice(0, 600));
                 }
+                evFields(v);
                 st.range = L.rangeOf(v);
                 st.tankRaw = v; st.tank = L.tankOf(v, tankL());
                 if (theme) { theme.setRange(st.range); theme.setTank(st.tank); }
