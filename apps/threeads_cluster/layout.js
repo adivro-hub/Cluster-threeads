@@ -246,6 +246,15 @@ function tyresOf(v, pre) {
     });
 }
 
+/** TPMS sends whole degrees + 40 in the vehicle's temperature unit. */
+function tyreTemperaturesOf(v) {
+    return ['FLH', 'FRH', 'RLH', 'RRH'].map((k) => {
+        const raw = v && typeof v === 'object' ? v['actualValueTemperatureTyre' + k] : null;
+        const n = typeof raw === 'string' && raw.trim() ? Number(raw) : raw;
+        return Number.isInteger(n) && n >= 0 && n < 65532 ? n - 40 : null;
+    });
+}
+
 /**
  * Color of a wheel's dot (0.8.20): 0 grey (unknown), 1 green, 2 yellow = different from the recommended one (by 0.2 bar
  * or more, below or above; 0.1 is just sensor noise), 3 red = alarm: 0.4 bar or more below the
@@ -448,4 +457,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
+module.exports = { B8, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
