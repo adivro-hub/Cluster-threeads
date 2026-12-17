@@ -256,9 +256,9 @@ test('ETA clock format switches on an active route and handles midnight and noon
     const trip = () => cr.layers.get(th.refs.turn.trip).text;
     const original = trip();
     assert.ok(original.startsWith('00:06'));
-    th.setEtaFormat('12h');
+    th.setTimeFormat('12h');
     assert.strictEqual(trip(), original.replace('00:06', '12:06 AM'));
-    th.setEtaFormat('24h');
+    th.setTimeFormat('24h');
     assert.strictEqual(trip(), original);
 });
 
@@ -649,6 +649,12 @@ test('0.7.0 (Figma): rpm as a line under the speed, date and time, "-2 °C", gre
     assert.strictEqual(cr.layers.get(th.refs.clock).text, 'Tuesday, 08.12.2026 13:30');
     now += 60000; th.tick();
     assert.strictEqual(cr.layers.get(th.refs.clock).text, 'Tuesday, 08.12.2026 13:31');
+    th.setTimeFormat('12h');
+    assert.strictEqual(cr.layers.get(th.refs.clock).text, 'Tuesday, 08.12.2026 1:31 PM');
+    now += 60000; th.tick();
+    assert.strictEqual(cr.layers.get(th.refs.clock).text, 'Tuesday, 08.12.2026 1:32 PM');
+    th.setTimeFormat('24h');
+    assert.strictEqual(cr.layers.get(th.refs.clock).text, 'Tuesday, 08.12.2026 13:32');
     const bar = cr.layers.get(th.refs.rpmBar);
     assert.strictEqual(bar.opts.visible, false);
     now += 1000; th.setValues(50, 2200);

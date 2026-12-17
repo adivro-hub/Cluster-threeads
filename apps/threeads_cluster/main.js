@@ -128,7 +128,7 @@ function engine(ctx) {
         function cardSync() {
             if (!theme) return;
             const offBy = (v) => v === 'off' || (v === 'noaa' && st.aa), c = settings.get('card'), e = settings.get('eta');
-            theme.setEtaFormat(settings.get('etaFormat'));
+            theme.setTimeFormat(settings.get('etaFormat'));
             theme.setCardOff(offBy(c));
             theme.setEtaOff(!e || e === 'same' ? offBy(c) : offBy(e));
         }

@@ -236,7 +236,7 @@
     },
     {
       "key": "etaFormat",
-      "label": "ETA time format",
+      "label": "Time format",
       "type": "choice",
       "default": "24h",
       "markDefault": true,

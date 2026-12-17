@@ -90,7 +90,7 @@ tema revine la următoarea pornire.
 - **Map window**: cu telefonul (implicit) sau mereu, când mașina e gata de drum; sau cu telefonul și cu motorul oprit (ușa deschisă nu o mai închide).
 - **Turn card**: pornit, oprit, sau oprit cât ghidează Android Auto (Google Maps își desenează propriul card pe harta de pe cluster).
 - **Arrival time (ETA)**: rândul cu ora sosirii, timpul și distanța rămase, separat: ca la turn card (implicit), pornit, oprit, sau oprit cât ghidează Android Auto. De exemplu cardul de viraj pe hartă fără rândul ETA.
-- **ETA time format** permite alegerea formatului de 24 de ore (implicit) sau de 12 ore cu AM/PM pentru ora sosirii pe panoul de bord și pe HUD.
+- **Time format** permite alegerea formatului de 24 de ore (implicit) sau de 12 ore cu AM/PM pentru ora curentă din dreapta panoului de bord și ora sosirii pe panoul de bord și pe HUD.
 - **Fuel tank size**: pentru procentul din rezervor de pe rândul de jos (mașina trimite litri): automat după model (caracterele 4-7 din VIN, citite local, se păstrează doar codul) unde rezervorul e cunoscut, altfel 80 l; sau litrii aleși de mână.
 - **Tyre pressure unit**: ca unitățile (implicit), sau bar, psi ori kPa, separat de ele.
 - **Consumption unit**: ca unitățile (implicit), sau l/100 km, km/l ori mpg, separat de ele. Consumul mediu al mașinii

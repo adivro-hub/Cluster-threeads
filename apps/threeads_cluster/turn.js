@@ -129,12 +129,14 @@ function localOffsetMs(ms) {
     const m = carOffset ? carOffset() : null;
     return (typeof m === 'number' && isFinite(m) ? m / 60 : bucharestOffset(ms)) * 3600000;
 }
-/** Arrival time in the car's local time, defaulting to a 24-hour clock. */
-function clockRO(ms, format) {
-    const d = new Date(ms + localOffsetMs(ms));
+function formatTime(d, format) {
     const hour = d.getUTCHours(), minutes = pad2(d.getUTCMinutes());
     if (format === '12h') return (hour % 12 || 12) + ':' + minutes + (hour < 12 ? ' AM' : ' PM');
     return pad2(hour) + ':' + minutes;
+}
+
+function clockRO(ms, format) {
+    return formatTime(new Date(ms + localOffsetMs(ms)), format);
 }
 
 // 0.17.0: the language of the words drawn (setting "Language", i18n.js)
@@ -142,10 +144,10 @@ const I = require('./i18n');
 let lang = 'en';
 function setLang(l) { lang = I.of(l); }
 /** "Monday, 08.12.2026 13:30" in the car's time at time ms. */
-function dateRO(ms) {
+function dateRO(ms, format) {
     const d = new Date(ms + localOffsetMs(ms));
     return thai(I.days(lang)[d.getUTCDay()]) + ', ' + pad2(d.getUTCDate()) + '.' + pad2(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear() + ' ' +
-        pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+        formatTime(d, format);
 }
 
 /* ---------- Guidance.finalDestinationInfo ---------- */
