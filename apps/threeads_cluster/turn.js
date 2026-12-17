@@ -129,10 +129,12 @@ function localOffsetMs(ms) {
     const m = carOffset ? carOffset() : null;
     return (typeof m === 'number' && isFinite(m) ? m / 60 : bucharestOffset(ms)) * 3600000;
 }
-/** "HH:MM" in the car's time at time ms. */
-function clockRO(ms) {
+/** Arrival time in the car's local time, defaulting to a 24-hour clock. */
+function clockRO(ms, format) {
     const d = new Date(ms + localOffsetMs(ms));
-    return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+    const hour = d.getUTCHours(), minutes = pad2(d.getUTCMinutes());
+    if (format === '12h') return (hour % 12 || 12) + ':' + minutes + (hour < 12 ? ' AM' : ' PM');
+    return pad2(hour) + ':' + minutes;
 }
 
 // 0.17.0: the language of the words drawn (setting "Language", i18n.js)
@@ -242,7 +244,7 @@ function fit(s, maxW, width) {
  *   now     : ms (the unit's clock, UTC)
  *   width   : (text) => street width in px, for "..."; roadW: the maximum width
  */
-function cardView(m, dest, now, width, roadW) {
+function cardView(m, dest, now, width, roadW, etaFormat) {
     if (!m) return null;
     const d = dest || { travelS: null, distM: null };
     // distance: only digits and units (its big font has only those, art.js DIST_CHARS)
@@ -260,7 +262,7 @@ function cardView(m, dest, now, width, roadW) {
         arrow: arrowOf(m),
         dist: dist,
         road: width && roadW ? fit(road, roadW, width) : road,
-        eta: d.travelS !== null ? clockRO(now + d.travelS * 1000) : '',
+        eta: d.travelS !== null ? clockRO(now + d.travelS * 1000, etaFormat) : '',
         left: fmtLeft(d.travelS),
         km: fmtKm(distM),
         lanes: lanesOf(m.lanes),

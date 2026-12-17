@@ -651,6 +651,12 @@ class Theme extends EventEmitter {
         this._turnAgain();
     }
 
+    setEtaFormat(format) {
+        if (this.etaFormat === format) return;
+        this.etaFormat = format;
+        this._turnAgain();
+    }
+
     /** 0.22.17: the arrival row (ETA, time and km left) off on its own (setting "Arrival time (ETA)"). */
     setEtaOff(off) {
         off = !!off;
@@ -1114,7 +1120,7 @@ class Theme extends EventEmitter {
         // 0.22.17: the card (arrow, distance, street, lanes) and the arrival row (eta, time and km left) each on their own
         // (a user: the card on the map, no ETA row)
         const off = this.carSt || (this.cardOff && this.etaOff);
-        const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w);
+        const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w, this.etaFormat);
         const card = full && !this.cardOff ? full : null, tripVis = !!full && !this.etaOff;
         const sh = this.turnShown, vis = !!card;
         sh.visible = vis;

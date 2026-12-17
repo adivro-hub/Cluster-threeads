@@ -128,6 +128,7 @@ function engine(ctx) {
         function cardSync() {
             if (!theme) return;
             const offBy = (v) => v === 'off' || (v === 'noaa' && st.aa), c = settings.get('card'), e = settings.get('eta');
+            theme.setEtaFormat(settings.get('etaFormat'));
             theme.setCardOff(offBy(c));
             theme.setEtaOff(!e || e === 'same' ? offBy(c) : offBy(e));
         }
@@ -233,7 +234,7 @@ function engine(ctx) {
         function hudEta() {
             if (settings.get('hudEta') === false || !directions.routing() || !dest || dest.travelS == null) return null;
             if (Date.now() - destAt > HUD_ETA_STALE_MS) return null;
-            return { at: T.clockRO(Date.now() + dest.travelS * 1000), left: T.fmtLeft(dest.travelS) };
+            return { at: T.clockRO(Date.now() + dest.travelS * 1000, settings.get('etaFormat')), left: T.fmtLeft(dest.travelS) };
         }
         function hudTick() {
             try {

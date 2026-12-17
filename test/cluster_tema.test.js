@@ -247,6 +247,21 @@ test('ETA: Romania time (winter +2, summer +3) + remaining time; finalDestinatio
     assert.strictEqual(T.fmtKm(null), '');
 });
 
+test('ETA clock format switches on an active route and handles midnight and noon', () => {
+    const midnight = Date.UTC(2026, 11, 7, 22, 5); // 00:05 in Bucharest
+    assert.strictEqual(T.clockRO(midnight, '12h'), '12:05 AM');
+    assert.strictEqual(T.clockRO(midnight + 12 * 3600000, '12h'), '12:05 PM');
+    const cr = new FakeCR(), th = new Theme(cr, { now: () => midnight, timers: false }).build();
+    th.setTurn({ kind: 'destination' }, { travelS: 60, distM: 500 });
+    const trip = () => cr.layers.get(th.refs.turn.trip).text;
+    const original = trip();
+    assert.ok(original.startsWith('00:06'));
+    th.setEtaFormat('12h');
+    assert.strictEqual(trip(), original.replace('00:06', '12:06 AM'));
+    th.setEtaFormat('24h');
+    assert.strictEqual(trip(), original);
+});
+
 test('card: texts (street with its diacritics since 0.21.0, shortened), roundabout with exit, no ETA when missing', () => {
     const now = Date.UTC(2026, 11, 7, 12, 32), w = (s) => s.length * 10;
     const c = T.cardView({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Șoseaua Ștefan cel Mare', dtd: 18000 }, { travelS: 1560, distM: null }, now, w, 150);

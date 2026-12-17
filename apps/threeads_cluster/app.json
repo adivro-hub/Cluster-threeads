@@ -235,6 +235,17 @@
       ]
     },
     {
+      "key": "etaFormat",
+      "label": "ETA time format",
+      "type": "choice",
+      "default": "24h",
+      "markDefault": true,
+      "options": [
+        ["24h", "24-hour (14:35)"],
+        ["12h", "12-hour (2:35 PM)"]
+      ]
+    },
+    {
       "key": "bc",
       "label": "BC button",
       "type": "choice",
