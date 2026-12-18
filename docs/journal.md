@@ -2,6 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-18 – 0.22.19: two contributions (jmwhelan, PR #2 and #3)
+
+- **Tyre temperatures** (PR #2): a setting, off by default; on, the BC pressure card shows each wheel's temperature
+  under its pressure (TPMS statusTyreTemperature, whole degrees + 40 in the unit the car reports, chosen in the
+  setting). A unit without the field: the Store's build drops that field alone, the pressure stays.
+- **Time format** (PR #3): 24-hour (default, as before) or 12-hour with AM/PM for the clock on the right and the
+  arrival time on the cluster and the HUD.
+- Both merged together cleanly; all six test files and check-node8 pass on each and on the two together. Not yet tried
+  in this car.
+
 ## 2026-12-14 – 0.22.18: Thai / Chinese on the HUD for real; looking for the hybrid's electric range
 
 The 330e in Thailand, testing 0.22.17: turn card / ETA apart, average and instant consumption work; the HUD still
