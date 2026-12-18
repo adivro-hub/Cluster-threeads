@@ -129,10 +129,14 @@ function localOffsetMs(ms) {
     const m = carOffset ? carOffset() : null;
     return (typeof m === 'number' && isFinite(m) ? m / 60 : bucharestOffset(ms)) * 3600000;
 }
-/** "HH:MM" in the car's time at time ms. */
-function clockRO(ms) {
-    const d = new Date(ms + localOffsetMs(ms));
-    return pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+function formatTime(d, format) {
+    const hour = d.getUTCHours(), minutes = pad2(d.getUTCMinutes());
+    if (format === '12h') return (hour % 12 || 12) + ':' + minutes + (hour < 12 ? ' AM' : ' PM');
+    return pad2(hour) + ':' + minutes;
+}
+
+function clockRO(ms, format) {
+    return formatTime(new Date(ms + localOffsetMs(ms)), format);
 }
 
 // 0.17.0: the language of the words drawn (setting "Language", i18n.js)
@@ -140,10 +144,10 @@ const I = require('./i18n');
 let lang = 'en';
 function setLang(l) { lang = I.of(l); }
 /** "Monday, 08.12.2026 13:30" in the car's time at time ms. */
-function dateRO(ms) {
+function dateRO(ms, format) {
     const d = new Date(ms + localOffsetMs(ms));
     return thai(I.days(lang)[d.getUTCDay()]) + ', ' + pad2(d.getUTCDate()) + '.' + pad2(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear() + ' ' +
-        pad2(d.getUTCHours()) + ':' + pad2(d.getUTCMinutes());
+        formatTime(d, format);
 }
 
 /* ---------- Guidance.finalDestinationInfo ---------- */
@@ -242,7 +246,7 @@ function fit(s, maxW, width) {
  *   now     : ms (the unit's clock, UTC)
  *   width   : (text) => street width in px, for "..."; roadW: the maximum width
  */
-function cardView(m, dest, now, width, roadW) {
+function cardView(m, dest, now, width, roadW, etaFormat) {
     if (!m) return null;
     const d = dest || { travelS: null, distM: null };
     // distance: only digits and units (its big font has only those, art.js DIST_CHARS)
@@ -260,7 +264,7 @@ function cardView(m, dest, now, width, roadW) {
         arrow: arrowOf(m),
         dist: dist,
         road: width && roadW ? fit(road, roadW, width) : road,
-        eta: d.travelS !== null ? clockRO(now + d.travelS * 1000) : '',
+        eta: d.travelS !== null ? clockRO(now + d.travelS * 1000, etaFormat) : '',
         left: fmtLeft(d.travelS),
         km: fmtKm(distM),
         lanes: lanesOf(m.lanes),

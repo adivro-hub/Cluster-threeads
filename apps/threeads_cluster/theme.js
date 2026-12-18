@@ -352,7 +352,7 @@ class Theme extends EventEmitter {
 
     _clock() {
         if (!this.refs.clock) return;
-        const t = T.dateRO(this.now());
+        const t = T.dateRO(this.now(), this.timeFormat);
         if (t === this.clockShown) return;
         this.clockShown = t;
         this.cr.setText(this.refs.clock, t);
@@ -649,6 +649,13 @@ class Theme extends EventEmitter {
         off = !!off;
         if (off === !!this.cardOff) return;
         this.cardOff = off;
+        this._turnAgain();
+    }
+
+    setTimeFormat(format) {
+        if (this.timeFormat === format) return;
+        this.timeFormat = format;
+        this._clock();
         this._turnAgain();
     }
 
@@ -1129,7 +1136,7 @@ class Theme extends EventEmitter {
         // 0.22.17: the card (arrow, distance, street, lanes) and the arrival row (eta, time and km left) each on their own
         // (a user: the card on the map, no ETA row)
         const off = this.carSt || (this.cardOff && this.etaOff);
-        const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w);
+        const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w, this.timeFormat);
         const card = full && !this.cardOff ? full : null, tripVis = !!full && !this.etaOff;
         const sh = this.turnShown, vis = !!card;
         sh.visible = vis;
