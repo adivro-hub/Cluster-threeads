@@ -66,7 +66,8 @@
     "de.bmw.infotainment.vehicle.TPMS": {
       "_optional": "tyre pressure, in the BC button circle (B8), read-only",
       "statusTyrePressure": "rs",
-      "statusTargetTyrePressure": "rs"
+      "statusTargetTyrePressure": "rs",
+      "statusTyreTemperature": "rs"
     },
     "de.bmw.infotainment.navigation.guiding.GuidanceEventList": {
       "_optional": "turn card: the phone's turns (CarPlay, Android Auto)",
@@ -394,6 +395,17 @@
           "kpa",
           "kPa"
         ]
+      ]
+    },
+    {
+      "key": "tyreTemperature",
+      "label": "Tyre temperatures",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        ["off", "Off"],
+        ["C", "Car reports °C"],
+        ["F", "Car reports °F"]
       ]
     },
     {

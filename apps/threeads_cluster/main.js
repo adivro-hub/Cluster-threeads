@@ -84,7 +84,7 @@ function engine(ctx) {
         // the state shown on screen
         const st = { on: false, ready: false, texts: false, cuts: false, map: '', quarantine: '', card: 'no route',
             destKeys: '', speed: null, rpm: null, err: '', consAvg: null, consRaw: '', consUnit: '', range: undefined, ext: null, oil: null,
-            bc: 0, bcN: 0, inst: null, tank: null, tyres: null, target: null, avgSpeed: null };
+            bc: 0, bcN: 0, inst: null, tank: null, tyres: null, target: null, tyreTemps: null, avgSpeed: null };
         let cr = null, theme = null, timer = null;
 
         // car values: always read (even with the theme off), so the screen shows that they arrive
@@ -552,6 +552,10 @@ function engine(ctx) {
                 bcSubs.push(Promise.resolve().then(() => ctx.signals.watch(TPMS, '1', {
                     statusTyrePressure: (v) => { logFirst('pressure', v); st.tyreRaw = tyreRaw(v, 'actualValuePressureTyre'); st.tyres = L.tyresOf(v, 'actualValuePressureTyre'); if (theme) theme.setTyres(st.tyres, null); },
                     statusTargetTyrePressure: (v) => { logFirst('target pressure', v); st.targetRaw = tyreRaw(v, 'targetPressureTyre'); st.target = L.tyresOf(v, 'targetPressureTyre'); if (theme) theme.setTyres(null, st.target); },
+                    statusTyreTemperature: (v) => {
+                        st.tyreTemps = L.tyreTemperaturesOf(v);
+                        if (theme) theme.setTyres(null, null, st.tyreTemps);
+                    },
                 }, log)).catch((e) => { log.warn('TPMS: ' + e); return null; }));
                 bcSubs.push(Promise.resolve().then(() => ctx.signals.watch(CDS2, '1', {
                     statusInjectionVolume: (v) => { logFirst('injection', v); flow.feed(v && typeof v === 'object' ? v.injectionVolumeFuelEngine : v, Date.now()); },
@@ -616,13 +620,13 @@ function engine(ctx) {
             if (theme) return;
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
-                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), cons: settings.get('cons'), lang: lang(), car: carPic() }).build();
+                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic() }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
                 theme.setTemps(st.ext, st.oil);
                 theme.setAvgSpeed(st.avgSpeed);
-                theme.setTyres(st.tyres, st.target);
+                theme.setTyres(st.tyres, st.target, st.tyreTemps);
                 theme.setBc(st.bc);
                 phoneSync();
                 cardSync();
@@ -689,7 +693,7 @@ function engine(ctx) {
         if (ctx.onPanic) ctx.onPanic((on) => { hudPanic = on; if (on) { stopTheme(); if (hud) hud.hide(); } });
 
         // units or language changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('cons')) + '|' + lang();
+        const themeKey = () => String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
         let lastKey = themeKey();
         settings.onChange(() => {
             hudSettings();

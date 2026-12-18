@@ -651,6 +651,27 @@ test('0.7.0 (Figma): rpm as a line under the speed, date and time, "-2 °C", gre
     assert.strictEqual(cr.layers.get(th.refs.temps.ext).text, '-2 °C');
     assert.deepStrictEqual(u.u_rev, [0, 0, 0, 0]);
 });
+test('optional per-wheel temperatures follow the display units and clear missing readings', () => {
+    const raw = { actualValueTemperatureTyreFLH: 140, actualValueTemperatureTyreFRH: '40',
+        actualValueTemperatureTyreRLH: 65535, actualValueTemperatureTyreRRH: '' };
+    const temps = L.tyreTemperaturesOf(raw);
+    assert.deepStrictEqual(temps, [100, 0, null, null]);
+    const cr = new FakeCR(), th = new Theme(cr, { timers: false, tyreTemperature: 'F' }).build();
+    th.setTyres([2.4, 2.4, 2.5, 2.5], null, temps);
+    th.setBc(1);
+    const text = (key) => cr.layers.get(th.refs.bc.t[1][key]).text;
+    assert.strictEqual(text('flTemp'), '38 °C');
+    assert.strictEqual(text('frTemp'), '-18 °C');
+    assert.strictEqual(text('rlTemp'), '');
+    th.setTyres(null, null, L.tyreTemperaturesOf(null));
+    assert.strictEqual(text('flTemp'), '');
+    assert.strictEqual(text('fl'), '2.4');
+    const us = new Theme(new FakeCR(), { timers: false, units: 'us', tyreTemperature: 'C' }).build();
+    us.setBc(1);
+    us.setTyres(null, null, [0, null, null, null]);
+    assert.strictEqual(us.cr.layers.get(us.refs.bc.t[1].flTemp).text, '32 °F');
+});
+
 test('0.8.19: BC button - pressure card, consumption card, nothing (only BAR_FS + images)', () => {
     const cr = new FakeCR(), th = new Theme(cr, { now: () => 0, timers: false }).build(), r = th.refs.bc;
     assert.ok(r && r.card === null, '0.15.0: the card image is not sent at startup');

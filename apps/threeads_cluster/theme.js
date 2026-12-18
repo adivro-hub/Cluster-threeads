@@ -71,6 +71,7 @@ class Theme extends EventEmitter {
         this.cr = cr;
         // 0.12.0: the units shown (setting "Units"): the car's metric values converted for display only
         this.u = U.of(o.units, o.pressure, o.cons);
+        this.tyreTemperature = o.tyreTemperature === 'C' || o.tyreTemperature === 'F' ? o.tyreTemperature : null;
         T.setUnits(this.u.id);
         // 0.17.0: the language of the texts (setting "Language", i18n.js)
         this.lang = I.of(o.lang);
@@ -853,6 +854,12 @@ class Theme extends EventEmitter {
             [2, 'inst', 1145, 445, 130, 30, white, 'small', ''], [2, 'speed', 1281, 445, 130, 30, white, 'small', ''],
             [2, 'instU', 1145, 479, 130, 18, grey, 'small', this.tr('instant')], [2, 'speedU', 1281, 479, 130, 18, grey, 'small', this.tr('avg speed')],
         ];
+        if (this.tyreTemperature) {
+            ['fl', 'fr', 'rl', 'rr'].forEach((wheel, i) => {
+                const dot = B.dots[i];
+                TX.push([1, wheel + 'Temp', dot[0] + 5, dot[1] + 14, 100, 20, grey, 'small', '']);
+            });
+        }
         if (fr) {
             TX.forEach((e) => {
                 const h = this.fonts[e[7]].px(e[5]);
@@ -861,7 +868,7 @@ class Theme extends EventEmitter {
             });
         }
         this.refs.bc = r;
-        this.bcState = { mode: 0, tyres: [null, null, null, null], target: [null, null, null, null], cons: null, range: null, inst: null, speed: null, shown: {}, ty: '' };
+        this.bcState = { mode: 0, tyreTemps: [], tyres: [null, null, null, null], target: [null, null, null, null], cons: null, range: null, inst: null, speed: null, shown: {}, ty: '' };
     }
 
     /**
@@ -962,9 +969,10 @@ class Theme extends EventEmitter {
     }
 
     /** Pressure (bar) and target, [FS, FD, SS, SD], null = unknown. */
-    setTyres(p, target) {
+    setTyres(p, target, temps) {
         const b = this.bcState;
         if (!b) return;
+        if (temps) b.tyreTemps = temps.slice(0, 4);
         if (p) b.tyres = p.slice(0, 4);
         if (target) b.target = target.slice(0, 4);
         this._bcTexts();
@@ -985,6 +993,13 @@ class Theme extends EventEmitter {
             ? { fl: f1(b.tyres[0]), fr: f1(b.tyres[1]), rl: f1(b.tyres[2]), rr: f1(b.tyres[3]) }
             : { cons: cu == null ? '--' : L.fmtCons(cu, null), inst: L.fmtInst(U.inst(b.inst, u)),
                 speed: (b.speed == null ? '--' : Math.round(U.speed(b.speed, u))) + ' ' + u.speed };
+        if (b.mode === 1 && this.tyreTemperature) {
+            ['fl', 'fr', 'rl', 'rr'].forEach((wheel, i) => {
+                const t = b.tyreTemps[i];
+                const c = this.tyreTemperature === 'F' ? (t - 32) * 5 / 9 : t;
+                vals[wheel + 'Temp'] = t == null ? '' : Math.round(U.temp(c, u)) + ' °' + u.temp;
+            });
+        }
         Object.keys(vals).forEach((k) => {
             if (b.shown[k] === vals[k] || !r.t[b.mode][k]) return;
             b.shown[k] = vals[k];
