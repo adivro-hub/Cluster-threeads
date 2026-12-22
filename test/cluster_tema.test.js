@@ -428,7 +428,7 @@ test('driver camera: nothing of ours under it (card, lane row, right column); th
         lanes: { lanes: [lane('NONE', 0, ['STRAIGHT_ON']), lane('RIGHT', 1)], markers: [] } }, { travelS: 1560, distM: 18200 });
     th.setTyres([2.4, 2.4, 2.5, 2.1], [2.5, 2.5, 2.7, 2.7]); th.setBc(1);
     cr.layers.forEach((l, ref) => {
-        if (l.kind === 'asset' || l.kind === 'font' || ref === th.refs.bg) return;
+        if (l.kind === 'asset' || l.kind === 'font' || ref === th.refs.bg || ref === th.refs.side.bg) return;   // backgrounds (the side camera window is one, full height)
         assert.ok(!overlap(l.opts, CAM), l.kind + ' at ' + l.opts.x + ',' + l.opts.y + ' under the camera');
     });
     assert.ok(carXOf(v.map) < L.CAMERA[0], 'car at x ' + carXOf(v.map));
@@ -441,9 +441,10 @@ test('everything we draw is under the hood (the cowl hides the top corners)', ()
     th.setMedia({ show: true, title: 'Mihail - Dorul', radio: false }); th.setVolume(20);
     th.setTemps(4, 90); th.setRange(611); th.setWarn({ level: 'yellow', text: 'Check engine', fresh: true, more: 2 });
     cr.layers.forEach((l, ref) => {
-        // the background, the turn card's shade (fades out at its edges) and the blurred media background are full-bleed
+        // the background, the turn card's shade (fades out at its edges), the blurred media background and the side camera
+        // window (0.23.0, like the map) are full-bleed
         if (l.kind === 'asset' || l.kind === 'font' || !l.opts.h || ref === th.refs.bg || ref === th.refs.shade ||
-            ref === th.refs.media.bg || ref === th.refs.media.phBg) return;
+            ref === th.refs.media.bg || ref === th.refs.media.phBg || ref === th.refs.side.bg) return;
         const o = l.opts;
         assert.ok(o.y + o.h <= L.PANEL.h, l.kind + ' inside the panel');
         assert.ok(L.hoodY(o.x) <= o.y + 2 && L.hoodY(o.x + o.w) <= o.y + 2, 'under the hood: ' + l.kind + ' at ' + o.x + ',' + o.y);
@@ -1391,6 +1392,43 @@ test('0.22.17: average consumption in km/l or mpg (a 330e in Thailand), the "Con
     // the theme with km/l: the label and the bottom row
     const th = new Theme(new FakeCR(), { units: 'metric', cons: 'kml', timers: false }).build();
     assert.strictEqual(th.u.cons, 'km/l');
+});
+
+test('0.23.0 side camera window: the signal, 1.5 s after, hazards never; hides the cards; stops before the M stripes', () => {
+    const SC = require('../apps/threeads_cluster/side');
+    assert.strictEqual(SC.turnOf({ activeFunctionIndicateDirection: 'DAUERBLINKEN_RECHTS' }), 'right');
+    assert.strictEqual(SC.turnOf({ activeFunctionIndicateDirection: 9 }), 'left');
+    assert.strictEqual(SC.turnOf({ activeFunctionIndicateDirection: 'WARNBLINKEN_MANUELL' }), 'both');
+    assert.strictEqual(SC.turnOf({ activeFunctionIndicateDirection: 'AUS' }), null);
+    const sd = new SC.Side();
+    assert.strictEqual(sd.view(0), null);
+    sd.input('right', 0); assert.strictEqual(sd.view(100), 'right');
+    sd.input(null, 1000); assert.strictEqual(sd.view(1000 + SC.HOLD_MS - 1), 'right', 'stays 1.5 s');
+    assert.strictEqual(sd.view(1000 + SC.HOLD_MS), null);
+    sd.input('left', 5000); sd.input('right', 5100); assert.strictEqual(sd.view(5200), 'right', 'switches side at once');
+    sd.input('both', 5300); assert.strictEqual(sd.view(5300), null, 'hazards close it at once');
+
+    const cr = new FakeCR(), th = new Theme(cr, { now: () => 0 }).build();
+    const r = th.refs.side, vis = (ref) => cr.layers.get(ref).opts.visible !== false;
+    assert.ok(!vis(r.bg), 'hidden at start');
+    const v = L.B8, o = cr.layers.get(r.bg).opts, px = cr.layers.get(r.bg).pixels;
+    [0, 360, 719].forEach((y) => {
+        const yi = Math.floor(y * o.ih / o.h), stripes = L.slantX(v, y) - 3 * v.slant.band / Math.cos(v.slant.deg * Math.PI / 180);
+        let last = -1;
+        for (let x = 0; x < o.iw; x++) if (px[(yi * o.iw + x) * 4 + 3] > 0) last = x;
+        const right = o.x + (last + 1) * o.w / o.iw;
+        assert.ok(right <= stripes + 1 && right >= stripes - 6, 'y ' + y + ': window to ' + right + ', stripes from ' + Math.round(stripes));
+    });
+    assert.ok(!overlap({ x: o.x, y: 0, w: L.slantX(v, 660) - v.side.gap - o.x, h: 720 }, v.free), 'the free BMW zone');
+    th.setTyres([2.4, 2.4, 2.5, 2.1], [2.5, 2.5, 2.7, 2.7]);
+    th.setBc(2);
+    assert.strictEqual(th.bcState.mode, 2);
+    th.setSide('right');
+    assert.ok(vis(r.bg) && th.bcState.mode === 0, 'open: the card hidden');
+    th.setBc(1);
+    assert.strictEqual(th.bcState.mode, 0, 'BC pressed while open: still hidden');
+    th.setSide(null);
+    assert.ok(!vis(r.bg) && th.bcState.mode === 1, 'closed: the chosen card back');
 });
 
 console.log('\n' + n + ' tests OK');

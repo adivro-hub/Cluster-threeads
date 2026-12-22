@@ -97,6 +97,8 @@ class Theme extends EventEmitter {
         this.shown = {};
         this.pending = null;
         this.lastSend = 0;
+        this.sideShown = false;
+        this.bcWant = 0;
     }
 
     build() {
@@ -166,6 +168,7 @@ class Theme extends EventEmitter {
         this._buildBc();
         this._buildNoPhone();
         this._buildWarn();
+        this._buildSide();
 
         cr.host('panel', L.hostOpts(v));
         cr.on('host', (target, ev) => this._onHost(target, ev));
@@ -794,7 +797,7 @@ class Theme extends EventEmitter {
     _mediaVis(force) {
         const r = this.refs.media, s = this.media, K = this.v.media;
         if (!r) return;
-        const on = s.show && !(this.bcState && this.bcState.mode);   // only at step 0 of the BC button
+        const on = s.show && !(this.bcState && this.bcState.mode) && !this.sideShown;   // only at step 0 of the BC button
         const radio = on && s.radio, music = on && !s.radio;
         // radio: square logo / wide photo (like music); music and shows: the cover
         const logo = radio && s.hasCover && !s.wide, cover = on && s.hasCover && !logo;
@@ -896,9 +899,49 @@ class Theme extends EventEmitter {
     }
 
     /**
+     * The side camera window (side.js, 0.23.0): only its background for now, the place of the camera picture. One
+     * image sent once, at half resolution (a plain shape) and scaled up by the service; z 6, like the BC cards it hides.
+     */
+    _buildSide() {
+        const cr = this.cr, v = this.v, K = v.side;
+        if (!K) return;
+        const edge = (y) => L.slantX(v, y) - K.gap - K.x;
+        const h = L.PANEL.h, k = 2, iw = Math.ceil(edge(0) / k), ih = h / k;
+        const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(iw, ih);
+        cv.clear([0, 0, 0, 0]);
+        cv.fill([[0, 0], [edge(0) / k, 0], [edge(h) / k, ih], [0, ih]], '#0d1117');
+        const r = { shown: null };
+        r.bg = cr.image({ target: 'panel', klass: 'overlay', z: 6, x: K.x, y: 0, w: iw * k, h: h, iw: iw, ih: ih, fps: 1, visible: false });
+        cr.pixels(r.bg, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        this.refs.side = r;
+    }
+
+    /** The side camera window: 'left' / 'right' (open) or null (hidden). */
+    setSide(dir) {
+        const r = this.refs.side;
+        if (!r) return;
+        dir = dir === 'left' || dir === 'right' ? dir : null;
+        if (dir === r.shown) return;
+        const on = !!dir;
+        if (!!r.shown !== on) this.cr.set(r.bg, { visible: on });
+        r.shown = dir;
+        if (this.sideShown !== on) {
+            this.sideShown = on;
+            this._applyBc(on ? 0 : this.bcWant);
+            this._mediaVis();
+        }
+    }
+
+    /**
      * The BC button (0.8.19, 4 presses): 0 the media card (if something is playing), 1 tyre pressure, 2 consumption, 3 nothing.
      */
     setBc(mode) {
+        this.bcWant = mode;
+        // 0.23.0: while the side camera window is open the cards (BC, media) stay hidden; they come back after it
+        this._applyBc(this.sideShown ? 0 : mode);
+    }
+
+    _applyBc(mode) {
         const r = this.refs.bc, b = this.bcState;
         if (!r) return;
         mode = mode === 1 || mode === 2 || mode === 3 ? mode : 0;

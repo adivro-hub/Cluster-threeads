@@ -29,6 +29,7 @@ const M = require('./media');
 const J = require('./jpeg');
 const RF = require('./radio_find');
 const { Warn } = require('./warn');
+const SideCam = require('./side');
 const Doors = require('./doors');
 const { Trip } = require('./trip');
 const { Telemetry } = require('./telemetry');
@@ -629,6 +630,7 @@ function engine(ctx) {
                 theme.setAvgSpeed(st.avgSpeed);
                 theme.setTyres(st.tyres, st.target, st.tyreTemps);
                 theme.setBc(st.bc);
+                theme.setSide(side.view(Date.now()));
                 phoneSync();
                 cardSync();
                 warnSync();
@@ -665,6 +667,7 @@ function engine(ctx) {
                 const phoneKeeps = settings.get('mapwin') === 'phoneoff' && st.phone === true;
                 theme.setReady(phoneKeeps ? true : drive === false && !leaving ? true : drive);
                 theme.tick();
+                theme.setSide(side.view(Date.now()));
                 if (n % 4 === 0 && bcOn()) flowTick(Date.now());
                 if (n % 8 === 0) coverTick();
                 if (++n % 2) return;     // the card: twice per second
@@ -707,6 +710,7 @@ function engine(ctx) {
             cardSync();
             bcSync();
             cameraSync();
+            sideSync();
             consentChanged();
             render();
         });
@@ -742,6 +746,30 @@ function engine(ctx) {
 
         bcSync();
         cameraSync();
+
+        // 0.23.0: the side camera window (side.js, setting "Side camera window", off by default): open while the left or
+        // right signal is on, 1.5 s after; hazards never. With the setting off, no subscription
+        const side = new SideCam.Side();
+        let sideSub = null, sidePrev = null;
+        const sideOn = () => settings.get('side') === 'on';
+        function sideSync() {
+            if (sideOn() && !sideSub) {
+                sideSub = Promise.resolve().then(() => ctx.signals.watch(LIGHT, '1', {
+                    StatusFunctionsIndicators: (v) => {
+                        const d = SideCam.turnOf(v);
+                        if (d !== sidePrev) { sidePrev = d; log.info('turn signal: ' + (d || 'off')); }
+                        side.input(d, Date.now());
+                        if (theme) theme.setSide(side.view(Date.now()));
+                    },
+                }, log)).catch((e) => { log.warn('turn signal: ' + e); return null; });
+            } else if (!sideOn() && sideSub) {
+                sideSub.then((r) => r && r.shutdown && r.shutdown()).catch(() => {});
+                sideSub = null;
+                side.input('both', Date.now());
+                if (theme) theme.setSide(null);
+            }
+        }
+        sideSync();
 
         // 0.13.0: the VIN and the control units, once, 30 s after the start (read-only diagnostics); the outbox every minute
         let carTimer = null;

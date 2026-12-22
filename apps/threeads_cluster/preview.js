@@ -276,6 +276,10 @@ function main() {
     Object.keys(require('./sign_img')).forEach((k) => shots.push({ name: 'sign-' + k, map: true, tank: 52,
         temps: [-2, 92], speed: 48, rpm: 1500, cons: [7.2, null], range: 611, sign: k, dest: { travelS: 1560, distM: 18200 },
         turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street', lanes: benzi } }));
+    // 0.23.0: the side camera window on a turn signal (no picture yet), with music playing
+    shots.push({ name: 'b8-side-camera', map: true, tank: 52, temps: [9, 92], speed: 0, rpm: 800, cons: [8.4, null], range: 356, side: 'right',
+        media: { show: true, title: 'Mihail - Dorul', radio: false }, dest: { travelS: 1560, distM: 18200 },
+        turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street', lanes: benzi } });
     shots.forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
@@ -292,6 +296,7 @@ function main() {
         if (s.temps) th.setTemps(s.temps[0], s.temps[1]);
         if (s.inst) th.setInstCons(s.inst);
         if (s.warn) th.setWarn(s.warn);
+        if (s.side) th.setSide(s.side);
         if (s.media) th.setMedia(s.media);
         if (s.cover) {   // a gradient as the cover
             const W = 64, d = Buffer.alloc(W * W * 4, 255);   // RGBA, as jpeg.decode

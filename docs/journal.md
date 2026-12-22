@@ -2,6 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-22 – 0.23.0: the side camera window (no picture yet)
+
+Setting "Side camera window", off by default. On: while the left or right turn signal is on
+(de.bmw.body.Light StatusFunctionsIndicators, listen-only; the kit's Ambient config tables, side.js), a dark window
+from x 560 to the M stripes, full height; it goes 1.5 s after the signal; hazards never open it. No arrow and no text
+(the car shows the signal). The BC / media cards stay hidden while it is open and come back after. One image at half
+resolution, z 6, no new shader. The camera picture is the next step (Surround View mosaic over AVB, as BimmerVision
+reads it). Tried in this car as a separate app (x5-termene's av_cluster 0.8.39): the window opens on the signal.
+Tests 69 (side.js, the window's shape, the cards). Not yet tried in a car in this app.
+
 ## 2026-12-18 – 0.22.19: two contributions (jmwhelan, PR #2 and #3)
 
 - **Tyre temperatures** (PR #2): a setting, off by default; on, the BC pressure card shows each wheel's temperature
