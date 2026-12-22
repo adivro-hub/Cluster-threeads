@@ -2,10 +2,11 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## 2026-12-22 – 0.23.1: the window's left edge fades in
+## 2026-12-22 – 0.23.1: the window's left edge fades in, closes after 0.5 s
 
 The user: the window ended abruptly on the left. Now its first 160 px (x 560-720) go from transparent to opaque
 (smoothstep, in the image's alpha), the map shows through. Test: transparent at x 560, half-way at 640, opaque from 724.
+Also: the window now goes 0.5 s after the signal (was 1.5 s, too long in the car).
 
 ## 2026-12-22 – 0.23.0: the side camera window (no picture yet)
 

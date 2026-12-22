@@ -1403,7 +1403,7 @@ test('0.23.0 side camera window: the signal, 1.5 s after, hazards never; hides t
     const sd = new SC.Side();
     assert.strictEqual(sd.view(0), null);
     sd.input('right', 0); assert.strictEqual(sd.view(100), 'right');
-    sd.input(null, 1000); assert.strictEqual(sd.view(1000 + SC.HOLD_MS - 1), 'right', 'stays 1.5 s');
+    sd.input(null, 1000); assert.strictEqual(sd.view(1000 + SC.HOLD_MS - 1), 'right', 'stays HOLD_MS');
     assert.strictEqual(sd.view(1000 + SC.HOLD_MS), null);
     sd.input('left', 5000); sd.input('right', 5100); assert.strictEqual(sd.view(5200), 'right', 'switches side at once');
     sd.input('both', 5300); assert.strictEqual(sd.view(5300), null, 'hazards close it at once');

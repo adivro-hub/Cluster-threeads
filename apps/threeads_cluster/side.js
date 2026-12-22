@@ -22,7 +22,7 @@ function turnOf(v) {
     return (typeof x === 'number' ? TURN_NO[x] : TURN[x]) || null;
 }
 
-const HOLD_MS = 1500;
+const HOLD_MS = 500;    // 0.23.1: 0.5 s (1.5 s felt too long in the car)
 
 /** Which side the window shows: input() on every signal value, view() a few times a second. */
 class Side {

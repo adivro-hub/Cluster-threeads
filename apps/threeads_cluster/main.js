@@ -748,7 +748,7 @@ function engine(ctx) {
         cameraSync();
 
         // 0.23.0: the side camera window (side.js, setting "Side camera window", off by default): open while the left or
-        // right signal is on, 1.5 s after; hazards never. With the setting off, no subscription
+        // right signal is on, 0.5 s after (0.23.1); hazards never. With the setting off, no subscription
         const side = new SideCam.Side();
         let sideSub = null, sidePrev = null;
         const sideOn = () => settings.get('side') === 'on';
