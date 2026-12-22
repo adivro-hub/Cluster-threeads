@@ -280,6 +280,9 @@ function main() {
     shots.push({ name: 'b8-side-camera', map: true, tank: 52, temps: [9, 92], speed: 0, rpm: 800, cons: [8.4, null], range: 356, side: 'right',
         media: { show: true, title: 'Mihail - Dorul', radio: false }, dest: { travelS: 1560, distM: 18200 },
         turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street', lanes: benzi } });
+    // 0.23.2: a plug-in hybrid's battery in the consumption's place (setting "Hybrid battery")
+    shots.push({ name: 'b8-hybrid-battery', map: true, tank: 95, temps: [31, 92], speed: 52, rpm: 0, cons: [3.3, null], range: 368, soc: 62,
+        dest: { travelS: 420, distM: 4900 }, turn: { kind: 'turn', dir: 'LEFT', dist: '2.0', unit: 'km', road: 'Main Street', lanes: benzi } });
     shots.forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
@@ -288,6 +291,7 @@ function main() {
         t += 1000;
         th.setValues(s.speed, s.rpm);
         if (s.cons) th.setCons(s.cons[0], s.cons[1]);
+        if (s.soc != null) th.setSoc(s.soc);
         if (s.range != null) th.setRange(s.range);
         if (s.tank != null) th.setTank(s.tank);
         if (s.tyres) th.setTyres(s.tyres[0], s.tyres[1]);

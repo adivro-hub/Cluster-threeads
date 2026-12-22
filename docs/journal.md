@@ -2,6 +2,22 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-22 – 0.23.2: the side window's picture only when wanted; a hybrid's battery on the bottom row
+
+- The 330e in Thailand: "the card background disappeared". 0.23.0 built the side camera window's picture (782 x 720 at
+  half resolution, ~0.55 MB) at every start, with the setting off too: the theme's pictures went from ~3.2 to ~3.7 MB
+  with music and the BC card, the same kind of excess that made cluster-render refuse the BC card's background in
+  0.22.15 (0.22.16). Now the picture is made on the first turn signal with the setting on; off, the memory is as
+  before 0.23.0 (3.19 MB in the 0.22.16 count). Not yet confirmed in that car. (The turn card itself has no background in
+  B8: its text is on the map.)
+- Same user: the hybrid's battery percentage. New setting "Hybrid battery" (off by default): on, "E 62%" on the bottom
+  row in the consumption's place (the row stays as long). The value is read by the kit's eDrive app (idrive7-apps,
+  from the Store), which reads the high-voltage battery by diagnosis: an app asks for it by keeping
+  /tmp/mgu-edrive-wanted.json fresh ({ t, soc }, every 2 s here), eDrive then writes /tmp/mgu-edrive.json every 10 s,
+  with its own screens closed too. Older than 60 s or no eDrive: nothing shown, the log says why once ("hybrid battery:
+  none yet (is eDrive installed?)"). No signal with the percentage is known on the bus yet (0.22.18's catalog probe).
+  Tests 70; preview b8-hybrid-battery.
+
 ## 2026-12-22 – 0.23.1: the window's left edge fades in, closes after 0.5 s
 
 The user: the window ended abruptly on the left. Now its first 160 px (x 560-720) go from transparent to opaque

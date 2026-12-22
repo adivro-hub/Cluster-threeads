@@ -428,7 +428,7 @@ test('driver camera: nothing of ours under it (card, lane row, right column); th
         lanes: { lanes: [lane('NONE', 0, ['STRAIGHT_ON']), lane('RIGHT', 1)], markers: [] } }, { travelS: 1560, distM: 18200 });
     th.setTyres([2.4, 2.4, 2.5, 2.1], [2.5, 2.5, 2.7, 2.7]); th.setBc(1);
     cr.layers.forEach((l, ref) => {
-        if (l.kind === 'asset' || l.kind === 'font' || ref === th.refs.bg || ref === th.refs.side.bg) return;   // backgrounds (the side camera window is one, full height)
+        if (l.kind === 'asset' || l.kind === 'font' || ref === th.refs.bg || ref === (th.refs.side && th.refs.side.bg)) return;   // backgrounds (the side camera window is one, full height)
         assert.ok(!overlap(l.opts, CAM), l.kind + ' at ' + l.opts.x + ',' + l.opts.y + ' under the camera');
     });
     assert.ok(carXOf(v.map) < L.CAMERA[0], 'car at x ' + carXOf(v.map));
@@ -444,7 +444,7 @@ test('everything we draw is under the hood (the cowl hides the top corners)', ()
         // the background, the turn card's shade (fades out at its edges), the blurred media background and the side camera
         // window (0.23.0, like the map) are full-bleed
         if (l.kind === 'asset' || l.kind === 'font' || !l.opts.h || ref === th.refs.bg || ref === th.refs.shade ||
-            ref === th.refs.media.bg || ref === th.refs.media.phBg || ref === th.refs.side.bg) return;
+            ref === th.refs.media.bg || ref === th.refs.media.phBg || ref === (th.refs.side && th.refs.side.bg)) return;
         const o = l.opts;
         assert.ok(o.y + o.h <= L.PANEL.h, l.kind + ' inside the panel');
         assert.ok(L.hoodY(o.x) <= o.y + 2 && L.hoodY(o.x + o.w) <= o.y + 2, 'under the hood: ' + l.kind + ' at ' + o.x + ',' + o.y);
@@ -1409,8 +1409,13 @@ test('0.23.0 side camera window: the signal, 1.5 s after, hazards never; hides t
     sd.input('both', 5300); assert.strictEqual(sd.view(5300), null, 'hazards close it at once');
 
     const cr = new FakeCR(), th = new Theme(cr, { now: () => 0 }).build();
+    // 0.23.2: no picture until the first signal (its pixel memory: the turn card's background was refused)
+    assert.ok(!th.refs.side && ![...cr.layers.values()].some((l) => l.opts && l.opts.x === L.B8.side.x && l.opts.h === 720), 'not built at start');
+    th.setSide(null);
+    assert.ok(!th.refs.side, 'not built by a closed state');
+    th.setSide('left'); th.setSide(null);
     const r = th.refs.side, vis = (ref) => cr.layers.get(ref).opts.visible !== false;
-    assert.ok(!vis(r.bg), 'hidden at start');
+    assert.ok(r && !vis(r.bg), 'built on the first signal, hidden after');
     const v = L.B8, o = cr.layers.get(r.bg).opts, px = cr.layers.get(r.bg).pixels;
     [0, 360, 719].forEach((y) => {
         const yi = Math.floor(y * o.ih / o.h), stripes = L.slantX(v, y) - 3 * v.slant.band / Math.cos(v.slant.deg * Math.PI / 180);
@@ -1433,6 +1438,24 @@ test('0.23.0 side camera window: the signal, 1.5 s after, hazards never; hides t
     assert.strictEqual(th.bcState.mode, 0, 'BC pressed while open: still hidden');
     th.setSide(null);
     assert.ok(!vis(r.bg) && th.bcState.mode === 1, 'closed: the chosen card back');
+});
+
+test('0.23.2: a hybrid\'s battery on the bottom row in the consumption\'s place; the side window built only when wanted', () => {
+    const un = { dist: 'km', cons: 'km/l' };
+    const p = L.bottomParts(368, 0, 30, 95, un, 62.4);
+    assert.strictEqual(p.mid, '368 km');
+    assert.ok(/E 62%$/.test(p.post) && !/km\/l/.test(p.post), 'battery in place of the consumption: ' + p.post);
+    assert.ok(/km\/l/.test(L.bottomParts(368, 0, 30, 95, un, null).post), 'no battery: the consumption');
+    assert.ok(/E 100%$/.test(L.bottomParts(368, 0, 30, 95, un, 140).post), 'clamped');
+    const cr = new FakeCR(), th = new Theme(cr, { art: realArt, now: () => 0 }).build();
+    th.setRange(368); th.setTank(95); th.setCons(5.1); th.setSoc(62);
+    assert.ok(/E 62%/.test(th.bot.text), th.bot.text);
+    th.setSoc(null);
+    assert.ok(!/E \d/.test(th.bot.text), th.bot.text);
+    // the pixel memory with the side window off: as before 0.23.0
+    let px = 0;
+    cr.layers.forEach((l) => { if (l.kind === 'image' || l.kind === 'asset') px += (l.opts.iw || l.opts.w) * (l.opts.ih || l.opts.h) * (l.opts.format === 'r8' ? 1 : 4); });
+    assert.ok(!th.refs.side, 'no side window picture');
 });
 
 console.log('\n' + n + ' tests OK');

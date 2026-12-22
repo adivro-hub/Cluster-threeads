@@ -631,6 +631,7 @@ function engine(ctx) {
                 theme.setTyres(st.tyres, st.target, st.tyreTemps);
                 theme.setBc(st.bc);
                 theme.setSide(side.view(Date.now()));
+                theme.setSoc(socSeen());
                 phoneSync();
                 cardSync();
                 warnSync();
@@ -711,6 +712,7 @@ function engine(ctx) {
             bcSync();
             cameraSync();
             sideSync();
+            socSync();
             consentChanged();
             render();
         });
@@ -770,6 +772,32 @@ function engine(ctx) {
             }
         }
         sideSync();
+
+        // 0.23.2: a plug-in hybrid's battery charge (setting "Hybrid battery", off by default), in the consumption's place
+        // on the bottom row. Read by the kit's eDrive app (idrive7-apps, from the Store; it reads the battery by
+        // diagnosis): an app asks for it by keeping /tmp/mgu-edrive-wanted.json fresh ({ t, soc }), eDrive writes
+        // /tmp/mgu-edrive.json ({ t, soc, ... }) every 10 s while asked, with its own screens closed too. No eDrive: nothing shown
+        const EDRIVE = '/tmp/mgu-edrive.json', EDRIVE_WANTED = '/tmp/mgu-edrive-wanted.json', SOC_STALE_MS = 60000;
+        let socTimer = null, soc = null, socSaid = '';
+        const socOn = () => settings.get('hvSoc') === 'on';
+        function socSeen() { return socOn() && soc && Date.now() - soc.t < SOC_STALE_MS ? soc.v : null; }
+        function socTick() {
+            const fs = require('fs');
+            try { fs.writeFileSync(EDRIVE_WANTED, JSON.stringify({ t: Date.now(), soc: true }), { mode: 0o644 }); } catch (e) { /* another app's file: it asks too */ }
+            let said;
+            try {
+                const x = JSON.parse(fs.readFileSync(EDRIVE, 'utf8'));
+                if (x && typeof x.soc === 'number' && isFinite(x.soc) && typeof x.t === 'number') { soc = { v: x.soc, t: Math.min(x.t, Date.now()) }; said = 'read'; }
+                else said = 'no charge in it';
+            } catch (e) { said = e && e.code === 'ENOENT' ? 'none yet (is eDrive installed?)' : 'unreadable'; }
+            if (said !== socSaid) { socSaid = said; log.info('hybrid battery: ' + said); }
+            if (theme) theme.setSoc(socSeen());
+        }
+        function socSync() {
+            if (socOn() && !socTimer) { socTimer = setInterval(socTick, 2000); socTick(); }
+            else if (!socOn() && socTimer) { clearInterval(socTimer); socTimer = null; soc = null; if (theme) theme.setSoc(null); }
+        }
+        socSync();
 
         // 0.13.0: the VIN and the control units, once, 30 s after the start (read-only diagnostics); the outbox every minute
         let carTimer = null;

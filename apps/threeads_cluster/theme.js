@@ -168,7 +168,7 @@ class Theme extends EventEmitter {
         this._buildBc();
         this._buildNoPhone();
         this._buildWarn();
-        this._buildSide();
+        // (0.23.2: the side camera window is built on the first signal, not here: see setSide)
 
         cr.host('panel', L.hostOpts(v));
         cr.on('host', (target, ev) => this._onHost(target, ev));
@@ -243,7 +243,7 @@ class Theme extends EventEmitter {
         // 0.8.14: what comes before the range, the range and what follows it in their own layers (right-aligned, side by
         // side); the range in three layers (white, yellow, red), only the matching one is visible (no color change on a layer)
         this.refs.info = { text: mk(), mid: [mk(), mk(K.rangeWarn.yellow), mk(K.rangeWarn.red)], post: mk() };
-        this.bot = { range: null, rpm: null, cons: null, tank: null, text: '', parts: null, warn: null };
+        this.bot = { range: null, rpm: null, cons: null, tank: null, soc: null, text: '', parts: null, warn: null };
     }
 
     /** 0.8.14: the bottom row in three pieces (pre, range, post), right-aligned at K.right. */
@@ -269,12 +269,15 @@ class Theme extends EventEmitter {
         if (!r) return;
         Object.keys(o).forEach((k) => { b[k] = o[k]; });
         const u = this.u, ru = U.dist(b.range, u), cu = U.cons(b.cons, u), un = { dist: u.dist, cons: u.cons };
-        const t = L.bottomText(ru, b.rpm, cu, b.tank, un);
+        const t = L.bottomText(ru, b.rpm, cu, b.tank, un, b.soc);
         const w = L.rangeWarn(b.range);
         if (t === b.text && w === b.warn) return;
         b.text = t; b.warn = w;
-        this._bottomSplit(L.bottomParts(ru, b.rpm, cu, b.tank, un), w);
+        this._bottomSplit(L.bottomParts(ru, b.rpm, cu, b.tank, un, b.soc), w);
     }
+
+    /** 0.23.2: the high-voltage battery's charge (percent, null = none): on the bottom row in the consumption's place. */
+    setSoc(pct) { this._bottom({ soc: pct == null || !isFinite(pct) ? null : pct }); }
 
     /** Fuel tank (percent, null = unknown): next to the range, on the bottom row. */
     setTank(pct) { this._bottom({ tank: pct == null ? null : pct }); }
@@ -924,9 +927,12 @@ class Theme extends EventEmitter {
 
     /** The side camera window: 'left' / 'right' (open) or null (hidden). */
     setSide(dir) {
+        dir = dir === 'left' || dir === 'right' ? dir : null;
+        // 0.23.2: its picture (~0.55 MB) only once it is first wanted: built always (0.23.0), it filled cluster-render's
+        // pixel memory and the turn card's background was refused, with the setting off too (a 330e in Thailand)
+        if (!this.refs.side && dir) this._buildSide();
         const r = this.refs.side;
         if (!r) return;
-        dir = dir === 'left' || dir === 'right' ? dir : null;
         if (dir === r.shown) return;
         const on = !!dir;
         if (!!r.shown !== on) this.cr.set(r.bg, { visible: on });

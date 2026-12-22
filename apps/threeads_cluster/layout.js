@@ -295,8 +295,8 @@ function fmtCons(avg, cur) {
 
 /** The bottom row on the right: "2.2   611 km  52%   7.4 l" (rpm in thousands with one decimal, range, tank, average
  *  consumption); what is missing is skipped, '' if all are missing. No gear or mode: the car shows them right there. */
-function bottomText(range, rpm, cons, tank, units) {
-    const p = bottomParts(range, rpm, cons, tank, units);
+function bottomText(range, rpm, cons, tank, units, soc) {
+    const p = bottomParts(range, rpm, cons, tank, units, soc);
     return p.mid ? p.pre + p.preSep + p.mid + p.postSep + p.post : p.pre;
 }
 
@@ -304,7 +304,7 @@ function bottomText(range, rpm, cons, tank, units) {
  * 0.8.14: the bottom row in three pieces, so the range ("126 km") can have its own color: { pre, preSep, mid, postSep, post }.
  * No range: all the text in `pre`, the rest ''. Separators are kept apart (no spaces at the ends of the texts).
  */
-function bottomParts(range, rpm, cons, tank, units) {
+function bottomParts(range, rpm, cons, tank, units, soc) {
     const un = units || { dist: 'km', cons: 'l' };   // 0.12.0: already converted (units.js); these are the labels
     const before = [], after = [], r = rpm != null ? (Math.round(rpm / 100) / 10).toFixed(1) : null;
     // 0.12.0: mpg is longer than "l": whole mpg and tighter spaces, so the row still ends right of x 1450 (the free zone)
@@ -317,7 +317,9 @@ function bottomParts(range, rpm, cons, tank, units) {
     if (range != null) { if (tk) after.push(tk); } else if (tk) before.push(tk);
     const rest = [];
     // 0.22.17: km/l whole as well ("30 km/l", at most 99), so the row still ends right of x 1450
-    if (cons != null) rest.push((un.cons !== 'l' ? String(Math.round(Math.min(cons, mpg ? 999 : 99))) : fmtCons(cons, null)) + ' ' + un.cons);
+    // 0.23.2: a plug-in hybrid's battery ("E 62%", from the kit's eDrive app) in the consumption's place: the row stays as long
+    if (soc != null && isFinite(soc)) rest.push('E ' + Math.round(Math.max(0, Math.min(100, soc))) + '%');
+    else if (cons != null) rest.push((un.cons !== 'l' ? String(Math.round(Math.min(cons, mpg ? 999 : 99))) : fmtCons(cons, null)) + ' ' + un.cons);
     if (!mid) return { pre: before.concat(rest).join(sep), preSep: '', mid: '', postSep: '', post: '' };
     const post = (tk ? tk + (rest.length ? sep : '') : '') + rest.join(sep);
     return { pre: before.join(sep), preSep: before.length ? sep : '', mid: mid,
