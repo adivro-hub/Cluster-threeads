@@ -1420,6 +1420,10 @@ test('0.23.0 side camera window: the signal, 1.5 s after, hazards never; hides t
         assert.ok(right <= stripes + 1 && right >= stripes - 6, 'y ' + y + ': window to ' + right + ', stripes from ' + Math.round(stripes));
     });
     assert.ok(!overlap({ x: o.x, y: 0, w: L.slantX(v, 660) - v.side.gap - o.x, h: 720 }, v.free), 'the free BMW zone');
+    // 0.23.1: the left edge fades in: transparent at the start, rising, opaque after `fade`
+    const a = (x) => px[(360 * o.ih / o.h * o.iw + Math.floor((x - o.x) * o.iw / o.w)) * 4 + 3];
+    assert.ok(a(o.x) < 10 && a(o.x + v.side.fade / 2) > 60 && a(o.x + v.side.fade / 2) < 200 && a(o.x + v.side.fade + 4) === 255,
+        'fade ' + a(o.x) + ' / ' + a(o.x + v.side.fade / 2) + ' / ' + a(o.x + v.side.fade + 4));
     th.setTyres([2.4, 2.4, 2.5, 2.1], [2.5, 2.5, 2.7, 2.7]);
     th.setBc(2);
     assert.strictEqual(th.bcState.mode, 2);

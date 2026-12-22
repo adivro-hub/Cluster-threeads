@@ -910,6 +910,12 @@ class Theme extends EventEmitter {
         const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(iw, ih);
         cv.clear([0, 0, 0, 0]);
         cv.fill([[0, 0], [edge(0) / k, 0], [edge(h) / k, ih], [0, ih]], '#0d1117');
+        // 0.23.1: the left edge fades from transparent to opaque over K.fade px (smoothstep), so it does not end abruptly
+        const fw = Math.round((K.fade || 0) / k), d = cv.d;
+        for (let x = 0; x < fw && x < iw; x++) {
+            const t = (x + 0.5) / fw, f = t * t * (3 - 2 * t);
+            for (let y = 0; y < ih; y++) { const i = (y * iw + x) * 4 + 3; d[i] = Math.round(d[i] * f); }
+        }
         const r = { shown: null };
         r.bg = cr.image({ target: 'panel', klass: 'overlay', z: 6, x: K.x, y: 0, w: iw * k, h: h, iw: iw, ih: ih, fps: 1, visible: false });
         cr.pixels(r.bg, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));

@@ -79,7 +79,8 @@ const B8 = {
     free: { x: 1190, y: 660, w: 260, h: 60 },
     // 0.23.0 (Figma "Camera laterala · B"): the side camera window on a turn signal, from x 560 to `gap` px before the
     // M edge, full height; the turn card stays. No arrow, no text (the car shows the signal)
-    side: { x: 560, gap: 36 },
+    // 0.23.1: the left edge fades in over `fade` px (transparent at x 560, opaque from x 720), no hard edge
+    side: { x: 560, gap: 36, fade: 160 },
     // bottom row on the right: "2.2   611 km   52%   7.4 l", right-aligned with the speed; range yellow below 100 km,
     // red below 50 (0.8.14); 34 px so the tank fits too without entering the free zone (0.8.6)
     info: { right: 1823, y: 662, em: 34, color: [1, 1, 1, 1],

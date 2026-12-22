@@ -2,6 +2,11 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-22 – 0.23.1: the window's left edge fades in
+
+The user: the window ended abruptly on the left. Now its first 160 px (x 560-720) go from transparent to opaque
+(smoothstep, in the image's alpha), the map shows through. Test: transparent at x 560, half-way at 640, opaque from 724.
+
 ## 2026-12-22 – 0.23.0: the side camera window (no picture yet)
 
 Setting "Side camera window", off by default. On: while the left or right turn signal is on
