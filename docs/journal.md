@@ -2,6 +2,17 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-22 – 0.23.3: logging the shape of the road data (is the road number apart from the street?)
+
+The user's photo with Google Maps over Android Auto: its own card shows a yellow road-number shield ("13") before the
+street. Our card has only the street: in the only recorded drive (CarPlay, 2026-11-09, 149 replies) each turn's
+description is one text element and `roadlinks` is always `{nil: NO_VALUE}`. Android Auto (Google Maps, Waze) was
+never recorded. 0.23.3 logs, as warnings (so the shared data has them too), each new shape of the first turn's road
+fields once, at most 30 per start, with who guides: `road data shape 1/30 (ANDROID_AUTO aa): intersection
+description={elements:[2: {text:NUM2}, {text:<15>}]} roadlinks={nil:<8>}`. Never the text: strings as their length,
+NUM<n> when they look like a road number (DN1, A2, 13), NUM+<n> when one starts with such a number. If Android Auto
+sends the number apart, the card can draw a shield. Tests 71.
+
 ## 2026-12-22 – 0.23.2: the side window's picture only when wanted; a hybrid's battery on the bottom row
 
 - The 330e in Thailand: "the card background disappeared". 0.23.0 built the side camera window's picture (782 x 720 at

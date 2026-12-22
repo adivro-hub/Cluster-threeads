@@ -1458,4 +1458,24 @@ test('0.23.2: a hybrid\'s battery on the bottom row in the consumption\'s place;
     assert.ok(!th.refs.side, 'no side window picture');
 });
 
+test('0.23.3: the road data\'s shape is logged, never its text (is a road number apart from the street?)', () => {
+    assert.strictEqual(nav.shapeOf('Strada Leordeni'), '<15>');
+    assert.strictEqual(nav.shapeOf('13'), 'NUM2');
+    assert.strictEqual(nav.shapeOf('DN1'), 'NUM3');
+    assert.strictEqual(nav.shapeOf('13 Strada Leordeni'), 'NUM+18');
+    const reply = { viewContent: [{ eventsInView: [{ intersection: { direction: 'LEFT', formattedDistance: { distance: '280', unit: 'METER' },
+        description: { elements: [{ text: '13' }, { text: 'Strada Leordeni' }] }, roadlinks: { nil: 'NO_VALUE' } } }] }] };
+    const sh = nav.roadShape(reply);
+    assert.strictEqual(sh, 'intersection description={elements:[2: {text:NUM2}, {text:<15>}]} roadlinks={nil:<8>}');
+    assert.ok(!/Leordeni|13\b/.test(sh.replace('NUM2', '')), 'no text in it');
+    // in the log, once per shape, as a warning with who guides
+    const lines = [];
+    const log = { info() {}, warn: (m) => lines.push(m) };
+    const d = nav.start({ signals: { watch: () => Promise.resolve({ shutdown() {} }) } }, log, {});
+    d.tap('events', 'reply', reply, Date.now()); d.tap('events', 'reply', reply, Date.now());
+    d.stop();
+    assert.strictEqual(lines.length, 1, lines.join(' | '));
+    assert.ok(/^road data shape 1\/30 \(/.test(lines[0]) && !/Leordeni/.test(lines[0]), lines[0]);
+});
+
 console.log('\n' + n + ' tests OK');

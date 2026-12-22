@@ -444,6 +444,8 @@ function Tracker() {
         /** The query failed (timeout, refused): the old turn just goes stale. */
         failed(err) { lastErr = String(err); },
         routing: routing,
+        /** 0.23.3: who guides, for the road-shape log: the provider and the phones' flags */
+        who: () => [route.provider, route.carplay === true ? 'carplay' : '', route.aa === true ? 'aa' : ''].filter((x) => x !== '' && x !== null && x !== undefined).join(' ') || 'unknown',
         /** The next turn, with its lanes, or null. Phone turns first, then BMW's own. */
         current(now) {
             // BMW's own turn is only sent when it changes (standing at the lights it doesn't): fresh while its
@@ -600,10 +602,50 @@ function probe(ctx, note, tap, opts) {
  * shown (the event list is asked only then). Returns { view(mode), routing(), stop() }. Times: mono().
  * The app log gets a line for each new kind of thing shown (the distance counting down isn't one), never a street.
  */
+/**
+ * 0.23.3: the shape of a turn's road data, never its text: does a road number (the "13" shield Google Maps draws) come
+ * apart from the street? Strings as <n> (their length), or NUM<n> when they look like a road number (DN1, A2, 13),
+ * NUM+<n> when one starts with such a number; numbers n, booleans b, arrays [length: first], objects {key: ...}.
+ */
+const ROADNUM = /^[A-Z]{0,4}[ -]?\d{1,4}[A-Z]?$/i, ROADNUM_LEAD = /^[A-Z]{0,4}[ -]?\d{1,4}[A-Z]?\s+\S/i;
+function shapeOf(v, depth) {
+    depth = depth || 0;
+    if (v === null || v === undefined) return 'null';
+    if (typeof v === 'string') { const t = v.trim(); return ROADNUM.test(t) ? 'NUM' + t.length : ROADNUM_LEAD.test(t) ? 'NUM+' + t.length : '<' + t.length + '>'; }
+    if (typeof v === 'number') return 'n';
+    if (typeof v === 'boolean') return 'b';
+    if (depth > 4) return '...';
+    if (Array.isArray(v)) return '[' + v.length + (v.length ? ': ' + v.slice(0, 4).map((x) => shapeOf(x, depth + 1)).join(', ') : '') + ']';
+    if (typeof v === 'object') return '{' + Object.keys(v).slice(0, 12).map((k) => k + ':' + shapeOf(v[k], depth + 1)).join(' ') + '}';
+    return typeof v;
+}
+/** The road parts of a reply's first turn: description, roadlinks and any other key whose name says road / sign. */
+function roadShape(reply) {
+    const v = isObj(reply) && Array.isArray(reply.viewContent) ? reply.viewContent[0] : null;
+    const e = v && Array.isArray(v.eventsInView) ? v.eventsInView[0] : null;
+    const body0 = e && isObj(e.maneuver) ? e.maneuver : e, u = unionOf(body0);
+    if (!u || !u.body) return null;
+    const b = u.body, keys = Object.keys(b).filter((k) => /descr|road|sign|shield|number|name|street|exit/i.test(k));
+    return u.kind + ' ' + keys.map((k) => k + '=' + shapeOf(b[k])).join(' ');
+}
+const SHAPE_LINES = 30;      // at most this many road shapes logged per start
+
 function start(ctx, log, opts) {
     const T = Tracker();
     let lastLine = '', lastErrNote = null;
     const note = (s) => { try { if (log) log.info('directions: ' + s); } catch (e) { /* no log */ } };
+    const shapes = {};
+    let shapeN = 0;
+    // 0.23.3: each new road-data shape once (a warning: it reaches the shared data too), with who guides
+    const shapeNote = (reply) => {
+        if (shapeN >= SHAPE_LINES) return;
+        const sh = roadShape(reply);
+        if (!sh || shapes[sh]) return;
+        shapes[sh] = true; shapeN++;
+        let who = '';
+        try { who = safeLog(T.who()).slice(0, 40); } catch (e) { /* none */ }
+        try { if (log) log.warn('road data shape ' + shapeN + '/' + SHAPE_LINES + ' (' + who + '): ' + sh.slice(0, 330)); } catch (e) { /* no log */ }
+    };
     const tap = (src, name, v, askedAt) => {
         try {
             const now = mono();
@@ -611,6 +653,7 @@ function start(ctx, log, opts) {
                 if (name === 'reply') {
                     const r = T.events(v, now, askedAt);
                     if (r.stale) return;
+                    if (r.ok) shapeNote(v);
                     if (!r.ok && r.error !== lastErrNote) { lastErrNote = r.error; note('event list ' + safeLog(r.error)); }
                 } else if (name === 'error') T.failed(v);
                 return;
@@ -637,4 +680,4 @@ function start(ctx, log, opts) {
     };
 }
 
-module.exports = { start, probe, mono, Tracker, decodeEvent, decodeEvents, decodeLanes, decodeDart, thenOf, staleThen, straightOn, metres, describe, routingOf, STALE_MS, GIVE_WAY_MS, THEN_M };
+module.exports = { start, shapeOf, roadShape, probe, mono, Tracker, decodeEvent, decodeEvents, decodeLanes, decodeDart, thenOf, staleThen, straightOn, metres, describe, routingOf, STALE_MS, GIVE_WAY_MS, THEN_M };
