@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-25 – 0.23.4: the BC card's background sent again after a refusal
+
+- The user in Thailand: the tyre pressure texts again over the map, without their card, until a restart
+  ("seems need a restart time to time"). The BC card's image (~400 KB) is made at the first BC press; when
+  cluster-render refused it (pixel memory full at that moment) nothing sent it again. Now a refusal of that image is
+  logged ("BC card refused"), and the image is dropped and sent anew 15 s later while a card shows, else at the next
+  BC press. Test: cluster_tema "0.23.4". **Untested in the car.**
+
 ## 2026-12-22 – 0.23.3: logging the shape of the road data (is the road number apart from the street?)
 
 The user's photo with Google Maps over Android Auto: its own card shows a yellow road-number shield ("13") before the

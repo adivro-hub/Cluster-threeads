@@ -1359,6 +1359,24 @@ test('0.22.16: the pictures fit cluster-render\'s pixel memory with the media ca
     assert.ok(px < 4 * 1024 * 1024, 'pixel memory ' + px);
 });
 
+test('0.23.4: the BC card refused (pixel memory full): sent again, not texts over the map until a restart', () => {
+    const cr = new FakeCR(), th = new Theme(cr, { art: realArt, now: () => Date.UTC(2026, 11, 25, 10, 0) }).build();
+    th.setBc(1);
+    const first = th.refs.bc.card;
+    assert.ok(first, 'the card is made at the first press');
+    cr.emit('refused', 'pixels', first, 'the service\'s pixel memory is full');
+    assert.ok(th.bcCardBad && th.bcRetryT, 'a retry is due');
+    clearTimeout(th.bcRetryT); th.bcRetryT = null;
+    th.setBc(2); th.setBc(3); th.setBc(1);
+    const again = th.refs.bc.card;
+    assert.ok(again && again !== first, 'a new card image at the next press');
+    assert.ok(!cr.layers.has(first), 'the refused one dropped');
+    assert.ok(!th.bcCardBad, 'no longer marked');
+    cr.emit('refused', 'pixels', 99999, 'other');
+    assert.ok(!th.bcCardBad, 'another layer refused: not the card');
+    th.stop();
+});
+
 test('0.22.17: average consumption in km/l or mpg (a 330e in Thailand), the "Consumption unit" setting', () => {
     const U = require('../apps/threeads_cluster/units');
     const v = (n, u) => ({ consumptionAverage1BC1: n, statusUnitOfMeasurementConsumptionBC: u });

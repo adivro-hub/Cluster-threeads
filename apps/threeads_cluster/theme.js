@@ -43,6 +43,7 @@ const CARD_PAD = 36, SHADOW_DY = 10, SHADOW_A = 0.7;
 // 0.20.4: from one BC card to the other the old contents go out completely first, then the new come in (the user:
 // they overlapped and were slow, 10.12.2026)
 const BC_OUT_MS = 120, BC_IN_MS = 150;
+const BC_RETRY_MS = 15000;   // 0.23.4: the BC card's image refused: sent again after this
 function rrDist(px, py, hw, hh, r) {
     const qx = Math.abs(px) - hw + r, qy = Math.abs(py) - hh + r;
     return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
@@ -177,6 +178,15 @@ class Theme extends EventEmitter {
             this.hosting = { state: ev.state, reason: ev.reason || '' };
             this.log.info(ev.state === 'live' ? 'map: our host is live' : 'map: our host is waiting: ' + (ev.reason || '?'));
             this.emit('hosting', this.hosting);
+        });
+        // 0.23.4: the BC card's image refused (cluster-render's pixel memory full at the first BC press): sent again later,
+        // instead of the pressure / consumption texts over the map until a restart (a user's photo, 25.12.2026)
+        cr.on('refused', (op, ref, reason) => {
+            const b = this.refs.bc;
+            if (!b || !b.card || ref !== b.card) return;
+            this.log.warn('BC card refused (' + op + ': ' + (reason || '?') + '): sent again in ' + BC_RETRY_MS / 1000 + ' s');
+            this.bcCardBad = true;
+            this._bcRetry();
         });
         cr.on('quarantine', (reason) => {
             this.quarantine = reason || '';
@@ -889,6 +899,25 @@ class Theme extends EventEmitter {
      * 0.20.0 (Figma 137:4): with a soft shadow (black 70 %, ~30 px, 10 px down) and a 1.5 px dark grey outline, in the
      * same image (no shader): the layer is CARD_PAD larger on each side.
      */
+    /** 0.23.4: the BC card's image again (dropped, made and sent anew), BC_RETRY_MS after a refusal, while a card shows */
+    _bcRetry() {
+        if (this.bcRetryT) return;
+        this.bcRetryT = setTimeout(() => {
+            this.bcRetryT = null;
+            try { const m = this.bcState && this.bcState.mode; if (this.bcCardBad && (m === 1 || m === 2)) this._bcCardAgain(); } catch (e) { this.log.warn('BC card: ' + e); }
+        }, BC_RETRY_MS);
+        if (this.bcRetryT.unref) this.bcRetryT.unref();
+    }
+    _bcCardAgain() {
+        const r = this.refs.bc;
+        if (!r || !r.card) return;
+        this.bcCardBad = false;
+        try { this.cr.drop(r.card); } catch (e) { /* gone */ }
+        r.card = this._cardImage(this.v.bc.card, 5);
+        this.cr.set(r.card, { visible: true, opacity: 1 });
+        this.log.info('BC card: sent again');
+    }
+
     _cardImage(C, z) {
         const P = CARD_PAD, W = C.w + 2 * P, H = C.h + 2 * P;
         const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: z, x: C.x - P, y: C.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
@@ -970,6 +999,7 @@ class Theme extends EventEmitter {
             if (card) this._fade(items(old), 0, BC_OUT_MS);
             else items(old).forEach((ref) => this._fadeOff(ref));
         }
+        if (card && r.card && this.bcCardBad && !this.bcRetryT) this._bcCardAgain();
         if (card && !r.card) r.card = this._cardImage(this.v.bc.card, 5);
         if (r.card) {
             if (card && !was) this._fade([r.card], 1, BC_IN_MS, 0);
@@ -1361,6 +1391,7 @@ class Theme extends EventEmitter {
         if (lit === null) {
             this.sign = null;
             if (this.signTick) { clearInterval(this.signTick); this.signTick = null; }
+        if (this.bcRetryT) { clearTimeout(this.bcRetryT); this.bcRetryT = null; }
         }
     }
 
