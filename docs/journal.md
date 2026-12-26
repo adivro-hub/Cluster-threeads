@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.24.2: the map on the whole width, the circles 20% smaller
+
+- The user: the map on the whole width, no black sides. 1920 x 720 from 1088 x 408 of the stream (rows 36-444,
+  1.76x); the car (row ~355) at y ~563.
+- The circles 20% smaller (r 250 -> 200, centres x 330 / 1590, y 370); the rpm ring 40 dots; the right circle's
+  sizes scaled from the 250 px Figma circle. The rpm numbers brighter ("nu vad cifra"). **Untested in the car.**
+- In 0.24.1 the user saw no car on the map at all: not explained yet (photo asked).
+
 ## 2026-12-26 – 0.24.1: the circles in the car: no texts (64 layers), the car under the panel, too much zoom
 
 - Tried in the car (photos 26.12.2026): the circles, the dots, the speed and the cover showed, but none of the

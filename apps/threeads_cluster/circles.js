@@ -73,8 +73,8 @@ class CirclesTheme extends Theme {
 
     build() {
         super.build();
-        // the map's outline black (B7's u_opt.x), not B8's grey
-        this.cr.uniform(this.refs.bg, 'u_opt', [1, 0, 0, 0]);
+        // the map's outline black (B7's u_opt.x), no vignette on the left edge (the map from x 0, u_opt.y)
+        this.cr.uniform(this.refs.bg, 'u_opt', [1, 1, 0, 0]);
         this._right();
         return this;
     }
@@ -150,7 +150,7 @@ class CirclesTheme extends Theme {
         cv.circle(m, m, c.r + 2, edge);
         cv.circle(m, m, c.r, bg);
         // the numbers 0..5 (red from the red line)
-        const n = Math.floor(g.max / 1000), nh = 30;
+        const n = Math.floor(g.max / 1000), nh = 28;
         for (let k = 0; k <= n; k++) {
             const f = k * 1000 / g.max, a = (R.a0 + (R.a1 - R.a0) * f) * Math.PI / 180;
             const px = this.art.label(String(k), 40, nh, hex(k * 1000 >= g.red ? R.numRed : R.num));
@@ -288,25 +288,28 @@ class CirclesTheme extends Theme {
         this.bcState = { mode: 0, tyreTemps: [], tyres: [null, null, null, null], target: [null, null, null, null], cons: null, range: null, inst: null, speed: null, shown: {}, ty: '' };
         if (!fr) return;
         const W = [1, 1, 1, 1];
-        const A = 76, nav = {};
+        const k = c.r / 250, A = Math.round(76 * k), nav = {};
         nav.arrow = cr.effect({ target: 'panel', klass: 'overlay', z: 3, x: cx - A / 2, y: cy - 140, w: A, h: A, fs: S.ARROW_FS, visible: false });
         cr.uniform(nav.arrow, 'u_size', [A, A]);
         cr.uniform(nav.arrow, 'u_color', W);
-        const dh = this.fonts.big.px(56);
+        const dh = this.fonts.big.px(Math.round(56 * k));
         nav.dist = cr.text({ target: 'panel', klass: 'overlay', z: 3, x: cx - 180, y: 0, w: 360, h: dh, font: fr.big, size: dh,
             color: W, align: 'center', max: 16, text: '', visible: false });
         nav.distH = dh;
+        nav.arrowH = A;
         nav.sep = this._bar(cx - 100, 0, 200, 2, 3, [0.35, 0.38, 0.44, 1]);
         this.refs.nav = nav;
         // the consumption in the digits of the speed
-        const co = cr.effect({ target: 'panel', klass: 'overlay', z: 3, x: cx - 160, y: cy - 112, w: 320, h: 104, fs: S.DIGITS_FS, visible: false });
+        const cw = Math.round(320 * k), ch = Math.round(104 * k);
+        const co = cr.effect({ target: 'panel', klass: 'overlay', z: 3, x: cx - cw / 2, y: cy - Math.round(112 * k), w: cw, h: ch, fs: S.DIGITS_FS, visible: false });
         cr.bind(co, 'u_font', this.refs.font);
-        cr.uniform(co, 'u_size', [320, 104]);
+        cr.uniform(co, 'u_size', [cw, ch]);
         cr.uniform(co, 'u_color', W);
         this.refs.cons = co;
         // the car in the pressure view
-        const car = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: cx - 32, y: cy - 90, w: 64, h: 130, iw: 64, ih: 130, fps: 1, visible: false });
-        cr.pixels(car, null, this.art.carOutline(64, 130));
+        const ow = Math.round(64 * k / 2) * 2, oh = Math.round(130 * k / 2) * 2;
+        const car = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: cx - ow / 2, y: cy - Math.round(90 * k), w: ow, h: oh, iw: ow, ih: oh, fps: 1, visible: false });
+        cr.pixels(car, null, this.art.carOutline(ow, oh));
         this.refs.carOutline = car;
         // the texts: a pool the views share
         this.slots = [];
@@ -455,50 +458,52 @@ class CirclesTheme extends Theme {
                 y += r.h;
             });
         };
-        const row = (text, w, em, color, gap) => ({ h: this.fonts.small.px(em), gap: gap, t: { text: text, cx: cx, w: w, em: em, color: color } });
+        // 0.24.2: sizes from the 250 px circle of the Figma, scaled to the circle (q)
+        const k = this.K.R.r / 250, q = (x) => Math.round(x * k);
+        const row = (text, w, em, color, gap) => ({ h: this.fonts.small.px(q(em)), gap: q(gap || 0), t: { text: text, cx: cx, w: q(w), em: q(em), color: color } });
         if (v === 'nav') {
-            const rows = [{ key: 'arrow', h: 76 }];
+            const rows = [{ key: 'arrow', h: n.arrowH }];
             const song = music && !!(s.song || s.title), sub = s.artist || s.label, big = !song;
-            if (card.dist) rows.push({ key: 'dist', h: n.distH, gap: big ? 6 : 2 });
-            this._wrap(card.road, 340, 26).filter(Boolean).forEach((l) => rows.push(row(l, 340, 26, soft, 0)));
+            if (card.dist) rows.push({ key: 'dist', h: n.distH, gap: q(big ? 6 : 2) });
+            this._wrap(card.road, q(340), q(26)).filter(Boolean).forEach((l) => rows.push(row(l, 340, 26, soft, 0)));
             const trip = [card.km, card.left, card.eta].filter(Boolean).join(DOT);
             if (this.navDest && trip) rows.push(row(trip, 400, 24, W, big ? 14 : 8));
             if (song) {
-                rows.push({ key: 'sep', h: 2, gap: 14 });
-                rows.push(row(this._fit(s.song || s.title, 320, 24), 320, 24, W, 12));
-                if (sub) rows.push(row(this._fit(sub, 300, 20), 300, 20, [0.72, 0.74, 0.78, 1], 0));
+                rows.push({ key: 'sep', h: 2, gap: q(14) });
+                rows.push(row(this._fit(s.song || s.title, q(320), q(24)), 320, 24, W, 12));
+                if (sub) rows.push(row(this._fit(sub, q(300), q(20)), 300, 20, [0.72, 0.74, 0.78, 1], 0));
             }
             stack(rows);
         } else if (v === 'music') {
             const sub = s.artist || s.label, rows = [];
-            this._wrap(s.artist ? s.song : (s.title || s.song), 390, 40).filter(Boolean).forEach((l, i) => rows.push(row(l, 390, 40, W, i ? -4 : 0)));
-            if (sub) rows.push(row(this._fit(sub, 360, 26), 360, 26, [0.85, 0.86, 0.88, 1], 8));
+            this._wrap(s.artist ? s.song : (s.title || s.song), q(390), q(40)).filter(Boolean).forEach((l, i) => rows.push(row(l, 390, 40, W, i ? -4 : 0)));
+            if (sub) rows.push(row(this._fit(sub, q(360), q(26)), 360, 26, [0.85, 0.86, 0.88, 1], 8));
             if (!s.radio && s.time) rows.push(row(s.time, 240, 22, [0.75, 0.77, 0.80, 1], 12));
             stack(rows);
         } else if (v === 'press') {
             const u = this.u;
-            tx.push({ text: this.tr('PRESSURE'), cx: cx, y: cy - 196, w: 300, em: 22, color: grey });
+            tx.push({ text: this.tr('PRESSURE'), cx: cx, y: cy - q(196), w: q(300), em: q(22), color: grey });
             [[-112, -132], [112, -132], [-112, 14], [112, 14]].forEach((p, i) => {
-                tx.push({ text: U.pressText(b.tyres[i], u), cx: cx + p[0], y: cy + p[1], w: 130, em: 34, color: W });
+                tx.push({ text: U.pressText(b.tyres[i], u), cx: cx + q(p[0]), y: cy + q(p[1]), w: q(130), em: q(34), color: W });
                 const t = this.tyreTemperature ? b.tyreTemps[i] : null;
                 if (t != null) {
                     const c = this.tyreTemperature === 'F' ? (t - 32) * 5 / 9 : t;
-                    tx.push({ text: Math.round(U.temp(c, u)) + ' °' + u.temp, cx: cx + p[0], y: cy + p[1] + 48, w: 130, em: 18, color: grey });
+                    tx.push({ text: Math.round(U.temp(c, u)) + ' °' + u.temp, cx: cx + q(p[0]), y: cy + q(p[1] + 48), w: q(130), em: q(18), color: grey });
                 }
             });
             if (b.state >= 0) {
-                tx.push({ text: this.tr(['All tyres OK', 'Pressure differs', 'Check the tyres'][b.state]), cx: cx, y: cy + 112, w: 380, em: 22,
+                tx.push({ text: this.tr(['All tyres OK', 'Pressure differs', 'Check the tyres'][b.state]), cx: cx, y: cy + q(112), w: q(380), em: q(22),
                     color: [[0.53, 0.84, 0.52, 1], [1, 0.78, 0, 1], [0.9, 0.25, 0.2, 1]][b.state] });
             }
         } else {
             const u = this.u, d = this.drive, km = d ? U.dist(d.km, u) : null;
-            tx.push({ text: this.clockText || '', cx: cx, y: cy - 162, w: 380, em: 30, color: W });
-            if (!this.consKnown) tx.push({ text: '--', cx: cx, y: cy - 92, w: 200, em: 60, color: grey });
-            tx.push({ text: this.tr(u.consLabel), cx: cx, y: cy + 4, w: 360, em: 22, color: grey });
-            tx.push({ text: km == null ? '--' : (km < 10 ? km.toFixed(1) : String(Math.round(km))) + ' ' + u.dist, cx: cx - 80, y: cy + 58, w: 150, em: 32, color: W });
-            tx.push({ text: this.tr('drive'), cx: cx - 80, y: cy + 102, w: 150, em: 18, color: grey });
-            tx.push({ text: d ? hm(d.min) : '--', cx: cx + 80, y: cy + 58, w: 150, em: 32, color: W });
-            tx.push({ text: this.tr('time'), cx: cx + 80, y: cy + 102, w: 150, em: 18, color: grey });
+            tx.push({ text: this.clockText || '', cx: cx, y: cy - q(162), w: q(380), em: q(30), color: W });
+            if (!this.consKnown) tx.push({ text: '--', cx: cx, y: cy - q(92), w: q(200), em: q(60), color: grey });
+            tx.push({ text: this.tr(u.consLabel), cx: cx, y: cy + q(4), w: q(360), em: q(22), color: grey });
+            tx.push({ text: km == null ? '--' : (km < 10 ? km.toFixed(1) : String(Math.round(km))) + ' ' + u.dist, cx: cx - q(80), y: cy + q(58), w: q(150), em: q(32), color: W });
+            tx.push({ text: this.tr('drive'), cx: cx - q(80), y: cy + q(102), w: q(150), em: q(18), color: grey });
+            tx.push({ text: d ? hm(d.min) : '--', cx: cx + q(80), y: cy + q(58), w: q(150), em: q(32), color: W });
+            tx.push({ text: this.tr('time'), cx: cx + q(80), y: cy + q(102), w: q(150), em: q(18), color: grey });
         }
         this.slots.forEach((ref, i) => { if (i < tx.length && tx[i].text) this._place(ref, tx[i]); else this._show(ref, false); });
         // the layers of their own

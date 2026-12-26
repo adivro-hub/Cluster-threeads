@@ -142,14 +142,15 @@ const B8 = {
  * the rpm as a ring of dots (no new shader: BAR_FS discs, see theme.js 0.8.1) and, at the bottom of the ring, the
  * tank and the range. Right: what the BC button picks (circles.js): the next turn and the destination (over the
  * song's cover when music plays), the music, the tyre pressure or the on-board computer. The car on the map sits
- * between the circles (0.24.1: the whole stream at 1.5x, the car where the phone draws it). The free BMW zone a bit
+ * between the circles (0.24.2: the stream's whole width, 1.76x, the car where the phone draws it). The free BMW zone a bit
  * bigger than B8's.
  */
 const CIRCLES = {
     name: 'circles',
-    // 0.24.1: the whole stream (1088 x 480) at 1.5x, B8's zoom (0.24.0's 2.45x was "too big"; it also assumed the car at
-    // the stream's centre, but the phone draws it at ~3/4 of the height: it fell under the panel). The car at y ~533
-    map: { x: 144, y: 0, w: 1632, h: 720, r: 0, vig: 110 },
+    // 0.24.2: the map over the whole panel at 1.76x (the stream's whole width; 0.24.0's 2.45x was "too big", 0.24.1's
+    // 1.5x left black sides). 408 of the stream's 480 rows, from row 36: the phone draws the car at ~3/4 of the height
+    // (row ~355), so it sits at y ~563 between the circles
+    map: { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, biasY: 0.5 },
     stripY: 720,
     slant: null,
     // the turn card when the right circle shows something else (pressure, computer): small, top centre, under the camera
@@ -161,21 +162,22 @@ const CIRCLES = {
     // the side camera window between the circles
     side: { x: 610, gap: 610, fade: 120 },
     gauges: {
-        speed: { box: { x: 155, y: 262, w: 380, h: 140 }, num: { x: 155, y: 262, w: 380, h: 140, align: 0.5 }, max: 260, red: null,
+        // 0.24.2: the circles 20% smaller (r 250 -> 200)
+        speed: { box: { x: 178, y: 276, w: 304, h: 112 }, num: { x: 178, y: 276, w: 304, h: 112, align: 0.5 }, max: 260, red: null,
             color: [1, 1, 1, 1],
-            label: { x: 245, y: 418, w: 200, h: 30, text: 'km/h', align: 'center', color: '#8a95a6' },
-            idle: { x: 155, y: 320, w: 380, em: 56, text: "Let's Go", color: [1, 1, 1, 1], align: 'center' } },
+            label: { x: 250, y: 400, w: 160, h: 26, text: 'km/h', align: 'center', color: '#8a95a6' },
+            idle: { x: 178, y: 322, w: 304, em: 46, text: "Let's Go", color: [1, 1, 1, 1], align: 'center' } },
         rpm: { box: { x: 0, y: 0, w: 8, h: 8 }, num: null, max: 5000, red: 4400, color: [1, 1, 1, 1] },
     },
     circles: {
-        L: { cx: 345, cy: 380, r: 250 }, R: { cx: 1575, cy: 380, r: 250 },
+        L: { cx: 330, cy: 370, r: 200 }, R: { cx: 1590, cy: 370, r: 200 },
         bg: [10, 13, 18], edge: [52, 58, 70],
         // the rpm ring: `n` dots on `r` from a0 to a1 (degrees, clockwise from 12 o'clock); numbers on `numR`
-        ring: { r: 224, a0: 225, a1: 495, n: 46, dot: 11, numR: 186, numEm: 24,
+        ring: { r: 179, a0: 225, a1: 495, n: 40, dot: 9, numR: 145, numEm: 24,
             off: [0.20, 0.22, 0.27, 1], offRed: [0.36, 0.11, 0.11, 1], on0: [0.11, 0.41, 0.83, 1], on1: [0.44, 0.71, 1, 1],
-            onRed: [0.90, 0.21, 0.17, 1], num: [0.54, 0.58, 0.65, 1], numRed: [0.90, 0.21, 0.17, 1] },
+            onRed: [0.90, 0.21, 0.17, 1], num: [0.80, 0.83, 0.88, 1], numRed: [0.90, 0.21, 0.17, 1] },
         // tank and range, on two lines, centred at the bottom of the ring
-        fuel: { y: 548, bar: { w: 70, h: 6 }, em: 24, color: [0.79, 0.82, 0.86, 1] },
+        fuel: { y: 500, bar: { w: 60, h: 5 }, em: 21, color: [0.79, 0.82, 0.86, 1] },
         cover: 250,   // the cover picture for the right circle: 250 x 250, scaled to the circle by the cluster
     },
     warn: { right: 1180, cy: 684, em: 24, moreEm: 20, tri: { w: 32, h: 28 }, gap: 10, maxW: 560,
@@ -184,7 +186,7 @@ const CIRCLES = {
     // the car picture (engine off) between the circles
     carWin: { x: 600, y: 0, w: 720, h: 720 },
     // only so the parent's media code has its numbers (the volume pill); circles.js draws the music itself
-    media: { vol: { x: 1475, y: 646, w: 200, h: 52, em: 28, textX: 60, textY: 9, color: [10, 13, 18, 230], ms: 5000 } },
+    media: { vol: { x: 1490, y: 600, w: 200, h: 52, em: 28, textX: 60, textY: 9, color: [10, 13, 18, 230], ms: 5000 } },
 };
 
 

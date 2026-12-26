@@ -1504,8 +1504,11 @@ test('0.24.0: the two circles layout: under 64 layers, the right circle by the B
     const layers = () => Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
     assert.ok(layers() <= 54, layers() + ' layers');
     const h = cr.hosts.get('map');
-    assert.deepStrictEqual([h.opts.x, h.opts.y, h.opts.w, h.opts.h], [144, 0, 1632, 720], 'the whole stream at 1.5x');
-    assert.deepStrictEqual([h.opts.src_x, h.opts.src_y, h.opts.src_w, h.opts.src_h], [0, 0, 1088, 480]);
+    assert.deepStrictEqual([h.opts.x, h.opts.y, h.opts.w, h.opts.h], [0, 0, 1920, 720], 'the map over the whole panel');
+    assert.deepStrictEqual([h.opts.src_x, h.opts.src_y, h.opts.src_w, h.opts.src_h], [0, 36, 1088, 408], 'the stream\'s whole width');
+    // the car (row ~355 of the stream, ~3/4 of its height) between the circles, above the bottom
+    const carY = (355 - h.opts.src_y) * 720 / h.opts.src_h;
+    assert.ok(carY > 540 && carY < 590, String(carY));
     const cut = cr.cutouts.get('panel 2');
     assert.ok(cut.x <= 1190 && cut.y <= 660 && cut.x + cut.w >= 1450 && cut.y + cut.h >= 720, 'the free BMW zone inside the frame');
     const vis = (ref) => cr.layers.get(ref).opts.visible !== false;
