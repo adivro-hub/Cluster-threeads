@@ -120,7 +120,10 @@ class CirclesTheme extends Theme {
             this.K = Object.assign({}, this.K, { ring: Object.assign({}, this.K.ring, { on0: ac.map((x) => x * 0.8).concat(1), on1: ac.concat(1) }) });
             this.ringCol = ac;
         }
-        this.mapSub = !!(opts && opts.mapBright === 'sub') && this.v.map.x === 0;   // "Darken (test)
+        // "Darken": sub = 110 (0.25.0, "prea intunecat" in the car 26.12.2026), sub40 / sub60 / sub85 the lighter ones (0.26.2)
+        const sb = opts && typeof opts.mapBright === 'string' && /^sub(\d*)$/.exec(opts.mapBright);
+        this.subAmount = sb ? (sb[1] ? Math.max(20, Math.min(110, Number(sb[1]))) : SUB) : 0;
+        this.mapSub = !!sb && this.v.map.x === 0;   // "Darken (test)
         // the arrival row of Theme's card stays off: the destination is in the right circle (setEtaOff is the circle's)
         this.etaOff = true;
         this.etaOff2 = false;
@@ -163,7 +166,7 @@ class CirclesTheme extends Theme {
      * service's hello says it takes render state: an older one would draw the grey over the map.
      */
     _buildSub() {
-        const cr = this.cr, W = L.PANEL.w, H = L.PANEL.h, k = SUB / 255;
+        const cr = this.cr, W = L.PANEL.w, H = L.PANEL.h, k = this.subAmount / 255;
         const ref = cr.effect({ target: 'panel', klass: 'content', z: 0, x: 0, y: 0, w: W, h: H, fs: S.CHIP_FS, blend: 'subtract', visible: false });
         cr.uniform(ref, 'u_size', [W, H]);
         cr.uniform(ref, 'u_bg', [0]);
@@ -173,7 +176,7 @@ class CirclesTheme extends Theme {
         this.refs.sub = ref;
         const on = () => {
             const ok = !!cr.renderState;
-            this.log.info('map darken (test): ' + (ok ? 'on, ' + SUB : 'off (no render_state in the hello)'));
+            this.log.info('map darken (test): ' + (ok ? 'on, ' + this.subAmount : 'off (no render_state in the hello)'));
             cr.set(ref, { visible: ok });
         };
         cr.on('ready', on);

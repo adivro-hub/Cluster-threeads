@@ -225,7 +225,10 @@
         ["80", "80%"],
         ["60", "60%"],
         ["40", "40%"],
-        ["sub", "Darken (test)"]
+        ["sub40", "Darken, light (route kept)"],
+        ["sub60", "Darken, medium (route kept)"],
+        ["sub85", "Darken, strong (route kept)"],
+        ["sub", "Darken, strongest (test)"]
       ]
     },
     {

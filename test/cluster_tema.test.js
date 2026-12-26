@@ -1646,4 +1646,17 @@ test('0.26.0: Map style BMW: the host carries cluster-render\'s look_*; Original
     if (m) assert.strictEqual(m.look_keep, 72, 'the client sends look_*');
 });
 
+test('0.26.2: Darken light / medium / strong: the subtract layer takes 40 / 60 / 85, "sub" 110', () => {
+    const { CirclesTheme } = require('../apps/threeads_cluster/circles');
+    [['sub40', 40], ['sub60', 60], ['sub85', 85], ['sub', 110]].forEach(([v, k]) => {
+        const cr = new FakeCR(), th = new CirclesTheme(cr, { art: realArt, timers: false, mapBright: v }).build();
+        assert.strictEqual(th.subAmount, k, v);
+        assert.ok(th.refs.sub, v + ': the layer');
+        th.stop();
+    });
+    const cr = new FakeCR(), th = new CirclesTheme(cr, { art: realArt, timers: false, mapBright: '80' }).build();
+    assert.ok(!th.refs.sub && th.subAmount === 0, '80 %: no subtract layer');
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');
