@@ -2,6 +2,19 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.24.8: circles: ring + halo, the bottom band, no warning row, inner padding
+
+- The user, over a bright map: the circles did not blend with it. Figma 232:2 (6 frames); chosen: 4, ring + halo +
+  bottom band. All with the shaders tried in the car:
+  - ring: a light 5 px edge (0.88, 0.9, 0.94) under each disc (the left circle's image, the right's BAR_FS disc);
+  - halo: SHADE_FS centred, 110 px around the circle, u_alpha 3 (clamped: ~0.7 at the circle's edge);
+  - bottom band: BG_FS's own bottom vignette, which shows when the map's rectangle ends above the panel's edge:
+    the background's rectangle is 0,0,2160x719 (the map is still hosted on the whole panel); ~110 px, 0.7 black.
+    Only with the map on the whole width (not at zoom 1.5x).
+- "Scoate avertizarea": the circles show no warning row (setWarn kept, shown null).
+- "In dreapta, vreau un padding interior": a centred text of the right circle is no wider than the circle's chord at
+  its row less 32 px each side (cut with "..."); the street wraps at 264 px. **Untested in the car.**
+
 ## 2026-12-26 – 0.24.7: the circles' texts 1.3x bigger
 
 - In the car (0.24.6 photo): "scrisul este mic mic mic". The right circle's texts were the Figma's 250 px circle

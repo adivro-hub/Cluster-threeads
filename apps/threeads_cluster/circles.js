@@ -34,6 +34,13 @@ const SLOTS = 11;
 // did not read over a bright cover, photos 26.12.2026)
 const COVER_DIM = [0.66, 0.8];
 const TEXT_K = 1.3;
+// 0.24.8: the circles' light ring (under the disc) and the halo around them
+const RING = { w: 5, color: [0.88, 0.9, 0.94] };
+const HALO = { w: 110, a: 3 };
+// the bottom band: the map darkens towards the panel's bottom edge (BG_FS's bottom vignette, ~BAND px)
+const BAND = 110;
+// the right circle's inner padding (px at the 250 px circle, each side)
+const PAD = 40;
 const PATCH = 14;
 
 /** "0:42" from minutes. */
@@ -91,6 +98,24 @@ class CirclesTheme extends Theme {
         return this;
     }
 
+    /**
+     * 0.24.8: the bottom band with BG_FS as tried in the car: its bottom vignette shows when the map's rectangle ends
+     * above the panel's edge, so the background's rectangle is 1 px shorter (the map is hosted on the whole panel) and
+     * wider than the panel (no vignette on the right); the vignette = BAND px. Only with the map on the whole width.
+     */
+    _shape() {
+        const m = this.v.map;
+        if (m.x !== 0 || m.w !== 1920) return Theme.prototype._shape.call(this);
+        this.cr.uniform(this.refs.bg, 'u_rect', [0, 0, 1920 + 2 * BAND, 719]);
+        this.cr.uniform(this.refs.bg, 'u_shape', [0, Math.round(BAND / 0.8), 720, this.open ? 1 : 0]);
+    }
+
+    /** 0.24.8: no warning row ("Scoate avertizarea", 26.12.2026): kept, never shown. */
+    setWarn(w) {
+        Theme.prototype.setWarn.call(this, null);
+        this.warnIn = w || null;
+    }
+
     /* ---------- helpers ---------- */
 
     /** A BAR_FS disc / bar (visible), in `klass`. */
@@ -104,10 +129,12 @@ class CirclesTheme extends Theme {
 
     /** A circle's soft shadow (SHADE_FS, under the circle). */
     _shadow(c) {
-        const cr = this.cr, P = 70, w = 2 * (c.r + P);
-        const sh = cr.effect({ target: 'panel', klass: 'content', z: 1, x: c.cx - c.r - P, y: c.cy - c.r - P + 10, w: w, h: w, fs: S.SHADE_FS });
+        // 0.24.8: a halo (the Figma's "inel + halou", 26.12.2026): centred, ~110 px wide; SHADE_FS's alpha is clamped,
+        // so 3x gives ~0.7 at the circle's edge, fading to 0 (the same shader, only bigger numbers)
+        const cr = this.cr, P = HALO.w, w = 2 * (c.r + P);
+        const sh = cr.effect({ target: 'panel', klass: 'content', z: 1, x: c.cx - c.r - P, y: c.cy - c.r - P, w: w, h: w, fs: S.SHADE_FS });
         cr.uniform(sh, 'u_size', [w, w]);
-        cr.uniform(sh, 'u_alpha', [0.95]);
+        cr.uniform(sh, 'u_alpha', [HALO.a]);
         return sh;
     }
 
@@ -156,10 +183,10 @@ class CirclesTheme extends Theme {
     _buildRpmBar() {
         const c = this.K.L, R = this.K.ring, F = this.K.fuel, g = this.v.gauges.rpm, cr = this.cr;
         this.refs.leftShadow = this._shadow(c);
-        const D = 2 * c.r + 8, ox = c.cx - D / 2, oy = c.cy - D / 2, m = D / 2;
+        const D = 2 * c.r + 2 * RING.w + 4, ox = c.cx - D / 2, oy = c.cy - D / 2, m = D / 2;
         const Canvas = this.art.Canvas, cv = new Canvas(D, D), bg = this.K.bg.concat(255), edge = this.K.edge.concat(255);
         cv.clear([0, 0, 0, 0]);
-        cv.circle(m, m, c.r + 2, edge);
+        cv.circle(m, m, c.r + RING.w, RING.color.map((x) => Math.round(x * 255)).concat(255));
         cv.circle(m, m, c.r, bg);
         // the numbers 0..5 (red from the red line)
         const n = Math.floor(g.max / 1000), nh = 28;
@@ -290,7 +317,8 @@ class CirclesTheme extends Theme {
         const fr = this._fonts();
         const cr = this.cr, c = this.K.R, cx = c.cx, cy = c.cy, f = (a) => [a[0] / 255, a[1] / 255, a[2] / 255, 1];
         this.refs.rightShadow = this._shadow(c);
-        this._disc(cx - c.r - 2, cy - c.r - 2, 2 * c.r + 4, 2 * c.r + 4, 'content', 2, f(this.K.edge));
+        const rw = RING.w;
+        this._disc(cx - c.r - rw, cy - c.r - rw, 2 * (c.r + rw), 2 * (c.r + rw), 'content', 2, RING.color.concat(1));
         this._disc(cx - c.r, cy - c.r, 2 * c.r, 2 * c.r, 'content', 3, f(this.K.bg));
         // the cover (or the placeholder), the circle's background while music plays: one image
         const D = this.K.cover;
@@ -478,8 +506,8 @@ class CirclesTheme extends Theme {
             const rows = [{ key: 'arrow', h: n.arrowH }];
             const song = music && !!(s.song || s.title), sub = s.artist || s.label, big = !song;
             if (card.dist) rows.push({ key: 'dist', h: n.distH, gap: q(big ? 6 : 2) });
-            const roads = this._wrap(card.road, q(380), qe(26)).filter(Boolean);
-            (song ? [this._fit(card.road, q(380), qe(26))] : roads).filter(Boolean).forEach((l) => rows.push(row(l, 340, 26, soft, 0)));
+            const roads = this._wrap(card.road, q(330), qe(26)).filter(Boolean);
+            (song ? [this._fit(card.road, q(330), qe(26))] : roads).filter(Boolean).forEach((l) => rows.push(row(l, 340, 26, soft, 0)));
             const trip = [card.km, card.left, card.eta].filter(Boolean).join(DOT);
             if (this.navDest && trip) rows.push(row(trip, 400, 24, W, big ? 14 : 8));
             if (song) {
@@ -519,7 +547,16 @@ class CirclesTheme extends Theme {
             tx.push({ text: d ? hm(d.min) : '--', cx: cx + q(80), y: cy + q(58 + 21), w: q(150), em: qe(32), color: W });
             tx.push({ text: this.tr('time'), cx: cx + q(80), y: cy + q(102 + 21), w: q(150), em: qe(18), color: grey });
         }
-        this.slots.forEach((ref, i) => { if (i < tx.length && tx[i].text) this._place(ref, tx[i]); else this._show(ref, false); });
+        // 0.24.8: an inner padding ("in dreapta, vreau un padding interior", 26.12.2026): a centred text no wider than
+        // the circle's chord at its row less PAD on each side (cut with "..." when it is longer)
+        const pad = (t) => {
+            if (t.cx !== cx || !t.text) return t;
+            const h = this.fonts.small.px(t.em), dy = Math.max(Math.abs(t.y - cy), Math.abs(t.y + h - cy));
+            const w = Math.floor(2 * (Math.sqrt(Math.max(0, this.K.R.r * this.K.R.r - dy * dy)) - q(PAD)));
+            if (w >= t.w) return t;
+            return Object.assign({}, t, { w: Math.max(w, 40), text: this._fit(t.text, Math.max(w, 40), t.em) });
+        };
+        this.slots.forEach((ref, i) => { if (i < tx.length && tx[i].text) this._place(ref, pad(tx[i])); else this._show(ref, false); });
         // the layers of their own
         this._show(n.arrow, arrowY !== null);
         if (arrowY !== null) this._ypos(n.arrow, arrowY);
