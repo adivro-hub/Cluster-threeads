@@ -1496,52 +1496,56 @@ test('0.23.3: the road data\'s shape is logged, never its text (is a road number
     assert.ok(/^road data shape 1\/30 \(/.test(lines[0]) && !/Leordeni/.test(lines[0]), lines[0]);
 });
 
-test('0.24.0: the two circles layout: the car between the circles, the right circle by the BC button, the free zone kept', () => {
+test('0.24.0: the two circles layout: under 64 layers, the right circle by the BC button, the free zone kept', () => {
     const { CirclesTheme } = require('../apps/threeads_cluster/circles');
-    // the map's centre (the car) lands at (960, 589); the crop stays inside the stream
-    const c = L.carCrop(1920, 720, { x: 960, y: 589 });
-    assert.ok(c.src_x >= 0 && c.src_y >= 0 && c.src_x + c.src_w <= L.MAP_SRC.w && c.src_y + c.src_h <= L.MAP_SRC.h, JSON.stringify(c));
-    const s = 1920 / c.src_w;
-    assert.ok(Math.abs((L.MAP_SRC.w / 2 - c.src_x) * s - 960) < 4 && Math.abs((L.MAP_SRC.h / 2 - c.src_y) * s - 589) < 6, JSON.stringify(c));
     let t = Date.UTC(2026, 11, 26, 10, 0);
     const cr = new FakeCR(), th = new CirclesTheme(cr, { art: realArt, now: () => t, timers: false }).build();
+    // 0.24.1: cluster-render takes at most 64 layers from an app (0.24.0 made 119: no texts in the car)
+    const layers = () => Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
+    assert.ok(layers() <= 54, layers() + ' layers');
     const h = cr.hosts.get('map');
-    assert.deepStrictEqual([h.opts.x, h.opts.y, h.opts.w, h.opts.h], [0, 0, 1920, 720], 'the map over the whole panel');
+    assert.deepStrictEqual([h.opts.x, h.opts.y, h.opts.w, h.opts.h], [144, 0, 1632, 720], 'the whole stream at 1.5x');
+    assert.deepStrictEqual([h.opts.src_x, h.opts.src_y, h.opts.src_w, h.opts.src_h], [0, 0, 1088, 480]);
     const cut = cr.cutouts.get('panel 2');
-    assert.deepStrictEqual([cut.x, cut.y, cut.w, cut.h], [1190, 660, 260, 60], 'the free BMW zone as in B8');
+    assert.ok(cut.x <= 1190 && cut.y <= 660 && cut.x + cut.w >= 1450 && cut.y + cut.h >= 720, 'the free BMW zone inside the frame');
     const vis = (ref) => cr.layers.get(ref).opts.visible !== false;
+    const shown = () => th.slots.filter(vis).map((r) => cr.layers.get(r).text);
     th.setValues(87, 2300); th.setRange(512); th.setTank(62); th.setCons(6.8);
+    th.setDrive({ km: 34.2, min: 42 });
     // no route, nothing playing: the on-board computer
     assert.strictEqual(th.view, 'comp');
-    assert.ok(vis(th.refs.comp.cons) && !vis(th.refs.nav.arrow));
+    assert.ok(vis(th.refs.cons) && !vis(th.refs.nav.arrow));
+    assert.ok(shown().indexOf('34 km') >= 0 && shown().indexOf('0:42') >= 0, shown().join(' | '));
+    assert.strictEqual(cr.layers.get(th.refs.fuel.txt).text, '512 km');
     // a route: the turn in the circle, Theme's card at the top hidden
     const turn = { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Main Street' }, dest = { travelS: 1860, distM: 19000 };
     th.setTurn(turn, dest);
     assert.strictEqual(th.view, 'nav');
-    assert.ok(vis(th.refs.nav.arrow) && vis(th.refs.nav.trip.ref) && !vis(th.refs.turn.arrow), 'in the circle, not at the top');
-    assert.strictEqual(cr.layers.get(th.refs.nav.trip.ref).text, '19 km  \u00b7  31 min  \u00b7  12:31');
+    assert.ok(vis(th.refs.nav.arrow) && vis(th.refs.nav.dist) && !vis(th.refs.turn.arrow), 'in the circle, not at the top');
+    assert.ok(shown().indexOf('19 km  \u00b7  31 min  \u00b7  12:31') >= 0, shown().join(' | '));
     // music: its cover behind the turn, the song under it
     th.setMedia({ show: true, title: 'A - B', song: 'B', artist: 'A', radio: false });
     const W = 32, d = Buffer.alloc(W * W * 4, 200);
     th.setCover({ width: W, height: W, data: d });
-    assert.ok(vis(th.refs.cover) && vis(th.refs.nav.song.ref) && vis(th.refs.nav.artist.ref));
+    assert.ok(vis(th.refs.cover) && vis(th.refs.nav.sep) && shown().indexOf('B') >= 0 && shown().indexOf('A') >= 0, shown().join(' | '));
     // BC: pressure (the turn goes to the small card at the top), the computer, the music, back to automatic
     th.setTyres([2.4, 2.4, 1.9, 2.5], [2.4, 2.4, 2.4, 2.4]);
     th.setBc(1);
     assert.strictEqual(th.view, 'press');
-    assert.ok(vis(th.refs.turn.arrow) && !vis(th.refs.cover), 'the card at the top, no cover behind the pressure');
-    assert.ok(vis(th.refs.press.state[2].ref), 'a wheel 0.5 bar low: "Check the tyres"');
+    assert.ok(vis(th.refs.turn.arrow) && !vis(th.refs.cover) && vis(th.refs.carOutline), 'the card at the top, no cover behind the pressure');
+    assert.ok(shown().indexOf('Check the tyres') >= 0, shown().join(' | '));
     th.setBc(2); assert.strictEqual(th.view, 'comp');
     th.setBc(3); assert.strictEqual(th.view, 'music');
     assert.ok(vis(th.refs.turn.arrow), 'music full: the turn at the top');
     th.setBc(0); assert.strictEqual(th.view, 'nav');
-    // the rpm ring: lit dots up to the rpm, red from 4400
-    const R = th.K.ring, lit = th.ring.cols.filter((k, i) => k !== R.off.map((x) => Math.round(x * 100)).join() && k !== R.offRed.map((x) => Math.round(x * 100)).join()).length;
+    // the rpm ring: lit dots up to the rpm (sent as their squares), red from 4400
+    const R = th.K.ring, lit = th.ring.dots.filter((x) => x.col === R.on0.map((v) => Math.round(v * 100)).join() || (x.col !== R.off.map((v) => Math.round(v * 100)).join() && x.col !== R.offRed.map((v) => Math.round(v * 100)).join())).length;
     assert.strictEqual(lit, Math.round(2300 / 5000 * R.n));
-    // the range: red under 50 km
+    t += 2000; th.setValues(87, 4900);
+    assert.ok(th.ring.dots[Math.round(4900 / 5000 * R.n) - 1].col === R.onRed.map((v) => Math.round(v * 100)).join());
+    // the range: red under 50 km, the same layer
     th.setRange(42);
-    assert.ok(vis(th.refs.fuel.txt[2]) && !vis(th.refs.fuel.txt[0]));
-    // engine off: no turn in the circle
+    assert.deepStrictEqual(cr.layers.get(th.refs.fuel.txt).opts.color, [0.93, 0.18, 0.15, 1]);
     th.setReady(false);
     th.stop();
 });

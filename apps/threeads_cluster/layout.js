@@ -142,18 +142,22 @@ const B8 = {
  * the rpm as a ring of dots (no new shader: BAR_FS discs, see theme.js 0.8.1) and, at the bottom of the ring, the
  * tank and the range. Right: what the BC button picks (circles.js): the next turn and the destination (over the
  * song's cover when music plays), the music, the tyre pressure or the on-board computer. The car on the map sits
- * between the circles, ~2 cm above the bottom (map.car, carCrop). The free BMW zone stays as in B8.
+ * between the circles (0.24.1: the whole stream at 1.5x, the car where the phone draws it). The free BMW zone a bit
+ * bigger than B8's.
  */
 const CIRCLES = {
     name: 'circles',
-    map: { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, car: { x: 960, y: 589 } },
+    // 0.24.1: the whole stream (1088 x 480) at 1.5x, B8's zoom (0.24.0's 2.45x was "too big"; it also assumed the car at
+    // the stream's centre, but the phone draws it at ~3/4 of the height: it fell under the panel). The car at y ~533
+    map: { x: 144, y: 0, w: 1632, h: 720, r: 0, vig: 110 },
     stripY: 720,
     slant: null,
     // the turn card when the right circle shows something else (pressure, computer): small, top centre, under the camera
     turn: { x: 730, y: 128, w: 460, h: 112 },
     trip: { x: 730 },
     shade: { x: 560, y: 40, w: 800, h: 360, a: 0.6, withCard: true },
-    free: { x: 1190, y: 660, w: 260, h: 60 },
+    // 0.24.1: a bigger frame round the mode and the gear ("mai mare"; smaller than B8's brings the black square back)
+    free: { x: 1172, y: 648, w: 296, h: 72 },
     // the side camera window between the circles
     side: { x: 610, gap: 610, fade: 120 },
     gauges: {
@@ -183,18 +187,6 @@ const CIRCLES = {
     media: { vol: { x: 1475, y: 646, w: 200, h: 52, em: 28, textX: 60, textY: 9, color: [10, 13, 18, 230], ms: 5000 } },
 };
 
-/**
- * 0.24.0: the part of the map (1088 x 480) that puts its centre (the car) at `car` in a w x h window, at the smallest
- * zoom that can (the stream's edges cannot go inside the window). Even numbers.
- */
-function carCrop(w, h, car) {
-    const cx = MAP_SRC.w / 2, cy = MAP_SRC.h / 2;
-    // each edge: the window's part on that side of the car must fit in the stream's part on that side
-    const s = Math.max(w / MAP_SRC.w, h / MAP_SRC.h, car.x / cx, (w - car.x) / cx, car.y / cy, (h - car.y) / cy);
-    const sw = even(w / s), sh = even(h / s);
-    const sx = Math.max(0, Math.min(MAP_SRC.w - sw, even(cx - car.x / s))), sy = Math.max(0, Math.min(MAP_SRC.h - sh, even(cy - car.y / s)));
-    return { src_x: sx, src_y: sy, src_w: sw, src_h: sh };
-}
 
 /*
  * The turn card (top left of the map), as in Figma: arrow (ARROW_FS), distance and street (text layers, PROTOCOL.md
@@ -403,7 +395,7 @@ function slantX(v, y) { const u = slantU(v); return u[3] ? u[0] + u[1] * y : PAN
 
 /** The `host` message for the layout (cr.host('panel', ...)): where the map goes and which part of it. */
 function hostOpts(v, shown) {
-    const m = v.map, c = m.car ? carCrop(m.w, m.h, m.car) : srcCrop(m.w, m.h, m.biasY, m.biasX);
+    const m = v.map, c = srcCrop(m.w, m.h, m.biasY, m.biasX);
     return { target: 'map', x: m.x, y: m.y, w: m.w, h: m.h, src_x: c.src_x, src_y: c.src_y, src_w: c.src_w, src_h: c.src_h,
         shown: shown !== false };
 }
@@ -522,4 +514,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, CIRCLES, carCrop, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
+module.exports = { B8, CIRCLES, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };

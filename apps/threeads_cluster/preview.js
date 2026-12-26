@@ -297,7 +297,6 @@ function main() {
         ['circles-th-route-music', Object.assign({ lang: 'th' }, route, song)], ['circles-not-ready', { ready: false, speed: 0, rpm: 0, trip: { km: 18.2, min: 26, cons: 7.4 } }],
         ['circles-no-data', { speed: null, rpm: null, cons: null, range: null, tank: null }]]
         .forEach((e) => shots.push(Object.assign({ name: e[0] }, C0, e[1])));
-    const mapC = fakeMap(0.5);
     shots.forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
@@ -330,7 +329,7 @@ function main() {
         if (s.turn) { t = Date.UTC(2026, 11, 7, 12, 32); th.setTurn(s.turn, s.dest); }
         if (s.sign) { th.showSign(s.sign); t += 4000; th.signStep(); }
         const f = path.join(out, s.name + '.png');
-        fs.writeFileSync(f, compose(cr, s.circles ? mapC : map, s.map).png());
+        fs.writeFileSync(f, compose(cr, map, s.map).png());
         console.log(f + '  (' + cr.layers.size + ' layers/assets, ' + Math.round(cr.bytes / 1024) + ' KB sent at startup)');
     });
     // 0.19.0: the car picture (car.js): the entry after the engine stops, frame by frame, and the start entry fading out

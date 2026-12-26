@@ -71,6 +71,13 @@ class FakeCR extends EventEmitter {
         this._msg({ op: 'text', ref: ref, text: l.text });
         return true;
     }
+    textStyle(ref, o) {
+        const l = this.layers.get(ref);
+        if (!l || l.kind !== 'text') return false;
+        ['align', 'spacing', 'size', 'color'].forEach((k) => { if (o[k] !== undefined) l.opts[k] = o[k]; });
+        this._msg(Object.assign({ op: 'text', ref: ref }, o));
+        return true;
+    }
     set(ref, o) {
         const l = this.layers.get(ref);
         if (!l) throw new Error('set refused: ' + ref);

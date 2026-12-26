@@ -1,7 +1,7 @@
 'use strict';
 /**
  * circles.js (0.24.0) - the second layout, "Two circles" (setting "Layout"; Figma "Doua cercuri", 26.12.2026): the map
- * over the whole panel and two circles over it.
+ * over the panel and two circles over it.
  *
  *   left : the speed, the rpm as a ring of dots, the tank and the range at the bottom of the ring (always);
  *   right: what the BC button picks. Step 0 = automatic: with a route the next turn (arrow, distance, street) and the
@@ -11,9 +11,12 @@
  *
  * Built on theme.js (Theme): the background, the map host, the free BMW zone, the warnings, the car picture, the side
  * camera window, the fades and the turn card (shown small at the top when the right circle shows something else) are
- * Theme's; this file draws the circles. No new shader (theme.js 0.8.1, x5-termene's journal 08.12.2026): the circles
- * and the ring's dots are BAR_FS discs, the soft shadows SHADE_FS, the numbers DIGITS_FS, the rest text layers and
- * small images. The cover is one 250 x 250 image scaled to the circle by the cluster (pixel memory: theme.js 0.22.16).
+ * Theme's; this file draws the circles. No new shader (theme.js 0.8.1, x5-termene's journal 08.12.2026).
+ *
+ * 0.24.1: cluster-render takes at most 64 layers from an app (PROTOCOL.md; past it "too many layers"). 0.24.0 made
+ * 119 and in the car every text of the circles was missing. Now: the left circle (disc, edge, numbers, pump, the
+ * ring's dots) is one image, a dot that changes is sent as its 14 x 14 square; the right circle's texts are a pool
+ * of 11 text layers that each view places and styles (set x/y/w/h, textStyle). ~50 layers in all.
  *
  * Node 8.
  */
@@ -26,6 +29,8 @@ const J = require('./jpeg');
 const U = require('./units');
 
 const DOT = '  \u00b7  ';
+const SLOTS = 11;
+const PATCH = 14;
 
 /** "0:42" from minutes. */
 function hm(min) { const m = Math.max(0, Math.round(min)); return Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60); }
@@ -45,6 +50,9 @@ function circlePixels(img, d, dim) {
     return px;
 }
 
+const c255 = (c) => [Math.round(c[0] * 255), Math.round(c[1] * 255), Math.round(c[2] * 255), 255];
+const hex = (c) => '#' + c.slice(0, 3).map((v) => ('0' + Math.round(v * 255).toString(16)).slice(-2)).join('');
+
 class CirclesTheme extends Theme {
     constructor(cr, opts) {
         super(cr, opts);
@@ -57,15 +65,16 @@ class CirclesTheme extends Theme {
         this.navCard = null;
         this.drive = null;
         this.ext = null;
+        this.consKnown = false;
         this.mus = { show: false, radio: false, title: '', song: '', artist: '', time: '', label: '', hasCover: false, titleAt: 0 };
-        this.stack = {};
+        this.st = {};
         this.view = '';
     }
 
     build() {
         super.build();
-        // no vignette on the left edge (the map reaches x 0, as B7's u_opt.y)
-        this.cr.uniform(this.refs.bg, 'u_opt', [0, 1, 0, 0]);
+        // the map's outline black (B7's u_opt.x), not B8's grey
+        this.cr.uniform(this.refs.bg, 'u_opt', [1, 0, 0, 0]);
         this._right();
         return this;
     }
@@ -73,132 +82,158 @@ class CirclesTheme extends Theme {
     /* ---------- helpers ---------- */
 
     /** A BAR_FS disc / bar (visible), in `klass`. */
-    _disc(x, y, w, h, klass, z, color, val) {
+    _disc(x, y, w, h, klass, z, color) {
         const ref = this.cr.effect({ target: 'panel', klass: klass, z: z, x: Math.round(x), y: Math.round(y), w: w, h: h, fs: S.BAR_FS });
         this.cr.uniform(ref, 'u_size', [w, h]);
-        this.cr.uniform(ref, 'u_val', val || [1, 1, 0, 0]);
+        this.cr.uniform(ref, 'u_val', [1, 1, 0, 0]);
         this.cr.uniform(ref, 'u_color', color);
         return ref;
     }
 
-    /** A circle's background: a soft shadow, a 1.5 px dark grey edge, the dark disc (all under the overlay layers). */
-    _circle(c) {
-        const cr = this.cr, K = this.K, r = c.r, f = (a) => [a[0] / 255, a[1] / 255, a[2] / 255, 1];
-        const P = 70, sh = cr.effect({ target: 'panel', klass: 'content', z: 1, x: c.cx - r - P, y: c.cy - r - P + 10, w: 2 * (r + P), h: 2 * (r + P), fs: S.SHADE_FS });
-        cr.uniform(sh, 'u_size', [2 * (r + P), 2 * (r + P)]);
+    /** A circle's soft shadow (SHADE_FS, under the circle). */
+    _shadow(c) {
+        const cr = this.cr, P = 70, w = 2 * (c.r + P);
+        const sh = cr.effect({ target: 'panel', klass: 'content', z: 1, x: c.cx - c.r - P, y: c.cy - c.r - P + 10, w: w, h: w, fs: S.SHADE_FS });
+        cr.uniform(sh, 'u_size', [w, w]);
         cr.uniform(sh, 'u_alpha', [0.95]);
-        const edge = this._disc(c.cx - r - 2, c.cy - r - 2, 2 * r + 4, 2 * r + 4, 'content', 2, f(K.edge));
-        const disc = this._disc(c.cx - r, c.cy - r, 2 * r, 2 * r, 'content', 3, f(K.bg));
-        return { sh: sh, edge: edge, disc: disc };
-    }
-
-    /** A text layer, centred on cx (or `align` in [x, x + w]), hidden; returns { ref, h }. */
-    _txt(cx, y, w, em, color, font, z, max, text, align) {
-        const fr = this.fontRefs, f = this.fonts[font || 'small'], h = f.px(em);
-        const ref = this.cr.text({ target: 'panel', klass: 'overlay', z: z || 3, x: Math.round(align ? cx : cx - w / 2), y: Math.round(y), w: w, h: h,
-            font: fr[font || 'small'], size: h, color: color, align: align || 'center', max: max || 48, text: text || '', visible: false });
-        return { ref: ref, h: h, em: em, w: w, font: font || 'small' };
-    }
-
-    _set(ref, text) {
-        const s = this.stack;
-        if (s['t' + ref] === text) return;
-        s['t' + ref] = text;
-        this.cr.setText(ref, text);
+        return sh;
     }
 
     _show(ref, on) {
         if (!ref) return;
-        const s = this.stack;
-        if (s['v' + ref] === !!on) return;
-        s['v' + ref] = !!on;
+        const k = 'v' + ref;
+        if (this.st[k] === !!on) return;
+        this.st[k] = !!on;
         this.cr.set(ref, { visible: !!on });
     }
 
-    _y(ref, y) {
-        const s = this.stack;
-        y = Math.round(y);
-        if (s['y' + ref] === y) return;
-        s['y' + ref] = y;
-        this.cr.set(ref, { y: y });
+    _setText(ref, text) {
+        const k = 't' + ref;
+        if (this.st[k] === text) return;
+        this.st[k] = text;
+        this.cr.setText(ref, text);
     }
 
-    /** Rows [{ ref, h, gap }] stacked and centred on cy (only the rows given are shown by the caller). */
-    _stackAt(cy, rows) {
-        const H = rows.reduce((a, r, i) => a + r.h + (i ? r.gap || 0 : 0), 0);
-        let y = cy - H / 2;
-        rows.forEach((r, i) => { if (i) y += r.gap || 0; this._y(r.ref, y); y += r.h; });
+    _fit(s, w, em) { const f = this.fonts.small; return T.fit(s || '', w, (x) => f.width(x, em)); }
+
+    _wrap(s, w, em) { const f = this.fonts.small; return M.wrap2(s || '', w, (x) => f.width(x, em)); }
+
+    /** A text layer of the small font, hidden. */
+    _textLayer(z, max) {
+        const h = this.fonts.small.px(24);
+        return this.cr.text({ target: 'panel', klass: 'overlay', z: z || 3, x: 0, y: 0, w: 100, h: h, font: this.fontRefs.small,
+            size: h, color: [1, 1, 1, 1], align: 'center', max: max || 48, text: '', visible: false });
     }
 
-    /* ---------- left circle: the rpm ring (Theme calls _buildRpmBar / _rpmBar) ---------- */
+    /** Places and styles a text layer: { text, cx, y, w, em, color }, centred on cx. */
+    _place(ref, s) {
+        const h = this.fonts.small.px(s.em), x = Math.round(s.cx - s.w / 2), y = Math.round(s.y);
+        const g = [x, y, s.w, h].join(), k = 'g' + ref;
+        if (this.st[k] !== g) { this.st[k] = g; this.cr.set(ref, { x: x, y: y, w: s.w, h: h }); }
+        const st = [h, s.color.join()].join('|'), ks = 's' + ref;
+        if (this.st[ks] !== st) {
+            this.st[ks] = st;
+            if (this.cr.textStyle) this.cr.textStyle(ref, { size: h, color: s.color, align: 'center' });
+        }
+        this._setText(ref, s.text);
+        this._show(ref, true);
+    }
+
+    /* ---------- left circle: one image with the disc, the numbers, the pump and the ring's dots ---------- */
 
     _buildRpmBar() {
-        const c = this.K.L, R = this.K.ring, g = this.v.gauges.rpm;
-        this.refs.left = this._circle(c);
-        const red = g.red / g.max;
-        this.ring = { dots: [], cols: [], red: red };
-        for (let i = 0; i < R.n; i++) {
-            const f = i / (R.n - 1), a = (R.a0 + (R.a1 - R.a0) * f) * Math.PI / 180;
-            const x = c.cx + Math.sin(a) * R.r - R.dot / 2, y = c.cy - Math.cos(a) * R.r - R.dot / 2;
-            const col = f >= red - 1e-9 ? R.offRed : R.off;
-            this.ring.dots.push(this._disc(x, y, R.dot, R.dot, 'overlay', 1, col));
-            this.ring.cols.push(col.join());
-        }
-        const fr = this._fonts();
-        if (!fr) return;
-        const n = Math.floor(g.max / 1000);
+        const c = this.K.L, R = this.K.ring, F = this.K.fuel, g = this.v.gauges.rpm, cr = this.cr;
+        this.refs.leftShadow = this._shadow(c);
+        const D = 2 * c.r + 8, ox = c.cx - D / 2, oy = c.cy - D / 2, m = D / 2;
+        const Canvas = this.art.Canvas, cv = new Canvas(D, D), bg = this.K.bg.concat(255), edge = this.K.edge.concat(255);
+        cv.clear([0, 0, 0, 0]);
+        cv.circle(m, m, c.r + 2, edge);
+        cv.circle(m, m, c.r, bg);
+        // the numbers 0..5 (red from the red line)
+        const n = Math.floor(g.max / 1000), nh = 30;
         for (let k = 0; k <= n; k++) {
             const f = k * 1000 / g.max, a = (R.a0 + (R.a1 - R.a0) * f) * Math.PI / 180;
-            const t = this._txt(c.cx + Math.sin(a) * R.numR, 0, 40, R.numEm, k * 1000 >= g.red ? R.numRed : R.num, 'small', 2, 2, String(k));
-            this.cr.set(t.ref, { y: Math.round(c.cy - Math.cos(a) * R.numR - t.h / 2), visible: true });
+            const px = this.art.label(String(k), 40, nh, hex(k * 1000 >= g.red ? R.numRed : R.num));
+            cv.blit({ w: 40, h: nh, d: px }, m + Math.sin(a) * R.numR - 20, m - Math.cos(a) * R.numR - nh / 2);
         }
+        // the pump, left of the tank's bar
+        const x0 = Math.round(c.cx - (16 + 8 + F.bar.w) / 2), px0 = x0 - ox, py0 = F.y - oy, gr = '#8a95a6';
+        cv.strokeRoundRect(px0 + 1.5, py0 + 1.5, 9, 15, 1.5, 1.8, gr);
+        cv.fillRect(px0 + 4, py0 + 4, 4, 4, gr);
+        [[10.5, 6, 13, 6], [13, 6, 14, 7], [14, 7, 14, 14], [14, 14, 12.5, 15.5], [12.5, 15.5, 11.5, 14]]
+            .forEach((l) => cv.line(px0 + l[0], py0 + l[1], px0 + l[2], py0 + l[3], 1.7, gr));
+        // the dots, unlit
+        const red = g.red / g.max, dots = [];
+        for (let i = 0; i < R.n; i++) {
+            const f = i / (R.n - 1), a = (R.a0 + (R.a1 - R.a0) * f) * Math.PI / 180;
+            const d = { x: m + Math.sin(a) * R.r, y: m - Math.cos(a) * R.r, hot: f >= red - 1e-9, f: f, col: '' };
+            dots.push(d);
+            this._dot(cv, d, d.hot ? R.offRed : R.off, true);
+        }
+        this.ring = { cv: cv, dots: dots, red: red, D: D, bg: bg };
+        const ref = cr.image({ target: 'panel', klass: 'content', z: 2, x: ox, y: oy, w: D, h: D, iw: D, ih: D, fps: 8 });
+        cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        this.refs.ring = ref;
+    }
+
+    /** Draws a dot (its square cleared to the disc first); returns its square. */
+    _dot(cv, d, col, first) {
+        const R = this.K.ring, x = Math.round(d.x - PATCH / 2), y = Math.round(d.y - PATCH / 2);
+        if (!first) cv.fillRect(x, y, PATCH, PATCH, this.ring.bg);
+        cv.circle(d.x, d.y, R.dot / 2, c255(col));
+        d.col = col.map((v) => Math.round(v * 100)).join();
+        return { x: x, y: y, w: PATCH, h: PATCH };
     }
 
     _rpmBar(w) {
         const R = this.K.ring, ring = this.ring;
         if (!ring) return;
         const lit = w.known ? Math.round(w.frac * R.n) : 0, mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
-        ring.dots.forEach((ref, i) => {
-            const f = i / (R.n - 1), hot = f >= ring.red - 1e-9;
-            const col = i < lit ? (hot ? R.onRed : mix(R.on0, R.on1, Math.min(1, f / ring.red))) : hot ? R.offRed : R.off;
-            const k = col.map((x) => Math.round(x * 100)).join();
-            if (ring.cols[i] === k) return;
-            ring.cols[i] = k;
-            this.cr.uniform(ref, 'u_color', col);
+        const rects = [];
+        ring.dots.forEach((d, i) => {
+            const col = i < lit ? (d.hot ? R.onRed : mix(R.on0, R.on1, Math.min(1, d.f / ring.red))) : d.hot ? R.offRed : R.off;
+            if (d.col === col.map((v) => Math.round(v * 100)).join()) return;
+            rects.push(this._dot(ring.cv, d, col));
         });
+        if (!rects.length) return;
+        const cv = ring.cv, out = Buffer.alloc(rects.length * PATCH * PATCH * 4);
+        let off = 0;
+        rects.forEach((r) => {
+            for (let y = 0; y < r.h; y++, off += r.w * 4) {
+                const s = ((r.y + y) * cv.w + r.x) * 4;
+                Buffer.from(cv.d.buffer, cv.d.byteOffset + s, r.w * 4).copy(out, off);
+            }
+        });
+        this.cr.pixels(this.refs.ring, rects, out);
     }
 
-    /* ---------- left circle: the tank and the range (Theme's bottom row) ---------- */
+    /* ---------- left circle: the tank and the range ---------- */
 
     _buildBottom() {
         const fr = this._fonts();
         if (!fr) return;
-        const c = this.K.L, F = this.K.fuel, cr = this.cr;
-        const x0 = c.cx - (16 + 8 + F.bar.w) / 2;
-        const pump = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: Math.round(x0), y: F.y, w: 16, h: 18, iw: 16, ih: 18, fps: 1, visible: false });
-        const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(16, 18), g = '#8a95a6';
-        cv.clear([0, 0, 0, 0]);
-        cv.strokeRoundRect(1.5, 1.5, 9, 15, 1.5, 1.8, g);
-        cv.fillRect(4, 4, 4, 4, g);
-        cv.line(10.5, 6, 13, 6, 1.7, g); cv.line(13, 6, 14, 7, 1.7, g); cv.line(14, 7, 14, 14, 1.7, g);
-        cv.line(14, 14, 12.5, 15.5, 1.7, g); cv.line(12.5, 15.5, 11.5, 14, 1.7, g);
-        cr.pixels(pump, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
-        const bar = this._bar(Math.round(x0 + 24), F.y + 6, F.bar.w, F.bar.h, 3, F.color);
-        const yr = F.y + 22, col = [F.color, [1, 0.80, 0.10, 1], [0.93, 0.18, 0.15, 1]];
-        this.refs.fuel = { pump: pump, bar: bar, txt: col.map((k) => this._txt(c.cx, yr, 200, F.em, k, 'small', 3, 16).ref) };
+        const c = this.K.L, F = this.K.fuel;
+        const x0 = Math.round(c.cx - (16 + 8 + F.bar.w) / 2);
+        const bar = this._bar(x0 + 24, F.y + 6, F.bar.w, F.bar.h, 3, F.color);
+        const txt = this._textLayer(3, 16);
+        this.refs.fuel = { bar: bar, txt: txt };
         this.bot = { range: null, rpm: null, cons: null, tank: null, soc: null };
-        this.fuelShown = { txt: '', warn: -1, tank: '' };
+        this.fuelShown = { txt: null, tank: '' };
     }
 
     _bottom(o) {
         const r = this.refs.fuel, b = this.bot;
         if (!r) return;
         Object.keys(o).forEach((k) => { b[k] = o[k]; });
-        const u = this.u, d = U.dist(b.range, u), sh = this.fuelShown;
+        const u = this.u, d = U.dist(b.range, u), sh = this.fuelShown, c = this.K.L, F = this.K.fuel;
         const txt = d == null ? '' : Math.round(d) + ' ' + u.dist, warn = txt ? L.rangeWarn(b.range) : -1;
-        if (txt !== sh.txt || warn !== sh.warn) {
-            r.txt.forEach((ref, i) => { if (i === warn) this._set(ref, txt); this._show(ref, i === warn); });
-            sh.txt = txt; sh.warn = warn;
+        const key = txt + '|' + warn;
+        if (key !== sh.txt) {
+            sh.txt = key;
+            if (txt) {
+                const col = [F.color, [1, 0.80, 0.10, 1], [0.93, 0.18, 0.15, 1]][Math.max(0, warn)];
+                this._place(r.txt, { text: txt, cx: c.cx, y: F.y + 22, w: 200, em: F.em, color: col });
+            } else this._show(r.txt, false);
         }
         const tk = b.tank == null ? '' : String(Math.round(b.tank));
         if (tk !== sh.tank) {
@@ -206,7 +241,6 @@ class CirclesTheme extends Theme {
             this._show(r.bar, !!tk);
             sh.tank = tk;
         }
-        this._show(r.pump, !!tk || !!txt);
     }
 
     /* ---------- the outside temperature and the clock: in the on-board computer view ---------- */
@@ -221,79 +255,64 @@ class CirclesTheme extends Theme {
     _buildClock() { this.refs.clock = null; }
 
     _clock() {
-        const r = this.refs.comp;
-        if (!r) return;
+        if (!this.slots) return;
         const t = U.temp(this.ext, this.u), tt = L.fmtTemp(t, '°');
-        this._set(r.clock.ref, T.clockRO(this.now(), this.timeFormat) + (tt ? DOT + tt : ''));
+        const s = T.clockRO(this.now(), this.timeFormat) + (tt ? DOT + tt : '');
+        if (s === this.clockText) return;
+        this.clockText = s;
+        if (this.view === 'comp') this._right();
     }
 
     /** The drive so far: { km, min } (main.js, from trip.js) or null. */
     setDrive(d) {
+        const k = d ? Math.round(d.km * 10) + '|' + Math.round(d.min) : '';
         this.drive = d || null;
-        this._compTexts();
+        if (k === this.driveKey) return;
+        this.driveKey = k;
+        if (this.view === 'comp') this._right();
     }
 
     /* ---------- right circle ---------- */
 
     _buildBc() {
         const fr = this._fonts();
-        const cr = this.cr, c = this.K.R, cx = c.cx, cy = c.cy;
-        this.refs.right = this._circle(c);
-        // the cover (and the placeholder), the circle's background while music plays
-        const D = this.K.cover, img = () => cr.image({ target: 'panel', klass: 'content', z: 4, x: cx - c.r, y: cy - c.r, w: 2 * c.r, h: 2 * c.r,
+        const cr = this.cr, c = this.K.R, cx = c.cx, cy = c.cy, f = (a) => [a[0] / 255, a[1] / 255, a[2] / 255, 1];
+        this.refs.rightShadow = this._shadow(c);
+        this._disc(cx - c.r - 2, cy - c.r - 2, 2 * c.r + 4, 2 * c.r + 4, 'content', 2, f(this.K.edge));
+        this._disc(cx - c.r, cy - c.r, 2 * c.r, 2 * c.r, 'content', 3, f(this.K.bg));
+        // the cover (or the placeholder), the circle's background while music plays: one image
+        const D = this.K.cover;
+        this.refs.cover = cr.image({ target: 'panel', klass: 'content', z: 4, x: cx - c.r, y: cy - c.r, w: 2 * c.r, h: 2 * c.r,
             iw: D, ih: D, fps: 1, sampling: 'bilinear', visible: false });
-        this.refs.cover = img();
-        this.refs.phCover = null;   // made the first time it is needed
+        this.coverIn = '';
         this.bcState = { mode: 0, tyreTemps: [], tyres: [null, null, null, null], target: [null, null, null, null], cons: null, range: null, inst: null, speed: null, shown: {}, ty: '' };
         if (!fr) return;
-        const W = [1, 1, 1, 1], grey = [0.54, 0.58, 0.65, 1], soft = [0.79, 0.82, 0.86, 1];
-        // the turn and the destination (+ the song)
+        const W = [1, 1, 1, 1];
         const A = 76, nav = {};
         nav.arrow = cr.effect({ target: 'panel', klass: 'overlay', z: 3, x: cx - A / 2, y: cy - 140, w: A, h: A, fs: S.ARROW_FS, visible: false });
         cr.uniform(nav.arrow, 'u_size', [A, A]);
         cr.uniform(nav.arrow, 'u_color', W);
-        nav.dist = this._txt(cx, 0, 360, 56, W, 'big', 3, 16);
-        nav.road = [0, 1].map(() => this._txt(cx, 0, 340, 26, soft, 'small', 3, 48));
-        nav.trip = this._txt(cx, 0, 400, 24, W, 'small', 3, 48);
+        const dh = this.fonts.big.px(56);
+        nav.dist = cr.text({ target: 'panel', klass: 'overlay', z: 3, x: cx - 180, y: 0, w: 360, h: dh, font: fr.big, size: dh,
+            color: W, align: 'center', max: 16, text: '', visible: false });
+        nav.distH = dh;
         nav.sep = this._bar(cx - 100, 0, 200, 2, 3, [0.35, 0.38, 0.44, 1]);
-        nav.song = this._txt(cx, 0, 320, 24, W, 'small', 3, 48);
-        nav.artist = this._txt(cx, 0, 300, 20, [0.72, 0.74, 0.78, 1], 'small', 3, 48);
         this.refs.nav = nav;
-        // the music
-        const mu = {};
-        mu.title = [0, 1].map(() => this._txt(cx, 0, 390, 40, W, 'small', 3, 48));
-        mu.artist = this._txt(cx, 0, 360, 26, [0.85, 0.86, 0.88, 1], 'small', 3, 48);
-        mu.time = this._txt(cx, 0, 240, 22, [0.75, 0.77, 0.80, 1], 'small', 3, 24);
-        this.refs.mus = mu;
-        // the tyre pressure
-        const pr = { val: [], temp: [] };
-        pr.title = this._txt(cx, cy - 196, 300, 22, grey, 'small', 3, 24, this.tr('PRESSURE'));
-        pr.car = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: cx - 32, y: cy - 90, w: 64, h: 130, iw: 64, ih: 130, fps: 1, visible: false });
-        cr.pixels(pr.car, null, this.art.carOutline ? this.art.carOutline(64, 130) : Buffer.alloc(64 * 130 * 4));
-        [[-112, -132], [112, -132], [-112, 14], [112, 14]].forEach((p) => {
-            pr.val.push(this._txt(cx + p[0], cy + p[1], 130, 34, W, 'small', 3, 12));
-            pr.temp.push(this._txt(cx + p[0], cy + p[1] + 48, 130, 18, grey, 'small', 3, 12));
-        });
-        pr.state = [[0.53, 0.84, 0.52, 1], [1, 0.78, 0, 1], [0.9, 0.25, 0.2, 1]].map((k, i) =>
-            this._txt(cx, cy + 112, 380, 22, k, 'small', 3, 32, this.tr(['All tyres OK', 'Pressure differs', 'Check the tyres'][i])));
-        this.refs.press = pr;
-        // the on-board computer
-        const co = {};
-        co.clock = this._txt(cx, cy - 162, 380, 30, W, 'small', 3, 24);
-        co.cons = cr.effect({ target: 'panel', klass: 'overlay', z: 3, x: cx - 160, y: cy - 112, w: 320, h: 104, fs: S.DIGITS_FS, visible: false });
-        cr.bind(co.cons, 'u_font', this.refs.font);
-        cr.uniform(co.cons, 'u_size', [320, 104]);
-        cr.uniform(co.cons, 'u_color', W);
-        // no average yet: '--' as text (the digit atlas draws numbers)
-        co.none = this._txt(cx, cy - 92, 200, 60, [0.54, 0.58, 0.65, 1], 'small', 3, 4, '--');
-        co.label = this._txt(cx, cy + 4, 360, 22, grey, 'small', 3, 32, this.tr(this.u.consLabel));
-        co.km = this._txt(cx - 80, cy + 58, 150, 32, W, 'small', 3, 12);
-        co.kmL = this._txt(cx - 80, cy + 102, 150, 18, grey, 'small', 3, 16, this.tr('drive'));
-        co.time = this._txt(cx + 80, cy + 58, 150, 32, W, 'small', 3, 12);
-        co.timeL = this._txt(cx + 80, cy + 102, 150, 18, grey, 'small', 3, 16, this.tr('time'));
-        this.refs.comp = co;
+        // the consumption in the digits of the speed
+        const co = cr.effect({ target: 'panel', klass: 'overlay', z: 3, x: cx - 160, y: cy - 112, w: 320, h: 104, fs: S.DIGITS_FS, visible: false });
+        cr.bind(co, 'u_font', this.refs.font);
+        cr.uniform(co, 'u_size', [320, 104]);
+        cr.uniform(co, 'u_color', W);
+        this.refs.cons = co;
+        // the car in the pressure view
+        const car = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: cx - 32, y: cy - 90, w: 64, h: 130, iw: 64, ih: 130, fps: 1, visible: false });
+        cr.pixels(car, null, this.art.carOutline(64, 130));
+        this.refs.carOutline = car;
+        // the texts: a pool the views share
+        this.slots = [];
+        for (let i = 0; i < SLOTS; i++) this.slots.push(this._textLayer(3, 48));
         // the volume: a pill under the right circle, 5 s after a change
-        const V = this.v.media.vol, Canvas = this.art.Canvas || require('./art').Canvas, vc = new Canvas(V.w, V.h);
+        const V = this.v.media.vol, vc = new this.art.Canvas(V.w, V.h);
         vc.clear([0, 0, 0, 0]);
         vc.roundRect(0, 0, V.w, V.h, V.h / 2, V.color);
         vc.fillRect(22, V.h / 2 - 5, 7, 10, '#ffffff');
@@ -301,7 +320,10 @@ class CirclesTheme extends Theme {
         vc.arc(40, V.h / 2, 7, 9.5, -50, 50, '#ffffff');
         const vol = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: V.x, y: V.y, w: V.w, h: V.h, iw: V.w, ih: V.h, fps: 1, visible: false });
         cr.pixels(vol, null, Buffer.from(vc.d.buffer, vc.d.byteOffset, vc.d.length));
-        this.refs.vol = { pill: vol, text: this._txt(V.x + V.textX, V.y + V.textY, V.w - V.textX - 12, V.em, W, 'small', 4, 16, '', 'left').ref };
+        const vh = this.fonts.small.px(V.em);
+        const vt = cr.text({ target: 'panel', klass: 'overlay', z: 4, x: V.x + V.textX, y: V.y + V.textY, w: V.w - V.textX - 12, h: vh,
+            font: fr.small, size: vh, color: W, align: 'left', max: 16, text: '', visible: false });
+        this.refs.vol = { pill: vol, text: vt };
         this.volOn = false;
         this._clock();
     }
@@ -316,36 +338,14 @@ class CirclesTheme extends Theme {
     }
 
     _bcTexts() {
-        if (!this.refs.press) return;
-        this._pressTexts();
-        this._compTexts();
-    }
-
-    _pressTexts() {
-        const r = this.refs.press, b = this.bcState, u = this.u;
-        if (!r) return;
-        b.tyres.forEach((p, i) => this._set(r.val[i].ref, U.pressText(p, u)));
-        if (this.tyreTemperature) {
-            b.tyreTemps.forEach((t, i) => {
-                const c = t == null ? null : this.tyreTemperature === 'F' ? (t - 32) * 5 / 9 : t;
-                this._set(r.temp[i].ref, c == null ? '' : Math.round(U.temp(c, u)) + ' °' + u.temp);
-            });
-        }
+        const b = this.bcState;
+        if (!b) return;
         const st = L.tyreStates(b.tyres, b.target);
         b.state = st.some((k) => k === 3) ? 2 : st.some((k) => k === 2) ? 1 : st.every((k) => k === 1) ? 0 : -1;
-        if (this.view === 'press') this._right();
-    }
-
-    _compTexts() {
-        const r = this.refs.comp, b = this.bcState, u = this.u;
-        if (!r) return;
-        const cu = U.cons(b.cons, u);
+        const cu = U.cons(b.cons, this.u);
         this.consKnown = cu != null;
-        if (cu != null) this._text(r.cons, u.cons !== 'l' ? String(Math.round(Math.min(cu, 999))) : L.fmtCons(cu, null), 0.5);
-        if (this.view === 'comp') this._right();
-        const d = this.drive, km = d ? U.dist(d.km, u) : null;
-        this._set(r.km.ref, km == null ? '--' : (km < 10 ? km.toFixed(1) : String(Math.round(km))) + ' ' + u.dist);
-        this._set(r.time.ref, d ? hm(d.min) : '--');
+        if (cu != null && this.refs.cons) this._text(this.refs.cons, this.u.cons !== 'l' ? String(Math.round(Math.min(cu, 999))) : L.fmtCons(cu, null), 0.5);
+        if (this.view === 'press' || this.view === 'comp') this._right();
     }
 
     /* ---------- the turn: in the right circle at step 0, else Theme's small card at the top ---------- */
@@ -358,21 +358,14 @@ class CirclesTheme extends Theme {
         const off = this.carSt || (this.cardOff && this.etaOff2);
         const full = off ? null : T.cardView(m, dest, this.now(), null, null, this.timeFormat);
         this.navCard = full;
-        this.navDest = full && !this.etaOff2;
-        this._navTexts(full);
+        this.navDest = !!full && !this.etaOff2;
+        if (full) {
+            const a = full.arrow, ak = [a.mode, a.angle, a.side].join(',');
+            if (this.st.arrow !== ak) { this.st.arrow = ak; this.cr.uniform(this.refs.nav.arrow, 'u_arrow', [a.mode, a.angle, a.side, 0]); }
+            this._setText(this.refs.nav.dist, full.dist || '');
+        }
         this._right();
         return full;
-    }
-
-    _navTexts(card) {
-        const r = this.refs.nav;
-        if (!card) return;
-        const a = card.arrow, ak = [a.mode, a.angle, a.side].join(',');
-        if (this.stack.arrow !== ak) { this.stack.arrow = ak; this.cr.uniform(r.arrow, 'u_arrow', [a.mode, a.angle, a.side, 0]); }
-        this._set(r.dist.ref, card.dist);
-        const f = this.fonts.small, lines = M.wrap2(card.road, r.road[0].w, (s) => f.width(s, r.road[0].em));
-        r.road.forEach((t, i) => this._set(t.ref, lines[i]));
-        this._set(r.trip.ref, [card.km, card.left, card.eta].filter(Boolean).join(DOT));
     }
 
     /* ---------- the music ---------- */
@@ -388,36 +381,26 @@ class CirclesTheme extends Theme {
                 s.song = song; s.artist = artist; s.title = m.title; s.radio = radio; s.titleAt = this.now();
             }
             s.label = radio && m.freq ? m.freq + ' ' + m.unit : '';
-            this._musTexts();
         }
         this._right();
     }
 
-    _musTexts() {
-        const r = this.refs.mus, n = this.refs.nav, s = this.mus, f = this.fonts && this.fonts.small;
-        if (!r || !f) return;
-        const t0 = r.title[0], wf = (x) => f.width(x, t0.em);
-        const lines = s.artist ? M.wrap2(s.song, t0.w, wf) : M.wrap2(s.title || s.song, t0.w, wf);
-        r.title.forEach((t, i) => this._set(t.ref, lines[i]));
-        const sub = s.artist || s.label;
-        this._set(r.artist.ref, T.fit(sub, r.artist.w, (x) => f.width(x, r.artist.em)));
-        this._set(n.song.ref, T.fit(s.song || s.title, n.song.w, (x) => f.width(x, n.song.em)));
-        this._set(n.artist.ref, T.fit(sub, n.artist.w, (x) => f.width(x, n.artist.em)));
-    }
-
     setProgress(p) {
-        const s = this.mus;
-        s.time = p ? M.fmtTime(p.elapsed) + ' / ' + M.fmtTime(p.total) : '';
-        if (this.refs.mus) this._set(this.refs.mus.time.ref, s.time);
-        this._right();
+        const s = this.mus, t = p ? M.fmtTime(p.elapsed) + ' / ' + M.fmtTime(p.total) : '';
+        if (t === s.time) return;
+        s.time = t;
+        if (this.view === 'music') this._right();
     }
 
     setCover(img, logo) {
         const src = img || logo, s = this.mus;
+        s.hasCover = false;
         if (src && this.refs.cover) {
-            try { this.cr.pixels(this.refs.cover, null, circlePixels(src, this.K.cover, [0.35, 0.6])); } catch (e) { this.log.warn('cover: ' + e); }
-        }
-        s.hasCover = !!src;
+            try {
+                this.cr.pixels(this.refs.cover, null, circlePixels(src, this.K.cover, [0.35, 0.6]));
+                this.coverIn = 'img'; s.hasCover = true;
+            } catch (e) { this.log.warn('cover: ' + e); }
+        } else if (this.coverIn === 'img') this.coverIn = '';
         this._right();
     }
 
@@ -426,7 +409,7 @@ class CirclesTheme extends Theme {
     setVolume(n) {
         const r = this.refs.vol;
         if (!r || n === null || n === undefined) return;
-        this._set(r.text, this.tr('Volume ') + n);
+        this._setText(r.text, this.tr('Volume ') + n);
         this.volUntil = this.now() + this.v.media.vol.ms;
         if (!this.volOn) { this.volOn = true; this._show(r.pill, true); this._show(r.text, true); }
     }
@@ -442,76 +425,104 @@ class CirclesTheme extends Theme {
 
     _right() {
         const b = this.bcState;
-        if (!b || !this.refs.nav) return;
-        const s = this.mus, music = s.show, nav = !!this.navCard;
+        if (!b || !this.slots) return;
+        const s = this.mus, music = s.show, card = this.navCard, nav = !!card;
         let v;
         if (b.mode === 1) v = 'press';
         else if (b.mode === 2) v = 'comp';
         else if (b.mode === 3) v = music ? 'music' : 'comp';
         else v = nav ? 'nav' : music ? 'music' : 'comp';
         this.view = v;
-        const cy = this.K.R.cy;
-        // the background: the cover (or the placeholder, after a few seconds without one; radio at once) in the turn and
-        // music views while something plays
+        const cx = this.K.R.cx, cy = this.K.R.cy, W = [1, 1, 1, 1], grey = [0.54, 0.58, 0.65, 1], soft = [0.79, 0.82, 0.86, 1];
+        // the background: the cover (or the placeholder, after a few seconds without one; radio at once)
         const bgOn = music && (v === 'nav' || v === 'music');
         const ph = bgOn && !s.hasCover && (s.radio || this.now() - s.titleAt >= L.B8.media.placeholder.wait);
-        if (ph && !this.refs.phCover) {
-            const c = this.K.R, D = this.K.cover;
-            this.refs.phCover = this.cr.image({ target: 'panel', klass: 'content', z: 4, x: c.cx - c.r, y: c.cy - c.r, w: 2 * c.r, h: 2 * c.r,
-                iw: D, ih: D, fps: 1, sampling: 'bilinear', visible: false });
+        if (ph && this.coverIn !== 'ph') {
             const G = Object.assign({}, L.B8.media.placeholder, { w: 64, h: 64, kx: 0.6, ky: 0.6 });
-            this.cr.pixels(this.refs.phCover, null, circlePixels(M.gradientImg(G), D, [0.35, 0.6]));
+            this.cr.pixels(this.refs.cover, null, circlePixels(M.gradientImg(G), this.K.cover, [0.35, 0.6]));
+            this.coverIn = 'ph';
         }
-        this._show(this.refs.cover, bgOn && s.hasCover);
-        this._show(this.refs.phCover, ph);
-        // the turn
-        const n = this.refs.nav, card = this.navCard, onN = v === 'nav';
-        const road2 = onN && !!(card && card.road && this.stack['t' + n.road[1].ref]);
-        const road1 = onN && !!(card && card.road);
-        const dest = onN && this.navDest && !!this.stack['t' + n.trip.ref];
-        const song = onN && music && !!(s.song || s.title), art = song && !!(s.artist || s.label);
-        [[n.arrow, onN], [n.dist.ref, onN && !!(card && card.dist)], [n.road[0].ref, road1], [n.road[1].ref, road2], [n.trip.ref, dest],
-            [n.sep, song], [n.song.ref, song], [n.artist.ref, art]].forEach((e) => this._show(e[0], e[1]));
-        if (onN) {
-            const big = !song;   // no song: the arrow a bit bigger room
-            const rows = [{ ref: n.arrow, h: 76 }];
-            if (card && card.dist) rows.push({ ref: n.dist.ref, h: n.dist.h, gap: big ? 6 : 2 });
-            if (road1) rows.push({ ref: n.road[0].ref, h: n.road[0].h, gap: 0 });
-            if (road2) rows.push({ ref: n.road[1].ref, h: n.road[1].h, gap: 0 });
-            if (dest) rows.push({ ref: n.trip.ref, h: n.trip.h, gap: big ? 14 : 8 });
+        this._show(this.refs.cover, (bgOn && s.hasCover && this.coverIn === 'img') || ph);
+        // the texts of the view: { text, cx, y, w, em, color }; rows of a stack get y below
+        const tx = [], n = this.refs.nav;
+        let arrowY = null, distY = null, sepY = null;
+        const stack = (rows) => {   // [{ h, gap, t (a text) | key }] centred on cy
+            const H = rows.reduce((a, r, i) => a + r.h + (i ? r.gap || 0 : 0), 0);
+            let y = cy - H / 2;
+            rows.forEach((r, i) => {
+                if (i) y += r.gap || 0;
+                if (r.t) { r.t.y = y; tx.push(r.t); } else if (r.key === 'arrow') arrowY = y; else if (r.key === 'dist') distY = y; else sepY = y;
+                y += r.h;
+            });
+        };
+        const row = (text, w, em, color, gap) => ({ h: this.fonts.small.px(em), gap: gap, t: { text: text, cx: cx, w: w, em: em, color: color } });
+        if (v === 'nav') {
+            const rows = [{ key: 'arrow', h: 76 }];
+            const song = music && !!(s.song || s.title), sub = s.artist || s.label, big = !song;
+            if (card.dist) rows.push({ key: 'dist', h: n.distH, gap: big ? 6 : 2 });
+            this._wrap(card.road, 340, 26).filter(Boolean).forEach((l) => rows.push(row(l, 340, 26, soft, 0)));
+            const trip = [card.km, card.left, card.eta].filter(Boolean).join(DOT);
+            if (this.navDest && trip) rows.push(row(trip, 400, 24, W, big ? 14 : 8));
             if (song) {
-                rows.push({ ref: n.sep, h: 2, gap: 14 });
-                rows.push({ ref: n.song.ref, h: n.song.h, gap: 12 });
-                if (art) rows.push({ ref: n.artist.ref, h: n.artist.h, gap: 0 });
+                rows.push({ key: 'sep', h: 2, gap: 14 });
+                rows.push(row(this._fit(s.song || s.title, 320, 24), 320, 24, W, 12));
+                if (sub) rows.push(row(this._fit(sub, 300, 20), 300, 20, [0.72, 0.74, 0.78, 1], 0));
             }
-            this._stackAt(cy, rows);
+            stack(rows);
+        } else if (v === 'music') {
+            const sub = s.artist || s.label, rows = [];
+            this._wrap(s.artist ? s.song : (s.title || s.song), 390, 40).filter(Boolean).forEach((l, i) => rows.push(row(l, 390, 40, W, i ? -4 : 0)));
+            if (sub) rows.push(row(this._fit(sub, 360, 26), 360, 26, [0.85, 0.86, 0.88, 1], 8));
+            if (!s.radio && s.time) rows.push(row(s.time, 240, 22, [0.75, 0.77, 0.80, 1], 12));
+            stack(rows);
+        } else if (v === 'press') {
+            const u = this.u;
+            tx.push({ text: this.tr('PRESSURE'), cx: cx, y: cy - 196, w: 300, em: 22, color: grey });
+            [[-112, -132], [112, -132], [-112, 14], [112, 14]].forEach((p, i) => {
+                tx.push({ text: U.pressText(b.tyres[i], u), cx: cx + p[0], y: cy + p[1], w: 130, em: 34, color: W });
+                const t = this.tyreTemperature ? b.tyreTemps[i] : null;
+                if (t != null) {
+                    const c = this.tyreTemperature === 'F' ? (t - 32) * 5 / 9 : t;
+                    tx.push({ text: Math.round(U.temp(c, u)) + ' °' + u.temp, cx: cx + p[0], y: cy + p[1] + 48, w: 130, em: 18, color: grey });
+                }
+            });
+            if (b.state >= 0) {
+                tx.push({ text: this.tr(['All tyres OK', 'Pressure differs', 'Check the tyres'][b.state]), cx: cx, y: cy + 112, w: 380, em: 22,
+                    color: [[0.53, 0.84, 0.52, 1], [1, 0.78, 0, 1], [0.9, 0.25, 0.2, 1]][b.state] });
+            }
+        } else {
+            const u = this.u, d = this.drive, km = d ? U.dist(d.km, u) : null;
+            tx.push({ text: this.clockText || '', cx: cx, y: cy - 162, w: 380, em: 30, color: W });
+            if (!this.consKnown) tx.push({ text: '--', cx: cx, y: cy - 92, w: 200, em: 60, color: grey });
+            tx.push({ text: this.tr(u.consLabel), cx: cx, y: cy + 4, w: 360, em: 22, color: grey });
+            tx.push({ text: km == null ? '--' : (km < 10 ? km.toFixed(1) : String(Math.round(km))) + ' ' + u.dist, cx: cx - 80, y: cy + 58, w: 150, em: 32, color: W });
+            tx.push({ text: this.tr('drive'), cx: cx - 80, y: cy + 102, w: 150, em: 18, color: grey });
+            tx.push({ text: d ? hm(d.min) : '--', cx: cx + 80, y: cy + 58, w: 150, em: 32, color: W });
+            tx.push({ text: this.tr('time'), cx: cx + 80, y: cy + 102, w: 150, em: 18, color: grey });
         }
-        // the music
-        const mu = this.refs.mus, onM = v === 'music';
-        const t2 = onM && !!this.stack['t' + mu.title[1].ref], ma = onM && !!(s.artist || s.label), mt = onM && !s.radio && !!s.time;
-        [[mu.title[0].ref, onM], [mu.title[1].ref, t2], [mu.artist.ref, ma], [mu.time.ref, mt]].forEach((e) => this._show(e[0], e[1]));
-        if (onM) {
-            const rows = [{ ref: mu.title[0].ref, h: mu.title[0].h }];
-            if (t2) rows.push({ ref: mu.title[1].ref, h: mu.title[1].h, gap: -4 });
-            if (ma) rows.push({ ref: mu.artist.ref, h: mu.artist.h, gap: 8 });
-            if (mt) rows.push({ ref: mu.time.ref, h: mu.time.h, gap: 12 });
-            this._stackAt(cy, rows);
-        }
-        // the tyre pressure
-        const pr = this.refs.press, onP = v === 'press';
-        [pr.title.ref, pr.car].concat(pr.val.map((t) => t.ref)).forEach((ref) => this._show(ref, onP));
-        pr.temp.forEach((t) => this._show(t.ref, onP && !!this.tyreTemperature));
-        pr.state.forEach((t, i) => this._show(t.ref, onP && b.state === i));
-        // the on-board computer
-        const co = this.refs.comp, onC = v === 'comp';
-        [co.clock.ref, co.label.ref, co.km.ref, co.kmL.ref, co.time.ref, co.timeL.ref].forEach((ref) => this._show(ref, onC));
-        this._show(co.cons, onC && this.consKnown);
-        this._show(co.none.ref, onC && !this.consKnown);
+        this.slots.forEach((ref, i) => { if (i < tx.length && tx[i].text) this._place(ref, tx[i]); else this._show(ref, false); });
+        // the layers of their own
+        this._show(n.arrow, arrowY !== null);
+        if (arrowY !== null) this._ypos(n.arrow, arrowY);
+        this._show(n.dist, distY !== null);
+        if (distY !== null) this._ypos(n.dist, distY);
+        this._show(n.sep, sepY !== null);
+        if (sepY !== null) this._ypos(n.sep, sepY);
+        this._show(this.refs.cons, v === 'comp' && this.consKnown);
+        this._show(this.refs.carOutline, v === 'press');
         // Theme's small turn card at the top when the circle shows something else
         const top = v !== 'nav' && !!card && !this.cardOff;
         const keep = this.lastTurn;
         Theme.prototype.setTurn.call(this, top ? keep[0] : null, keep ? keep[1] : null);
         this.lastTurn = keep;
+    }
+
+    _ypos(ref, y) {
+        y = Math.round(y);
+        const k = 'y' + ref;
+        if (this.st[k] === y) return;
+        this.st[k] = y;
+        this.cr.set(ref, { y: y });
     }
 }
 

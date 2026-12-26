@@ -2,6 +2,19 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.24.1: the circles in the car: no texts (64 layers), the car under the panel, too much zoom
+
+- Tried in the car (photos 26.12.2026): the circles, the dots, the speed and the cover showed, but none of the
+  circles' texts (the rpm numbers, the range, the song, the turn). cluster-render takes at most 64 layers from an app
+  (PROTOCOL.md, "too many layers"); 0.24.0 made 119 (46 dots, 6 numbers, ~50 texts), so the texts, made last, were
+  refused. Now 46: the left circle (disc, edge, numbers, pump and the 46 dots) is one image, a dot that changes is
+  sent as its 14 x 14 square; the right circle's texts are a pool of 11 text layers each view places (set x/y/w/h)
+  and styles (textStyle); the range is one text whose colour changes. Test: the theme under 54 layers.
+- The map: "too big", "the car too low" (it was not on screen: the phone draws the car at ~3/4 of the stream's
+  height, not at its centre). Now the whole stream at 1.5x (B8's zoom) at x 144-1776, the car at y ~533.
+- The frame round COMFORT and the gear bigger ("mai mare"): x 1172-1468, y 648-720.
+- Still to see in the car: textStyle and a text layer's new size (set w/h) on the unit. **Untested in the car.**
+
 ## 2026-12-26 – 0.24.0: a second layout, "Full map, two circles" (setting "Layout")
 
 - Figma "Doua cercuri" (the user, 26.12.2026). circles.js, on top of theme.js: the map over the whole panel; the left
