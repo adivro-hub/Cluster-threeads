@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.24.6: the cover darker under the right circle's texts
+
+- Photos in the car (26.12.2026, Waze and Google Maps over Android Auto, 0.24.2-0.24.5): the texts show (the 64
+  layers fix works), the car shows between the circles, the small turn card at the top works. Over a bright cover the
+  turn and the song did not read: the cover is darkened 0.66 -> 0.8 (centre -> edge; was 0.35 -> 0.6).
+- The grey bar cut at the bottom of the map is the phone's own arrival bar (Waze / Google Maps draw it at the bottom
+  of the stream); 1.76x shows rows 36-444 of 480, so it is cut. "Map position": "The car lowest" hides it, "The car
+  highest" shows it whole. **Untested in the car.**
+
 ## 2026-12-26 – 0.24.5: the map's real size from cluster-render's hello
 
 - Maps on cluster 0.21.1 (23.12.2026) offers Android Auto a 1280x720 cluster map beside the 1920x1080 one; our crop

@@ -30,6 +30,9 @@ const U = require('./units');
 
 const DOT = '  \u00b7  ';
 const SLOTS = 11;
+// 0.24.6: how much the cover is darkened under the texts, centre -> edge (0.24.0: 0.35 -> 0.6; in the car the texts
+// did not read over a bright cover, photos 26.12.2026)
+const COVER_DIM = [0.66, 0.8];
 const PATCH = 14;
 
 /** "0:42" from minutes. */
@@ -408,7 +411,7 @@ class CirclesTheme extends Theme {
         s.hasCover = false;
         if (src && this.refs.cover) {
             try {
-                this.cr.pixels(this.refs.cover, null, circlePixels(src, this.K.cover, [0.35, 0.6]));
+                this.cr.pixels(this.refs.cover, null, circlePixels(src, this.K.cover, COVER_DIM));
                 this.coverIn = 'img'; s.hasCover = true;
             } catch (e) { this.log.warn('cover: ' + e); }
         } else if (this.coverIn === 'img') this.coverIn = '';
@@ -450,7 +453,7 @@ class CirclesTheme extends Theme {
         const ph = bgOn && !s.hasCover && (s.radio || this.now() - s.titleAt >= L.B8.media.placeholder.wait);
         if (ph && this.coverIn !== 'ph') {
             const G = Object.assign({}, L.B8.media.placeholder, { w: 64, h: 64, kx: 0.6, ky: 0.6 });
-            this.cr.pixels(this.refs.cover, null, circlePixels(M.gradientImg(G), this.K.cover, [0.35, 0.6]));
+            this.cr.pixels(this.refs.cover, null, circlePixels(M.gradientImg(G), this.K.cover, COVER_DIM));
             this.coverIn = 'ph';
         }
         this._show(this.refs.cover, (bgOn && s.hasCover && this.coverIn === 'img') || ph);
