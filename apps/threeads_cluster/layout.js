@@ -433,7 +433,10 @@ function hostOpts(v, shown, src, look) {
  * ignores the fields: the map as it is.
  */
 const MAP_LOOKS = {
-    bmw: { look_sat: 12, look_gain: 38, look_lift: 3, look_keep: 72, look_r: 85, look_g: 95, look_b: 120 },
+    // 0.26.1: keep 60 (the route's cyan was below 72 and went grey, in the car 26.12.2026); a little darker
+    bmw: { look_sat: 12, look_gain: 32, look_lift: 3, look_keep: 60, look_r: 85, look_g: 95, look_b: 120 },
+    // 0.26.1: "e alb-negru": more of the map's own colour kept, the same navy
+    bmwColor: { look_sat: 35, look_gain: 32, look_lift: 3, look_keep: 60, look_r: 85, look_g: 95, look_b: 120 },
 };
 
 /** Outside temperature (EnvironmentalInformation . ExteriorTemperature . temperatureExterior: raw / 2 - 40,
