@@ -2,6 +2,23 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.26.0: setting "Map style" (Original / BMW), with our cluster-render
+
+- The user wants the map dark and muted like BMW's own, with Google Maps' route and traffic (simulation on their photo,
+  "Varianta 2 ... e geniala"). A theme can't read the map's pixels; cluster-render's video shader can. adivro-hub/
+  idrive-apps (a fork of robertnisipeanu's, branch map-look, merged into its main) adds a host's look_* to
+  cluster-render: saturation, gain, lift, tint r/g/b (percent) and "keep" (pixels at least that bright, and red ones,
+  stay as they are). The video's quads take look_shader() of their own effect while a host asks for a look; the hello
+  has host_look 1. cluster-render's tests (2890 checks) pass, the three shaders pass glslangValidator, the target build
+  (Docker, gcc 7.5) passes; published from the fork as cluster-render 0.11.3 (its version, the look added).
+- The theme: "Map style" BMW sends look_sat 12, gain 38, lift 3, keep 72, r 85, g 95, b 120 (layout.js MAP_LOOKS, the
+  simulation's numbers); Original sends none. Logged at the hello: "map style: sent (the service has host_look)" or
+  "... no host_look: the map as it is".
+- Also in this version: the drive-mode accent option (only for the preview, PREVIEW_ACCENT), a pixel memory test for the
+  two circles (1.58 MiB, 46 layers), preview PREVIEW_MATCH.
+- In the car: Store source adivro-hub/idrive-apps; uninstall the theme, Maps on cluster, Cluster renderer; install
+  Cluster renderer from the fork; Maps on cluster and the theme again. **Untested in the car.**
+
 ## 2026-12-26 – 0.25.0: circles: the left circle "A", the oil line, Map brightness, the cover blurred
 
 - Left circle, Figma 237:2 "A" (chosen 26.12.2026, then "bara sa fie alba"): the rpm as a continuous arc, 54
