@@ -395,9 +395,16 @@ function slantU(v) {
 /** x of the slanted edge at y (or the panel width without an edge). */
 function slantX(v, y) { const u = slantU(v); return u[3] ? u[0] + u[1] * y : PANEL.w; }
 
+/** 0.24.4: a fixed zoom (m.zoom, panel px per stream px) placed at biasX / biasY (0..1) in the stream, as large as fits. */
+function zoomCrop(m) {
+    const sw = Math.min(MAP_SRC.w, even(m.w / m.zoom)), sh = Math.min(MAP_SRC.h, even(m.h / m.zoom));
+    const bx = m.biasX == null ? 0.5 : m.biasX, by = m.biasY == null ? 0.5 : m.biasY;
+    return { src_x: even((MAP_SRC.w - sw) * bx), src_y: even((MAP_SRC.h - sh) * by), src_w: sw, src_h: sh };
+}
+
 /** The `host` message for the layout (cr.host('panel', ...)): where the map goes and which part of it. */
 function hostOpts(v, shown) {
-    const m = v.map, c = srcCrop(m.w, m.h, m.biasY, m.biasX);
+    const m = v.map, c = m.zoom ? zoomCrop(m) : srcCrop(m.w, m.h, m.biasY, m.biasX);
     return { target: 'map', x: m.x, y: m.y, w: m.w, h: m.h, src_x: c.src_x, src_y: c.src_y, src_w: c.src_w, src_h: c.src_h,
         shown: shown !== false };
 }
@@ -516,4 +523,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, CIRCLES, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
+module.exports = { B8, CIRCLES, zoomCrop, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };

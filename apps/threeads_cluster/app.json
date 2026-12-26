@@ -2,7 +2,7 @@
   "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render): the Maps on cluster map on the left 2/3 with the turn card, ETA and lanes (Apple / Google Maps via CarPlay), a slanted edge with M stripes, speed, rpm and range on the right; full screen. Needs cluster-render >= 0.8.19 (Maps on cluster).",
-  "version": "0.24.3",
+  "version": "0.24.4",
   "vendor": "custom",
   "loggingId": "OATC",
   "iconGlyph": "MAP",
@@ -184,6 +184,34 @@
           "circles",
           "Full map, two circles"
         ]
+      ]
+    },
+    {
+      "key": "circZoom",
+      "label": "Map zoom (two circles)",
+      "type": "choice",
+      "default": "176",
+      "markDefault": true,
+      "options": [
+        ["150", "1.5x: the whole map, black sides"],
+        ["176", "1.76x: the whole width"],
+        ["200", "2x"],
+        ["225", "2.25x"],
+        ["250", "2.5x"]
+      ]
+    },
+    {
+      "key": "circPos",
+      "label": "Map position (two circles)",
+      "type": "choice",
+      "default": "mid",
+      "markDefault": true,
+      "options": [
+        ["lowest", "The car lowest"],
+        ["low", "The car lower"],
+        ["mid", "Middle"],
+        ["high", "The car higher"],
+        ["highest", "The car highest"]
       ]
     },
     {

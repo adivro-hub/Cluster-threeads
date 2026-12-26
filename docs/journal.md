@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.24.4: the circles' map zoom and position as settings
+
+- The user (Android, Google Maps; Maps on cluster has its own DPI setting, 150-300, set at 150): a setting to try in
+  the car. "Map zoom (two circles)": 1.5x (the whole stream, black sides), 1.76x (the whole width, default), 2x,
+  2.25x, 2.5x. "Map position (two circles)": which rows of the stream, from "the car lowest" (the top rows) to "the
+  car highest" (the bottom rows), middle by default. A change rebuilds the theme. Where Google Maps draws the car in
+  the stream is not known yet (CarPlay: ~3/4 of the height). **Untested in the car.**
+
 ## 2026-12-26 – 0.24.3: the pressure and computer views centred in the right circle
 
 - The user: in the right circle everything centred, up/down and left/right. The turn and music views were stacked on

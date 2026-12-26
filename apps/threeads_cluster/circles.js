@@ -59,6 +59,14 @@ class CirclesTheme extends Theme {
         this.v = U.labels(L.CIRCLES, this.u);
         this.C = L.turnCard(this.v);
         this.K = this.v.circles;
+        // 0.24.4: the settings "Map zoom (circles)" and "Map position (circles)", to try in the car (the phone's own DPI
+        // setting changes how much the stream holds too)
+        const z = Number(opts && opts.mapZoom) || 176, pos = { lowest: 0, low: 0.25, mid: 0.5, high: 0.75, highest: 1 }[opts && opts.mapPos];
+        const by = pos == null ? 0.5 : pos;
+        const map = z <= 150 ? { x: 144, y: 0, w: 1632, h: 720, r: 0, vig: 110 }
+            : z <= 176 ? { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, biasY: by }   // the whole width (srcCrop)
+                : { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, zoom: z / 100, biasY: by };
+        this.v = Object.assign({}, this.v, { map: map });
         // the arrival row of Theme's card stays off: the destination is in the right circle (setEtaOff is the circle's)
         this.etaOff = true;
         this.etaOff2 = false;
@@ -74,7 +82,7 @@ class CirclesTheme extends Theme {
     build() {
         super.build();
         // the map's outline black (B7's u_opt.x), no vignette on the left edge (the map from x 0, u_opt.y)
-        this.cr.uniform(this.refs.bg, 'u_opt', [1, 1, 0, 0]);
+        this.cr.uniform(this.refs.bg, 'u_opt', [1, this.v.map.x === 0 ? 1 : 0, 0, 0]);
         this._right();
         return this;
     }

@@ -88,6 +88,7 @@ In the app: **Settings**. The defaults are the recommended ones.
 
 - **Start with the car**: on = the theme starts by itself; off = press **Start theme** each time.
 - **Layout**: *Map on the left, speed on the right (B8)* (default) or *Full map, two circles*: the map over the whole cluster, the car between the circles; on the left the speed, the rpm ring, the tank and the range; on the right the next turn and the destination (over the song's cover when music plays), and with the BC button the tyre pressure, the on-board computer and the music. New in 0.24.0, not yet tried in a car.
+  With *two circles*, **Map zoom (two circles)** (1.5x to 2.5x) and **Map position (two circles)** (the car lower or higher) move the map.
 - **Map window**: with a phone (default) or always, when the car is ready to drive; or with a phone, engine off too (a door open does not close it).
 - **Turn card**: on, off, or off while Android Auto guides (Google Maps draws its own on the cluster map).
 - **Arrival time (ETA)**: the row with the arrival time, time and distance left, on its own: like the turn card (default), on, off, or off while Android Auto guides. For example the turn card on the map without the ETA row.

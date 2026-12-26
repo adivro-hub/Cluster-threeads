@@ -1551,6 +1551,14 @@ test('0.24.0: the two circles layout: under 64 layers, the right circle by the B
     assert.deepStrictEqual(cr.layers.get(th.refs.fuel.txt).opts.color, [0.93, 0.18, 0.15, 1]);
     th.setReady(false);
     th.stop();
+    // 0.24.4: the settings "Map zoom" and "Map position" (two circles)
+    const hostOf = (o) => { const c2 = new FakeCR(), t2 = new CirclesTheme(c2, Object.assign({ art: realArt, timers: false }, o)).build(); const r = c2.hosts.get('map').opts; t2.stop(); return r; };
+    let o = hostOf({ mapZoom: '250', mapPos: 'highest' });
+    assert.deepStrictEqual([o.x, o.w, o.src_x, o.src_y, o.src_w, o.src_h], [0, 1920, 160, 192, 768, 288]);
+    o = hostOf({ mapZoom: '150' });
+    assert.deepStrictEqual([o.x, o.w, o.src_y, o.src_h], [144, 1632, 0, 480]);
+    o = hostOf({ mapZoom: '200', mapPos: 'lowest' });
+    assert.deepStrictEqual([o.src_y, o.src_h], [0, 360]);
 });
 
 console.log('\n' + n + ' tests OK');
