@@ -625,7 +625,7 @@ function engine(ctx) {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
                 // 0.24.0: setting "Layout": B8 (default) or the two circles (circles.js)
                 const Cls = settings.get('layout') === 'circles' ? CirclesTheme : Theme;
-                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapZoom: settings.get('circZoom'), mapPos: settings.get('circPos') }).build();
+                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapZoom: settings.get('circZoom'), mapPos: settings.get('circPos'), mapBright: settings.get('circDim') }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -703,7 +703,7 @@ function engine(ctx) {
         if (ctx.onPanic) ctx.onPanic((on) => { hudPanic = on; if (on) { stopTheme(); if (hud) hud.hide(); } });
 
         // units or language changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => String(settings.get('layout')) + '|' + String(settings.get('circZoom')) + '|' + String(settings.get('circPos')) + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
+        const themeKey = () => String(settings.get('layout')) + '|' + String(settings.get('circZoom')) + '|' + String(settings.get('circPos')) + '|' + String(settings.get('circDim')) + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
         let lastKey = themeKey();
         settings.onChange(() => {
             hudSettings();

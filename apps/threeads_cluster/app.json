@@ -215,6 +215,19 @@
       ]
     },
     {
+      "key": "circDim",
+      "label": "Map brightness (two circles)",
+      "type": "choice",
+      "default": "100",
+      "markDefault": true,
+      "options": [
+        ["100", "100%"],
+        ["80", "80%"],
+        ["60", "60%"],
+        ["40", "40%"]
+      ]
+    },
+    {
       "key": "mapwin",
       "label": "Map window",
       "type": "choice",

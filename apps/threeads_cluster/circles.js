@@ -32,7 +32,8 @@ const DOT = '  \u00b7  ';
 const SLOTS = 11;
 // 0.24.6: how much the cover is darkened under the texts, centre -> edge (0.24.0: 0.35 -> 0.6; in the car the texts
 // did not read over a bright cover, photos 26.12.2026)
-const COVER_DIM = [0.66, 0.8];
+const COVER_DIM = [0.62, 0.8];   // 0.25.0: darker still, and the cover blurred (COVER_BLUR px): "se citeste greu"
+const COVER_BLUR = 6;
 const TEXT_K = 1.3;
 // 0.24.8: the circles' light ring (under the disc) and the halo around them
 const RING = { w: 5, color: [0.88, 0.9, 0.94] };
@@ -56,8 +57,29 @@ function segBox(cx, cy, r0, r1, a0, a1, D) {
 function hm(min) { const m = Math.max(0, Math.round(min)); return Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60); }
 
 /** The cover as the circle's background: scaled and cropped to d x d, darkened (the texts read first), round, RGBA. */
-function circlePixels(img, d, dim) {
+/** 0.25.0: a box blur of radius rad on the RGB of a d x d RGBA image, `passes` times (2 ~ a gaussian), in place. */
+function blurRGB(px, d, rad, passes) {
+    const tmp = Buffer.alloc(px.length), n = 2 * rad + 1;
+    const run = (src, dst, horiz) => {
+        for (let a = 0; a < d; a++) {
+            for (let c = 0; c < 3; c++) {
+                let sum = 0;
+                const at = (b) => { b = b < 0 ? 0 : b >= d ? d - 1 : b; return (horiz ? a * d + b : b * d + a) * 4 + c; };
+                for (let b = -rad; b <= rad; b++) sum += src[at(b)];
+                for (let b = 0; b < d; b++) {
+                    dst[at(b)] = Math.round(sum / n);
+                    sum += src[at(b + rad + 1)] - src[at(b - rad)];
+                }
+            }
+        }
+    };
+    for (let i = 0; i < passes; i++) { run(px, tmp, true); run(tmp, px, false); }
+    return px;
+}
+
+function circlePixels(img, d, dim, blur) {
     const px = J.scaleCrop(img, d, d), r = d / 2;
+    if (blur) blurRGB(px, d, blur, 2);
     for (let y = 0; y < d; y++) {
         for (let x = 0; x < d; x++) {
             const o = (y * d + x) * 4, dx = x + 0.5 - r, dy = y + 0.5 - r, q = Math.sqrt(dx * dx + dy * dy) / r;
@@ -87,6 +109,8 @@ class CirclesTheme extends Theme {
             : z <= 176 ? { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, biasY: by }   // the whole width (srcCrop)
                 : { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, zoom: z / 100, biasY: by };
         this.v = Object.assign({}, this.v, { map: map });
+        const br = Number(opts && opts.mapBright);
+        this.mapBright = br >= 20 && br <= 100 ? br / 100 : 1;
         // the arrival row of Theme's card stays off: the destination is in the right circle (setEtaOff is the circle's)
         this.etaOff = true;
         this.etaOff2 = false;
@@ -116,7 +140,8 @@ class CirclesTheme extends Theme {
         const m = this.v.map;
         if (m.x !== 0 || m.w !== 1920) return Theme.prototype._shape.call(this);
         this.cr.uniform(this.refs.bg, 'u_rect', [0, 0, 1920 + 2 * BAND, 719]);
-        this.cr.uniform(this.refs.bg, 'u_shape', [0, Math.round(BAND / 0.8), 720, this.open ? 1 : 0]);
+        // 0.25.0: "Map brightness": BG_FS's open (u_shape.w) below 1 lays its black over the map (1 - w)
+        this.cr.uniform(this.refs.bg, 'u_shape', [0, Math.round(BAND / 0.8), 720, this.open ? this.mapBright : 0]);
     }
 
     /** 0.24.8: no warning row ("Scoate avertizarea", 26.12.2026): kept, never shown. */
@@ -449,7 +474,7 @@ class CirclesTheme extends Theme {
         s.hasCover = false;
         if (src && this.refs.cover) {
             try {
-                this.cr.pixels(this.refs.cover, null, circlePixels(src, this.K.cover, COVER_DIM));
+                this.cr.pixels(this.refs.cover, null, circlePixels(src, this.K.cover, COVER_DIM, COVER_BLUR));
                 this.coverIn = 'img'; s.hasCover = true;
             } catch (e) { this.log.warn('cover: ' + e); }
         } else if (this.coverIn === 'img') this.coverIn = '';

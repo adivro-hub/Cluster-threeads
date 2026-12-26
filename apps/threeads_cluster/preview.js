@@ -303,7 +303,7 @@ function main() {
     shots.forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
-        const th = new (s.circles ? CirclesTheme : Theme)(cr, { now: () => t, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, timers: false }).build();   // 0.20.0: fades at their end
+        const th = new (s.circles ? CirclesTheme : Theme)(cr, { now: () => t, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, timers: false, mapBright: process.env.PREVIEW_DIM }).build();   // 0.20.0: fades at their end
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);
@@ -319,7 +319,9 @@ function main() {
         if (s.warn) th.setWarn(s.warn);
         if (s.side) th.setSide(s.side);
         if (s.media) th.setMedia(s.media);
-        if (s.cover) {   // a gradient as the cover
+        if (s.cover && process.env.PREVIEW_COVER) {   // a real cover (a baseline JPEG) to look at the blur / dim
+            th.setCover(require('./jpeg').decode(fs.readFileSync(process.env.PREVIEW_COVER)));
+        } else if (s.cover) {   // a gradient as the cover
             const W = 64, d = Buffer.alloc(W * W * 4, 255);   // RGBA, as jpeg.decode
             for (let i = 0; i < W * W; i++) { d[i * 4] = 40 + (i % W) * 3; d[i * 4 + 1] = 60; d[i * 4 + 2] = 120 + Math.floor(i / W) * 2; }
             th.setCover({ width: W, height: W, data: d });

@@ -164,9 +164,9 @@ const CIRCLES = {
     side: { x: 610, gap: 610, fade: 120 },
     gauges: {
         // 0.24.2: the circles 20% smaller (r 250 -> 200)
-        speed: { box: { x: 178, y: 276, w: 304, h: 112 }, num: { x: 178, y: 276, w: 304, h: 112, align: 0.5 }, max: 260, red: null,
+        // 0.25.0: the speed alone, centred in the circle ("doar 87, fara km/h")
+        speed: { box: { x: 178, y: 312, w: 304, h: 116 }, num: { x: 178, y: 312, w: 304, h: 116, align: 0.5 }, max: 260, red: null,
             color: [1, 1, 1, 1],
-            label: { x: 250, y: 400, w: 160, h: 26, text: 'km/h', align: 'center', color: '#8a95a6' },
             idle: { x: 178, y: 322, w: 304, em: 46, text: "Let's Go", color: [1, 1, 1, 1], align: 'center' } },
         rpm: { box: { x: 0, y: 0, w: 8, h: 8 }, num: null, max: 5000, red: 4400, color: [1, 1, 1, 1] },
     },
