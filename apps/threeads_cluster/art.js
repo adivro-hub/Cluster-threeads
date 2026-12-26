@@ -11,7 +11,10 @@ try { canvasMod = require('./kit/canvas'); } catch (e) { canvasMod = require('..
 const Canvas = canvasMod.Canvas;
 const { CHARS } = require('./shaders');
 const zlib = require('zlib');
-const BARLOW = require('./noto');   // 0.21.0: Noto Sans + Noto Sans Thai (the name kept below)
+// 0.21.0: Noto Sans + Noto Sans Thai (the name kept below); 0.24.9: Inter for the circles layout (useFont)
+const FONTS = { noto: require('./noto') };
+let BARLOW = FONTS.noto;
+const ASPECT = { noto: 0.58, inter: 0.76 };   // the digit atlas's cell width / height (Inter's digits are wider)
 const CJK = require('./cjk');
 
 /*
@@ -20,14 +23,27 @@ const CJK = require('./cjk');
  */
 /** The smallest baked size >= size (downscaling looks better), else the largest; only sizes with all the characters. */
 function bfont(size, chars) {
-    const ok = BARLOW.sizes.filter((f) => !chars || Array.from(chars).every((ch) => f.glyphs[ch.codePointAt(0)]));
+    let ok = BARLOW.sizes.filter((f) => !chars || Array.from(chars).every((ch) => f.glyphs[ch.codePointAt(0)]));
+    // 0.24.9: a font without some of them (Inter: no Thai): the sizes with the most of them
+    if (!ok.length && chars && BARLOW !== FONTS.noto) {
+        const n = (f) => Array.from(chars).filter((ch) => f.glyphs[ch.codePointAt(0)]).length, best = Math.max.apply(null, BARLOW.sizes.map(n));
+        ok = BARLOW.sizes.filter((f) => n(f) === best);
+    }
     if (!ok.length) return null;
     const up = ok.filter((f) => f.size >= size);
     const best = up.length ? up.reduce((a, f) => (f.size < a.size ? f : a)) : ok.reduce((a, f) => (f.size > a.size ? f : a));
     if (!best.alpha) best.alpha = zlib.inflateSync(Buffer.from(best.alpha0, 'base64'));
     return best;
 }
-BARLOW.sizes.forEach((f) => { if (typeof f.alpha === 'string') { f.alpha0 = f.alpha; f.alpha = null; } });
+function prep(m) { m.sizes.forEach((f) => { if (typeof f.alpha === 'string') { f.alpha0 = f.alpha; f.alpha = null; } }); }
+prep(BARLOW);
+
+/** 0.24.9: the font every drawing / atlas from now on uses: 'inter' or 'noto' (default; also when inter.js is missing). */
+function useFont(name) {
+    if (name === 'inter' && !FONTS.inter) { try { FONTS.inter = require('./inter'); prep(FONTS.inter); } catch (e) { FONTS.inter = null; } }
+    BARLOW = FONTS[name] || FONTS.noto;
+    return BARLOW.family;
+}
 
 /** Text s in Barlow on the canvas (y = baseline, align left / center / right, color '#rrggbb'). */
 function drawText(cv, s, x, y, size, color, align) {
@@ -54,7 +70,7 @@ function digitAtlas(cellH) {
     // 0.8.34: cell width a multiple of 4 px, so the atlas width (r8, 1 byte / pixel) is a multiple of 4: the cluster's
     // GL reads rows aligned to 4 bytes (UNPACK_ALIGNMENT), and at 819 px every row shifted
     // by one pixel = slanted, broken digits in the car ("--" came out "_(_(", 122 skewed). Not visible on the PC
-    const ch = cellH || CELL_H, cw = Math.round(ch * CELL_ASPECT / 4) * 4, n = CHARS.length;
+    const ch = cellH || CELL_H, cw = Math.round(ch * (ASPECT[BARLOW.family] || CELL_ASPECT) / 4) * 4, n = CHARS.length;
     const cv = new Canvas(cw * n, ch);
     cv.clear([0, 0, 0, 0]);
     for (let i = 0; i < n; i++) {
@@ -200,4 +216,4 @@ function warnSign(w, h, color) {
     return Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
 }
 
-module.exports = { warnSign, noPassSign, limitSign, digitAtlas, label, carOutline, textFont, turnFonts, ASCII_CHARS, DIST_CHARS, CELL_H, CELL_ASPECT, Canvas };
+module.exports = { useFont, warnSign, noPassSign, limitSign, digitAtlas, label, carOutline, textFont, turnFonts, ASCII_CHARS, DIST_CHARS, CELL_H, CELL_ASPECT, Canvas };

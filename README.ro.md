@@ -223,5 +223,6 @@ Pe unitate rulează Node.js 8: fără `?.`, `??`, `catch {}` fără parametru, `
   ([LICENSE-kit](LICENSE-kit)).
 - `apps/threeads_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/threeads_cluster/LICENSE-nav.txt)).
 - Fonturile Noto Sans, Noto Sans Thai și Noto Sans SC: SIL OFL ([OFL-Noto.txt](apps/threeads_cluster/OFL-Noto.txt)).
+- Fontul Inter (tema cu doua cercuri): SIL OFL ([OFL-Inter.txt](apps/threeads_cluster/OFL-Inter.txt)).
 
 Fără legătură cu BMW AG. BMW și iDrive sunt mărci ale BMW AG.

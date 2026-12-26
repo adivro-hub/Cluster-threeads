@@ -66,7 +66,7 @@ const hex = (c) => '#' + c.slice(0, 3).map((v) => ('0' + Math.round(v * 255).toS
 
 class CirclesTheme extends Theme {
     constructor(cr, opts) {
-        super(cr, opts);
+        super(cr, Object.assign({ font: 'inter' }, opts));   // 0.24.9: Inter (the user's choice, Figma 233:2)
         this.v = U.labels(L.CIRCLES, this.u);
         this.C = L.turnCard(this.v);
         this.K = this.v.circles;

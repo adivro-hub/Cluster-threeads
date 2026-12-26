@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.24.9: circles: Inter
+
+- The user chose Inter (Figma 233:2, 7 fonts on the circles). scripts/bake-fonts.py --inter bakes Inter Medium (OFL,
+  the npm package inter-ui 4.1.1, web/Inter-Medium.woff2) into inter.js: Latin, Greek, Cyrillic, Vietnamese at 32,
+  ASCII at 64, digits at 110 (155 KiB). art.useFont('inter' | 'noto') switches every drawing / atlas; Theme calls it
+  with opts.font (the circles: 'inter'; B8: Noto); Thai stays on Noto (Inter has none). The digit atlas's cell is
+  0.76 of its height for Inter (its digits are wider; Noto 0.58). **Untested in the car.**
+
 ## 2026-12-26 – 0.24.8: circles: ring + halo, the bottom band, no warning row, inner padding
 
 - The user, over a bright map: the circles did not blend with it. Figma 232:2 (6 frames); chosen: 4, ring + halo +

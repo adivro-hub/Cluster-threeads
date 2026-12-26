@@ -223,5 +223,6 @@ The head unit runs Node.js 8: no `?.`, `??`, `catch {}` without a parameter, `.f
   ([LICENSE-kit](LICENSE-kit)).
 - `apps/threeads_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/threeads_cluster/LICENSE-nav.txt)).
 - Noto Sans, Noto Sans Thai and Noto Sans SC fonts: SIL OFL ([OFL-Noto.txt](apps/threeads_cluster/OFL-Noto.txt)).
+- Inter font (the two circles layout): SIL OFL ([OFL-Inter.txt](apps/threeads_cluster/OFL-Inter.txt)).
 
 Not affiliated with or endorsed by BMW AG. BMW and iDrive are trademarks of BMW AG.

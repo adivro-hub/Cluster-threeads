@@ -81,6 +81,8 @@ class Theme extends EventEmitter {
         this.v = U.labels(L.B8, this.u);
         this.C = L.turnCard(this.v);
         this.art = o.art || require('./art');
+        // 0.24.9: the font (art.useFont): Noto by default; the circles ask Inter, Thai stays on Noto (Inter has no Thai)
+        if (this.art.useFont) this.font = this.art.useFont(o.font && I.of(o.lang) !== 'th' ? o.font : 'noto');
         this.log = o.log || { info() {}, warn() {} };
         this.now = o.now || Date.now;
         this.refs = {};
