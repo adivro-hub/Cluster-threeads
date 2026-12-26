@@ -1561,4 +1561,38 @@ test('0.24.0: the two circles layout: under 64 layers, the right circle by the B
     assert.deepStrictEqual([o.src_y, o.src_h], [0, 360]);
 });
 
+test('0.24.5: the map\'s real size from the service\'s hello: the crop again for it', () => {
+    const { CirclesTheme } = require('../apps/threeads_cluster/circles');
+    assert.deepStrictEqual(L.mapSize('map:1088x480,panel:1920x720,hud:800x480'), { w: 1088, h: 480 });
+    assert.deepStrictEqual(L.mapSize('panel:1920x720,map:1280x720'), { w: 1280, h: 720 });
+    assert.strictEqual(L.mapSize('panel:1920x720'), null);
+    assert.strictEqual(L.mapSize(undefined), null);
+    const lines = [], log = { info: (m) => lines.push(m), warn: () => {}, error: () => {} };
+    // the circles at the whole width: of a 1280 x 720 map the whole width, 480 of its rows (the panel is wider)
+    let cr = new FakeCR(), th = new CirclesTheme(cr, { art: realArt, timers: false, log: log }).build();
+    cr.targets = 'map:1280x720,panel:1920x720';
+    cr.emit('ready');
+    let o = cr.hosts.get('map').opts;
+    assert.deepStrictEqual([o.src_x, o.src_y, o.src_w, o.src_h], [0, 120, 1280, 480]);
+    assert.ok(lines.some((m) => /^map: 1280x720, crop /.test(m)), lines.join(' | '));
+    // the same hello again: nothing sent
+    const before = cr.msgs ? cr.msgs.length : 0;
+    cr.emit('ready');
+    if (cr.msgs) assert.strictEqual(cr.msgs.length, before);
+    th.stop();
+    // a zoom keeps its look on a bigger map (2x of 1088 x 480 = the same part of a 2176 x 960 map)
+    cr = new FakeCR(); th = new CirclesTheme(cr, { art: realArt, timers: false, mapZoom: '200', mapPos: 'mid' }).build();
+    const a = cr.hosts.get('map').opts;
+    cr.targets = 'map:2176x960'; cr.emit('ready');
+    const b = cr.hosts.get('map').opts;
+    assert.deepStrictEqual([b.src_w, b.src_h], [a.src_w * 2, a.src_h * 2]);
+    th.stop();
+    // B8 too
+    cr = new FakeCR(); th = new Theme(cr, { art: realArt, timers: false }).build();
+    cr.targets = 'map:1280x720'; cr.emit('ready');
+    o = cr.hosts.get('map').opts;
+    assert.ok(o.src_w === 1280 && o.src_h <= 720 && o.src_y + o.src_h <= 720, JSON.stringify(o));
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');

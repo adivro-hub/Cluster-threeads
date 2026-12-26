@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.24.5: the map's real size from cluster-render's hello
+
+- Maps on cluster 0.21.1 (23.12.2026) offers Android Auto a 1280x720 cluster map beside the 1920x1080 one; our crop
+  assumed the map target is 1088 x 480. cluster-render's hello names its targets ("map:1088x480,panel:1920x720,...");
+  at each (re)connect the theme reads the map's size (layout.mapSize) and, when it is another, sends its host again
+  with the crop for it (srcCrop / zoomCrop take the size; a zoom setting keeps its look on a bigger map). Logged once
+  per size: "map: 1088x480, crop {...}". Both layouts. Tests 74. **Untested in the car.**
+
 ## 2026-12-26 – 0.24.4: the circles' map zoom and position as settings
 
 - The user (Android, Google Maps; Maps on cluster has its own DPI setting, 150-300, set at 150): a setting to try in

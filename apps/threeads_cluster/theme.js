@@ -172,6 +172,10 @@ class Theme extends EventEmitter {
         // (0.23.2: the side camera window is built on the first signal, not here: see setSide)
 
         cr.host('panel', L.hostOpts(v));
+        // 0.24.5: the map's real size from the service's hello (Maps on cluster may give another than 1088 x 480): the
+        // crop again for it, at each (re)connect
+        this.mapSrc = null;
+        cr.on('ready', () => this._mapSize(cr.targets));
         cr.on('host', (target, ev) => this._onHost(target, ev));
         cr.on('hosting', (target, ev) => {
             if (target !== 'map') return;
@@ -194,6 +198,18 @@ class Theme extends EventEmitter {
             this.emit('quarantine', this.quarantine);
         });
         return this;
+    }
+
+    /** 0.24.5: the hello's targets: the map's size; a new one re-sends our host with the crop for it. */
+    _mapSize(targets) {
+        const sz = L.mapSize(targets), k = sz ? sz.w + 'x' + sz.h : '';
+        if (k === (this.mapSrc ? this.mapSrc.w + 'x' + this.mapSrc.h : '')) return;
+        this.log.info('map: ' + (k || 'no size in the hello (' + String(targets || '').slice(0, 80) + ')') + ', crop ' +
+            JSON.stringify(L.hostOpts(this.v, true, sz)).replace(/"/g, ''));
+        if (!sz) return;
+        this.mapSrc = sz;
+        if (sz.w === L.MAP_SRC.w && sz.h === L.MAP_SRC.h) return;   // as sent at build
+        this.cr.host('panel', L.hostOpts(this.v, true, sz));
     }
 
     /*

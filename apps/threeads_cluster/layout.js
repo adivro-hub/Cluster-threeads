@@ -47,13 +47,14 @@ const even = (v) => 2 * Math.round(v / 2);
  * placed vertically at `biasY` (0 = top, 0.5 = centre, 1 = bottom) and horizontally at `biasX` (default 0.5).
  * Even numbers.
  */
-function srcCrop(w, h, biasY, biasX) {
+function srcCrop(w, h, biasY, biasX, src) {
+    const S = src || MAP_SRC;   // 0.24.5: the map's real size (the service's hello), else 1088 x 480
     const by = biasY == null ? 0.5 : biasY, bx = biasX == null ? 0.5 : biasX;
-    const want = w / h, have = MAP_SRC.w / MAP_SRC.h;
-    let sw = MAP_SRC.w, sh = MAP_SRC.h;
-    if (want > have) sh = Math.min(MAP_SRC.h, even(MAP_SRC.w / want));
-    else sw = Math.min(MAP_SRC.w, even(MAP_SRC.h * want));
-    return { src_x: even((MAP_SRC.w - sw) * bx), src_y: even((MAP_SRC.h - sh) * by), src_w: sw, src_h: sh };
+    const want = w / h, have = S.w / S.h;
+    let sw = S.w, sh = S.h;
+    if (want > have) sh = Math.min(S.h, even(S.w / want));
+    else sw = Math.min(S.w, even(S.h * want));
+    return { src_x: even((S.w - sw) * bx), src_y: even((S.h - sh) * by), src_w: sw, src_h: sh };
 }
 
 /*
@@ -396,15 +397,26 @@ function slantU(v) {
 function slantX(v, y) { const u = slantU(v); return u[3] ? u[0] + u[1] * y : PANEL.w; }
 
 /** 0.24.4: a fixed zoom (m.zoom, panel px per stream px) placed at biasX / biasY (0..1) in the stream, as large as fits. */
-function zoomCrop(m) {
-    const sw = Math.min(MAP_SRC.w, even(m.w / m.zoom)), sh = Math.min(MAP_SRC.h, even(m.h / m.zoom));
+function zoomCrop(m, src) {
+    const S = src || MAP_SRC;
+    // the zoom is for a 1088 x 480 map: a bigger map is the same picture with more pixels (scaled with it)
+    const z = m.zoom / Math.min(S.w / MAP_SRC.w, S.h / MAP_SRC.h);
+    const sw = Math.min(S.w, even(m.w / z)), sh = Math.min(S.h, even(m.h / z));
     const bx = m.biasX == null ? 0.5 : m.biasX, by = m.biasY == null ? 0.5 : m.biasY;
-    return { src_x: even((MAP_SRC.w - sw) * bx), src_y: even((MAP_SRC.h - sh) * by), src_w: sw, src_h: sh };
+    return { src_x: even((S.w - sw) * bx), src_y: even((S.h - sh) * by), src_w: sw, src_h: sh };
+}
+
+/** 0.24.5: the map target's size from the service's hello (targets "map:1088x480,panel:1920x720,..."), or null. */
+function mapSize(targets) {
+    const m = /(?:^|,)map:(\d+)x(\d+)/.exec(String(targets || ''));
+    if (!m) return null;
+    const w = Number(m[1]), h = Number(m[2]);
+    return w >= 64 && h >= 64 && w <= 4096 && h <= 4096 ? { w: w, h: h } : null;
 }
 
 /** The `host` message for the layout (cr.host('panel', ...)): where the map goes and which part of it. */
-function hostOpts(v, shown) {
-    const m = v.map, c = m.zoom ? zoomCrop(m) : srcCrop(m.w, m.h, m.biasY, m.biasX);
+function hostOpts(v, shown, src) {
+    const m = v.map, c = m.zoom ? zoomCrop(m, src) : srcCrop(m.w, m.h, m.biasY, m.biasX, src);
     return { target: 'map', x: m.x, y: m.y, w: m.w, h: m.h, src_x: c.src_x, src_y: c.src_y, src_w: c.src_w, src_h: c.src_h,
         shown: shown !== false };
 }
@@ -523,4 +535,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, CIRCLES, zoomCrop, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
+module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
