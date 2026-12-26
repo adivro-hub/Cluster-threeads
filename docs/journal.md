@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.24.7: the circles' texts 1.3x bigger
+
+- In the car (0.24.6 photo): "scrisul este mic mic mic". The right circle's texts were the Figma's 250 px circle
+  scaled to 200 px (0.8x): now 1.3x of that (TEXT_K), a little wider; with a song under the turn the street is one
+  line. The range under the left circle 21 -> 28. **Untested in the car.**
+
 ## 2026-12-26 – 0.24.6: the cover darker under the right circle's texts
 
 - Photos in the car (26.12.2026, Waze and Google Maps over Android Auto, 0.24.2-0.24.5): the texts show (the 64

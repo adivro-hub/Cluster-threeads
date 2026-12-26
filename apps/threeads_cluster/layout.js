@@ -178,7 +178,7 @@ const CIRCLES = {
             off: [0.20, 0.22, 0.27, 1], offRed: [0.36, 0.11, 0.11, 1], on0: [0.11, 0.41, 0.83, 1], on1: [0.44, 0.71, 1, 1],
             onRed: [0.90, 0.21, 0.17, 1], num: [0.80, 0.83, 0.88, 1], numRed: [0.90, 0.21, 0.17, 1] },
         // tank and range, on two lines, centred at the bottom of the ring
-        fuel: { y: 500, bar: { w: 60, h: 5 }, em: 21, color: [0.79, 0.82, 0.86, 1] },
+        fuel: { y: 496, bar: { w: 60, h: 5 }, em: 28, color: [0.79, 0.82, 0.86, 1] },
         cover: 250,   // the cover picture for the right circle: 250 x 250, scaled to the circle by the cluster
     },
     warn: { right: 1180, cy: 684, em: 24, moreEm: 20, tri: { w: 32, h: 28 }, gap: 10, maxW: 560,

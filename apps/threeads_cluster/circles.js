@@ -33,6 +33,7 @@ const SLOTS = 11;
 // 0.24.6: how much the cover is darkened under the texts, centre -> edge (0.24.0: 0.35 -> 0.6; in the car the texts
 // did not read over a bright cover, photos 26.12.2026)
 const COVER_DIM = [0.66, 0.8];
+const TEXT_K = 1.3;
 const PATCH = 14;
 
 /** "0:42" from minutes. */
@@ -470,51 +471,53 @@ class CirclesTheme extends Theme {
             });
         };
         // 0.24.2: sizes from the 250 px circle of the Figma, scaled to the circle (q)
-        const k = this.K.R.r / 250, q = (x) => Math.round(x * k);
-        const row = (text, w, em, color, gap) => ({ h: this.fonts.small.px(q(em)), gap: q(gap || 0), t: { text: text, cx: cx, w: q(w), em: q(em), color: color } });
+        // 0.24.7: the texts 1.3x bigger than the Figma's scaled down (in the car "scrisul este mic mic mic", 26.12.2026)
+        const k = this.K.R.r / 250, q = (x) => Math.round(x * k), qe = (x) => Math.round(x * k * TEXT_K);
+        const row = (text, w, em, color, gap) => ({ h: this.fonts.small.px(qe(em)), gap: q(gap || 0), t: { text: text, cx: cx, w: Math.min(q(w * 1.12), q(430)), em: qe(em), color: color } });
         if (v === 'nav') {
             const rows = [{ key: 'arrow', h: n.arrowH }];
             const song = music && !!(s.song || s.title), sub = s.artist || s.label, big = !song;
             if (card.dist) rows.push({ key: 'dist', h: n.distH, gap: q(big ? 6 : 2) });
-            this._wrap(card.road, q(340), q(26)).filter(Boolean).forEach((l) => rows.push(row(l, 340, 26, soft, 0)));
+            const roads = this._wrap(card.road, q(380), qe(26)).filter(Boolean);
+            (song ? [this._fit(card.road, q(380), qe(26))] : roads).filter(Boolean).forEach((l) => rows.push(row(l, 340, 26, soft, 0)));
             const trip = [card.km, card.left, card.eta].filter(Boolean).join(DOT);
             if (this.navDest && trip) rows.push(row(trip, 400, 24, W, big ? 14 : 8));
             if (song) {
                 rows.push({ key: 'sep', h: 2, gap: q(14) });
-                rows.push(row(this._fit(s.song || s.title, q(320), q(24)), 320, 24, W, 12));
-                if (sub) rows.push(row(this._fit(sub, q(300), q(20)), 300, 20, [0.72, 0.74, 0.78, 1], 0));
+                rows.push(row(this._fit(s.song || s.title, q(358), qe(24)), 320, 24, W, 12));
+                if (sub) rows.push(row(this._fit(sub, q(336), qe(20)), 300, 20, [0.72, 0.74, 0.78, 1], 0));
             }
             stack(rows);
         } else if (v === 'music') {
             const sub = s.artist || s.label, rows = [];
-            this._wrap(s.artist ? s.song : (s.title || s.song), q(390), q(40)).filter(Boolean).forEach((l, i) => rows.push(row(l, 390, 40, W, i ? -4 : 0)));
-            if (sub) rows.push(row(this._fit(sub, q(360), q(26)), 360, 26, [0.85, 0.86, 0.88, 1], 8));
+            this._wrap(s.artist ? s.song : (s.title || s.song), q(430), qe(34)).filter(Boolean).forEach((l, i) => rows.push(row(l, 390, 34, W, i ? -4 : 0)));
+            if (sub) rows.push(row(this._fit(sub, q(400), qe(26)), 360, 26, [0.85, 0.86, 0.88, 1], 8));
             if (!s.radio && s.time) rows.push(row(s.time, 240, 22, [0.75, 0.77, 0.80, 1], 12));
             stack(rows);
         } else if (v === 'press') {
             const u = this.u;
-            tx.push({ text: this.tr('PRESSURE'), cx: cx, y: cy - q(196 - 28), w: q(300), em: q(22), color: grey });
+            tx.push({ text: this.tr('PRESSURE'), cx: cx, y: cy - q(196 - 28), w: q(300), em: qe(22), color: grey });
             [[-112, -132], [112, -132], [-112, 14], [112, 14]].forEach((p, i) => {
-                tx.push({ text: U.pressText(b.tyres[i], u), cx: cx + q(p[0]), y: cy + q(p[1] + 28), w: q(130), em: q(34), color: W });
+                tx.push({ text: U.pressText(b.tyres[i], u), cx: cx + q(p[0]), y: cy + q(p[1] + 28), w: q(130), em: qe(34), color: W });
                 const t = this.tyreTemperature ? b.tyreTemps[i] : null;
                 if (t != null) {
                     const c = this.tyreTemperature === 'F' ? (t - 32) * 5 / 9 : t;
-                    tx.push({ text: Math.round(U.temp(c, u)) + ' °' + u.temp, cx: cx + q(p[0]), y: cy + q(p[1] + 48 + 28), w: q(130), em: q(18), color: grey });
+                    tx.push({ text: Math.round(U.temp(c, u)) + ' °' + u.temp, cx: cx + q(p[0]), y: cy + q(p[1] + 48 + 28), w: q(130), em: qe(18), color: grey });
                 }
             });
             if (b.state >= 0) {
-                tx.push({ text: this.tr(['All tyres OK', 'Pressure differs', 'Check the tyres'][b.state]), cx: cx, y: cy + q(112 + 28), w: q(380), em: q(22),
+                tx.push({ text: this.tr(['All tyres OK', 'Pressure differs', 'Check the tyres'][b.state]), cx: cx, y: cy + q(112 + 28), w: q(380), em: qe(22),
                     color: [[0.53, 0.84, 0.52, 1], [1, 0.78, 0, 1], [0.9, 0.25, 0.2, 1]][b.state] });
             }
         } else {
             const u = this.u, d = this.drive, km = d ? U.dist(d.km, u) : null;
-            tx.push({ text: this.clockText || '', cx: cx, y: cy - q(162 - 21), w: q(380), em: q(30), color: W });
-            if (!this.consKnown) tx.push({ text: '--', cx: cx, y: cy - q(92 - 21), w: q(200), em: q(60), color: grey });
-            tx.push({ text: this.tr(u.consLabel), cx: cx, y: cy + q(4 + 21), w: q(360), em: q(22), color: grey });
-            tx.push({ text: km == null ? '--' : (km < 10 ? km.toFixed(1) : String(Math.round(km))) + ' ' + u.dist, cx: cx - q(80), y: cy + q(58 + 21), w: q(150), em: q(32), color: W });
-            tx.push({ text: this.tr('drive'), cx: cx - q(80), y: cy + q(102 + 21), w: q(150), em: q(18), color: grey });
-            tx.push({ text: d ? hm(d.min) : '--', cx: cx + q(80), y: cy + q(58 + 21), w: q(150), em: q(32), color: W });
-            tx.push({ text: this.tr('time'), cx: cx + q(80), y: cy + q(102 + 21), w: q(150), em: q(18), color: grey });
+            tx.push({ text: this.clockText || '', cx: cx, y: cy - q(162 - 21), w: q(380), em: qe(30), color: W });
+            if (!this.consKnown) tx.push({ text: '--', cx: cx, y: cy - q(92 - 21), w: q(200), em: qe(60), color: grey });
+            tx.push({ text: this.tr(u.consLabel), cx: cx, y: cy + q(4 + 21), w: q(360), em: qe(22), color: grey });
+            tx.push({ text: km == null ? '--' : (km < 10 ? km.toFixed(1) : String(Math.round(km))) + ' ' + u.dist, cx: cx - q(80), y: cy + q(58 + 21), w: q(150), em: qe(32), color: W });
+            tx.push({ text: this.tr('drive'), cx: cx - q(80), y: cy + q(102 + 21), w: q(150), em: qe(18), color: grey });
+            tx.push({ text: d ? hm(d.min) : '--', cx: cx + q(80), y: cy + q(58 + 21), w: q(150), em: qe(32), color: W });
+            tx.push({ text: this.tr('time'), cx: cx + q(80), y: cy + q(102 + 21), w: q(150), em: qe(18), color: grey });
         }
         this.slots.forEach((ref, i) => { if (i < tx.length && tx[i].text) this._place(ref, tx[i]); else this._show(ref, false); });
         // the layers of their own
