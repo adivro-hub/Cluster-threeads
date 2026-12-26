@@ -179,6 +179,8 @@ const CIRCLES = {
             off: [0.20, 0.22, 0.27, 1], offRed: [0.36, 0.11, 0.11, 1], on0: [0.80, 0.83, 0.88, 1], on1: [1, 1, 1, 1],   // 0.25.0: white ("bara sa fie alba")
             onRed: [0.90, 0.21, 0.17, 1], num: [0.80, 0.83, 0.88, 1], numRed: [0.90, 0.21, 0.17, 1] },
         // tank and range, on two lines, centred at the bottom of the ring
+        // 0.25.0: the oil line above the speed: grey track, filled 40..150 C, blue cold (< 70), green, red hot (>= 130)
+        oil: { y: 294, w: 80, h: 6, min: 40, max: 150, cold: 70, hot: 130, normal: [0.53, 0.84, 0.52, 1] },
         fuel: { y: 466, barY: 512, bar: { w: 68, h: 6 }, em: 28, color: [0.79, 0.82, 0.86, 1] },
         cover: 250,   // the cover picture for the right circle: 250 x 250, scaled to the circle by the cluster
     },

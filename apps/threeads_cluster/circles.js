@@ -318,11 +318,24 @@ class CirclesTheme extends Theme {
 
     /* ---------- the outside temperature and the clock: in the on-board computer view ---------- */
 
-    _buildTemps() { this.refs.temps = null; }
+    /** 0.25.0: the oil temperature as a line above the speed ("deasupra la 87, linia cu temperatura uleiului"). */
+    _buildTemps() {
+        const c = this.K.L, O = this.K.oil;
+        this.refs.temps = null;
+        this.refs.oilLine = this._bar(Math.round(c.cx - O.w / 2), O.y, O.w, O.h, 3, O.normal);
+        this.oilShown = '';
+    }
 
-    setTemps(ext) {
+    setTemps(ext, oil) {
         this.ext = ext == null ? null : ext;
         this._clock();
+        const ref = this.refs.oilLine;
+        if (!ref) return;
+        const b = L.oilBar(oil, this.K.oil), k = b.known ? Math.round(b.frac * 200) + ':' + b.color.join(',') : '';
+        if (k === this.oilShown) return;
+        if ((k !== '') !== (this.oilShown !== '')) this.cr.set(ref, { visible: k !== '' });
+        if (k) { this.cr.uniform(ref, 'u_val', [b.frac, 1, 0, 0]); this.cr.uniform(ref, 'u_color', b.color); }
+        this.oilShown = k;
     }
 
     _buildClock() { this.refs.clock = null; }
