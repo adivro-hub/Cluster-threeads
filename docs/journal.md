@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.26.1: Map style keeps the route by its colour; "BMW, more colour"
+
+- In the car (26.12.2026, parked): BMW style works on the cluster GPU (with cluster-render 0.11.4 from adivro-hub/
+  idrive-apps; 0.11.3 had the lift taken from keep: one flat colour). The map came out almost black and white and the
+  route grey (its blue under the 72 % brightness kept). cluster-render 0.11.5 adds look_vivid (keep the strongly
+  coloured pixels, max - min of r, g, b >= vivid); the theme sends look_vivid 40, gain 32 (a little darker).
+- New choice "BMW, more colour": sat 35. Also learned: "Darken (test)" (blend subtract) works; Google Maps' own turn
+  card shows in B8 (the whole map); Maps on cluster had not been reinstalled after the renderer swap ("Map: gone").
+
 ## 2026-12-26 – 0.26.0: setting "Map style" (Original / BMW), with our cluster-render
 
 - The user wants the map dark and muted like BMW's own, with Google Maps' route and traffic (simulation on their photo,
