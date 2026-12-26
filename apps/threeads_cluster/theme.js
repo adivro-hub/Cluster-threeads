@@ -148,7 +148,7 @@ class Theme extends EventEmitter {
             if (g.idle && this._fonts()) {
                 const I = g.idle, h = this.fonts.small.px(I.em);
                 r.idle = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: I.x, y: I.y, w: I.w, h: h, font: this._fonts().small,
-                    size: h, color: I.color, align: 'right', max: 16, text: I.text, visible: false });
+                    size: h, color: I.color, align: I.align || 'right', max: 16, text: I.text, visible: false });
             }
             this.refs[k] = r;
             this._gauge(k, null);
@@ -443,7 +443,7 @@ class Theme extends EventEmitter {
         if (!fr) return;
         const P = this.v.noPhone, h = this.fonts.small.px(P.em);
         this.refs.noPhone = this.cr.text({ target: 'panel', klass: 'overlay', z: 2, x: P.x, y: P.y, w: P.w, h: h,
-            font: fr.small, size: h, color: P.color, align: 'center', max: 48, text: this.tr(P.text), visible: false });
+            font: fr.small, size: h, color: P.color, align: P.align || 'center', max: 48, text: this.tr(P.text), visible: false });
     }
 
     /**
@@ -561,8 +561,8 @@ class Theme extends EventEmitter {
         if (!fr) return;
         if (!txt) { if (this.tripRef) this.cr.set(this.tripRef, { visible: false }); return; }
         if (!this.tripRef) {
-            const win = this.v.map, h = this.fonts.small.px(30), y = Math.round(win.y + (win.h - h) / 2);
-            const r = L.slantX(this.v, win.y + win.h / 2);
+            const win = this.v.carWin || this.v.map, h = this.fonts.small.px(30), y = Math.round(win.y + (win.h - h) / 2);
+            const r = Math.min(L.slantX(this.v, win.y + win.h / 2), win.x + win.w);
             this.tripRef = this.cr.text({ target: 'panel', klass: 'overlay', z: 1, x: win.x + 40, y: y, w: r - win.x - 80, h: h,
                 font: fr.small, size: h, color: [0.62, 0.65, 0.7, 1], align: 'center', max: 64, text: txt });
         } else {
@@ -589,13 +589,13 @@ class Theme extends EventEmitter {
             if (mode === 'stopped') { s.mode = 'stopped'; s.out = null; this._carTimer(true); this._tripText(); this._warnAgain(); }
             return;
         }
-        const pic = this.car, cr = this.cr, win = this.v.map;
+        const pic = this.car, cr = this.cr, win = this.v.carWin || this.v.map;   // 0.24.0: carWin (circles)
         try {
             if (!this.carImg) this.carImg = this._carDecode('');
         } catch (e) {
             this.log.warn('car picture: ' + (e && e.message || e)); this.car = null; return;
         }
-        const img = this.carImg, p = Car.placeIn(win, { w: img.width, h: img.height }, L.slantX(this.v, win.y + win.h / 2));
+        const img = this.carImg, p = Car.placeIn(win, { w: img.width, h: img.height }, Math.min(L.slantX(this.v, win.y + win.h / 2), win.x + win.w));
         const r = {};
         // 0.19.2: over the background (in the car the map showed above an 'ambient' backdrop); the window stays closed
         // while it shows, so the black panel is behind it and the entry stays left of the M edge

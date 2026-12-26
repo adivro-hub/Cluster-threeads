@@ -16,6 +16,12 @@ const RO = {
     // cluster
     'Connect your phone (CarPlay / Android Auto)': 'Conecteaza telefonul (CarPlay / Android Auto)',
     'Volume ': 'Volum ',
+    // 0.24.0: the two circles layout (circles.js)
+    'All tyres OK': 'Toate in regula',
+    'Pressure differs': 'Presiune diferita',
+    'Check the tyres': 'Verifica rotile',
+    'drive': 'drum',
+    'time': 'timp',
     'PRESSURE': 'PRESIUNE',
     'CONSUMPTION': 'CONSUM',
     'instant': 'instant',
@@ -85,6 +91,11 @@ const RO = {
 const TH = {
     'Connect your phone (CarPlay / Android Auto)': 'เชื่อมต่อโทรศัพท์ (CarPlay / Android Auto)',
     'Volume ': 'ระดับเสียง ',
+    'All tyres OK': 'ยางปกติทั้งหมด',
+    'Pressure differs': 'แรงดันลมยางไม่เท่ากัน',
+    'Check the tyres': 'ตรวจสอบยาง',
+    'drive': 'ระยะทาง',
+    'time': 'เวลา',
     'PRESSURE': 'แรงดันลมยาง',
     'CONSUMPTION': 'อัตราสิ้นเปลือง',
     'instant': 'ขณะนี้',

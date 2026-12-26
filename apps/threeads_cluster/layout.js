@@ -138,6 +138,65 @@ const B8 = {
 };
 
 /*
+ * 0.24.0 (Figma "Doua cercuri", 26.12.2026): the map over the whole panel and two circles over it. Left: the speed,
+ * the rpm as a ring of dots (no new shader: BAR_FS discs, see theme.js 0.8.1) and, at the bottom of the ring, the
+ * tank and the range. Right: what the BC button picks (circles.js): the next turn and the destination (over the
+ * song's cover when music plays), the music, the tyre pressure or the on-board computer. The car on the map sits
+ * between the circles, ~2 cm above the bottom (map.car, carCrop). The free BMW zone stays as in B8.
+ */
+const CIRCLES = {
+    name: 'circles',
+    map: { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, car: { x: 960, y: 589 } },
+    stripY: 720,
+    slant: null,
+    // the turn card when the right circle shows something else (pressure, computer): small, top centre, under the camera
+    turn: { x: 730, y: 128, w: 460, h: 112 },
+    trip: { x: 730 },
+    shade: { x: 560, y: 40, w: 800, h: 360, a: 0.6, withCard: true },
+    free: { x: 1190, y: 660, w: 260, h: 60 },
+    // the side camera window between the circles
+    side: { x: 610, gap: 610, fade: 120 },
+    gauges: {
+        speed: { box: { x: 155, y: 262, w: 380, h: 140 }, num: { x: 155, y: 262, w: 380, h: 140, align: 0.5 }, max: 260, red: null,
+            color: [1, 1, 1, 1],
+            label: { x: 245, y: 418, w: 200, h: 30, text: 'km/h', align: 'center', color: '#8a95a6' },
+            idle: { x: 155, y: 320, w: 380, em: 56, text: "Let's Go", color: [1, 1, 1, 1], align: 'center' } },
+        rpm: { box: { x: 0, y: 0, w: 8, h: 8 }, num: null, max: 5000, red: 4400, color: [1, 1, 1, 1] },
+    },
+    circles: {
+        L: { cx: 345, cy: 380, r: 250 }, R: { cx: 1575, cy: 380, r: 250 },
+        bg: [10, 13, 18], edge: [52, 58, 70],
+        // the rpm ring: `n` dots on `r` from a0 to a1 (degrees, clockwise from 12 o'clock); numbers on `numR`
+        ring: { r: 224, a0: 225, a1: 495, n: 46, dot: 11, numR: 186, numEm: 24,
+            off: [0.20, 0.22, 0.27, 1], offRed: [0.36, 0.11, 0.11, 1], on0: [0.11, 0.41, 0.83, 1], on1: [0.44, 0.71, 1, 1],
+            onRed: [0.90, 0.21, 0.17, 1], num: [0.54, 0.58, 0.65, 1], numRed: [0.90, 0.21, 0.17, 1] },
+        // tank and range, on two lines, centred at the bottom of the ring
+        fuel: { y: 548, bar: { w: 70, h: 6 }, em: 24, color: [0.79, 0.82, 0.86, 1] },
+        cover: 250,   // the cover picture for the right circle: 250 x 250, scaled to the circle by the cluster
+    },
+    warn: { right: 1180, cy: 684, em: 24, moreEm: 20, tri: { w: 32, h: 28 }, gap: 10, maxW: 560,
+        white: [1, 1, 1, 1], dim: [0.62, 0.64, 0.68, 1], red: '#dc211c', yellow: '#fab81a' },
+    noPhone: { x: 560, y: 330, w: 800, em: 30, color: [0.56, 0.59, 0.63, 1], text: 'Connect your phone (CarPlay / Android Auto)', align: 'center' },
+    // the car picture (engine off) between the circles
+    carWin: { x: 600, y: 0, w: 720, h: 720 },
+    // only so the parent's media code has its numbers (the volume pill); circles.js draws the music itself
+    media: { vol: { x: 1475, y: 646, w: 200, h: 52, em: 28, textX: 60, textY: 9, color: [10, 13, 18, 230], ms: 5000 } },
+};
+
+/**
+ * 0.24.0: the part of the map (1088 x 480) that puts its centre (the car) at `car` in a w x h window, at the smallest
+ * zoom that can (the stream's edges cannot go inside the window). Even numbers.
+ */
+function carCrop(w, h, car) {
+    const cx = MAP_SRC.w / 2, cy = MAP_SRC.h / 2;
+    // each edge: the window's part on that side of the car must fit in the stream's part on that side
+    const s = Math.max(w / MAP_SRC.w, h / MAP_SRC.h, car.x / cx, (w - car.x) / cx, car.y / cy, (h - car.y) / cy);
+    const sw = even(w / s), sh = even(h / s);
+    const sx = Math.max(0, Math.min(MAP_SRC.w - sw, even(cx - car.x / s))), sy = Math.max(0, Math.min(MAP_SRC.h - sh, even(cy - car.y / s)));
+    return { src_x: sx, src_y: sy, src_w: sw, src_h: sh };
+}
+
+/*
  * The turn card (top left of the map), as in Figma: arrow (ARROW_FS), distance and street (text layers, PROTOCOL.md
  * "Text", font `big` or `small` (art.js) at size `em` px), coordinates relative to `turn`. The rows are centred on each
  * other (theme.js _center), the block starts at turn.x. Lanes (and "then") under it, centred.
@@ -344,7 +403,7 @@ function slantX(v, y) { const u = slantU(v); return u[3] ? u[0] + u[1] * y : PAN
 
 /** The `host` message for the layout (cr.host('panel', ...)): where the map goes and which part of it. */
 function hostOpts(v, shown) {
-    const m = v.map, c = srcCrop(m.w, m.h, m.biasY, m.biasX);
+    const m = v.map, c = m.car ? carCrop(m.w, m.h, m.car) : srcCrop(m.w, m.h, m.biasY, m.biasX);
     return { target: 'map', x: m.x, y: m.y, w: m.w, h: m.h, src_x: c.src_x, src_y: c.src_y, src_w: c.src_w, src_h: c.src_h,
         shown: shown !== false };
 }
@@ -463,4 +522,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
+module.exports = { B8, CIRCLES, carCrop, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };

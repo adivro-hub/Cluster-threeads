@@ -2,6 +2,22 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.24.0: a second layout, "Full map, two circles" (setting "Layout")
+
+- Figma "Doua cercuri" (the user, 26.12.2026). circles.js, on top of theme.js: the map over the whole panel; the left
+  circle has the speed, the rpm as a ring of 46 dots (red from 4400) and, at the bottom of the ring, the tank and the
+  range on two lines; the right circle shows what the BC button picks: step 0 automatic (with a route the turn arrow,
+  the distance, the street on up to two lines, "19 km · 31 min · 15:03", and the song and artist under it when music
+  plays, with the cover as the circle's background; without a route the music, else the on-board computer), 1 the
+  tyre pressure, 2 the on-board computer (clock and outside temperature, the average consumption, this drive's km and
+  time), 3 the music. When the right circle shows something else, the turn card sits small at the top, with the lanes.
+- The car on the map between the circles, ~2 cm above the bottom (y 589): the stream puts the car at its centre, so
+  the map is cropped to 782 x 294 of the 1088 x 480 stream (zoom 2.45 against B8's ~1.5): less sharp than B8.
+- No new shader (the 0.8.0 rule): the circles and the dots are BAR_FS discs, the shadows SHADE_FS, the numbers
+  DIGITS_FS. Pictures: the cover 250 x 250 (scaled to the circle), the placeholder only when needed; no blurred
+  background as in B8, so less pixel memory.
+- The free BMW zone (mode and gear) as in B8. B8 unchanged (default). Tests 73. **Untested in the car.**
+
 ## 2026-12-25 – 0.23.4: the BC card's background sent again after a refusal
 
 - The user in Thailand: the tyre pressure texts again over the map, without their card, until a restart

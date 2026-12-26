@@ -22,6 +22,7 @@ const mgu = require('./kit/mgu');
 const Car = require('./kit/car');
 const { ClusterRender } = require('./cluster_render_client.js');
 const { Theme } = require('./theme');
+const { CirclesTheme } = require('./circles');   // 0.24.0: setting "Layout"
 const nav = require('./nav');
 const T = require('./turn');
 const L = require('./layout');
@@ -622,7 +623,9 @@ function engine(ctx) {
             if (theme) return;
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
-                theme = new Theme(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic() }).build();
+                // 0.24.0: setting "Layout": B8 (default) or the two circles (circles.js)
+                const Cls = settings.get('layout') === 'circles' ? CirclesTheme : Theme;
+                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic() }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -658,6 +661,8 @@ function engine(ctx) {
                 const cond = car.data().condition, drive = cond === undefined ? undefined : cond === 8 || cond === 10;
                 if (drive !== st.drive) { st.drive = drive; log.info('car state: ' + cond + (drive === false ? ' (map closed)' : '')); }
                 trip.ready(drive, Date.now());
+                // 0.24.0: the drive so far, in the circles' on-board computer
+                if (theme.setDrive) theme.setDrive(trip.cur ? { km: trip.cur.km, min: (Date.now() - trip.cur.t0) / 60000 } : null);
                 if (drive === false) theme.setTrip(trip.last ? { km: trip.last.km, min: trip.last.min, cons: st.consAvg } : null);
                 // 0.20.4: engine off, the map stays until a door opens (the user: "only when I open the door"); then the
                 // window closes and the car picture comes. Without the doors signal: as before, at the engine off
@@ -698,7 +703,7 @@ function engine(ctx) {
         if (ctx.onPanic) ctx.onPanic((on) => { hudPanic = on; if (on) { stopTheme(); if (hud) hud.hide(); } });
 
         // units or language changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
+        const themeKey = () => String(settings.get('layout')) + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
         let lastKey = themeKey();
         settings.onChange(() => {
             hudSettings();

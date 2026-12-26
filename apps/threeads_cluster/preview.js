@@ -17,6 +17,7 @@ const fs = require('fs');
 const path = require('path');
 const { Canvas } = require('./art');
 const { Theme } = require('./theme');
+const { CirclesTheme } = require('./circles');
 const { FakeCR } = require('./fake_cr');
 const L = require('./layout');
 const S = require('./shaders');
@@ -24,7 +25,7 @@ const S = require('./shaders');
 const CLASS = { ambient: 0, content: 1, overlay: 2, alert: 3 };
 
 /** A made-up navigation map, 1088x480 (what Maps on cluster would send). */
-function fakeMap() {
+function fakeMap(carAt) {
     const w = L.MAP_SRC.w, h = L.MAP_SRC.h, cv = new Canvas(w, h);
     cv.clear('#141b26');
     let seed = 7;
@@ -36,7 +37,8 @@ function fakeMap() {
     cv.polyline([[w * 0.05, h], [w * 0.3, h * 0.62], [w * 0.6, h * 0.48], [w, h * 0.35]], 12, '#3a4a61');
     cv.line(w * 0.62, 0, w * 0.58, h, 11, '#3a4a61');
     cv.polyline([[w * 0.5, h], [w * 0.5, h * 0.6], [w * 0.52, h * 0.47], [w * 0.585, h * 0.44], [w * 0.6, 0]], 11, '#2f8cff');
-    const ax = w * 0.5, ay = h * 0.74;
+    // the car: B8's shots as before; 0.24.0 circles: at the stream's centre, where the phone puts it
+    const ax = w * 0.5, ay = h * (carAt || 0.74);
     cv.arc(ax, ay, 0, 24, 0, 360, [47, 140, 255, 70]);
     cv.convex([[ax, ay - 19], [ax + 14, ay + 15], [ax, ay + 7], [ax - 14, ay + 15]], '#ffffff');
     return cv;
@@ -283,10 +285,23 @@ function main() {
     // 0.23.2: a plug-in hybrid's battery in the consumption's place (setting "Hybrid battery")
     shots.push({ name: 'b8-hybrid-battery', map: true, tank: 95, temps: [31, 92], speed: 52, rpm: 0, cons: [3.3, null], range: 368, soc: 62,
         dest: { travelS: 420, distM: 4900 }, turn: { kind: 'turn', dir: 'LEFT', dist: '2.0', unit: 'km', road: 'Main Street', lanes: benzi } });
+    // 0.24.0: the two circles layout (circles.js, Figma "Doua cercuri")
+    const C0 = { circles: true, map: true, tank: 62, temps: [5, 92], speed: 87, rpm: 2300, cons: [6.8, null], range: 512, drive: { km: 34.2, min: 42 } };
+    const route = { dest: { travelS: 1860, distM: 19000 }, turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', lanes: benzi } };
+    const song = { media: { show: true, title: 'Keane - Somewhere Only We Know', song: 'Somewhere Only We Know', artist: 'Keane', radio: false }, cover: true, progress: { elapsed: 94, total: 232 } };
+    [['circles-0-route', route], ['circles-0b-route-music', Object.assign({}, route, song)], ['circles-music', song], ['circles-computer', {}],
+        ['circles-pressure', { bc: 1, tyres: [[2.4, 2.4, 2.3, 2.5], [2.4, 2.4, 2.4, 2.4]] }], ['circles-pressure-route', Object.assign({ bc: 1, tyres: [[2.4, 2.4, 1.9, 2.5], [2.4, 2.4, 2.4, 2.4]] }, route)],
+        ['circles-computer-route-red', Object.assign({ bc: 2, rpm: 4700, speed: 132 }, route)], ['circles-low-range', { range: 42, tank: 6 }],
+        ['circles-radio-route', Object.assign({ media: { show: true, title: 'Kiss FM', radio: true, freq: '96.1', unit: 'MHz' } }, route)],
+        ['circles-volume', Object.assign({ volume: 14 }, song)], ['circles-warning', { warn: { level: 'yellow', text: 'Driver door open', fresh: true, more: 0 } }],
+        ['circles-th-route-music', Object.assign({ lang: 'th' }, route, song)], ['circles-not-ready', { ready: false, speed: 0, rpm: 0, trip: { km: 18.2, min: 26, cons: 7.4 } }],
+        ['circles-no-data', { speed: null, rpm: null, cons: null, range: null, tank: null }]]
+        .forEach((e) => shots.push(Object.assign({ name: e[0] }, C0, e[1])));
+    const mapC = fakeMap(0.5);
     shots.forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
-        const th = new Theme(cr, { now: () => t, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, timers: false }).build();   // 0.20.0: fades at their end
+        const th = new (s.circles ? CirclesTheme : Theme)(cr, { now: () => t, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, timers: false }).build();   // 0.20.0: fades at their end
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);
@@ -308,12 +323,14 @@ function main() {
             th.setCover({ width: W, height: W, data: d });
         }
         if (s.volume !== undefined) th.setVolume(s.volume);   // 0.22.10
+        if (s.progress) th.setProgress(s.progress);
+        if (s.drive) th.setDrive(s.drive);
         if (s.trip) th.setTrip(s.trip);
         if (s.ready === false) th.setReady(false);
         if (s.turn) { t = Date.UTC(2026, 11, 7, 12, 32); th.setTurn(s.turn, s.dest); }
         if (s.sign) { th.showSign(s.sign); t += 4000; th.signStep(); }
         const f = path.join(out, s.name + '.png');
-        fs.writeFileSync(f, compose(cr, map, s.map).png());
+        fs.writeFileSync(f, compose(cr, s.circles ? mapC : map, s.map).png());
         console.log(f + '  (' + cr.layers.size + ' layers/assets, ' + Math.round(cr.bytes / 1024) + ' KB sent at startup)');
     });
     // 0.19.0: the car picture (car.js): the entry after the engine stops, frame by frame, and the start entry fading out
