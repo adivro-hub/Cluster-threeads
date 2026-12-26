@@ -2,6 +2,23 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.25.0: circles: the left circle "A", the oil line, Map brightness, the cover blurred
+
+- Left circle, Figma 237:2 "A" (chosen 26.12.2026, then "bara sa fie alba"): the rpm as a continuous arc, 54
+  segments 12 px wide on r 178, lit white (0.80 -> 1) up to the rpm, red past 4400; dark track, the red zone dark
+  red; updated as the changed segments' boxes (cleared, the neighbours drawn again). The numbers 0-5 inside. The
+  speed alone ("doar 87, fara km/h"), centred; the oil line above it (40..150 C, blue < 70, green, red >= 130; as
+  in B8); the range above the tank's line, no pump.
+- Right circle: the cover blurred (box blur 6 px, 2 passes, in circlePixels) and darkened 0.62 -> 0.8 ("pune un
+  overlay si blureaza putin coverul").
+- Setting "Map brightness (two circles)": 100 / 80 / 60 / 40 % = BG_FS's open (u_shape.w) below 1, its black over
+  the map (no new shader, no new layer). "Darken (test)": a CHIP_FS rectangle (its bar larger than the panel) with
+  blend `subtract`, 110 of 255 taken from the map, so its dark parts go black and the bright lines stay; shown only
+  when the hello has render_state (logged: "map darken (test): on, 110"). Blend `subtract` was never used in the
+  car. The phone's night mode (Android Auto) does not change the cluster's map (the user, 26.12.2026).
+- preview.js: PREVIEW_BRIGHT=1 (a light map), PREVIEW_DIM=<setting>, PREVIEW_COVER=<baseline jpeg>.
+  Tests 75. **Untested in the car.**
+
 ## 2026-12-26 – 0.24.9: circles: Inter
 
 - The user chose Inter (Figma 233:2, 7 fonts on the circles). scripts/bake-fonts.py --inter bakes Inter Medium (OFL,

@@ -40,6 +40,8 @@ const RING = { w: 5, color: [0.88, 0.9, 0.94] };
 const HALO = { w: 110, a: 3 };
 // the bottom band: the map darkens towards the panel's bottom edge (BG_FS's bottom vignette, ~BAND px)
 const BAND = 110;
+// 0.25.0: how much light "Darken (test)" takes from the map (of 255)
+const SUB = 110;
 // the right circle's inner padding (px at the 250 px circle, each side)
 const PAD = 40;
 const PATCH = 14;
@@ -111,6 +113,7 @@ class CirclesTheme extends Theme {
         this.v = Object.assign({}, this.v, { map: map });
         const br = Number(opts && opts.mapBright);
         this.mapBright = br >= 20 && br <= 100 ? br / 100 : 1;
+        this.mapSub = !!(opts && opts.mapBright === 'sub') && this.v.map.x === 0;   // "Darken (test)
         // the arrival row of Theme's card stays off: the destination is in the right circle (setEtaOff is the circle's)
         this.etaOff = true;
         this.etaOff2 = false;
@@ -127,6 +130,7 @@ class CirclesTheme extends Theme {
         super.build();
         // the map's outline black (B7's u_opt.x), no vignette on the left edge (the map from x 0, u_opt.y)
         this.cr.uniform(this.refs.bg, 'u_opt', [1, this.v.map.x === 0 ? 1 : 0, 0, 0]);
+        if (this.mapSub) this._buildSub();
         this._right();
         return this;
     }
@@ -142,6 +146,31 @@ class CirclesTheme extends Theme {
         this.cr.uniform(this.refs.bg, 'u_rect', [0, 0, 1920 + 2 * BAND, 719]);
         // 0.25.0: "Map brightness": BG_FS's open (u_shape.w) below 1 lays its black over the map (1 - w)
         this.cr.uniform(this.refs.bg, 'u_shape', [0, Math.round(BAND / 0.8), 720, this.open ? this.mapBright : 0]);
+    }
+
+    /**
+     * 0.25.0: "Darken (test)": the same amount of light (SUB) taken away from the whole map (blend `subtract`, PROTOCOL.md
+     * "Render state"), so its dark and middle parts go to black and its bright lines (the route, the streets) stay.
+     * CHIP_FS with only its bar, the bar wider and taller than the panel (its round ends outside): a plain rectangle.
+     * Over the map, under the halos and the circles (content z 0, after the background). Shown only once the
+     * service's hello says it takes render state: an older one would draw the grey over the map.
+     */
+    _buildSub() {
+        const cr = this.cr, W = L.PANEL.w, H = L.PANEL.h, k = SUB / 255;
+        const ref = cr.effect({ target: 'panel', klass: 'content', z: 0, x: 0, y: 0, w: W, h: H, fs: S.CHIP_FS, blend: 'subtract', visible: false });
+        cr.uniform(ref, 'u_size', [W, H]);
+        cr.uniform(ref, 'u_bg', [0]);
+        cr.uniform(ref, 'u_bar', [-400, -40, W + 800, H + 80]);
+        cr.uniform(ref, 'u_val', [1, 2, 1, -1]);
+        cr.uniform(ref, 'u_color', [k, k, k, 1]);
+        this.refs.sub = ref;
+        const on = () => {
+            const ok = !!cr.renderState;
+            this.log.info('map darken (test): ' + (ok ? 'on, ' + SUB : 'off (no render_state in the hello)'));
+            cr.set(ref, { visible: ok });
+        };
+        cr.on('ready', on);
+        if (cr.ready) on();
     }
 
     /** 0.24.8: no warning row ("Scoate avertizarea", 26.12.2026): kept, never shown. */

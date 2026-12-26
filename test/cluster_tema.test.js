@@ -1595,4 +1595,23 @@ test('0.24.5: the map\'s real size from the service\'s hello: the crop again for
     th.stop();
 });
 
+test('0.25.0: circles: the rpm arc, the oil line, Map brightness and Darken (test)', () => {
+    const { CirclesTheme } = require('../apps/threeads_cluster/circles');
+    let cr = new FakeCR(), th = new CirclesTheme(cr, { art: realArt, timers: false, mapBright: '60' }).build();
+    th.setTemps(5, 92);
+    const oil = cr.layers.get(th.refs.oilLine);
+    assert.ok(oil.opts.visible !== false && oil.uniforms.u_color[1] > 0.8, 'green at 92 C');
+    th.setTemps(5, 50);
+    assert.ok(oil.uniforms.u_color[2] > 0.9, 'blue when cold');
+    assert.strictEqual(th.refs.sub, undefined);
+    th.stop();
+    cr = new FakeCR(); th = new CirclesTheme(cr, { art: realArt, timers: false, mapBright: 'sub' }).build();
+    const sub = cr.layers.get(th.refs.sub);
+    assert.strictEqual(sub.opts.blend, 'subtract');
+    assert.strictEqual(sub.opts.visible, false, 'hidden until the hello says render_state');
+    cr.renderState = true; cr.emit('ready');
+    assert.strictEqual(sub.opts.visible, true);
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');
