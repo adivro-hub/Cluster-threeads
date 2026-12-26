@@ -42,6 +42,15 @@ const BAND = 110;
 // the right circle's inner padding (px at the 250 px circle, each side)
 const PAD = 40;
 const PATCH = 14;
+/** 0.25.0: the box (whole px, inside the D x D image) of an arc segment: its corners and any 90-degree point inside. */
+function segBox(cx, cy, r0, r1, a0, a1, D) {
+    const pts = [];
+    [a0, a1].forEach((a) => { const t = a * Math.PI / 180; [r0, r1].forEach((r) => pts.push([cx + Math.sin(t) * r, cy - Math.cos(t) * r])); });
+    for (let k = Math.ceil(a0 / 90) * 90; k <= a1; k += 90) { const t = k * Math.PI / 180; pts.push([cx + Math.sin(t) * r1, cy - Math.cos(t) * r1]); }
+    const x0 = Math.max(0, Math.floor(Math.min.apply(null, pts.map((p) => p[0])) - 1)), y0 = Math.max(0, Math.floor(Math.min.apply(null, pts.map((p) => p[1])) - 1));
+    const x1 = Math.min(D, Math.ceil(Math.max.apply(null, pts.map((p) => p[0])) + 1)), y1 = Math.min(D, Math.ceil(Math.max.apply(null, pts.map((p) => p[1])) + 1));
+    return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+}
 
 /** "0:42" from minutes. */
 function hm(min) { const m = Math.max(0, Math.round(min)); return Math.floor(m / 60) + ':' + (m % 60 < 10 ? '0' : '') + (m % 60); }
@@ -195,47 +204,47 @@ class CirclesTheme extends Theme {
             const px = this.art.label(String(k), 40, nh, hex(k * 1000 >= g.red ? R.numRed : R.num));
             cv.blit({ w: 40, h: nh, d: px }, m + Math.sin(a) * R.numR - 20, m - Math.cos(a) * R.numR - nh / 2);
         }
-        // the pump, left of the tank's bar
-        const x0 = Math.round(c.cx - (16 + 8 + F.bar.w) / 2), px0 = x0 - ox, py0 = F.y - oy, gr = '#8a95a6';
-        cv.strokeRoundRect(px0 + 1.5, py0 + 1.5, 9, 15, 1.5, 1.8, gr);
-        cv.fillRect(px0 + 4, py0 + 4, 4, 4, gr);
-        [[10.5, 6, 13, 6], [13, 6, 14, 7], [14, 7, 14, 14], [14, 14, 12.5, 15.5], [12.5, 15.5, 11.5, 14]]
-            .forEach((l) => cv.line(px0 + l[0], py0 + l[1], px0 + l[2], py0 + l[3], 1.7, gr));
-        // the dots, unlit
-        const red = g.red / g.max, dots = [];
+        // 0.25.0: the rpm as a continuous arc (Figma 237:2 "A", chosen 26.12.2026): `n` segments on R.r +- R.w / 2,
+        // dark (the red zone dark red), lit up to the rpm: blue -> light blue, red past the red line
+        const red = g.red / g.max, segs = [];
         for (let i = 0; i < R.n; i++) {
-            const f = i / (R.n - 1), a = (R.a0 + (R.a1 - R.a0) * f) * Math.PI / 180;
-            const d = { x: m + Math.sin(a) * R.r, y: m - Math.cos(a) * R.r, hot: f >= red - 1e-9, f: f, col: '' };
-            dots.push(d);
-            this._dot(cv, d, d.hot ? R.offRed : R.off, true);
+            const f0 = i / R.n, f1 = (i + 1) / R.n, a0 = R.a0 + (R.a1 - R.a0) * f0, a1 = R.a0 + (R.a1 - R.a0) * f1;
+            const d = { a0: a0, a1: a1, f: f0, hot: f0 >= red - 1e-9, col: '', box: segBox(m, m, R.r - R.w / 2 - 1, R.r + R.w / 2 + 1, a0, a1, D) };
+            segs.push(d);
         }
-        this.ring = { cv: cv, dots: dots, red: red, D: D, bg: bg };
+        this.ring = { cv: cv, segs: segs, red: red, D: D, bg: bg, m: m };
+        segs.forEach((d) => this._seg(d, d.hot ? R.offRed : R.off));
         const ref = cr.image({ target: 'panel', klass: 'content', z: 2, x: ox, y: oy, w: D, h: D, iw: D, ih: D, fps: 8 });
         cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         this.refs.ring = ref;
     }
 
-    /** Draws a dot (its square cleared to the disc first); returns its square. */
-    _dot(cv, d, col, first) {
-        const R = this.K.ring, x = Math.round(d.x - PATCH / 2), y = Math.round(d.y - PATCH / 2);
-        if (!first) cv.fillRect(x, y, PATCH, PATCH, this.ring.bg);
-        cv.circle(d.x, d.y, R.dot / 2, c255(col));
+    /** Draws a segment of the arc in `col` (its own colour kept for redraws). */
+    _seg(d, col) {
+        const R = this.K.ring, ring = this.ring, m = ring.m;
         d.col = col.map((v) => Math.round(v * 100)).join();
-        return { x: x, y: y, w: PATCH, h: PATCH };
+        d.c = col;
+        // a hair wider than its share, so the segments meet without a seam
+        ring.cv.arc(m, m, R.r - R.w / 2, R.r + R.w / 2, d.a0 - 0.15, d.a1 + 0.15, c255(col));
     }
 
     _rpmBar(w) {
         const R = this.K.ring, ring = this.ring;
         if (!ring) return;
         const lit = w.known ? Math.round(w.frac * R.n) : 0, mix = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
-        const rects = [];
-        ring.dots.forEach((d, i) => {
-            const col = i < lit ? (d.hot ? R.onRed : mix(R.on0, R.on1, Math.min(1, d.f / ring.red))) : d.hot ? R.offRed : R.off;
-            if (d.col === col.map((v) => Math.round(v * 100)).join()) return;
-            rects.push(this._dot(ring.cv, d, col));
-        });
-        if (!rects.length) return;
-        const cv = ring.cv, out = Buffer.alloc(rects.length * PATCH * PATCH * 4);
+        const want = ring.segs.map((d, i) => (i < lit ? (d.hot ? R.onRed : mix(R.on0, R.on1, Math.min(1, d.f / ring.red))) : d.hot ? R.offRed : R.off));
+        const changed = [];
+        ring.segs.forEach((d, i) => { if (d.col !== want[i].map((v) => Math.round(v * 100)).join()) changed.push(i); });
+        if (!changed.length) return;
+        // each changed segment's box cleared to the disc, then it and its neighbours drawn again (they reach into it)
+        const cv = ring.cv, rects = changed.map((i) => ring.segs[i].box);
+        rects.forEach((r) => cv.fillRect(r.x, r.y, r.w, r.h, ring.bg));
+        const redo = {};
+        changed.forEach((i) => { [i - 1, i, i + 1].forEach((j) => { if (j >= 0 && j < R.n) redo[j] = true; }); });
+        Object.keys(redo).forEach((j) => { const d = ring.segs[j]; this._seg(d, changed.indexOf(Number(j)) >= 0 ? want[j] : d.c); });
+        let n = 0;
+        rects.forEach((r) => { n += r.w * r.h * 4; });
+        const out = Buffer.alloc(n);
         let off = 0;
         rects.forEach((r) => {
             for (let y = 0; y < r.h; y++, off += r.w * 4) {
@@ -252,8 +261,8 @@ class CirclesTheme extends Theme {
         const fr = this._fonts();
         if (!fr) return;
         const c = this.K.L, F = this.K.fuel;
-        const x0 = Math.round(c.cx - (16 + 8 + F.bar.w) / 2);
-        const bar = this._bar(x0 + 24, F.y + 6, F.bar.w, F.bar.h, 3, F.color);
+        // 0.25.0: the range above, the tank's line under it (no pump)
+        const bar = this._bar(Math.round(c.cx - F.bar.w / 2), F.barY, F.bar.w, F.bar.h, 3, F.color);
         const txt = this._textLayer(3, 16);
         this.refs.fuel = { bar: bar, txt: txt };
         this.bot = { range: null, rpm: null, cons: null, tank: null, soc: null };
@@ -271,7 +280,7 @@ class CirclesTheme extends Theme {
             sh.txt = key;
             if (txt) {
                 const col = [F.color, [1, 0.80, 0.10, 1], [0.93, 0.18, 0.15, 1]][Math.max(0, warn)];
-                this._place(r.txt, { text: txt, cx: c.cx, y: F.y + 22, w: 200, em: F.em, color: col });
+                this._place(r.txt, { text: txt, cx: c.cx, y: F.y, w: 200, em: F.em, color: col });
             } else this._show(r.txt, false);
         }
         const tk = b.tank == null ? '' : String(Math.round(b.tank));

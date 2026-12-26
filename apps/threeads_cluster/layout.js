@@ -174,11 +174,12 @@ const CIRCLES = {
         L: { cx: 330, cy: 370, r: 200 }, R: { cx: 1590, cy: 370, r: 200 },
         bg: [10, 13, 18], edge: [52, 58, 70],
         // the rpm ring: `n` dots on `r` from a0 to a1 (degrees, clockwise from 12 o'clock); numbers on `numR`
-        ring: { r: 179, a0: 225, a1: 495, n: 40, dot: 9, numR: 145, numEm: 24,
-            off: [0.20, 0.22, 0.27, 1], offRed: [0.36, 0.11, 0.11, 1], on0: [0.11, 0.41, 0.83, 1], on1: [0.44, 0.71, 1, 1],
+        // 0.25.0: a continuous arc (Figma 237:2 "A") of `n` segments, `w` px wide
+        ring: { r: 178, w: 12, a0: 225, a1: 495, n: 54, numR: 145, numEm: 24,
+            off: [0.20, 0.22, 0.27, 1], offRed: [0.36, 0.11, 0.11, 1], on0: [0.80, 0.83, 0.88, 1], on1: [1, 1, 1, 1],   // 0.25.0: white ("bara sa fie alba")
             onRed: [0.90, 0.21, 0.17, 1], num: [0.80, 0.83, 0.88, 1], numRed: [0.90, 0.21, 0.17, 1] },
         // tank and range, on two lines, centred at the bottom of the ring
-        fuel: { y: 496, bar: { w: 60, h: 5 }, em: 28, color: [0.79, 0.82, 0.86, 1] },
+        fuel: { y: 466, barY: 512, bar: { w: 68, h: 6 }, em: 28, color: [0.79, 0.82, 0.86, 1] },
         cover: 250,   // the cover picture for the right circle: 250 x 250, scaled to the circle by the cluster
     },
     warn: { right: 1180, cy: 684, em: 24, moreEm: 20, tri: { w: 32, h: 28 }, gap: 10, maxW: 560,

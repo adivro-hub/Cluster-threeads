@@ -1542,10 +1542,10 @@ test('0.24.0: the two circles layout: under 64 layers, the right circle by the B
     assert.ok(vis(th.refs.turn.arrow), 'music full: the turn at the top');
     th.setBc(0); assert.strictEqual(th.view, 'nav');
     // the rpm ring: lit dots up to the rpm (sent as their squares), red from 4400
-    const R = th.K.ring, lit = th.ring.dots.filter((x) => x.col === R.on0.map((v) => Math.round(v * 100)).join() || (x.col !== R.off.map((v) => Math.round(v * 100)).join() && x.col !== R.offRed.map((v) => Math.round(v * 100)).join())).length;
+    const R = th.K.ring, lit = th.ring.segs.filter((x) => x.col === R.on0.map((v) => Math.round(v * 100)).join() || (x.col !== R.off.map((v) => Math.round(v * 100)).join() && x.col !== R.offRed.map((v) => Math.round(v * 100)).join())).length;
     assert.strictEqual(lit, Math.round(2300 / 5000 * R.n));
     t += 2000; th.setValues(87, 4900);
-    assert.ok(th.ring.dots[Math.round(4900 / 5000 * R.n) - 1].col === R.onRed.map((v) => Math.round(v * 100)).join());
+    assert.ok(th.ring.segs[Math.round(4900 / 5000 * R.n) - 1].col === R.onRed.map((v) => Math.round(v * 100)).join());
     // the range: red under 50 km, the same layer
     th.setRange(42);
     assert.deepStrictEqual(cr.layers.get(th.refs.fuel.txt).opts.color, [0.93, 0.18, 0.15, 1]);

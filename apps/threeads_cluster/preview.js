@@ -27,16 +27,19 @@ const CLASS = { ambient: 0, content: 1, overlay: 2, alert: 3 };
 /** A made-up navigation map, 1088x480 (what Maps on cluster would send). */
 function fakeMap(carAt) {
     const w = L.MAP_SRC.w, h = L.MAP_SRC.h, cv = new Canvas(w, h);
-    cv.clear('#141b26');
+    // PREVIEW_BRIGHT=1: a light map like Google Maps over Android Auto in the car (photos 26.12.2026)
+    const B = process.env.PREVIEW_BRIGHT ? { bg: '#46bac2', blk: '#4e68b6', park: '#3fae9a', st: '#dcecf0', big: '#eef6f8', route: '#bff8ee' }
+        : { bg: '#141b26', blk: '#1a2331', park: '#17271f', st: '#263244', big: '#3a4a61', route: '#2f8cff' };
+    cv.clear(B.bg);
     let seed = 7;
     const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
-    for (let i = 0; i < 60; i++) cv.roundRect(rnd() * w, rnd() * h, 30 + rnd() * 120, 24 + rnd() * 90, 5, '#1a2331');
-    cv.roundRect(w * 0.70, h * 0.08, w * 0.16, h * 0.22, 14, '#17271f');
-    for (let i = 1; i < 9; i++) cv.line(w * i / 9, 0, w * i / 9 + w * 0.04, h, 4, '#263244');
-    for (let i = 1; i < 6; i++) cv.line(0, h * i / 6, w, h * i / 6 - h * 0.05, 4, '#263244');
-    cv.polyline([[w * 0.05, h], [w * 0.3, h * 0.62], [w * 0.6, h * 0.48], [w, h * 0.35]], 12, '#3a4a61');
-    cv.line(w * 0.62, 0, w * 0.58, h, 11, '#3a4a61');
-    cv.polyline([[w * 0.5, h], [w * 0.5, h * 0.6], [w * 0.52, h * 0.47], [w * 0.585, h * 0.44], [w * 0.6, 0]], 11, '#2f8cff');
+    for (let i = 0; i < 60; i++) cv.roundRect(rnd() * w, rnd() * h, 30 + rnd() * 120, 24 + rnd() * 90, 5, B.blk);
+    cv.roundRect(w * 0.70, h * 0.08, w * 0.16, h * 0.22, 14, B.park);
+    for (let i = 1; i < 9; i++) cv.line(w * i / 9, 0, w * i / 9 + w * 0.04, h, 4, B.st);
+    for (let i = 1; i < 6; i++) cv.line(0, h * i / 6, w, h * i / 6 - h * 0.05, 4, B.st);
+    cv.polyline([[w * 0.05, h], [w * 0.3, h * 0.62], [w * 0.6, h * 0.48], [w, h * 0.35]], 12, B.big);
+    cv.line(w * 0.62, 0, w * 0.58, h, 11, B.big);
+    cv.polyline([[w * 0.5, h], [w * 0.5, h * 0.6], [w * 0.52, h * 0.47], [w * 0.585, h * 0.44], [w * 0.6, 0]], 11, B.route);
     // the car: B8's shots as before; 0.24.0 circles: at the stream's centre, where the phone puts it
     const ax = w * 0.5, ay = h * (carAt || 0.74);
     cv.arc(ax, ay, 0, 24, 0, 360, [47, 140, 255, 70]);
