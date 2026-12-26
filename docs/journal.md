@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.26.2: Darken light / medium / strong
+
+- "Darken (test)" (subtract 110) in the car: the route kept its colour, the rest too dark. Map brightness (two circles)
+  now has Darken light 40, medium 60, strong 85 and strongest 110 (circles.js subAmount); any cluster-render with
+  render_state. The light strips at the top and the bottom are still open (see 0.26.1, BMW style to tell them apart).
+
 ## 2026-12-26 – 0.26.1: Map style keeps the route by its colour; "BMW, more colour"
 
 - In the car (26.12.2026, parked): BMW style works on the cluster GPU (with cluster-render 0.11.4 from adivro-hub/
