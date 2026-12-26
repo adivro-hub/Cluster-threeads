@@ -301,14 +301,14 @@ class CirclesTheme extends Theme {
         this.refs.nav = nav;
         // the consumption in the digits of the speed
         const cw = Math.round(320 * k), ch = Math.round(104 * k);
-        const co = cr.effect({ target: 'panel', klass: 'overlay', z: 3, x: cx - cw / 2, y: cy - Math.round(112 * k), w: cw, h: ch, fs: S.DIGITS_FS, visible: false });
+        const co = cr.effect({ target: 'panel', klass: 'overlay', z: 3, x: cx - cw / 2, y: cy - Math.round((112 - 21) * k), w: cw, h: ch, fs: S.DIGITS_FS, visible: false });
         cr.bind(co, 'u_font', this.refs.font);
         cr.uniform(co, 'u_size', [cw, ch]);
         cr.uniform(co, 'u_color', W);
         this.refs.cons = co;
         // the car in the pressure view
         const ow = Math.round(64 * k / 2) * 2, oh = Math.round(130 * k / 2) * 2;
-        const car = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: cx - ow / 2, y: cy - Math.round(90 * k), w: ow, h: oh, iw: ow, ih: oh, fps: 1, visible: false });
+        const car = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: cx - ow / 2, y: cy - Math.round((90 - 28) * k), w: ow, h: oh, iw: ow, ih: oh, fps: 1, visible: false });
         cr.pixels(car, null, this.art.carOutline(ow, oh));
         this.refs.carOutline = car;
         // the texts: a pool the views share
@@ -482,28 +482,28 @@ class CirclesTheme extends Theme {
             stack(rows);
         } else if (v === 'press') {
             const u = this.u;
-            tx.push({ text: this.tr('PRESSURE'), cx: cx, y: cy - q(196), w: q(300), em: q(22), color: grey });
+            tx.push({ text: this.tr('PRESSURE'), cx: cx, y: cy - q(196 - 28), w: q(300), em: q(22), color: grey });
             [[-112, -132], [112, -132], [-112, 14], [112, 14]].forEach((p, i) => {
-                tx.push({ text: U.pressText(b.tyres[i], u), cx: cx + q(p[0]), y: cy + q(p[1]), w: q(130), em: q(34), color: W });
+                tx.push({ text: U.pressText(b.tyres[i], u), cx: cx + q(p[0]), y: cy + q(p[1] + 28), w: q(130), em: q(34), color: W });
                 const t = this.tyreTemperature ? b.tyreTemps[i] : null;
                 if (t != null) {
                     const c = this.tyreTemperature === 'F' ? (t - 32) * 5 / 9 : t;
-                    tx.push({ text: Math.round(U.temp(c, u)) + ' °' + u.temp, cx: cx + q(p[0]), y: cy + q(p[1] + 48), w: q(130), em: q(18), color: grey });
+                    tx.push({ text: Math.round(U.temp(c, u)) + ' °' + u.temp, cx: cx + q(p[0]), y: cy + q(p[1] + 48 + 28), w: q(130), em: q(18), color: grey });
                 }
             });
             if (b.state >= 0) {
-                tx.push({ text: this.tr(['All tyres OK', 'Pressure differs', 'Check the tyres'][b.state]), cx: cx, y: cy + q(112), w: q(380), em: q(22),
+                tx.push({ text: this.tr(['All tyres OK', 'Pressure differs', 'Check the tyres'][b.state]), cx: cx, y: cy + q(112 + 28), w: q(380), em: q(22),
                     color: [[0.53, 0.84, 0.52, 1], [1, 0.78, 0, 1], [0.9, 0.25, 0.2, 1]][b.state] });
             }
         } else {
             const u = this.u, d = this.drive, km = d ? U.dist(d.km, u) : null;
-            tx.push({ text: this.clockText || '', cx: cx, y: cy - q(162), w: q(380), em: q(30), color: W });
-            if (!this.consKnown) tx.push({ text: '--', cx: cx, y: cy - q(92), w: q(200), em: q(60), color: grey });
-            tx.push({ text: this.tr(u.consLabel), cx: cx, y: cy + q(4), w: q(360), em: q(22), color: grey });
-            tx.push({ text: km == null ? '--' : (km < 10 ? km.toFixed(1) : String(Math.round(km))) + ' ' + u.dist, cx: cx - q(80), y: cy + q(58), w: q(150), em: q(32), color: W });
-            tx.push({ text: this.tr('drive'), cx: cx - q(80), y: cy + q(102), w: q(150), em: q(18), color: grey });
-            tx.push({ text: d ? hm(d.min) : '--', cx: cx + q(80), y: cy + q(58), w: q(150), em: q(32), color: W });
-            tx.push({ text: this.tr('time'), cx: cx + q(80), y: cy + q(102), w: q(150), em: q(18), color: grey });
+            tx.push({ text: this.clockText || '', cx: cx, y: cy - q(162 - 21), w: q(380), em: q(30), color: W });
+            if (!this.consKnown) tx.push({ text: '--', cx: cx, y: cy - q(92 - 21), w: q(200), em: q(60), color: grey });
+            tx.push({ text: this.tr(u.consLabel), cx: cx, y: cy + q(4 + 21), w: q(360), em: q(22), color: grey });
+            tx.push({ text: km == null ? '--' : (km < 10 ? km.toFixed(1) : String(Math.round(km))) + ' ' + u.dist, cx: cx - q(80), y: cy + q(58 + 21), w: q(150), em: q(32), color: W });
+            tx.push({ text: this.tr('drive'), cx: cx - q(80), y: cy + q(102 + 21), w: q(150), em: q(18), color: grey });
+            tx.push({ text: d ? hm(d.min) : '--', cx: cx + q(80), y: cy + q(58 + 21), w: q(150), em: q(32), color: W });
+            tx.push({ text: this.tr('time'), cx: cx + q(80), y: cy + q(102 + 21), w: q(150), em: q(18), color: grey });
         }
         this.slots.forEach((ref, i) => { if (i < tx.length && tx[i].text) this._place(ref, tx[i]); else this._show(ref, false); });
         // the layers of their own

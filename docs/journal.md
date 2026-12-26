@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-26 – 0.24.3: the pressure and computer views centred in the right circle
+
+- The user: in the right circle everything centred, up/down and left/right. The turn and music views were stacked on
+  the centre already; the pressure view sat ~22 px and the computer ~17 px above it. Now centred (preview checked
+  with guides). Figma: the 7 proposals (2-8) centred the same way. **Untested in the car.**
+
 ## 2026-12-26 – 0.24.2: the map on the whole width, the circles 20% smaller
 
 - The user: the map on the whole width, no black sides. 1920 x 720 from 1088 x 408 of the stream (rows 36-444,
