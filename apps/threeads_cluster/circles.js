@@ -113,6 +113,13 @@ class CirclesTheme extends Theme {
         this.v = Object.assign({}, this.v, { map: map });
         const br = Number(opts && opts.mapBright);
         this.mapBright = br >= 20 && br <= 100 ? br / 100 : 1;
+        // drive-mode accent (simulation for now: opts.accent = [r, g, b]): the lit arc and both rings in it
+        this.ringCol = RING.color;
+        const ac = opts && opts.accent;
+        if (ac && ac.length === 3) {
+            this.K = Object.assign({}, this.K, { ring: Object.assign({}, this.K.ring, { on0: ac.map((x) => x * 0.8).concat(1), on1: ac.concat(1) }) });
+            this.ringCol = ac;
+        }
         this.mapSub = !!(opts && opts.mapBright === 'sub') && this.v.map.x === 0;   // "Darken (test)
         // the arrival row of Theme's card stays off: the destination is in the right circle (setEtaOff is the circle's)
         this.etaOff = true;
@@ -249,7 +256,7 @@ class CirclesTheme extends Theme {
         const D = 2 * c.r + 2 * RING.w + 4, ox = c.cx - D / 2, oy = c.cy - D / 2, m = D / 2;
         const Canvas = this.art.Canvas, cv = new Canvas(D, D), bg = this.K.bg.concat(255), edge = this.K.edge.concat(255);
         cv.clear([0, 0, 0, 0]);
-        cv.circle(m, m, c.r + RING.w, RING.color.map((x) => Math.round(x * 255)).concat(255));
+        cv.circle(m, m, c.r + RING.w, this.ringCol.map((x) => Math.round(x * 255)).concat(255));
         cv.circle(m, m, c.r, bg);
         // the numbers 0..5 (red from the red line)
         const n = Math.floor(g.max / 1000), nh = 28;
@@ -394,7 +401,7 @@ class CirclesTheme extends Theme {
         const cr = this.cr, c = this.K.R, cx = c.cx, cy = c.cy, f = (a) => [a[0] / 255, a[1] / 255, a[2] / 255, 1];
         this.refs.rightShadow = this._shadow(c);
         const rw = RING.w;
-        this._disc(cx - c.r - rw, cy - c.r - rw, 2 * (c.r + rw), 2 * (c.r + rw), 'content', 2, RING.color.concat(1));
+        this._disc(cx - c.r - rw, cy - c.r - rw, 2 * (c.r + rw), 2 * (c.r + rw), 'content', 2, this.ringCol.concat(1));
         this._disc(cx - c.r, cy - c.r, 2 * c.r, 2 * c.r, 'content', 3, f(this.K.bg));
         // the cover (or the placeholder), the circle's background while music plays: one image
         const D = this.K.cover;

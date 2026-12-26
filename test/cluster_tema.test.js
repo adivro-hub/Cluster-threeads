@@ -1614,4 +1614,20 @@ test('0.25.0: circles: the rpm arc, the oil line, Map brightness and Darken (tes
     th.stop();
 });
 
+test('0.25.0: the two circles fit cluster-render\'s pixel memory and layer limit (music, cover, BC)', () => {
+    const { CirclesTheme } = require('../apps/threeads_cluster/circles');
+    const cr = new FakeCR(), th = new CirclesTheme(cr, { art: realArt, timers: false, mapBright: 'sub' }).build();
+    th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
+    th.setCover({ width: 512, height: 512, data: Buffer.alloc(512 * 512 * 4, 128) });
+    th.setBc(1); th.setBc(2);
+    let px = 0, layers = 0;
+    cr.layers.forEach((l) => {
+        if (l.kind === 'image' || l.kind === 'asset') px += (l.opts.iw || l.opts.w) * (l.opts.ih || l.opts.h) * (l.opts.format === 'r8' ? 1 : 4);
+        if (l.kind !== 'asset' && l.kind !== 'font') layers++;
+    });
+    assert.ok(px < 2.5 * 1024 * 1024, 'pixel memory ' + px);   // 1.58 MiB on 26.12.2026
+    assert.ok(layers <= 56, 'layers ' + layers);                // of 64 per client
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');
