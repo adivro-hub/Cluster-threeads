@@ -1630,4 +1630,20 @@ test('0.25.0: the two circles fit cluster-render\'s pixel memory and layer limit
     th.stop();
 });
 
+test('0.26.0: Map style BMW: the host carries cluster-render\'s look_*; Original sends none', () => {
+    const { CirclesTheme } = require('../apps/threeads_cluster/circles');
+    let cr = new FakeCR(), th = new CirclesTheme(cr, { art: realArt, timers: false, mapStyle: 'bmw' }).build();
+    let o = cr.hosts.get('map').opts;
+    assert.deepStrictEqual([o.look_sat, o.look_gain, o.look_lift, o.look_keep, o.look_r, o.look_g, o.look_b], [12, 38, 3, 72, 85, 95, 120]);
+    assert.ok(o.src_w > 0 && o.w === 1920, 'the crop and the rect as before');
+    th.stop();
+    cr = new FakeCR(); th = new Theme(cr, { art: realArt, timers: false, mapStyle: 'original' }).build();
+    o = cr.hosts.get('map').opts;
+    assert.ok(!('look_sat' in o) && !('look_keep' in o), 'Original: no look fields');
+    th.stop();
+    const real = new (require('../apps/threeads_cluster/cluster_render_client').ClusterRender)({ path: '/nonexistent' });
+    const m = real._hostMsg ? real._hostMsg({ op: 'host', into: 'panel' }, Object.assign({ target: 'map', x: 0, y: 0, w: 10, h: 10 }, L.MAP_LOOKS.bmw)) : null;
+    if (m) assert.strictEqual(m.look_keep, 72, 'the client sends look_*');
+});
+
 console.log('\n' + n + ' tests OK');

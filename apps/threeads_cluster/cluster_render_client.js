@@ -330,6 +330,7 @@ class ClusterRender extends EventEmitter {
             this.backend = ev.backend;
             this.targets = ev.targets;
             this.hostEdge = ev.host_edge === 1;   /* takes a host's edge_* */
+            this.hostLook = ev.host_look === 1;   /* takes a host's look_* */
             this.preload = ev.preload === 1;      /* knows a layer's preload */
             this.othersFps = ev.others_fps === 1;   /* knows a layer's others_fps */
             this.renderState = ev.render_state === 1;   /* takes blend factors, depth_func, color_mask */
@@ -786,6 +787,8 @@ class ClusterRender extends EventEmitter {
         }
         if (opts.edge_top || opts.edge_bottom)
             ['edge_top', 'edge_bottom', 'edge_fade', 'edge_dim', 'edge_blur'].forEach((k) => { m[k] = opts[k] || 0; });
+        /* the look of the hosted picture, in percent, each sent when set (a service whose hello has no host_look 1 ignores them) */
+        ['look_sat', 'look_gain', 'look_lift', 'look_keep', 'look_r', 'look_g', 'look_b'].forEach((k) => { if (typeof opts[k] === 'number') m[k] = opts[k]; });
         return m;
     }
 

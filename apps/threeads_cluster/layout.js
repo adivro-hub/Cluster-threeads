@@ -418,11 +418,23 @@ function mapSize(targets) {
 }
 
 /** The `host` message for the layout (cr.host('panel', ...)): where the map goes and which part of it. */
-function hostOpts(v, shown, src) {
+function hostOpts(v, shown, src, look) {
     const m = v.map, c = m.zoom ? zoomCrop(m, src) : srcCrop(m.w, m.h, m.biasY, m.biasX, src);
-    return { target: 'map', x: m.x, y: m.y, w: m.w, h: m.h, src_x: c.src_x, src_y: c.src_y, src_w: c.src_w, src_h: c.src_h,
+    const o = { target: 'map', x: m.x, y: m.y, w: m.w, h: m.h, src_x: c.src_x, src_y: c.src_y, src_w: c.src_w, src_h: c.src_h,
         shown: shown !== false };
+    if (look) Object.keys(look).forEach((k) => { o[k] = look[k]; });
+    return o;
 }
+
+/*
+ * 0.26.0: the map's look (setting "Map style"): cluster-render's host look_* (adivro-hub/idrive-apps, branch map-look;
+ * PROTOCOL.md "host"), in percent. "bmw": the colours almost grey, dark, a navy tint, the route (bright) and the traffic
+ * (red) as they are (the user's choice from the simulation on their photo, 26.12.2026). A service without host_look
+ * ignores the fields: the map as it is.
+ */
+const MAP_LOOKS = {
+    bmw: { look_sat: 12, look_gain: 38, look_lift: 3, look_keep: 72, look_r: 85, look_g: 95, look_b: 120 },
+};
 
 /** Outside temperature (EnvironmentalInformation . ExteriorTemperature . temperatureExterior: raw / 2 - 40,
  *  like the kit's Live Data; 255 = no data): degrees C or null. */
@@ -538,4 +550,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, fmtSpeed, fmtRpm };
+module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, MAP_LOOKS, fmtSpeed, fmtRpm };
