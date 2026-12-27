@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-27 – 0.26.4: Map style Custom
+
+- Map style "Custom" with eight number settings "Custom map: ..." (lookSat 30, lookGain 60, lookLift 5, lookR 85,
+  lookG 95, lookB 120, lookKeep 72, lookVivid 40; layout.js customLook, clamped as cluster-render takes them); a change
+  rebuilds the theme (themeKey). The Store description updated (both layouts, Android Auto, Map style).
+
 ## 2026-12-27 – 0.26.3: Map style lighter; "BMW, light"
 
 - In the car (27.12.2026, by day, cluster-render 0.11.5): "BMW, more colour" works: the map dark, the route cyan kept
