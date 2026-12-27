@@ -81,7 +81,7 @@ class Theme extends EventEmitter {
         this.v = U.labels(L.B8, this.u);
         this.C = L.turnCard(this.v);
         this.art = o.art || require('./art');
-        this.mapLook = L.withFree(o.mapStyle === 'custom' ? L.customLook(o.look) : L.MAP_LOOKS[o.mapStyle] || null, o.lookFree !== 'off');   // 0.26.0: setting "Map style"
+        this.mapLook = L.withFree(o.mapStyle === 'custom' ? L.customLook(o.look) : L.MAP_LOOKS[o.mapStyle] || null, o.lookFree === 'on');   // 0.26.6: off ("Nu e bine, scoate", 27.12.2026): no setting, never sent   // 0.26.0: setting "Map style"
         // 0.24.9: the font (art.useFont): Noto by default; the circles ask Inter, Thai stays on Noto (Inter has no Thai)
         if (this.art.useFont) this.font = this.art.useFont(o.font && I.of(o.lang) !== 'th' ? o.font : 'noto');
         this.log = o.log || { info() {}, warn() {} };

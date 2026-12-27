@@ -244,16 +244,6 @@
         ["custom", "Custom (the Custom map settings below)"]
       ]
     },
-    {
-      "key": "lookFree",
-      "label": "Map style: Google's turn card and arrival bar in their own colours",
-      "type": "choice",
-      "default": "on",
-      "options": [
-        ["on", "On (needs Cluster renderer 0.11.6)"],
-        ["off", "Off (graded with the map)"]
-      ]
-    },
     {"key": "lookSat", "label": "Custom map: colour (how much of the map's colour stays)", "type": "number", "unit": "%", "default": 30, "labels": {"0": "Grey", "100": "Original colours"}, "steps": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]},
     {"key": "lookGain", "label": "Custom map: brightness (lower = darker)", "type": "number", "unit": "%", "default": 60, "labels": {"100": "As bright as the original"}, "steps": [20, 30, 40, 50, 60, 70, 80, 90, 100]},
     {"key": "lookLift", "label": "Custom map: lifted black (higher = shadows greyer, less black)", "type": "number", "unit": "%", "default": 5, "labels": {"0": "Pure black"}, "steps": [0, 2, 4, 5, 6, 8, 10, 15, 20]},

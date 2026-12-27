@@ -1681,13 +1681,13 @@ test('0.26.4: Map style Custom: the Custom map settings in the host, clamped; de
 
 test('0.26.5: Map style keeps Google\'s turn card and arrival bar (look_free*), off with the setting; Original sends none', () => {
     const { CirclesTheme } = require('../apps/threeads_cluster/circles');
-    let cr = new FakeCR(), th = new Theme(cr, { art: realArt, timers: false, mapStyle: 'bmw' }).build();
+    let cr = new FakeCR(), th = new Theme(cr, { art: realArt, timers: false, mapStyle: 'bmw', lookFree: 'on' }).build();
     let o = cr.hosts.get('map').opts;
     assert.deepStrictEqual([o.look_free1_x, o.look_free1_y, o.look_free1_w, o.look_free1_h, o.look_free2_y], [330, 130, 340, 210, 780]);
     th.stop();
-    cr = new FakeCR(); th = new CirclesTheme(cr, { art: realArt, timers: false, mapStyle: 'bmw', lookFree: 'off' }).build();
+    cr = new FakeCR(); th = new CirclesTheme(cr, { art: realArt, timers: false, mapStyle: 'bmw' }).build();
     o = cr.hosts.get('map').opts;
-    assert.ok(o.look_sat === 12 && !('look_free1_w' in o), 'off: the look without the free parts');
+    assert.ok(o.look_sat === 12 && !('look_free1_w' in o), '0.26.6: by default the look without the free parts');
     th.stop();
     cr = new FakeCR(); th = new Theme(cr, { art: realArt, timers: false, mapStyle: 'original' }).build();
     assert.ok(!('look_free1_w' in cr.hosts.get('map').opts), 'Original: none');
