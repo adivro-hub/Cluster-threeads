@@ -435,9 +435,9 @@ function hostOpts(v, shown, src, look) {
 const MAP_LOOKS = {
     // 0.26.1: keep 60 (the route's cyan was below 72 and went grey, in the car 26.12.2026); a little darker
     // look_vivid 40 (cluster-render 0.11.5, host_look 2): the route and traffic kept by their colour, whatever their brightness
-    bmw: { look_sat: 12, look_gain: 32, look_lift: 3, look_keep: 72, look_r: 85, look_g: 95, look_b: 120, look_vivid: 40 },
+    bmw: { look_sat: 12, look_gain: 42, look_lift: 5, look_keep: 72, look_r: 85, look_g: 95, look_b: 120, look_vivid: 40 },
     // 0.26.1: "e alb-negru": more of the map's own colour kept, the same navy
-    bmwColor: { look_sat: 35, look_gain: 32, look_lift: 3, look_keep: 72, look_r: 85, look_g: 95, look_b: 120, look_vivid: 40 },
+    bmwColor: { look_sat: 35, look_gain: 42, look_lift: 5, look_keep: 72, look_r: 85, look_g: 95, look_b: 120, look_vivid: 40 },
 };
 
 /** Outside temperature (EnvironmentalInformation . ExteriorTemperature . temperatureExterior: raw / 2 - 40,
