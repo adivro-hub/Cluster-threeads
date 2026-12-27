@@ -432,6 +432,15 @@ function hostOpts(v, shown, src, look) {
  * (red) as they are (the user's choice from the simulation on their photo, 26.12.2026). A service without host_look
  * ignores the fields: the map as it is.
  */
+/** 0.26.4: Map style "custom": the look from the Custom map settings (lookSat ... lookVivid, percent), clamped as
+ *  cluster-render takes them; null for none. */
+function customLook(o) {
+    const n = (v, d, lo, hi) => { const x = Number(v); return isFinite(x) && v !== null && v !== '' ? Math.max(lo, Math.min(hi, Math.round(x))) : d; };
+    o = o || {};
+    return { look_sat: n(o.lookSat, 30, 0, 100), look_gain: n(o.lookGain, 60, 0, 100), look_lift: n(o.lookLift, 5, 0, 20),
+        look_keep: n(o.lookKeep, 72, 0, 100), look_r: n(o.lookR, 85, 0, 200), look_g: n(o.lookG, 95, 0, 200),
+        look_b: n(o.lookB, 120, 0, 200), look_vivid: n(o.lookVivid, 40, 0, 100) };
+}
 const MAP_LOOKS = {
     // 0.26.1: keep 60 (the route's cyan was below 72 and went grey, in the car 26.12.2026); a little darker
     // look_vivid 40 (cluster-render 0.11.5, host_look 2): the route and traffic kept by their colour, whatever their brightness
@@ -556,4 +565,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, MAP_LOOKS, fmtSpeed, fmtRpm };
+module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, MAP_LOOKS, customLook, fmtSpeed, fmtRpm };

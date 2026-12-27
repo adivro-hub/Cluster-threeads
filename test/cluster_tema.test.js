@@ -1659,4 +1659,24 @@ test('0.26.2: Darken light / medium / strong: the subtract layer takes 40 / 60 /
     th.stop();
 });
 
+test('0.26.4: Map style Custom: the Custom map settings in the host, clamped; defaults when unset', () => {
+    const { CirclesTheme } = require('../apps/threeads_cluster/circles');
+    let cr = new FakeCR(), th = new CirclesTheme(cr, { art: realArt, timers: false, mapStyle: 'custom',
+        look: { lookSat: 50, lookGain: 100, lookLift: 30, lookR: 100, lookG: 100, lookB: 100, lookKeep: 0, lookVivid: 0 } }).build();
+    let o = cr.hosts.get('map').opts;
+    assert.deepStrictEqual([o.look_sat, o.look_gain, o.look_lift, o.look_keep, o.look_r, o.look_g, o.look_b, o.look_vivid], [50, 100, 20, 0, 100, 100, 100, 0]);
+    th.stop();
+    cr = new FakeCR(); th = new CirclesTheme(cr, { art: realArt, timers: false, mapStyle: 'custom' }).build();
+    o = cr.hosts.get('map').opts;
+    assert.deepStrictEqual([o.look_sat, o.look_gain, o.look_vivid], [30, 60, 40]);
+    th.stop();
+    const app = require('../apps/threeads_cluster/app.json');
+    ['lookSat', 'lookGain', 'lookLift', 'lookR', 'lookG', 'lookB', 'lookKeep', 'lookVivid'].forEach((k) => {
+        const s = app.settings.find((x) => x.key === k);
+        assert.ok(s && s.type === 'number' && s.steps.indexOf(s.default) >= 0, k);
+    });
+    const main = require('fs').readFileSync(require('path').join(__dirname, '../apps/threeads_cluster/main.js'), 'utf8');
+    assert.ok(/String\(settings\.get\('lookVivid'\)\)/.test(main), 'a change rebuilds the theme');
+});
+
 console.log('\n' + n + ' tests OK');
