@@ -788,7 +788,7 @@ class ClusterRender extends EventEmitter {
         if (opts.edge_top || opts.edge_bottom)
             ['edge_top', 'edge_bottom', 'edge_fade', 'edge_dim', 'edge_blur'].forEach((k) => { m[k] = opts[k] || 0; });
         /* the look of the hosted picture, in percent, each sent when set (a service whose hello has no host_look 1 ignores them) */
-        ['look_sat', 'look_gain', 'look_lift', 'look_keep', 'look_r', 'look_g', 'look_b', 'look_vivid'].forEach((k) => { if (typeof opts[k] === 'number') m[k] = opts[k]; });
+        ['look_sat', 'look_gain', 'look_lift', 'look_keep', 'look_r', 'look_g', 'look_b', 'look_vivid', 'look_free1_x', 'look_free1_y', 'look_free1_w', 'look_free1_h', 'look_free2_x', 'look_free2_y', 'look_free2_w', 'look_free2_h'].forEach((k) => { if (typeof opts[k] === 'number') m[k] = opts[k]; });
         return m;
     }
 

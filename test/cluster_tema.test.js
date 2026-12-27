@@ -1679,4 +1679,22 @@ test('0.26.4: Map style Custom: the Custom map settings in the host, clamped; de
     assert.ok(/String\(settings\.get\('lookVivid'\)\)/.test(main), 'a change rebuilds the theme');
 });
 
+test('0.26.5: Map style keeps Google\'s turn card and arrival bar (look_free*), off with the setting; Original sends none', () => {
+    const { CirclesTheme } = require('../apps/threeads_cluster/circles');
+    let cr = new FakeCR(), th = new Theme(cr, { art: realArt, timers: false, mapStyle: 'bmw' }).build();
+    let o = cr.hosts.get('map').opts;
+    assert.deepStrictEqual([o.look_free1_x, o.look_free1_y, o.look_free1_w, o.look_free1_h, o.look_free2_y], [330, 130, 340, 210, 780]);
+    th.stop();
+    cr = new FakeCR(); th = new CirclesTheme(cr, { art: realArt, timers: false, mapStyle: 'bmw', lookFree: 'off' }).build();
+    o = cr.hosts.get('map').opts;
+    assert.ok(o.look_sat === 12 && !('look_free1_w' in o), 'off: the look without the free parts');
+    th.stop();
+    cr = new FakeCR(); th = new Theme(cr, { art: realArt, timers: false, mapStyle: 'original' }).build();
+    assert.ok(!('look_free1_w' in cr.hosts.get('map').opts), 'Original: none');
+    th.stop();
+    const real = new (require('../apps/threeads_cluster/cluster_render_client').ClusterRender)({ path: '/nonexistent' });
+    const m = real._hostMsg({ op: 'host', into: 'panel' }, Object.assign({ target: 'map', x: 0, y: 0, w: 10, h: 10 }, L.withFree(L.MAP_LOOKS.bmw)));
+    assert.strictEqual(m.look_free2_h, 135, 'the client sends look_free*');
+});
+
 console.log('\n' + n + ' tests OK');

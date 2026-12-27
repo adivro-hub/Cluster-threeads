@@ -432,6 +432,19 @@ function hostOpts(v, shown, src, look) {
  * (red) as they are (the user's choice from the simulation on their photo, 26.12.2026). A service without host_look
  * ignores the fields: the map as it is.
  */
+/*
+ * 0.26.5: the parts of the map (permille of Maps on cluster's picture, 1088 x 480, from its top left) left in their own
+ * colours by cluster-render's look_free (host_look 3): Google Maps' turn card at the top and its arrival bar at the
+ * bottom, measured on the user's photo of B8 (27.12.2026; 1.5x of src 120,0,946,480), with a margin. They are in the
+ * picture, so the same for both layouts; another dpi in Maps on cluster moves them.
+ */
+const LOOK_FREE = { look_free1_x: 330, look_free1_y: 130, look_free1_w: 340, look_free1_h: 210,
+    look_free2_x: 355, look_free2_y: 780, look_free2_w: 285, look_free2_h: 135 };
+/** A look with the Google card and bar kept (free !== false), or as it is. */
+function withFree(look, free) {
+    if (!look || free === false) return look;
+    return Object.assign({}, look, LOOK_FREE);
+}
 /** 0.26.4: Map style "custom": the look from the Custom map settings (lookSat ... lookVivid, percent), clamped as
  *  cluster-render takes them; null for none. */
 function customLook(o) {
@@ -565,4 +578,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, MAP_LOOKS, customLook, fmtSpeed, fmtRpm };
+module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
