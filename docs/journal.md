@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-27 – 0.26.5: Google's turn card and arrival bar in their own colours
+
+- The user likes BMW (photo 27.12.2026) but wants Google Maps' own turn card and its arrival bar in their colours.
+  cluster-render 0.11.6 (adivro-hub/idrive-apps) takes look_free1/2 (x, y, w, h permille of the hosted picture, from
+  its top left; host_look 3); the theme sends LOOK_FREE (card 330,130 340x210, bar 355,780 285x135, measured on the
+  B8 photo at the current dpi) with every look, setting lookFree (on). Another dpi moves Google's card: measure again.
+
 ## 2026-12-27 – 0.26.4: Map style Custom
 
 - Map style "Custom" with eight number settings "Custom map: ..." (lookSat 30, lookGain 60, lookLift 5, lookR 85,
