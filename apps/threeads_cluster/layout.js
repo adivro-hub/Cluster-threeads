@@ -438,6 +438,8 @@ const MAP_LOOKS = {
     bmw: { look_sat: 12, look_gain: 42, look_lift: 5, look_keep: 72, look_r: 85, look_g: 95, look_b: 120, look_vivid: 40 },
     // 0.26.1: "e alb-negru": more of the map's own colour kept, the same navy
     bmwColor: { look_sat: 35, look_gain: 42, look_lift: 5, look_keep: 72, look_r: 85, look_g: 95, look_b: 120, look_vivid: 40 },
+    // 0.26.3: the user's own: brightness 100, colour 30 (the same tint and kept parts)
+    bmwLight: { look_sat: 30, look_gain: 100, look_lift: 5, look_keep: 72, look_r: 85, look_g: 95, look_b: 120, look_vivid: 40 },
 };
 
 /** Outside temperature (EnvironmentalInformation . ExteriorTemperature . temperatureExterior: raw / 2 - 40,

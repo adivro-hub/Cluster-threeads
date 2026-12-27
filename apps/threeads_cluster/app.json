@@ -239,7 +239,8 @@
       "options": [
         ["original", "Original (as the phone sends it)"],
         ["bmw", "BMW (dark, the route kept; needs cluster-render with host_look)"],
-        ["bmwColor", "BMW, more colour"]
+        ["bmwColor", "BMW, more colour"],
+        ["bmwLight", "BMW, light (brightness 100, colour 30)"]
       ]
     },
     {
