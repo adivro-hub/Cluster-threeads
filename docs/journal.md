@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 2026-12-27 – 0.26.3: Map style lighter; "BMW, light"
+
+- In the car (27.12.2026, by day, cluster-render 0.11.5): "BMW, more colour" works: the map dark, the route cyan kept
+  (look_vivid), no light strips at the top or the bottom (so the strips with Darken were the subtract layer not
+  reaching there). "Prea inchisa": BMW and BMW, more colour gain 32 -> 42, lift 3 -> 5. New "BMW, light": gain 100,
+  sat 30 (the user's values). Google's own turn card still shows until Maps on cluster's "Hide phone's turn card"
+  and a restart.
+
 ## 2026-12-26 – 0.26.2: Darken light / medium / strong
 
 - "Darken (test)" (subtract 110) in the car: the route kept its colour, the rest too dark. Map brightness (two circles)
