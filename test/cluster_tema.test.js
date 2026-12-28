@@ -1739,7 +1739,7 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
     const cl = new Theme(new FakeCR(), { now: () => 0 }).build();
     assert.ok(!cl.refs.turn.disc, 'classic: no disc');
     const st = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'cardStyle')[0];
-    assert.strictEqual(st.default, 'round'); assert.deepStrictEqual(st.options.map((o) => o[0]), ['round', 'classic', 'none']);
+    assert.strictEqual(st.default, 'round'); assert.deepStrictEqual(st.options.map((o) => o[0]), ['round', 'classic', 'none', 'g']);   // 0.33.0: + G (2027 test)
     assert.ok(/settings\.get\('cardStyle'\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')), 'main.js passes it');
 });
 
@@ -1955,6 +1955,26 @@ test('0.31.3: Thai street and song names in Inter (theme in English): the Thai l
     assert.ok(/[\u0e00-\u0e7f]/.test(road), 'the street kept its Thai letters: "' + road + '"');
     // the text layer's atlas has the Thai glyphs (without them cluster-render draws nothing for those letters)
     assert.ok((' ' + th.fonts.small.glyphs).indexOf(' ' + 0x0e16 + ':') >= 0, 'the small font has U+0E16');
+    th.stop();
+});
+
+test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / tower, the turn module, under 61 layers', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g' }).build();
+    assert.ok(th.g && th.noCard, 'G is built on card None');
+    assert.strictEqual(cr.hosts.get('map') ? cr.hosts.get('map').opts.w : 1920, 1920, 'the map on the whole panel');
+    ['fade', 'band', 'tower'].forEach((k) => assert.ok(th.refs.g[k] && cr.layers.get(th.refs.g[k]).opts.visible, k));
+    th.setAaGuiding(false);
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
+    const bg = cr.layers.get(th.refs.turn.bg).opts;
+    assert.ok(bg.visible && bg.x === 830 && bg.y === 500, 'the turn module left of the tower');
+    th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
+    th.setCover({ width: 64, height: 64, data: Buffer.alloc(64 * 64 * 4, 128) });
+    assert.ok(!th.refs.media.bg && !th.refs.media.phBg, 'no blurred cover in G');
+    th.setBc(1); th.setBc(2); th.setVolume(12); th.setLimit(90);
+    const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
+    assert.ok(layers <= 61, 'layers ' + layers);
+    const app = require('../apps/threeads_cluster/app.json');
+    assert.ok(app.settings.find((x) => x.key === 'cardStyle').options.some((o) => o[0] === 'g'), 'the setting offers it');
     th.stop();
 });
 

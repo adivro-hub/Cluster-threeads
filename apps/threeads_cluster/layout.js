@@ -553,6 +553,60 @@ const NONE = {
     // 0.30.5: the volume left of the song's title, on its row (only the speaker and the number, as big as the title)
     vol: { icon: 32, iconW: 34, iconDy: 0, iconGap: 8, gap: 24, textW: 70, color: [1, 1, 1, 1] },
 };
+/*
+ * 0.33.0: layout G ("2027 (test)", the user's Figma 311:58): the map on the whole panel (the sharp map's "full"
+ * layout), no M edge; a hairline across the panel at the car's zone's top (y 659) with a near-black band under it;
+ * a tower exactly as wide as the car's COMFORT / P zone above it (the speed, the limit, the temperature, the rpm line)
+ * whose outline goes on down beside the zone; the turn as a module rising from the same line left of the tower; the
+ * song on the band (left), the BC values on it (right). Built on card "None" (noneView), its pieces moved here.
+ */
+const G = {
+    // the band (with the hairline on its first row) and the map's fade into it: tiny pictures stretched by the cluster
+    band: { y: 659, h: 61, color: [3, 4, 8, 235], line: [255, 255, 255, 40] },
+    fade: { y: 520, h: 139, a: 0.9 },
+    // the tower: x 1190..1450 (the free zone's width), y 400..660; its outline to the panel's bottom beside the zone
+    tower: { x: 1189, y: 400, w: 262, h: 321, top: 260, r: 18, color: [5, 7, 12, 240], line: [255, 255, 255, 40] },
+    song: { left: 56, x: 56, right: 56 + 560, w: 560, align: 'left', artist: { y: 586, em: 20, color: [0.6, 0.62, 0.66, 1] },
+        title: { y: 610, em: 24, color: [1, 1, 1, 1] }, time: { y: 676, em: 18, color: [0.6, 0.62, 0.66, 1] } },
+    vol: { icon: 26, iconW: 28, iconDy: 0, iconGap: 6, gap: 20, textW: 60, color: [1, 1, 1, 1] },
+    limit: { x: 1212, y: 432, w: 56, ring: 6, em: 22, em3: 19 },
+    // the turn module: left of the tower (14 px), rising from the line (y 500..660), dark, square at the bottom
+    card: { x: 830, y: 500, w: 346 },
+};
+/** 0.33.0: B8 "None" (noneView, with units) moved into G's places. */
+function gView(v) {
+    const sp = v.gauges.speed;
+    return Object.assign({}, v, {
+        slant: null,
+        map: cardPosMap('full'),
+        gauges: Object.assign({}, v.gauges, {
+            speed: Object.assign({}, sp, { box: { x: 1276, y: 428, w: 152, h: 64 }, num: { x: 1276, y: 428, w: 152, h: 64, align: 1 }, color: [1, 1, 1, 1],
+                label: Object.assign({}, sp.label, { x: 1328, y: 496, w: 100, h: 18 }),
+                idle: Object.assign({}, sp.idle, { x: 1212, y: 432, w: 216, em: 30 }) }),
+            rpm: Object.assign({}, v.gauges.rpm, { box: { x: 1212, y: 616, w: 4, h: 4 } }),
+        }),
+        rpmBar: Object.assign({}, v.rpmBar, { x: 1212, y: 616, w: 216, h: 4, fromRight: false }),
+        // the outside temperature and, under it, the oil line (as in B8), above the rpm line
+        temps: { ext: Object.assign({}, v.temps.ext, { right: 1428, y: 540, em: 26 }), oil: Object.assign({}, v.temps.oil, { x: 1212, y: 588, w: 216, h: 6 }) },
+        clock: Object.assign({}, v.clock, { right: -10 }),
+        warn: Object.assign({}, v.warn, { right: 1864, cy: 630 }),
+        info: Object.assign({}, v.info, { right: 1864, y: 676, em: 22 }),
+    });
+}
+/** 0.33.0: the CarPlay turn card as G's module: dark, one-line street, a fine line above the arrival, square bottom. */
+function gModuleCard() {
+    const C = JSON.parse(JSON.stringify(GCARD)), K = G.card;
+    C.turn = { x: K.x, y: K.y, w: K.w, h: 160 };
+    C.bg = Object.assign(C.bg, { x: K.x, y: K.y, w: K.w, r: 18, top: 110, two: 0, eta: 50, flatBottom: true, sep: [255, 255, 255, 40], outline: [255, 255, 255, 40],
+        colors: { top: [5, 7, 12, 240], lanes: [5, 7, 12, 240], eta: [5, 7, 12, 240] } });
+    C.arrow = { x: 6, y: 14, w: 72, h: 72, left: 8, fit: 50 };
+    C.texts.dist = Object.assign(C.texts.dist, { x: 86, y: 16, w: 250, em: 42 });
+    C.texts.road = Object.assign(C.texts.road, { x: 88, y: 66, w: 240, em: 22, two: false, lh: 26 });
+    C.etaCenter = false; C.center = false;
+    C.eta = { words: false, label: { x: 24, dy: 8, em: 18, color: [0.6, 0.64, 0.7, 1] }, sub: { x: 24, dy: 28, em: 16, color: [0.6, 0.64, 0.7, 1] } };
+    return C;
+}
+
 /** 0.30.0: B8 (with units) for card "None": the speed block NONE.up px higher. */
 function noneView(v) {
     const d = NONE.up, up = (o) => Object.assign({}, o, { y: o.y - d });
@@ -800,4 +854,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, noneView, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, noneView, G, gView, gModuleCard, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

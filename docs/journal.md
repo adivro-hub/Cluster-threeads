@@ -2,6 +2,24 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.33.0 (28.12.2026): layout G, "2027 (test)" (published with 0.32.0; untested in the car)
+
+- The user (in the car): "Hai sa vad live" the Figma G (311:58). Setting "Turn and music card" gets "2027 (test)" (g);
+  the default and the other choices are unchanged (the 38 None previews byte for byte the same).
+- G is card "None" (noCard) with its pieces moved (layout.js G, gView, gModuleCard): the map on the whole panel (the
+  sharp map's "full" layout), no M edge or black panel; three pictures sent once (theme._buildG): the map's fade into
+  the band (4 x 139 stretched), the band with the hairline on its first row (4 x 61 stretched across, y 659), the
+  tower (262 x 321: x 1189..1451, the car's zone's width, round top corners, its outline going on down beside the
+  zone). In the tower: the limit, the speed (64 px, white), km/h, the outside temperature and the oil line under it
+  ("La viteza vreau si temperatura ... Ulei, linie"),
+  the rpm line. The CarPlay turn as a dark module rising from the line left of the tower (x 830..1176, y 500..660,
+  square bottom, a fine line above the arrival; one-line street); off with Android Auto (the phone's own card on
+  the map). The song left-aligned left of the band (artist, title; time on the band), the volume right of the title;
+  the BC values on the band, right. No blurred cover in G (its two layers not made): 59 layers with CarPlay + song.
+  Previews `g-carplay`, `g-android`, `g-volume`. Test `0.33.0`.
+- The sharp map's "full" safe area (80..1240 x 60..660) runs under the turn module and the tower: Android Auto's car
+  and card may sit under them; to see in the car.
+
 ## 0.32.0 (28.12.2026): the speed limit from an offline OpenStreetMap map + the camera (not yet published, untested in the car)
 
 - The user wants the limit the car shows; the car does not give it to apps (x5-termene's journal, av_semnale 0.2–1.3:

@@ -121,9 +121,12 @@ class Theme extends EventEmitter {
         this.v = U.labels(L.B8, this.u);
         this.C = L.turnCard(this.v);
         // 0.27.0: the round card (setting "Turn and music card", B8 only): the turn and the song in one disc
-        this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' ? 'classic' : 'round';
+        this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' || o.cardStyle === 'g' ? 'classic' : 'round';
         // 0.29.0: "None": no turn card of ours (the phone's own on the sharp map, further right); the song on the right
-        this.noCard = o.cardStyle === 'none' && o.sharpMap !== 'off';
+        this.noCard = (o.cardStyle === 'none' || o.cardStyle === 'g') && o.sharpMap !== 'off';
+        // 0.33.0: layout G ("2027 (test)"): card "None" with its pieces moved (layout.js G, gView), the map on the whole panel
+        this.g = this.noCard && o.cardStyle === 'g';
+        this.NS = this.g ? L.G : L.NONE;
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
             this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
             // preview only (o.slantX): the slanted edge further left, a bigger right part
@@ -133,6 +136,7 @@ class Theme extends EventEmitter {
                     media: Object.assign({}, M0, { bg: Object.assign({}, B0, { x: B0.x - d, w: B0.w + d, iw: Math.round((B0.w + d) / 2) }) }) });
             }
             if (o.gCenter) this.C = L.gCardCentered();   // preview only: every row centred on the card's axis
+            if (this.g) { this.v = L.gView(this.v); this.C = L.gModuleCard(); this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
                 const re = P.rpmX || P.x + this.C.bg.w + 25, rb = this.v.rpmBar;   // the rpm line starts right of the card
@@ -193,6 +197,7 @@ class Theme extends EventEmitter {
         // the BMW strip (mode, P) shows through all panel layers (hosted map included): PROTOCOL.md "Cut-outs"
         cr.cutout('panel', { x: f.x, y: f.y, w: f.w, h: f.h }, 2);
         this.refs.bg = bg;
+        if (this.g) this._buildG();
         this._shape();
 
         Object.keys(v.gauges).forEach((k) => {
@@ -853,7 +858,8 @@ class Theme extends EventEmitter {
         const r = {};
         const img = (x, y, w, h, iw, ih, z, klass) => cr.image({ target: 'panel', klass: klass || 'overlay', z: z, x: x, y: y, w: w, h: h, iw: iw, ih: ih, fps: 1, visible: false });
         if (this.round) return this._buildMediaRound(img);
-        r.bg = img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
+        // 0.33.0: G has no blurred cover on the right (the map is there): its two layers are not made
+        r.bg = this.g ? null : img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
         // 0.30.4: card "None" never shows the song card (square, cover, its texts, the bar, the logo): those layers are
         // not made (cluster-render takes 64 layers from an app; with the CarPlay card None came to 70, and the song
         // under the speed and the BC card were refused in the car, 28.12.2026). Their texts share one hidden layer
@@ -878,10 +884,11 @@ class Theme extends EventEmitter {
         }
         // 0.30.0: card "None": the song under the speed, right-aligned (Figma 251:47): artist, title, time / length
         if (this.noCard) {
-            const SG = L.NONE.song, t = (k, max) => {
+            const SG = this.NS.song, t = (k, max) => {
                 const e = SG[k], h = this.fonts.small.px(e.em);
-                return cr.text({ target: 'panel', klass: 'overlay', z: 3, x: SG.right - SG.w, y: e.y, w: SG.w, h: h,
-                    font: fr.small, size: h, color: e.color, align: 'right', max: max, text: '', visible: false });
+                // 0.33.0: G's song is left-aligned (SG.align), None's right-aligned under the speed
+                return cr.text({ target: 'panel', klass: 'overlay', z: 3, x: SG.align === 'left' ? SG.x : SG.right - SG.w, y: e.y, w: SG.w, h: h,
+                    font: fr.small, size: h, color: e.color, align: SG.align || 'right', max: max, text: '', visible: false });
             };
             r.nc = { artist: t('artist', 64), title: t('title', 64), time: t('time', 16) };
         }
@@ -896,12 +903,12 @@ class Theme extends EventEmitter {
         r.phCover = img(C.x + CV.x, C.y + CV.y, CV.w, CV.h, CV.w, CV.h, 3);
         cr.pixels(r.phCover, null, M.coverPixels(PH, CV.w, CV.h, CV.r, J.scaleCrop));
         }
-        r.phBg = img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
-        cr.pixels(r.phBg, null, M.blurBg(PH, Bg, (y) => L.slantX(this.v, y), J.scaleCrop));
+        r.phBg = this.g ? null : img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
+        if (r.phBg) cr.pixels(r.phBg, null, M.blurBg(PH, Bg, (y) => L.slantX(this.v, y), J.scaleCrop));
         // 0.30.5: card "None": the volume left of the song under the speed, only the speaker and the number (no pill)
         if (NC) {
             // 0.30.5: on the title's row (the user: "in linie cu titlul"): the number as big as the title, the icon centred on it
-            const VN = L.NONE.vol, IW = VN.iconW, vc = new Canvas(IW, VN.icon), TT = L.NONE.song.title, htt = this.fonts.small.px(TT.em);
+            const VN = this.NS.vol, IW = VN.iconW, vc = new Canvas(IW, VN.icon), TT = this.NS.song.title, htt = this.fonts.small.px(TT.em);
             vc.clear([0, 0, 0, 0]);
             // the speaker in a 28-unit box: the body, the cone and two waves on its right (arc angles from 12 o'clock)
             const k = VN.icon / 28;
@@ -1004,7 +1011,7 @@ class Theme extends EventEmitter {
             }
             [0, 1].forEach((i) => { if (lines[i] !== s.lines[i]) { s.lines[i] = lines[i]; this.cr.setText(r.title[i], lines[i]); } });
             if (r.nc) {
-                const SG = L.NONE.song, fit = (x, em) => T.fit(x, SG.w, (y) => small.width(y, em));
+                const SG = this.NS.song, fit = (x, em) => T.fit(x, SG.w, (y) => small.width(y, em));
                 s.ncArtistT = fit(artist, SG.artist.em); s.ncTitleT = fit(artist ? song : (m.title || ''), SG.title.em);
                 this.cr.setText(r.nc.artist, s.ncArtistT);
                 this.cr.setText(r.nc.title, s.ncTitleT);
@@ -1055,7 +1062,7 @@ class Theme extends EventEmitter {
         if (img || logo) {
             const LG = K.radio.logo;
             if (r.logo) this.cr.pixels(r.logo, null, M.coverPixels(logo || img, LG.w, LG.h, LG.r, J.scaleCrop));
-            this.cr.pixels(r.bg, null, M.blurBg(img || logo, K.bg, (y) => L.slantX(this.v, y), J.scaleCrop));
+            if (r.bg) this.cr.pixels(r.bg, null, M.blurBg(img || logo, K.bg, (y) => L.slantX(this.v, y), J.scaleCrop));
         }
         s.hasCover = !!(img || logo);
         // 0.8.25: a station's wide image (Guerilla: a photo, not a logo) = like music; square (or a logo) = the logo
@@ -1138,10 +1145,12 @@ class Theme extends EventEmitter {
 
     /** 0.30.5: card "None": the speaker and the number just left of the song's widest line (right-aligned at NONE.song.right). */
     _ncVolPos() {
-        const r = this.refs.media, s = this.media, SG = L.NONE.song, VN = L.NONE.vol, small = this.fonts.small;
+        const r = this.refs.media, s = this.media, SG = this.NS.song, VN = this.NS.vol, small = this.fonts.small;
         if (!r || !r.nc) return;
         const w = small.width(s.ncTitleT || '', SG.title.em);   // left of the title, on its row
-        const nw = Math.ceil(small.width(s.volText || '', SG.title.em)), x = Math.round(SG.right - w - VN.gap - nw - VN.iconGap - VN.iconW);
+        const nw = Math.ceil(small.width(s.volText || '', SG.title.em));
+        // left-aligned song (G): the volume right of the title; right-aligned (None): left of it
+        const x = Math.round(SG.align === 'left' ? SG.x + w + VN.gap : SG.right - w - VN.gap - nw - VN.iconGap - VN.iconW);
         if (x === s.ncVolX) return;
         s.ncVolX = x;
         this.cr.set(r.vol, { x: x }); this.cr.set(r.volText, { x: x + VN.iconW + VN.iconGap });
@@ -1229,6 +1238,34 @@ class Theme extends EventEmitter {
 
     /** 0.30.3: the CarPlay card's background (Figma 272:40): the turn part, the lanes row (with lanes) and the arrival part,
      *  round corners; 0.30.4: no shadow under it (the user, 28.12.2026), so no margin around it either. */
+    /**
+     * 0.33.0: G's fixed pieces, three pictures sent once: the map's fade into the band (4 x 139, stretched), the band with
+     * the hairline on its first row (4 x 61, stretched across), the tower with its outline going on down beside the
+     * car's zone (262 x 321; transparent over the zone, which is a cutout anyway).
+     */
+    _buildG() {
+        const cr = this.cr, G = L.G, Canvas = this.art.Canvas || require('./art').Canvas, PANEL_W = 1920;
+        const send = (ref, cv) => cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        const F = G.fade, fc = new Canvas(4, F.h);
+        for (let y = 0; y < F.h; y++) { const a = Math.round(255 * F.a * (y / (F.h - 1)) * (y / (F.h - 1))); fc.fillRect(0, y, 4, 1, [3, 4, 8, a]); }
+        const fade = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: F.y, w: PANEL_W, h: F.h, iw: 4, ih: F.h, fps: 1, visible: true });
+        send(fade, fc);
+        const Bd = G.band, bc = new Canvas(4, Bd.h);
+        bc.fillRect(0, 0, 4, Bd.h, Bd.color); bc.fillRect(0, 0, 4, 1, Bd.line);
+        const band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: Bd.y, w: PANEL_W, h: Bd.h, iw: 4, ih: Bd.h, fps: 1, visible: true });
+        send(band, bc);
+        const Tw = G.tower, tc = new Canvas(Tw.w, Tw.h);
+        tc.clear([0, 0, 0, 0]);
+        tc.roundRect(1, 1, Tw.w - 2, Tw.top + Tw.r, Tw.r, Tw.color);
+        tc.fillRect(1, Tw.top - 1, Tw.w - 2, Tw.h - Tw.top + 1, [0, 0, 0, 0]);   // clear what is under the tower's foot
+        if (tc.strokeRoundRect) tc.strokeRoundRect(0.5, 0.5, Tw.w - 1, Tw.h + Tw.r, Tw.r, 1, Tw.line);
+        // the tower ends at the line: below it only the two side lines (the zone between them is the car's)
+        for (let y = Tw.top; y < Tw.h; y++) for (let x = 1; x < Tw.w - 1; x++) { const i = (y * Tw.w + x) * 4; tc.d[i] = tc.d[i + 1] = tc.d[i + 2] = tc.d[i + 3] = 0; }
+        const tower = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: Tw.x, y: Tw.y, w: Tw.w, h: Tw.h, iw: Tw.w, ih: Tw.h, fps: 1, visible: true });
+        send(tower, tc);
+        this.refs.g = { fade: fade, band: band, tower: tower };
+    }
+
     _gcardImage(B, lanes, two) {
         // 0.31.0: two = the street on two lines: the turn part B.two taller (the arrival block lower)
         if (two) B = Object.assign({}, B, { top: B.top + B.two });
@@ -1240,6 +1277,14 @@ class Theme extends EventEmitter {
         if (B.noTop) {   // 0.30.5: only the lanes row (if any) and the arrival, all corners round
             cv.roundRect(P, P + B.top, B.w, h - B.top, B.r, K.eta);
             if (lanes) { cv.roundRect(P, P + B.top, B.w, B.lanes, B.r, K.lanes); cv.roundRect(P, P + B.top + B.lanes - B.r, B.w, B.r, 0, K.lanes); }
+            this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+            return ref;
+        }
+        if (B.flatBottom) {
+            // 0.33.0: G's module: round only at the top (it rises from the line), a fine line above the arrival, an outline
+            cv.roundRect(P, P, B.w, h, B.r, K.eta); cv.fillRect(P, P + h - B.r, B.w, B.r, K.eta);
+            if (B.sep) cv.fillRect(P + 24, P + B.top, B.w - 48, 1, B.sep);
+            if (B.outline && cv.strokeRoundRect) { cv.strokeRoundRect(P + 0.5, P + 0.5, B.w - 1, h + B.r, B.r, 1, B.outline); }
             this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
             return ref;
         }
@@ -1881,7 +1926,7 @@ class Theme extends EventEmitter {
         if (!n) { this.limitN = 0; this.limitT0 = null; this._limitVis(); return; }
         if (n !== this.limitDrawn) {
             this.limitDrawn = n;
-            const P = this.noCard ? L.NONE.limit : LIMIT, Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(P.w, P.w);
+            const P = this.noCard ? this.NS.limit : LIMIT, Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(P.w, P.w);
             cv.clear([0, 0, 0, 0]);
             const r = P.w / 2;
             cv.circle(r, r, r, [219, 33, 28, 255]);
