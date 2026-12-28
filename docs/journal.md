@@ -35,6 +35,11 @@ Newest first. No personal data (the repo is becoming public).
   line) whose base row is the car's COMFORT / P with range, consumption and tank beside it; the left one the
   navigation. F (308:76) one pod on the right with a slanted left edge and the M stripes along it, its base the car's
   zone; the turn as a big instruction left on a soft shade.
+- "F parca. Ceva si cu M, cover ce canta, melodie si ghidaj. E urat, parca prea mare": F2 (309:52): a smaller M pod
+  (760 x 250 from x 1160 at the bottom, slanted to 1250 at its top, the M stripes along the slant and a fine M line
+  on its top edge), its base the car's COMFORT / P with temperature, range and consumption; inside: the cover with its
+  progress, the title (two lines) and the artist, the limit, the speed (Light 130); the guide small top left (sign,
+  300 m 40, street, arrival) on a soft shade, no box.
 - For the theme: the map at 1920 x 720 is the sharp map's "full" layout (as the removed full-map layouts); the
   panels' glass blur would need a new shader (to try in the car first): plain translucent black without it.
 
