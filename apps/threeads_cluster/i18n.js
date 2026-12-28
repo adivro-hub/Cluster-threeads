@@ -30,6 +30,7 @@ const RO = {
     'mpg average': 'mpg mediu',
     'km/l average': 'km/l mediu',
     'then': 'apoi',
+    'Arrive at ': 'Ajungi la ',
     'Exit ': 'Iesirea ',
     'Stop': 'Oprire',
     'Destination': 'Destinatia',

@@ -282,17 +282,22 @@ const ROUND_TURN = {
  * of the map: green with the arrow, the distance and the street, a dark row under it with the arrival (the user: "ceva
  * similar ca la google", "cardul in stanga"). Panel coordinates in turn / bg; the rest relative to turn. */
 const GCARD = {
-    // left, centred up / down on the panel (the user: "centrat sus/jos"): (720 - 214) / 2
-    turn: { x: 70, y: 253, w: 470, h: 214 },
-    bg: { x: 70, y: 253, w: 470, h: 214, r: 18, top: 150, green: [16, 138, 82, 255], dark: [28, 30, 34, 245] },
+    // 0.30.3: the user's Figma frame 272:40 (330 wide, blue): the turn (arrow + distance, the street on up to two lines),
+    // the lanes row (only with lanes or a "then"), the arrival ("Ajungi la 15:07", time and km left)
     left: true,
-    arrow: { x: 22, y: 27, w: 96, h: 96 },
+    turn: { x: 70, y: 229, w: 330, h: 363 },
+    bg: { x: 70, y: 229, w: 330, r: 18, top: 196, lanes: 64, eta: 103,
+        colors: { top: [36, 82, 134, 255], lanes: [9, 46, 87, 255], eta: [0, 26, 55, 255] } },
+    arrow: { x: 14, y: 16, w: 88, h: 88 },
     texts: {
-        dist: { x: 136, y: 20, w: 310, em: 52, font: 'big', color: [1, 1, 1, 1] },
-        road: { x: 138, y: 86, w: 310, em: 30, font: 'small', color: [1, 1, 1, 1] },
+        dist: { x: 112, y: 30, w: 210, em: 54, font: 'big', color: [1, 1, 1, 1] },
+        road: { x: 20, y: 116, w: 290, em: 27, font: 'small', color: [1, 1, 1, 1], two: true, lh: 33 },
     },
-    trip: { x: 94, y: 413, w: 430, em: 30, font: 'small', color: [1, 1, 1, 1] },
-    strip: Object.assign({}, TURN_CARD.strip, { y: 226 }),
+    trip: { x: 20, y: 0, w: 290, em: 20, font: 'small', color: [1, 1, 1, 1] },
+    // the arrival block's rows, from the top of its part of the card
+    eta: { label: { x: 20, dy: 19, em: 30 }, sub: { x: 20, dy: 57, em: 20 } },
+    strip: { y: 196, h: 64, pad: 16, cell: 46, maxW: 330, noBg: true,
+        then: { text: { em: 15, w: 60, y: 40, dx: 2 }, arrow: { dx: 2, y: 9, w: 30, h: 30 }, gap: { dx: 36, em: 20, w: 76, y: 12 } } },
 };
 function gTurnCard() { return GCARD; }
 function roundTurnCard(v) {

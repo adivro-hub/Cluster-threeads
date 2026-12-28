@@ -1165,16 +1165,19 @@ class Theme extends EventEmitter {
         this.log.info('BC card: sent again');
     }
 
-    /** 0.30.2: the Google-like card's background: green top (the turn), dark row (the arrival), round corners, shadow. */
-    _gcardImage(B) {
-        const P = CARD_PAD, W = B.w + 2 * P, H = B.h + 2 * P;
+    /** 0.30.3: the CarPlay card's background (Figma 272:40): the turn part, the lanes row (with lanes) and the arrival part,
+     *  round corners, shadow. */
+    _gcardImage(B, lanes) {
+        const P = CARD_PAD, h = B.top + (lanes ? B.lanes : 0) + B.eta, W = B.w + 2 * P, H = h + 2 * P;
         const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: 1, x: B.x - P, y: B.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
-        const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(W, H);
+        const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(W, H), K = B.colors;
         cv.clear([0, 0, 0, 0]);
-        cardShadow(cv.d, W, H, P, B);
-        cv.roundRect(P, P, B.w, B.h, B.r, B.dark);
-        cv.roundRect(P, P, B.w, B.top, B.r, B.green);
-        cv.roundRect(P, P + B.top - B.r * 2, B.w, B.r * 2, 0, B.green);
+        cardShadow(cv.d, W, H, P, { w: B.w, h: h, r: B.r });
+        cv.roundRect(P, P, B.w, h, B.r, K.eta);
+        const mid = B.top + (lanes ? B.lanes : 0);
+        cv.roundRect(P, P, B.w, mid, B.r, lanes ? K.lanes : K.top);
+        cv.roundRect(P, P + mid - B.r, B.w, B.r, 0, lanes ? K.lanes : K.top);
+        if (lanes) { cv.roundRect(P, P, B.w, B.top, B.r, K.top); cv.roundRect(P, P + B.top - B.r, B.w, B.r, 0, K.top); }
         this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         return ref;
     }
@@ -1379,7 +1382,7 @@ class Theme extends EventEmitter {
         refs.font_big = fr.big; refs.font_small = fr.small;
         const RD = this.round;
         if (RD) { refs.disc = this._discImage(0); refs.discOn = false; }
-        if (C.bg) refs.bg = this._gcardImage(C.bg);
+        if (C.bg) { refs.bg = this._gcardImage(C.bg, false); refs.bgL = this._gcardImage(C.bg, true); }
         const A = C.arrow;
         refs.arrow = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x + A.x, y: R.y + A.y, w: A.w, h: A.h, fs: S.ARROW_FS, visible: false });
         cr.uniform(refs.arrow, 'u_size', [A.w, A.h]);
@@ -1390,6 +1393,24 @@ class Theme extends EventEmitter {
             refs.texts[k] = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + t.x, y: R.y + t.y, w: t.w, h: h,
                 font: refs['font_' + t.font], size: h, color: t.color, align: t.align || 'left', max: 48, text: '', visible: false });
         });
+        if (C.texts.road.two) {
+            // 0.30.3: the CarPlay card's street on up to two lines
+            const t = C.texts.road, h = fonts.small.px(t.em);
+            refs.road2 = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + t.x, y: R.y + t.y + t.lh, w: t.w, h: h,
+                font: refs.font_small, size: h, color: t.color, align: 'left', max: 48, text: '', visible: false });
+        }
+        if (C.eta) {
+            // 0.30.3: "Ajungi la" (regular) + the arrival time (bold), then the time and km left
+            const E = C.eta, hl = fonts.small.px(E.label.em), hb = fonts.big.px(E.label.em), hs = fonts.small.px(E.sub.em);
+            refs.etaLabel = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x, y: R.y, w: 160, h: hl,
+                font: refs.font_small, size: hl, color: [1, 1, 1, 1], align: 'left', max: 24, text: '', visible: false });
+            refs.etaTime = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x, y: R.y, w: 150, h: hb,
+                font: refs.font_big, size: hb, color: [1, 1, 1, 1], align: 'left', max: 12, text: '', visible: false });
+            refs.etaTimeS = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x, y: R.y, w: 150, h: hl,
+                font: refs.font_small, size: hl, color: [1, 1, 1, 1], align: 'left', max: 12, text: '', visible: false });
+            refs.etaSub = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.sub.x, y: R.y, w: 290, h: hs,
+                font: refs.font_small, size: hs, color: [1, 1, 1, 1], align: 'left', max: 32, text: '', visible: false });
+        }
         if (RD) {
             // 0.27.2: the street's second line (the turn alone: "Exit 2 - Centura Bucuresti" was cut)
             const t = C.texts.road, h = fonts.small.px(t.em);
@@ -1452,7 +1473,7 @@ class Theme extends EventEmitter {
         const w = Math.min(St.maxW || R.w, then ? tx + Th.gap.dx + Th.gap.w : tx);
         // centered under the card (the center moves with the text width), never left of the card's edge: many lanes
         // and a "then" are wider than the card, and centered they went off the panel on the left
-        const x0 = Math.max(R.x, Math.round(this._turnCx(card) - w / 2));
+        const x0 = this.C.left ? R.x : Math.max(R.x, Math.round(this._turnCx(card) - w / 2));   // 0.30.3: the CarPlay card: from its left edge
         const key = n + '|' + then + '|' + x0;
         if (key !== sh.strip) {
             sh.strip = key;
@@ -1462,7 +1483,7 @@ class Theme extends EventEmitter {
                 this.cr.set(r.lanes, { x: x0 + St.pad - 10, w: lw + 20 });
                 this.cr.uniform(r.lanes, 'u_size', [lw + 20, St.h]);
             }
-            this.cr.set(r.thenText, { x: x0 + tx });
+            this.cr.set(r.thenText, { x: x0 + tx + (Th.text.dx || 0) });
             this.cr.set(r.thenArrow, { x: x0 + tx + Th.arrow.dx });
             this.cr.set(r.thenGap, { x: x0 + tx + Th.gap.dx });
         }
@@ -1495,8 +1516,12 @@ class Theme extends EventEmitter {
         // (a user: the card on the map, no ETA row)
         const off = this.carSt || (this.cardOff && this.etaOff);
         const RD = this.round, music = !!(RD && this.media && this.media.on);
-        const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), RD ? 0 : C.texts.road.w, this.timeFormat);
+        const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), RD || C.texts.road.two ? 0 : C.texts.road.w, this.timeFormat);
         const card = full && !this.cardOff && !this._roundBlocked() ? full : null, tripVis = !!full && !this.etaOff;
+        if (card && C.texts.road.two) {
+            const two = M.wrap2(card.road || '', C.texts.road.w, (s) => small.width(s, C.texts.road.em));
+            card.road = two[0]; card.road2 = two[1];
+        }
         if (card && RD) {
             // 0.27.2: the round card: the street on two lines when the turn is alone, else one (cut)
             const wf = (s) => small.width(s, C.texts.road.em), w = C.texts.road.w;
@@ -1506,8 +1531,9 @@ class Theme extends EventEmitter {
         const sh = this.turnShown, vis = !!card, was = sh.visible;
         sh.visible = vis;
         [r.arrow].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
-        this._vis(r.trip, tripVis);
-        this._vis(r.bg, vis);   // 0.30.2: the Google-like card
+        this._vis(r.trip, tripVis && !C.eta);
+        const lanesOn = !!(card && ((card.lanes && card.lanes.n) || card.then));
+        this._vis(r.bg, vis && !lanesOn); this._vis(r.bgL, vis && lanesOn);   // 0.30.3: the CarPlay card, with / without lanes
         this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
         this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card
         this._strip(card);
@@ -1520,7 +1546,12 @@ class Theme extends EventEmitter {
         }
         if (this.round && was !== vis) this._mediaVis(true);   // 0.27.0: the song moves up / down, the disc
         this._discVis();
-        if (tripVis) {
+        if (C.eta) this._gEta(full, tripVis && vis, !!(card && ((card.lanes && card.lanes.n) || card.then)));
+        if (C.texts.road.two) {
+            this._vis(r.road2, vis && !!card.road2);
+            if (card && card.road2 !== sh.road2) { sh.road2 = card.road2; if (card.road2) this.cr.setText(r.road2, card.road2); }
+        }
+        if (tripVis && !C.eta) {
             const tl0 = ['eta', 'left', 'km'].map((k) => full[k]).filter(Boolean).join(C.left ? '  \u00b7  ' : '   ');
             if (sh.trip !== tl0) { sh.trip = tl0; this.cr.setText(r.trip, tl0); }
         }
@@ -1534,6 +1565,26 @@ class Theme extends EventEmitter {
         });
         this._center(card);
         return card;
+    }
+
+    /** 0.30.3: the CarPlay card's arrival block: "Ajungi la" + the time (bold where the big font has its characters),
+     *  then the time and km left; under the lanes row when there is one. */
+    _gEta(full, on, lanes) {
+        const r = this.refs.turn, C = this.C, E = C.eta, R = this.v.turn, sh = this.turnShown, f = this.fonts;
+        const t = on && full ? full.eta || '' : '', big = !!t && t.split('').every((ch) => (this.art.DIST_CHARS || require('./art').DIST_CHARS).indexOf(ch) >= 0);
+        this._vis(r.etaLabel, !!t); this._vis(r.etaTime, !!t && big); this._vis(r.etaTimeS, !!t && !big);
+        const sub = on && full ? ['left', 'km'].map((k) => full[k]).filter(Boolean).join('  \u00b7  ') : '';
+        this._vis(r.etaSub, !!sub);
+        if (!t && !sub) return;
+        const label = this.tr('Arrive at '), top = R.y + C.bg.top + (lanes ? C.bg.lanes : 0);
+        const key = [label, t, sub, top].join('|');
+        if (sh.gEta === key) return;
+        sh.gEta = key;
+        const lw = Math.round(f.small.width(label, E.label.em));
+        this.cr.setText(r.etaLabel, label); this.cr.set(r.etaLabel, { y: top + E.label.dy });
+        const tr = big ? r.etaTime : r.etaTimeS;
+        this.cr.setText(tr, t); this.cr.set(tr, { x: R.x + E.label.x + lw, y: top + E.label.dy });
+        this.cr.setText(r.etaSub, sub); this.cr.set(r.etaSub, { y: top + E.sub.dy });
     }
 
     /* The card's rows (arrow + distance / street; the lanes under them) centered on each other, by text width; the block

@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.30.3 (28.12.2026, not published yet): the CarPlay card as the user's Figma frame 272:40
+
+- 330 wide, blue (turn part 36,82,134; lanes row 9,46,87; arrival 0,26,55), top at y 229, round corners, shadow
+  (`L.GCARD`, two background images: with / without the lanes row). The arrow 88 and the distance 54 side by side; the
+  street under them on up to two lines (27, line 33); the lanes and "apoi / 120 m" in their row (only with lanes or a
+  "then"); "Ajungi la 15:07" (the time in the big font) and "35 min · 30 km" under it (`_gEta`, i18n "Arrive at ").
+- Previews `b8-none-carplay`, `b8-none-carplay-lanes`. **Untested in the car.**
+
 ## 0.30.1 / 0.30.2 (28.12.2026): "None" with CarPlay shows our turn card, Google-like
 
 - The user's CarPlay photos (B8 None, sharp map): the map at the theme's size, sharp, but the phone draws no turn card
