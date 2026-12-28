@@ -120,7 +120,9 @@ class Theme extends EventEmitter {
         // 0.29.0: "None": no turn card of ours (the phone's own on the sharp map, further right); the song on the right
         this.noCard = o.cardStyle === 'none' && o.sharpMap !== 'off';
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
-            this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn }); }   // 0.30.2: shown with CarPlay
+            this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
+            // 0.30.5 (preview): the turn part (arrow, distance, street) straight on the map, no background behind it
+            if (o.gNoTop) this.C = Object.assign({}, this.C, { bg: Object.assign({}, this.C.bg, { noTop: true }) }); }
         this.sharp = o.sharpMap !== 'off';   // 0.28.0: setting "Sharp map (5 GHz)": the map layout at the map's size
         if (this.round) {
             this.v = Object.assign({}, this.v, { turn: Object.assign({}, this.v.turn, this.v.round.turn) });
@@ -881,6 +883,23 @@ class Theme extends EventEmitter {
         }
         r.phBg = img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
         cr.pixels(r.phBg, null, M.blurBg(PH, Bg, (y) => L.slantX(this.v, y), J.scaleCrop));
+        // 0.30.5: card "None": the volume left of the song under the speed, only the speaker and the number (no pill)
+        if (NC) {
+            const VN = L.NONE.vol, vc = new Canvas(VN.icon, VN.icon);
+            vc.clear([0, 0, 0, 0]);
+            const k = VN.icon / 28;   // the pill's speaker (Figma: 16 x 26 in a 28 box) scaled
+            vc.fillRect(Math.round(1 * k), Math.round(9 * k), Math.round(7 * k), Math.round(10 * k), '#ffffff');
+            vc.convex([[7 * k, 9 * k], [17 * k, 1 * k], [17 * k, 27 * k], [7 * k, 19 * k]], '#ffffff');
+            vc.arc(19 * k, 14 * k, 7 * k, 9.5 * k, -50, 50, '#ffffff');
+            r.vol = img(0, VN.y, VN.icon, VN.icon, VN.icon, VN.icon, 3);
+            cr.pixels(r.vol, null, Buffer.from(vc.d.buffer, vc.d.byteOffset, vc.d.length));
+            const hv = this.fonts.small.px(VN.em);
+            r.volText = cr.text({ target: 'panel', klass: 'overlay', z: 3, x: 0, y: VN.y + VN.textY, w: VN.textW, h: hv,
+                font: fr.small, size: hv, color: VN.color, align: 'left', max: 4, text: '', visible: false });
+            this.refs.media = r;
+            this.media = { titleAt: 0, song: '', artist: '', show: false, title: '', lines: ['', ''], time: '', frac: -1, hasCover: false, hasBg: false, vis: null, label: '' };
+            return r;
+        }
         // the volume
         // 0.22.10: as wide as "Volume 88" in the theme's language (the bigger font cut "Volume 12" under the card, a
         // user's photo 11.12.2026): it grows to the left, its right side stays under the card
@@ -968,8 +987,10 @@ class Theme extends EventEmitter {
             [0, 1].forEach((i) => { if (lines[i] !== s.lines[i]) { s.lines[i] = lines[i]; this.cr.setText(r.title[i], lines[i]); } });
             if (r.nc) {
                 const SG = L.NONE.song, fit = (x, em) => T.fit(x, SG.w, (y) => small.width(y, em));
-                this.cr.setText(r.nc.artist, fit(artist, SG.artist.em));
-                this.cr.setText(r.nc.title, fit(artist ? song : (m.title || ''), SG.title.em));
+                s.ncArtistT = fit(artist, SG.artist.em); s.ncTitleT = fit(artist ? song : (m.title || ''), SG.title.em);
+                this.cr.setText(r.nc.artist, s.ncArtistT);
+                this.cr.setText(r.nc.title, s.ncTitleT);
+                if (s.volOn) this._ncVolPos();
                 s.ncArtist = artist;
             }
             s.titleAt = this.now();
@@ -1090,10 +1111,22 @@ class Theme extends EventEmitter {
         if (!this.v.media || n === null || n === undefined) return;
         const r = this._buildMedia();
         if (!r) return;
-        const t = this.tr('Volume ') + n;
+        const t = this.noCard ? String(n) : this.tr('Volume ') + n;
         if (t !== this.media.volText) { this.media.volText = t; this.cr.setText(r.volText, t); }
+        if (this.noCard) this._ncVolPos();
         this.media.volUntil = this.now() + (this.v.media.vol.ms || 5000);
         if (!this.media.volOn) { this.media.volOn = true; this.cr.set(r.vol, { visible: true }); this.cr.set(r.volText, { visible: true }); }
+    }
+
+    /** 0.30.5: card "None": the speaker and the number just left of the song's widest line (right-aligned at NONE.song.right). */
+    _ncVolPos() {
+        const r = this.refs.media, s = this.media, SG = L.NONE.song, VN = L.NONE.vol, small = this.fonts.small;
+        if (!r || !r.nc) return;
+        const w = Math.max(small.width(s.ncArtistT || '', SG.artist.em), small.width(s.ncTitleT || '', SG.title.em), small.width(s.ncTime || '', SG.time.em));
+        const nw = Math.ceil(small.width(s.volText || '', VN.em)), x = Math.round(SG.right - w - VN.gap - nw - VN.iconGap - VN.icon);
+        if (x === s.ncVolX) return;
+        s.ncVolX = x;
+        this.cr.set(r.vol, { x: x }); this.cr.set(r.volText, { x: x + VN.icon + VN.iconGap });
     }
 
     _volTick() {
@@ -1183,6 +1216,12 @@ class Theme extends EventEmitter {
         const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: 1, x: B.x - P, y: B.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
         const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(W, H), K = B.colors;
         cv.clear([0, 0, 0, 0]);
+        if (B.noTop) {   // 0.30.5: only the lanes row (if any) and the arrival, all corners round
+            cv.roundRect(P, P + B.top, B.w, h - B.top, B.r, K.eta);
+            if (lanes) { cv.roundRect(P, P + B.top, B.w, B.lanes, B.r, K.lanes); cv.roundRect(P, P + B.top + B.lanes - B.r, B.w, B.r, 0, K.lanes); }
+            this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+            return ref;
+        }
         cv.roundRect(P, P, B.w, h, B.r, K.eta);
         const mid = B.top + (lanes ? B.lanes : 0);
         cv.roundRect(P, P, B.w, mid, B.r, lanes ? K.lanes : K.top);

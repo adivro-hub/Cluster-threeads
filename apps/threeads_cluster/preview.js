@@ -301,6 +301,9 @@ function main() {
             ['b8-classic-turn-music', Object.assign({ turn: rt, cardStyle: 'classic' }, sg)],
             ['b8-none-turn-music', Object.assign({ turn: rt, cardStyle: 'none' }, sg)], ['b8-none-turn', { turn: rt, cardStyle: 'none' }],
             ['b8-none-carplay', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro' }, sg)],
+            ['b8-none-volume', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', volume: 14 }, sg)],
+            ['b8-none-carplay-notop', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', gNoTop: true }, sg)],
+            ['b8-none-carplay-lanes-notop', Object.assign({ turn: Object.assign({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 }, lanes: benzi }), cardStyle: 'none', carplay: true, lang: 'ro', gNoTop: true }, sg)],
             ['b8-none-carplay-lanes', Object.assign({ turn: Object.assign({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 }, lanes: benzi }), cardStyle: 'none', carplay: true, lang: 'ro' }, sg)],
             // 0.30.0 (Figma 255:2 / 255:41): the BC card under the map, the song under the speed
             ['b8-none-consumption', Object.assign({ turn: rt, cardStyle: 'none', bc: 2, inst: { n: 12.7, u: 'l/100' }, cons: [7.4, null], avgSpeed: 58 }, sg)],
@@ -327,7 +330,7 @@ function main() {
     shots.filter((s) => !process.env.PREVIEW_MATCH || s.name.indexOf(process.env.PREVIEW_MATCH) >= 0).forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
-        const th = new (s.one ? OneTheme : s.circles ? CirclesTheme : Theme)(cr, { now: () => t, sharpMap: s.sharpMap, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, cardStyle: s.cardStyle || process.env.PREVIEW_CARD, timers: false, mapBright: process.env.PREVIEW_DIM, accent: process.env.PREVIEW_ACCENT ? process.env.PREVIEW_ACCENT.split(',').map(Number) : null }).build();   // 0.20.0: fades at their end
+        const th = new (s.one ? OneTheme : s.circles ? CirclesTheme : Theme)(cr, { now: () => t, sharpMap: s.sharpMap, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, cardStyle: s.cardStyle || process.env.PREVIEW_CARD, gNoTop: s.gNoTop, timers: false, mapBright: process.env.PREVIEW_DIM, accent: process.env.PREVIEW_ACCENT ? process.env.PREVIEW_ACCENT.split(',').map(Number) : null }).build();   // 0.20.0: fades at their end
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);

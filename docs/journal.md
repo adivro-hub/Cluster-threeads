@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased (28.12.2026): simulations: the volume next to the song, the CarPlay card without its top background
+
+- The user: the volume left of the song on the right, "doar icon si numar"; and the turn card "fara bg-ul de sus".
+- Volume with "None": the speaker (40 px) and the number (34, white), no pill, just left of the song's widest line, centred
+  on its rows (`L.NONE.vol`, `_ncVolPos`); the same two layers as the pill. Preview `b8-none-volume`.
+- Turn card without the top background (theme option `gNoTop`, preview only for now): the arrow, the distance and the street
+  straight on the map; the lanes row and the arrival keep their background, all corners round. Previews
+  `b8-none-carplay-notop`, `b8-none-carplay-lanes-notop`. Untested in the car; not published.
+
 ## 0.30.4 (28.12.2026): "None" under cluster-render's 64 layers; no shadow under the CarPlay card
 
 - The user's photos (B8 None, CarPlay): no song under the speed, no background behind the BC cards (their texts showed).
