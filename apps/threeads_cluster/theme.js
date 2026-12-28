@@ -1283,7 +1283,7 @@ class Theme extends EventEmitter {
         if (B.flatBottom) {
             // 0.33.0: G's module: round only at the top (it rises from the line), a fine line above the arrival, an outline
             cv.roundRect(P, P, B.w, h, B.r, K.eta); cv.fillRect(P, P + h - B.r, B.w, B.r, K.eta);
-            if (B.sep) cv.fillRect(P + 24, P + B.top, B.w - 48, 1, B.sep);
+            if (B.sep) { const sx = B.sepX != null ? B.sepX : 24; cv.fillRect(P + sx, P + B.top, B.w - sx * 2, 1, B.sep); }
             if (B.outline && cv.strokeRoundRect) { cv.strokeRoundRect(P + 0.5, P + 0.5, B.w - 1, h + B.r, B.r, 1, B.outline); }
             this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
             return ref;
@@ -1772,7 +1772,7 @@ class Theme extends EventEmitter {
         // place on every new arrival time while _gCenter's cache thought it centred: "Arrive at" under the time in the car)
         [[r.etaTime, 0], [r.etaTimeS, 1]].forEach((e) => { this.cr.setText(e[0], t); this.cr.set(e[0], C.center || C.etaCenter ? { y: top + E.label.dy } : { x: R.x + E.label.x + lw + e[1], y: top + E.label.dy }); });
         if (C.center || C.etaCenter) sh.gcx = null;
-        this.cr.setText(r.etaSub, sub); this.cr.set(r.etaSub, { y: top + E.sub.dy });
+        this.cr.setText(r.etaSub, sub); this.cr.set(r.etaSub, E.sub.right ? { x: Math.round(R.x + E.sub.right - f.small.width(sub, E.sub.em)), y: top + E.sub.dy } : { y: top + E.sub.dy });   // 0.33.2: right-aligned on the label's row
     }
 
     /* The card's rows (arrow + distance / street; the lanes under them) centered on each other, by text width; the block

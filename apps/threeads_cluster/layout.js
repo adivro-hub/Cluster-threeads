@@ -601,14 +601,19 @@ function gView(v, temp) {
 /** 0.33.0: the CarPlay turn card as G's module: dark, one-line street, a fine line above the arrival, square bottom. */
 function gModuleCard() {
     const C = JSON.parse(JSON.stringify(GCARD)), K = G.card;
-    C.turn = { x: K.x, y: K.y, w: K.w, h: 160 };
-    C.bg = Object.assign(C.bg, { x: K.x, y: K.y, w: K.w, r: 18, top: 110, two: 0, eta: 50, flatBottom: true, sep: [255, 255, 255, 40], outline: [255, 255, 255, 40],
+    // 0.33.2: the arrival on one row ("Ajungi la 15:07" left, "35 min · 30 km" right): the user: too much empty space
+    const ey = K.y + 12;
+    C.turn = { x: K.x, y: ey, w: K.w, h: 148 };
+    C.bg = Object.assign(C.bg, { x: K.x, y: ey, w: K.w, r: 18, top: 110, two: 0, eta: 38, flatBottom: true, sep: [255, 255, 255, 40], outline: [255, 255, 255, 40],
         colors: { top: [5, 7, 12, 240], lanes: [5, 7, 12, 240], eta: [5, 7, 12, 240] } });
-    C.arrow = { x: 6, y: 14, w: 72, h: 72, left: 8, fit: 50 };
-    C.texts.dist = Object.assign(C.texts.dist, { x: 86, y: 16, w: 250, em: 42 });
-    C.texts.road = Object.assign(C.texts.road, { x: 88, y: 66, w: 240, em: 22, two: false, lh: 26 });
+    // 0.33.2: one inner margin (GP) on every side; the sign drawn at 1:1 (96 px picture, 52 px sign) centred in the top part
+    const GP = 22, SG = 52;
+    C.bg.sepX = GP;
+    C.arrow = { x: GP - 8, y: 19, w: 96, h: 96, left: 8, fit: SG };
+    C.texts.dist = Object.assign(C.texts.dist, { x: GP + SG + 20, y: 16, w: K.w - GP * 2 - SG - 20, em: 42 });
+    C.texts.road = Object.assign(C.texts.road, { x: GP + SG + 21, y: 66, w: K.w - GP * 2 - SG - 21, em: 22, two: false, lh: 26 });
     C.etaCenter = false; C.center = false;
-    C.eta = { words: false, label: { x: 24, dy: 8, em: 18, color: [0.6, 0.64, 0.7, 1] }, sub: { x: 24, dy: 28, em: 16, color: [0.6, 0.64, 0.7, 1] } };
+    C.eta = { words: false, label: { x: GP, dy: 9, em: 19, color: [0.6, 0.64, 0.7, 1] }, sub: { x: GP, right: K.w - GP, dy: 9, em: 19, color: [0.6, 0.64, 0.7, 1] } };
     return C;
 }
 
