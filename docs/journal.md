@@ -2,6 +2,17 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.30.4 (28.12.2026, not published yet): "None" under cluster-render's 64 layers; no shadow under the CarPlay card
+
+- The user's photos (B8 None, CarPlay): no song under the speed, no background behind the BC cards (their texts showed).
+  Cause: cluster-render takes at most 64 layers from an app (PROTOCOL.md, `too many layers`); 0.30.1-0.30.3's CarPlay
+  card (two card pictures, the street's second line, the arrival texts) brought None to 70 with the song and the BC cards
+  made, and the ones made last were refused. The turn card itself showed once a route ran (photo 12:29).
+- Fix: None no longer makes the song card's layers it never shows (square, cover, logo, placeholder, bar; their texts share
+  one hidden layer), nor the trip row under the CarPlay card (it has its own arrival rows): 60 layers. Test
+  `0.30.4: B8 "None" with CarPlay ... under 64 layers`.
+- The CarPlay card has no shadow under it (the user: "Nu vreau umbra sub cardul de viraj").
+
 ## 0.30.3 (28.12.2026): the CarPlay card as the user's Figma frame 272:40
 
 - 330 wide, blue (turn part 36,82,134; lanes row 9,46,87; arrival 0,26,55), top at y 229, round corners, shadow

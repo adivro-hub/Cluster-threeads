@@ -1864,5 +1864,17 @@ test('0.29.3: setting "Phone card position": the safe area (and so the layout) p
     assert.ok(/cardPos: settings\.get\('cardPos'\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')));
 });
 
+test('0.30.4: B8 "None" with CarPlay, a route, the song and both BC cards stays under 64 layers (70 in 0.30.3: refused in the car)', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none' }).build();
+    th.setAaGuiding(false);
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 } });
+    th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
+    th.setCover({ width: 512, height: 512, data: Buffer.alloc(512 * 512 * 4, 128) });
+    th.setBc(1); th.setBc(2); th.setVolume(12);
+    const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
+    assert.ok(layers <= 60, 'layers ' + layers);
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');
 

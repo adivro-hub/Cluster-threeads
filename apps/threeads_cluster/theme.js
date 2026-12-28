@@ -837,9 +837,17 @@ class Theme extends EventEmitter {
         const img = (x, y, w, h, iw, ih, z, klass) => cr.image({ target: 'panel', klass: klass || 'overlay', z: z, x: x, y: y, w: w, h: h, iw: iw, ih: ih, fps: 1, visible: false });
         if (this.round) return this._buildMediaRound(img);
         r.bg = img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
-        r.card = this._cardImage(C, 2);
-        r.cover = img(C.x + CV.x, C.y + CV.y, CV.w, CV.h, CV.w, CV.h, 3);
+        // 0.30.4: card "None" never shows the song card (square, cover, its texts, the bar, the logo): those layers are
+        // not made (cluster-render takes 64 layers from an app; with the CarPlay card None came to 70, and the song
+        // under the speed and the BC card were refused in the car, 28.12.2026). Their texts share one hidden layer
+        const NC = this.noCard;
+        r.card = NC ? null : this._cardImage(C, 2);
+        r.cover = NC ? null : img(C.x + CV.x, C.y + CV.y, CV.w, CV.h, CV.w, CV.h, 3);
         const tk = K.title, ht = this.fonts.small.px(tk.em);
+        if (NC) {
+            const D = cr.text({ target: 'panel', klass: 'overlay', z: 3, x: C.x, y: C.y, w: tk.w, h: ht, font: fr.small, size: ht, color: tk.color, align: 'left', max: 64, text: '', visible: false });
+            r.title = [D, D]; r.artist = D; r.time = D; r.label = D; r.bar = null; r.logo = null; r.phCover = null;
+        } else {
         r.title = [0, 1].map((i) => cr.text({ target: 'panel', klass: 'overlay', z: 3, x: C.x + tk.x, y: C.y + tk.y + i * tk.lh, w: tk.w, h: ht,
             font: fr.small, size: ht, color: tk.color, align: 'center', max: 64, text: '', visible: false }));
         const AK = K.artist, ha = this.fonts.small.px(AK.em);
@@ -850,6 +858,7 @@ class Theme extends EventEmitter {
             font: fr.small, size: hm, color: tm.color, align: 'right', max: 12, text: '', visible: false });
         const bk = K.bar;
         r.bar = this._bar(C.x + bk.x, C.y + bk.y, bk.w, bk.h, 3, bk.color);
+        }
         // 0.30.0: card "None": the song under the speed, right-aligned (Figma 251:47): artist, title, time / length
         if (this.noCard) {
             const SG = L.NONE.song, t = (k, max) => {
@@ -861,13 +870,15 @@ class Theme extends EventEmitter {
         }
         // 0.8.21: radio with logo (Figma 92:1149): square logo on top, the station, "90.8 MHz", the blurred background
         const RK = K.radio, LG = RK.logo;
+        const PH = M.gradientImg(K.placeholder);
+        if (!NC) {
         r.logo = img(C.x + LG.x, C.y + LG.y, LG.w, LG.h, LG.w, LG.h, 3);
         r.label = cr.text({ target: 'panel', klass: 'overlay', z: 3, x: C.x, y: C.y + RK.label.y, w: C.w, h: this.fonts.small.px(RK.label.em),
             font: fr.small, size: this.fonts.small.px(RK.label.em), color: RK.grey, align: 'center', max: 24, text: '', visible: false });
         // 0.8.26: no image: the artist placeholder from Figma (orange), in the cover's place and blurred on the right
-        const PH = M.gradientImg(K.placeholder);
         r.phCover = img(C.x + CV.x, C.y + CV.y, CV.w, CV.h, CV.w, CV.h, 3);
         cr.pixels(r.phCover, null, M.coverPixels(PH, CV.w, CV.h, CV.r, J.scaleCrop));
+        }
         r.phBg = img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
         cr.pixels(r.phBg, null, M.blurBg(PH, Bg, (y) => L.slantX(this.v, y), J.scaleCrop));
         // the volume
@@ -983,7 +994,7 @@ class Theme extends EventEmitter {
         if (frac !== s.frac) {
             const had = s.frac >= 0;
             s.frac = frac;
-            this.cr.uniform(r.bar, 'u_val', [Math.max(0, frac), frac >= 0 ? 1 : 0, 0, 0]);
+            if (r.bar) this.cr.uniform(r.bar, 'u_val', [Math.max(0, frac), frac >= 0 ? 1 : 0, 0, 0]);
             if (had !== (frac >= 0)) this._mediaVis(true);
         }
     }
@@ -1001,10 +1012,10 @@ class Theme extends EventEmitter {
             this._mediaVis(true);
             return;
         }
-        if (img) this.cr.pixels(r.cover, null, M.coverPixels(img, K.cover.w, K.cover.h, K.cover.r, J.scaleCrop, K.card.color));
+        if (img && r.cover) this.cr.pixels(r.cover, null, M.coverPixels(img, K.cover.w, K.cover.h, K.cover.r, J.scaleCrop, K.card.color));
         if (img || logo) {
             const LG = K.radio.logo;
-            this.cr.pixels(r.logo, null, M.coverPixels(logo || img, LG.w, LG.h, LG.r, J.scaleCrop));
+            if (r.logo) this.cr.pixels(r.logo, null, M.coverPixels(logo || img, LG.w, LG.h, LG.r, J.scaleCrop));
             this.cr.pixels(r.bg, null, M.blurBg(img || logo, K.bg, (y) => L.slantX(this.v, y), J.scaleCrop));
         }
         s.hasCover = !!(img || logo);
@@ -1166,13 +1177,12 @@ class Theme extends EventEmitter {
     }
 
     /** 0.30.3: the CarPlay card's background (Figma 272:40): the turn part, the lanes row (with lanes) and the arrival part,
-     *  round corners, shadow. */
+     *  round corners; 0.30.4: no shadow under it (the user, 28.12.2026), so no margin around it either. */
     _gcardImage(B, lanes) {
-        const P = CARD_PAD, h = B.top + (lanes ? B.lanes : 0) + B.eta, W = B.w + 2 * P, H = h + 2 * P;
+        const P = 0, h = B.top + (lanes ? B.lanes : 0) + B.eta, W = B.w + 2 * P, H = h + 2 * P;
         const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: 1, x: B.x - P, y: B.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
         const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(W, H), K = B.colors;
         cv.clear([0, 0, 0, 0]);
-        cardShadow(cv.d, W, H, P, { w: B.w, h: h, r: B.r });
         cv.roundRect(P, P, B.w, h, B.r, K.eta);
         const mid = B.top + (lanes ? B.lanes : 0);
         cv.roundRect(P, P, B.w, mid, B.r, lanes ? K.lanes : K.top);
@@ -1419,7 +1429,7 @@ class Theme extends EventEmitter {
                 font: refs.font_small, size: h, color: t.color, align: 'center', max: 48, text: '', visible: false });
         }
         // arrival time, time and km remaining on a single row at the bottom (C.trip, panel coordinates)
-        {
+        if (!C.eta) {   // (0.30.4: the CarPlay card has its own arrival rows: no trip row, one layer less)
             const P = C.trip, h = fonts[P.font].px(P.em);
             refs.trip = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: P.x, y: P.y, w: P.w, h: h,
                 font: refs['font_' + P.font], size: h, color: P.color, align: 'left', max: 48, text: '', visible: false });
