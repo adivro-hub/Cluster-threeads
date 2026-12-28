@@ -885,13 +885,15 @@ class Theme extends EventEmitter {
         cr.pixels(r.phBg, null, M.blurBg(PH, Bg, (y) => L.slantX(this.v, y), J.scaleCrop));
         // 0.30.5: card "None": the volume left of the song under the speed, only the speaker and the number (no pill)
         if (NC) {
-            const VN = L.NONE.vol, vc = new Canvas(VN.icon, VN.icon);
+            const VN = L.NONE.vol, IW = VN.iconW, vc = new Canvas(IW, VN.icon);
             vc.clear([0, 0, 0, 0]);
-            const k = VN.icon / 28;   // the pill's speaker (Figma: 16 x 26 in a 28 box) scaled
-            vc.fillRect(Math.round(1 * k), Math.round(9 * k), Math.round(7 * k), Math.round(10 * k), '#ffffff');
-            vc.convex([[7 * k, 9 * k], [17 * k, 1 * k], [17 * k, 27 * k], [7 * k, 19 * k]], '#ffffff');
-            vc.arc(19 * k, 14 * k, 7 * k, 9.5 * k, -50, 50, '#ffffff');
-            r.vol = img(0, VN.y, VN.icon, VN.icon, VN.icon, VN.icon, 3);
+            // the speaker in a 28-unit box: the body, the cone and two waves on its right (arc angles from 12 o'clock)
+            const k = VN.icon / 28;
+            vc.fillRect(Math.round(1 * k), Math.round(9 * k), Math.round(6 * k), Math.round(10 * k), '#ffffff');
+            vc.convex([[6 * k, 9 * k], [15 * k, 2 * k], [15 * k, 26 * k], [6 * k, 19 * k]], '#ffffff');
+            vc.arc(15 * k, 14 * k, 5 * k, 7.5 * k, 50, 130, '#ffffff', { round: true });
+            vc.arc(15 * k, 14 * k, 10 * k, 12.5 * k, 45, 135, '#ffffff', { round: true });
+            r.vol = img(0, VN.y, IW, VN.icon, IW, VN.icon, 3);
             cr.pixels(r.vol, null, Buffer.from(vc.d.buffer, vc.d.byteOffset, vc.d.length));
             const hv = this.fonts.small.px(VN.em);
             r.volText = cr.text({ target: 'panel', klass: 'overlay', z: 3, x: 0, y: VN.y + VN.textY, w: VN.textW, h: hv,
@@ -923,7 +925,7 @@ class Theme extends EventEmitter {
         // the speaker: a rectangle, the cone and a wave (Figma: x 24, y 14, 16 x 26)
         vc.fillRect(24, 23, 7, 10, '#ffffff');
         vc.convex([[30, 23], [40, 15], [40, 41], [30, 33]], '#ffffff');
-        vc.arc(42, 28, 7, 9.5, -50, 50, '#ffffff');
+        vc.arc(40, 28, 6, 8.5, 50, 130, '#ffffff', { round: true });   // 0.30.5: the wave right of the cone (was above it)
         cr.pixels(r.vol, null, Buffer.from(vc.d.buffer, vc.d.byteOffset, vc.d.length));
         const hv = this.fonts.small.px(V.em);
         r.volText = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: V.x + V.textX, y: V.y + V.textY, w: V.w - V.textX - 12, h: hv,
@@ -1123,10 +1125,10 @@ class Theme extends EventEmitter {
         const r = this.refs.media, s = this.media, SG = L.NONE.song, VN = L.NONE.vol, small = this.fonts.small;
         if (!r || !r.nc) return;
         const w = Math.max(small.width(s.ncArtistT || '', SG.artist.em), small.width(s.ncTitleT || '', SG.title.em), small.width(s.ncTime || '', SG.time.em));
-        const nw = Math.ceil(small.width(s.volText || '', VN.em)), x = Math.round(SG.right - w - VN.gap - nw - VN.iconGap - VN.icon);
+        const nw = Math.ceil(small.width(s.volText || '', VN.em)), x = Math.round(SG.right - w - VN.gap - nw - VN.iconGap - VN.iconW);
         if (x === s.ncVolX) return;
         s.ncVolX = x;
-        this.cr.set(r.vol, { x: x }); this.cr.set(r.volText, { x: x + VN.icon + VN.iconGap });
+        this.cr.set(r.vol, { x: x }); this.cr.set(r.volText, { x: x + VN.iconW + VN.iconGap });
     }
 
     _volTick() {

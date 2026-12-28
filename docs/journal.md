@@ -7,6 +7,8 @@ Newest first. No personal data (the repo is becoming public).
 - The user: the volume left of the song on the right, "doar icon si numar"; and the turn card "fara bg-ul de sus".
 - Volume with "None": the speaker (40 px) and the number (34, white), no pill, just left of the song's widest line, centred
   on its rows (`L.NONE.vol`, `_ncVolPos`); the same two layers as the pill. Preview `b8-none-volume`.
+- The speaker's wave was drawn above the cone (arc angles count from 12 o'clock; -50..50 is the top), in the pill too
+  (the user: "Icon-ul volumului are ceva ciudat"): now right of it, 50..130, round ends; None has two waves.
 - Turn card without the top background (theme option `gNoTop`, preview only for now): the arrow, the distance and the street
   straight on the map; the lanes row and the arrival keep their background, all corners round. Previews
   `b8-none-carplay-notop`, `b8-none-carplay-lanes-notop`. Untested in the car; not published.

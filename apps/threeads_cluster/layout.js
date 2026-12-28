@@ -490,7 +490,7 @@ const NONE = {
     song: { right: 1823, w: 465, artist: { y: 505, em: 28, color: [0.67, 0.67, 0.67, 1] }, title: { y: 539, em: 28, color: [1, 1, 1, 1] },
         time: { y: 577, em: 20, color: [0.67, 0.67, 0.67, 1] } },
     // 0.30.5: the volume left of the song (only the speaker and the number), centred on its three rows
-    vol: { y: 529, icon: 40, iconGap: 10, gap: 28, em: 34, textY: -1, textW: 70, color: [1, 1, 1, 1] },
+    vol: { y: 529, icon: 40, iconW: 42, iconGap: 10, gap: 28, em: 34, textY: -1, textW: 70, color: [1, 1, 1, 1] },
 };
 /** 0.30.0: B8 (with units) for card "None": the speed block NONE.up px higher. */
 function noneView(v) {
