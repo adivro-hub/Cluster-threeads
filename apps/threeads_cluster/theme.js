@@ -136,7 +136,7 @@ class Theme extends EventEmitter {
                     media: Object.assign({}, M0, { bg: Object.assign({}, B0, { x: B0.x - d, w: B0.w + d, iw: Math.round((B0.w + d) / 2) }) }) });
             }
             if (o.gCenter) this.C = L.gCardCentered();   // preview only: every row centred on the card's axis
-            if (this.g) { this.v = L.gView(this.v); this.C = L.gModuleCard(); this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
+            if (this.g) { this.v = L.gView(this.v, o.gTemp); this.C = L.gModuleCard(); this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
                 const re = P.rpmX || P.x + this.C.bg.w + 25, rb = this.v.rpmBar;   // the rpm line starts right of the card
