@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## 0.30.0 (28.12.2026, not published yet): B8 "None", Figma 251:47 / 255:2 / 255:41 (variant A)
+## 0.30.0 (28.12.2026): B8 "None", Figma 251:47 / 255:2 / 255:41 (variant A)
 
 - The BC card is back with card "None", coming out from under the map: 1060..1570 x 215..465, its part left of the
   slanted edge cut (`cutLeftOf`), centred on the block oil line - speed - rpm line. Contents: B8's BC card scaled 0.85
@@ -16,7 +16,11 @@ Newest first. No personal data (the repo is becoming public).
 - The speed block (temperature, oil line, speed, km/h, rpm line) 34 px higher with "None" (`L.noneView`), as in the
   user's frames.
 - All B8: the bottom row 11 px lower (y 673): with Inter it sat a little high; now centred on the BMW strip 660..720.
-- Preview shots `b8-none-consumption`, `b8-none-pressure`. **Untested in the car.**
+- Preview shots `b8-none-consumption`, `b8-none-pressure`.
+- Published. In the car (photo 28.12, Android Auto, "Left, whole card"): Google's card whole, in the left half of the
+  map (~x 480-940 as expected, the arrival inside it), the car left of it; the song under the speed, the bottom row
+  centred on the BMW strip, the block higher: as in Figma. A bright cover makes the speed and the song a little harder
+  to read. BC card not photographed yet.
 
 ## 0.29.5 (28.12.2026, not published yet)
 
