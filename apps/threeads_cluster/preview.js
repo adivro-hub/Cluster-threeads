@@ -303,8 +303,8 @@ function main() {
             ['b8-none-carplay', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro' }, sg)],
             ['b8-none-volume', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', volume: 14 }, sg)],
             ['b8-none-carplay-short', Object.assign({ turn: { kind: 'turn', dir: 'LEFT', dist: '1.5', unit: 'km', road: 'Str. Lunga' }, cardStyle: 'none', carplay: true, lang: 'ro' }, sg)],
-            ['b8-none-carplay-right', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', gPos: { k: 0.88, x: 1322, y: 176, rpmX: 1640 } }, sg)],
-            ['b8-none-carplay-right-lanes', Object.assign({ turn: Object.assign({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 }, lanes: benzi }), cardStyle: 'none', carplay: true, lang: 'ro', gPos: { k: 0.88, x: 1322, y: 120, rpmX: 1640 } }, sg)],
+            ['b8-none-carplay-right', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', gPos: { stack: true, x: 1338, y: 120, rpmX: 1640 } }, sg)],
+            ['b8-none-carplay-right-lanes', Object.assign({ turn: Object.assign({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 }, lanes: benzi }), cardStyle: 'none', carplay: true, lang: 'ro', gPos: { stack: true, x: 1338, y: 70, rpmX: 1640 } }, sg)],
             ['b8-none-carplay-lanes', Object.assign({ turn: Object.assign({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 }, lanes: benzi }), cardStyle: 'none', carplay: true, lang: 'ro' }, sg)],
             // 0.30.0 (Figma 255:2 / 255:41): the BC card under the map, the song under the speed
             ['b8-none-consumption', Object.assign({ turn: rt, cardStyle: 'none', bc: 2, inst: { n: 12.7, u: 'l/100' }, cons: [7.4, null], avgSpeed: 58 }, sg)],

@@ -12,6 +12,10 @@ Newest first. No personal data (the repo is becoming public).
 - "Optimizeaza putin toata zona aia": the card scaled 0.88 (`L.gCardAt`: 290 wide, arrow 88, distance 58), at x 1322
   y 176: the distance on the temperature's row, the arrival block's bottom on the rpm line; the rpm line from x 1640,
   under the speed's digits; 30 px between the card and the speed.
+- "Sunt foarte inghesuite. Poate sageata pe un rand, distanta mai jos, strada si mai jos": stacked (`L.gCardStack`,
+  `gPos.stack`): arrow 76 on its own row, the distance (58) under it, the street (26, two lines) under that, then the
+  arrival block; 270 wide at x 1338, its bottom on the rpm line (y 120; 70 with lanes). The lanes row (cells 38) with
+  4 lanes and a "then" is tight: the "then" arrow touches the last lane.
 
 ## 0.30.5 (28.12.2026): None: the volume on the song title's row; the CarPlay card without its top background, the turn bigger
 
