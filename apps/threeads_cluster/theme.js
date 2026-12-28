@@ -692,17 +692,6 @@ class Theme extends EventEmitter {
     /** 0.27.0: the round card's numbers (B8.round), or null (the classic card; the circles layout has none). */
     get round() { return this.cardStyle === 'round' && this.v && this.v.round ? this.v.round : null; }
 
-    /** 0.27.0: the round card's cover: a square crop, darkened (more at the bottom), cut to a circle. */
-    _roundPixels(img) {
-        const RD = this.round, n = Math.round(RD.d * RD.k);
-        const px = M.coverPixels(img, n, n, n / 2, J.scaleCrop);
-        for (let y = 0; y < n; y++) {
-            const f = RD.dark[0] + (RD.dark[1] - RD.dark[0]) * y / (n - 1);
-            for (let x = 0, o = y * n * 4; x < n; x++, o += 4) { px[o] = px[o] * f; px[o + 1] = px[o + 1] * f; px[o + 2] = px[o + 2] * f; }
-        }
-        return px;
-    }
-
     /** 0.27.0: the round card's dark disc: shown with a turn or a song. */
     _discVis() {
         const t = this.refs.turn, RD = this.round;
@@ -816,11 +805,13 @@ class Theme extends EventEmitter {
      * the progress and the time centred under the turn; no background on the right; the volume pill under the disc. */
     _buildMediaRound(img) {
         const fr = this._fonts(), K = this.v.media, RD = this.round, cr = this.cr, Canvas = this.art.Canvas;
-        const r = { bg: null, phBg: null, card: null, logo: null }, n = Math.round(RD.d * RD.k), x0 = RD.cx - RD.d / 2, y0 = RD.cy - RD.d / 2;
-        r.cover = img(x0, y0, RD.d, RD.d, n, n, 1);
+        // 0.27.1: the disc plain black inside; the blurred cover stays on the black panel on the right, as with the classic
+        // card ("in dreapta pastreaza cover-ul")
+        const r = { card: null, logo: null, cover: null, phCover: null }, Bg = K.bg;
+        r.bg = img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
         const PH = M.gradientImg(K.placeholder);
-        r.phCover = img(x0, y0, RD.d, RD.d, n, n, 1);
-        cr.pixels(r.phCover, null, this._roundPixels(PH));
+        r.phBg = img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
+        cr.pixels(r.phBg, null, M.blurBg(PH, Bg, (y) => L.slantX(this.v, y), J.scaleCrop));
         const txt = (y, w, em, color, align, max) => {
             const h = this.fonts.small.px(em);
             return cr.text({ target: 'panel', klass: 'overlay', z: 3, x: Math.round(RD.cx - w / 2), y: y, w: w, h: h,
@@ -895,8 +886,8 @@ class Theme extends EventEmitter {
         if (!r) return;
         const K = this.v.media, s = this.media;
         if (this.round) {
-            // 0.27.0: the round card: the cover (or the station logo) on the whole disc
-            if (img || logo) this.cr.pixels(r.cover, null, this._roundPixels(logo || img));
+            // 0.27.1: the round card: the cover (or the station logo) only blurred on the black panel
+            if (img || logo) this.cr.pixels(r.bg, null, M.blurBg(img || logo, K.bg, (y) => L.slantX(this.v, y), J.scaleCrop));
             s.hasCover = !!(img || logo); s.wide = true;
             this._mediaVis(true);
             return;
@@ -937,7 +928,7 @@ class Theme extends EventEmitter {
             const tk = RD.title, lines = s.lines[1] ? 2 : 1;
             [0, 1].forEach((i) => this.cr.set(r.title[i], { y: tk.y + dy + i * tk.lh, visible: on }));
             this.cr.set(r.artist, { y: RD.artist.y + dy, visible: music && s.artist !== '' });
-            set(r.cover, cover); set(r.phCover, ph);
+            set(r.bg, cover); set(r.phBg, ph);
             this.cr.set(r.label, { y: tk.y + dy + lines * tk.lh + 2, visible: radio && s.label !== '' });
             this.cr.set(r.time, { y: RD.time.y + dy, visible: music && s.time !== '' });
             this.cr.set(r.bar, { y: RD.bar.y + dy, visible: music && s.frac >= 0 });

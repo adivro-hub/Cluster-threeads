@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.27.1 (28.12.2026)
+
+- The round card plain black inside, no cover in it ("il vreau negru simplu"). The blurred cover is back on the black
+  panel on the right, behind the speed, as with the classic card: 0.27.0 had taken it out without being asked
+  ("Nu ti-am cerut sa scoti ala").
+
 ## 0.27.0 (28.12.2026, not published yet)
 
 - B8: the round card (Figma 240:21, "Fa varianta cu un singur cerc"), setting "Turn and music card (B8)", default Round:

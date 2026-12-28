@@ -1710,15 +1710,12 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
     assert.ok(!th.refs.shade, 'no shade');
     th.setMedia({ show: true, title: 'Keane - Somewhere Only We Know', song: 'Somewhere Only We Know', artist: 'Keane', radio: false });
     const r = th.refs.media;
-    assert.ok(!r.bg && !r.card && !r.phBg, 'no square card, no background on the right');
+    assert.ok(!r.card && !r.cover && r.bg && r.phBg, '0.27.1: no square card, no cover in the disc; the background on the right stays');
     assert.ok(vis(r.title[0]) && vis(r.artist));
     assert.strictEqual(lay(r.title[0]).opts.y, RD.title.y, 'under the turn');
     th.setCover(J.decode(Buffer.from(TINY_JPG, 'base64')));
-    assert.ok(vis(r.cover)); assert.strictEqual(lay(r.cover).opts.w, RD.d);
-    const px = lay(r.cover).pixels, n = lay(r.cover).opts.iw;
-    assert.strictEqual(px.length, n * n * 4);
-    assert.strictEqual(px[3], 0, 'cut to a circle: the corner is transparent');
-    assert.strictEqual(px[((n >> 1) * n + (n >> 1)) * 4 + 3], 255, 'whole in the middle');
+    assert.ok(vis(r.bg) && lay(r.bg).pixels, 'the blurred cover on the black panel');
+    assert.deepStrictEqual(RD.disc, [0, 0, 0, 255], 'the disc plain black');
     th.setTurn(null, null);
     assert.ok(vis(tr.disc), 'the song alone keeps the disc');
     assert.strictEqual(lay(r.title[0]).opts.y, RD.title.y + RD.alone, 'and moves up');
