@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.31.2: the signs centred in their column; the pin's hole in the card's blue
+
+- The user (Figma screens): "la inainte ... sageata sa stea centrata", the destination pin the same: the signs were
+  left-aligned (a narrow one left a wide gap before the text). Now each sign is centred left / right in the column
+  16 .. 82 of its picture (and up / down as before).
+- The destination pin's hole in the card's blue (36,82,134), not near black, and bigger (13 of 28, was 10).
+- Figma: the 16 components on board 295:8 redrawn the same way (the screens' instances follow).
+
 ## 0.31.1 (28.12.2026): every turn sign the same size and left padding (published, untested in the car)
 
 - The user: "nu exista acelasi spatiu stanga ... ca in design", then "sagetile, partea alba cel putin, sa aibe aceasi

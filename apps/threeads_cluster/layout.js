@@ -295,8 +295,8 @@ const GCARD = {
     turn: { x: 70, y: 229, w: 347, h: 291 },
     bg: { x: 70, y: 229, w: 347, r: 18, top: 168, two: 18, lanes: 64, eta: 105,
         colors: { top: [36, 82, 134, 255], lanes: [9, 46, 87, 255], eta: [0, 26, 55, 255] } },
-    // 0.31.1: every sign's white part fitted in fit x fit (aspect kept), its left edge 16 px into the picture (24 px from
-    // the card's edge), centred up / down: the same size and padding for all (turn_icons.drawFit)
+    // 0.31.1: every sign's white part fitted in fit x fit (aspect kept), in the column 16 .. 82 of the picture (24 px from
+    // the card's edge), centred in it left / right (0.31.2) and up / down: the same size and place for all (turn_icons)
     arrow: { x: 8, y: 38, w: 96, h: 96, left: 16, fit: 66 },
     texts: {
         // 0.31.1: 8 px further right: the widest signs (keep, roundabout) ~18 px from the text

@@ -10,6 +10,8 @@
  */
 const MODE = { NONE: 0, ARROW: 1, ROUNDABOUT: 2, UTURN: 3, DESTINATION: 4, DOT: 5 };
 const W = 11, HL = 20, WHITE = [255, 255, 255, 255], GHOST = [255, 255, 255, 77];
+// 0.31.2: the pin's hole in the card's colour (the turn part, layout.js GCARD.bg.colors.top), not near black
+const HOLE = [36, 82, 134, 255];
 
 function u(a) { const t = a * Math.PI / 180; return [Math.sin(t), -Math.cos(t)]; }
 function quad(p0, p1, p2, n) {
@@ -88,7 +90,7 @@ function shapes(a) {
 
 /**
  * The sign's final shapes in 96 units. fit (optional, 0.31.1): { left, box }: the white part's shape scaled to fill
- * box x box (aspect kept), its left edge at x = left, centred up / down; the line width and the head stay the same for
+ * box x box (aspect kept), centred in the column left .. left + box (0.31.2) and up / down; the line width and the head stay the same for
  * every sign (the user: "sagetile, partea alba cel putin, sa aibe aceasi latime si inaltime", "acelasi spatiu stanga").
  * -> { ghost: [[pts]], line: [[pts]], ring: null | { c, r }, head: null | [3 pts], pin: null | { pts, c, r, hole }, dot: null | { c, r } }
  */
@@ -114,7 +116,9 @@ function geometry(a, fit) {
             // the head and the line keep their size: a shape shrunk much (straight, keep, U-turn: tall) would be all head,
             // a U-turn's two legs would meet under it
             if (!filled) g = Math.max(g, s.uturn ? 1 : 0.8);
-            const ox = fit.left + pad / 2, oy = (96 - (y1 - y0) * g) / 2;
+            // 0.31.2: centred left / right in the column left .. left + box too (the user: "la inainte ... sageata sa stea
+            // centrata": a narrow sign left-aligned left a wide gap before the text)
+            const ox = fit.left + (fit.box - ((x1 - x0) * g + pad)) / 2 + pad / 2, oy = (96 - (y1 - y0) * g) / 2;
             T = (p) => [(p[0] - x0) * g + ox, (p[1] - y0) * g + oy];
         }
     }
@@ -136,7 +140,7 @@ function geometry(a, fit) {
         const pts = [];
         for (let i = 0; i <= 24; i++) { const t = (-120 + 240 * i / 24) * Math.PI / 180; pts.push(M([48 + Math.sin(t) * 28, 40 - Math.cos(t) * 28])); }
         pts.push(M([48, 90]));
-        o.pin = { pts: pts, c: M([48, 40]), r: 28 * g, hole: 10 * g };
+        o.pin = { pts: pts, c: M([48, 40]), r: 28 * g, hole: 13 * g };   // 0.31.2: the hole bigger (was 10)
     }
     if (s.dot) o.dot = { c: M([48, 48]), r: 13 * g };
     return o;
@@ -154,7 +158,7 @@ function draw(Canvas, a, size, fit) {
         // a map pin: a disc and a point under it, a dark hole
         cv.fill(G.pin.pts.map(K), WHITE);
         cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.r * k, WHITE);
-        cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.hole * k, [0, 26, 55, 255]);
+        cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.hole * k, HOLE);
     }
     if (G.dot) cv.circle(G.dot.c[0] * k, G.dot.c[1] * k, G.dot.r * k, WHITE);
     return cv.d;
@@ -169,7 +173,7 @@ function svg(a, fit) {
     G.ghost.forEach((p) => { b += st(P(p), 0.3); });
     G.line.forEach((p) => { b += st(P(p), 1); });
     if (G.head) b += '<path d="' + P(G.head) + ' Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>';
-    if (G.pin) b += '<path d="' + P(G.pin.pts) + ' Z" fill="#FFFFFF"/><circle cx="' + f(G.pin.c[0]) + '" cy="' + f(G.pin.c[1]) + '" r="' + f(G.pin.r) + '" fill="#FFFFFF"/><circle cx="' + f(G.pin.c[0]) + '" cy="' + f(G.pin.c[1]) + '" r="' + f(G.pin.hole) + '" fill="#001A37"/>';
+    if (G.pin) b += '<path d="' + P(G.pin.pts) + ' Z" fill="#FFFFFF"/><circle cx="' + f(G.pin.c[0]) + '" cy="' + f(G.pin.c[1]) + '" r="' + f(G.pin.r) + '" fill="#FFFFFF"/><circle cx="' + f(G.pin.c[0]) + '" cy="' + f(G.pin.c[1]) + '" r="' + f(G.pin.hole) + '" fill="#245286"/>';
     if (G.dot) b += '<circle cx="' + f(G.dot.c[0]) + '" cy="' + f(G.dot.c[1]) + '" r="' + f(G.dot.r) + '" fill="#FFFFFF"/>';
     return '<svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">' + b + '</svg>';
 }
