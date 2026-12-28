@@ -2,7 +2,9 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased (28.12.2026): simulation: the CarPlay card on the right, left of the speed
+## 0.30.6 (28.12.2026): the CarPlay card centred, no lanes / "then", the arrow on the distance's row; previews of it on the right
+
+- Published 28.12.2026 (main); untested in the car. Layers with B8 None + CarPlay: 58 (was 64).
 
 - 0.30.5 in the car (photo 13:05, "Turn left", then right): "nimic nu e centrat". The "then" row with no lanes had the
   small arrow and the word stacked in its top-left corner, the rest empty; and the lanes row sat 18 px high (`strip.y`
