@@ -2,14 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.33.3: maxDiskUsage 32 MB (0.32.0 .. 0.33.2 did not install)
+## 0.33.3 (28.12.2026): maxDiskUsage 32 MB (0.32.0 .. 0.33.2 did not install)
 
 - In the car the Store failed: "UPDATE_FAILED: AppManager::install failed due update exceeds 'maxDiskUsage'. Abort
   update.; the previous version was kept" (0.31.4 still installed). Since 0.32.0 the package is 21.1 MB (the offline
   speed limits, map_limits_data.js, 13.4 MB) and the kit's default maxDiskUsage is 20 MB (20971520). app.json now
   declares "maxDiskUsage": 33554432 (32 MB). kit/tools/build.py fails when the package + 1 MB exceeds the declared
-  budget, so it is caught at build time. Not known yet whether the unit accepts 32 MB (if not, the data must shrink:
-  its base64 tiles as binary would save about a third).
+  budget, so it is caught at build time. The unit accepted 32 MB: 0.33.3 installed (the user, in the car). If the data
+  grows past it: its base64 tiles as binary would save about a third.
 
 ## 0.33.2 (28.12.2026): G: one inner margin in the turn module and the speed tower; the arrival on one row; the M stripes
 
