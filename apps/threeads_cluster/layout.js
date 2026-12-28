@@ -288,16 +288,18 @@ const GCARD = {
     turn: { x: 70, y: 229, w: 330, h: 363 },
     bg: { x: 70, y: 229, w: 330, r: 18, top: 196, lanes: 64, eta: 103,
         colors: { top: [36, 82, 134, 255], lanes: [9, 46, 87, 255], eta: [0, 26, 55, 255] } },
-    arrow: { x: 14, y: 16, w: 88, h: 88 },
+    arrow: { x: 17, y: 19, w: 82, h: 82 },
     texts: {
         dist: { x: 112, y: 30, w: 210, em: 54, font: 'big', color: [1, 1, 1, 1] },
-        road: { x: 20, y: 116, w: 290, em: 27, font: 'small', color: [1, 1, 1, 1], two: true, lh: 33 },
+        road: { x: 25, y: 113, w: 290, em: 25, font: 'small', color: [1, 1, 1, 1], two: true, lh: 33 },
     },
     trip: { x: 20, y: 0, w: 290, em: 20, font: 'small', color: [1, 1, 1, 1] },
     // the arrival block's rows, from the top of its part of the card
-    eta: { label: { x: 20, dy: 19, em: 30 }, sub: { x: 20, dy: 57, em: 20 } },
-    strip: { y: 196, h: 64, pad: 16, cell: 46, maxW: 330, noBg: true,
-        then: { text: { em: 15, w: 60, y: 40, dx: 2 }, arrow: { dx: 2, y: 9, w: 30, h: 30 }, gap: { dx: 36, em: 20, w: 76, y: 12 } } },
+    // "Ajungi la" and the row under it light grey-blue, the time white (Figma 272:40)
+    eta: { label: { x: 20, dy: 19, em: 30, color: [0.82, 0.87, 0.92, 1] }, sub: { x: 20, dy: 57, em: 20, color: [0.82, 0.87, 0.92, 1] } },
+    // the lanes from x 21; "then" (arrow 215, distance 249, the word under the arrow) right of 4 lanes
+    strip: { y: 196, h: 64, pad: 21, cell: 46, maxW: 330, noBg: true,
+        then: { text: { em: 15, w: 60, y: 42, dx: -11 }, arrow: { dx: -11, y: 11, w: 30, h: 30 }, gap: { dx: 23, em: 20, w: 76, y: 14 } } },
 };
 function gTurnCard() { return GCARD; }
 function roundTurnCard(v) {

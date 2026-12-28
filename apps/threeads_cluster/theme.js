@@ -1403,13 +1403,13 @@ class Theme extends EventEmitter {
             // 0.30.3: "Ajungi la" (regular) + the arrival time (bold), then the time and km left
             const E = C.eta, hl = fonts.small.px(E.label.em), hb = fonts.big.px(E.label.em), hs = fonts.small.px(E.sub.em);
             refs.etaLabel = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x, y: R.y, w: 160, h: hl,
-                font: refs.font_small, size: hl, color: [1, 1, 1, 1], align: 'left', max: 24, text: '', visible: false });
+                font: refs.font_small, size: hl, color: E.label.color, align: 'left', max: 24, text: '', visible: false });
             refs.etaTime = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x, y: R.y, w: 150, h: hb,
                 font: refs.font_big, size: hb, color: [1, 1, 1, 1], align: 'left', max: 12, text: '', visible: false });
             refs.etaTimeS = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x, y: R.y, w: 150, h: hl,
                 font: refs.font_small, size: hl, color: [1, 1, 1, 1], align: 'left', max: 12, text: '', visible: false });
             refs.etaSub = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.sub.x, y: R.y, w: 290, h: hs,
-                font: refs.font_small, size: hs, color: [1, 1, 1, 1], align: 'left', max: 32, text: '', visible: false });
+                font: refs.font_small, size: hs, color: E.sub.color, align: 'left', max: 32, text: '', visible: false });
         }
         if (RD) {
             // 0.27.2: the street's second line (the turn alone: "Exit 2 - Centura Bucuresti" was cut)
