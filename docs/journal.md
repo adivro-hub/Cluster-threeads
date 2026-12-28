@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.31.1: every turn sign the same size and left padding
+## 0.31.1 (28.12.2026): every turn sign the same size and left padding (published, untested in the car)
 
 - The user: "nu exista acelasi spatiu stanga ... ca in design", then "sagetile, partea alba cel putin, sa aibe aceasi
   latime si inaltime". turn_icons.geometry(a, fit): the white part's shape (with the roundabout's ring) scaled into
