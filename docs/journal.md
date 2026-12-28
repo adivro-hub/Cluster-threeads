@@ -49,6 +49,9 @@ Newest first. No personal data (the repo is becoming public).
   range, the rpm as a line), its fine outline going on down beside the zone (outside it: the line between COMFORT and
   P in the picture is inside the car's cutout, we cannot draw there), a hairline across the screen at y 659 with a
   near-black band under it (the song left, the BC values right), the turn card dark top right.
+  "Nu imi place ala de viraj, nu are nicio legatura cu restul": the turn is now a module rising from the same hairline
+  just left of the tower (x 830..1176, y 500..660, the same outline and top corners): sign, 300 m, street, a fine
+  separator, the arrival; everything grows from the line.
 - For the theme: the map at 1920 x 720 is the sharp map's "full" layout (as the removed full-map layouts); the
   panels' glass blur would need a new shader (to try in the car first): plain translucent black without it.
 
