@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased (28.12.2026): simulations: the volume next to the song, the CarPlay card without its top background
+## 0.30.5 (28.12.2026): None: the volume on the song title's row; the CarPlay card without its top background, the turn bigger
 
 - The user: the volume left of the song on the right, "doar icon si numar"; and the turn card "fara bg-ul de sus".
 - Volume with "None": the speaker (40 px) and the number (34, white), no pill, just left of the song's widest line, centred
