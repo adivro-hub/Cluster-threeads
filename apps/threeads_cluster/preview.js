@@ -314,6 +314,12 @@ function main() {
             ['b8-none-carplay-center-lanes', Object.assign({ turn: Object.assign({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 }, lanes: benzi }), cardStyle: 'none', carplay: true, lang: 'ro', gCenter: true }, sg)],
             ['b8-none-wide-right', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', slantX: 1130, gPos: { k: 1, x: 1110, y: 150, rpmX: 1640 } }, sg)],
             ['b8-none-wide-right-short', Object.assign({ turn: { kind: 'turn', dir: 'LEFT', dist: '10', unit: 'm', road: 'Exit the parking lot' }, cardStyle: 'none', carplay: true, lang: 'en', slantX: 1130, gPos: { k: 1, x: 1110, y: 150, rpmX: 1640 } }, sg)],
+            // 0.31.1: every sign in the card (the same left padding)
+            ...[['straight', { kind: 'turn', dir: 'STRAIGHT_ON' }], ['slight-right', { kind: 'turn', dir: 'SLIGHT_RIGHT' }], ['right', { kind: 'turn', dir: 'RIGHT' }],
+                ['left', { kind: 'turn', dir: 'LEFT' }], ['sharp-left', { kind: 'turn', dir: 'HARD_LEFT' }], ['keep-right', { kind: 'keep', dir: 'RIGHT' }],
+                ['uturn-left', { kind: 'turn', dir: 'UTURN_LEFT' }], ['roundabout', { kind: 'roundabout', exit: 1, exitAngle: 90, side: 'right' }],
+                ['roundabout-left', { kind: 'roundabout', exit: 3, exitAngle: 270, side: 'right' }], ['destination', { kind: 'destination' }]]
+                .map((e) => ['b8-none-sign-' + e[0], Object.assign({ turn: Object.assign({ dist: '300', unit: 'm', road: 'Calea Victoriei' }, e[1]), cardStyle: 'none', carplay: true, lang: 'ro' }, sg)]),
             ['b8-none-carplay-lanes', Object.assign({ turn: Object.assign({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 }, lanes: benzi }), cardStyle: 'none', carplay: true, lang: 'ro' }, sg)],
             // 0.30.0 (Figma 255:2 / 255:41): the BC card under the map, the song under the speed
             ['b8-none-consumption', Object.assign({ turn: rt, cardStyle: 'none', bc: 2, inst: { n: 12.7, u: 'l/100' }, cons: [7.4, null], avgSpeed: 58 }, sg)],

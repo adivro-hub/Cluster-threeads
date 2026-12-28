@@ -1670,7 +1670,7 @@ class Theme extends EventEmitter {
         if (ak !== sh.arrow) {
             sh.arrow = ak;
             if (C.arrowImg) {
-                const d = TI.draw(this.art.Canvas || require('./art').Canvas, a, C.arrow.w);
+                const d = TI.draw(this.art.Canvas || require('./art').Canvas, a, C.arrow.w, C.arrow.fit ? { left: C.arrow.left, box: C.arrow.fit } : null);
                 this.cr.pixels(r.arrow, null, Buffer.from(d.buffer, d.byteOffset, d.length));
             } else this.cr.uniform(r.arrow, 'u_arrow', [a.mode, a.angle, a.side, 0]);
         }

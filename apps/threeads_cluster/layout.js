@@ -295,10 +295,13 @@ const GCARD = {
     turn: { x: 70, y: 229, w: 347, h: 291 },
     bg: { x: 70, y: 229, w: 347, r: 18, top: 168, two: 18, lanes: 64, eta: 105,
         colors: { top: [36, 82, 134, 255], lanes: [9, 46, 87, 255], eta: [0, 26, 55, 255] } },
-    arrow: { x: 8, y: 38, w: 96, h: 96 },
+    // 0.31.1: every sign's white part fitted in fit x fit (aspect kept), its left edge 16 px into the picture (24 px from
+    // the card's edge), centred up / down: the same size and padding for all (turn_icons.drawFit)
+    arrow: { x: 8, y: 38, w: 96, h: 96, left: 16, fit: 66 },
     texts: {
-        dist: { x: 104, y: 40, w: 236, em: 54, font: 'big', color: [1, 1, 1, 1] },
-        road: { x: 104, y: 101, w: 226, em: 25, font: 'small', color: [1, 1, 1, 1], two: true, lh: 33 },
+        // 0.31.1: 8 px further right: the widest signs (keep, roundabout) ~18 px from the text
+        dist: { x: 112, y: 40, w: 228, em: 54, font: 'big', color: [1, 1, 1, 1] },
+        road: { x: 112, y: 101, w: 220, em: 25, font: 'small', color: [1, 1, 1, 1], two: true, lh: 33 },
     },
     trip: { x: 20, y: 0, w: 290, em: 20, font: 'small', color: [1, 1, 1, 1] },
     // the arrival block's rows, from the top of its part of the card

@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.31.1: every turn sign the same size and left padding
+
+- The user: "nu exista acelasi spatiu stanga ... ca in design", then "sagetile, partea alba cel putin, sa aibe aceasi
+  latime si inaltime". turn_icons.geometry(a, fit): the white part's shape (with the roundabout's ring) scaled into
+  66 x 66 (aspect kept; never below 0.8, a U-turn not below 1, or it is all head), its left edge 16 px into the
+  picture (24 from the card's edge), centred up / down; the line width (11) and the head (20 x 30) the same for all;
+  the road not taken kept inside the picture. The distance and the street 8 px further right (x 112). `svg()` gives the
+  same shapes for Figma. Previews `b8-none-sign-*`.
+
 ## 0.31.0 (28.12.2026): the CarPlay card as the user's Figma 290:420 / 290:513, the new arrows (published, untested in the car)
 
 - The user edited the card in Figma (290:420: one-line street, 290:513: two lines): the turn part blue again (36,82,134),

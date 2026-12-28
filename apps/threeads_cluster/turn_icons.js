@@ -64,6 +64,7 @@ function shapes(a) {
         const top = arcPts(48, 34, 14, k < 0 ? 90 : -90, k < 0 ? -90 : 90, 16);
         s.line.push([[x2, 88]].concat(top, [[x1, 88 - HL - 2]]));
         s.head = [[x1, 88], 180];
+        s.uturn = true;
         return s;
     }
     if (mode === MODE.ROUNDABOUT) {
@@ -85,33 +86,92 @@ function shapes(a) {
     return s;
 }
 
-function draw(Canvas, a, size) {
-    const k = size / 96, cv = new Canvas(size, size);
-    cv.clear([0, 0, 0, 0]);
+/**
+ * The sign's final shapes in 96 units. fit (optional, 0.31.1): { left, box }: the white part's shape scaled to fill
+ * box x box (aspect kept), its left edge at x = left, centred up / down; the line width and the head stay the same for
+ * every sign (the user: "sagetile, partea alba cel putin, sa aibe aceasi latime si inaltime", "acelasi spatiu stanga").
+ * -> { ghost: [[pts]], line: [[pts]], ring: null | { c, r }, head: null | [3 pts], pin: null | { pts, c, r, hole }, dot: null | { c, r } }
+ */
+function geometry(a, fit) {
     const s = shapes(a);
-    const mx = (p) => [(s.mirror ? 96 - p[0] : p[0]) * k, p[1] * k];
-    if (s.ring) cv.arc(mx([s.ring[0], 0])[0], s.ring[1] * k, (s.ring[2] - W / 2) * k, (s.ring[2] + W / 2) * k, 0, 360, GHOST);
-    s.ghost.forEach((p) => cv.stroke(p.map(mx), W * k, GHOST));
-    s.line.forEach((p) => cv.stroke(p.map(mx), W * k, WHITE));
-    if (s.head) {
-        const tip = s.head[0], v = u(s.head[1]), px = -v[1], py = v[0], half = 15;
-        const b = [tip[0] - v[0] * HL, tip[1] - v[1] * HL];
-        // the head's corners rounded: the triangle filled, its outline stroked 5 wide
-        const tri = [tip, [b[0] + px * half, b[1] + py * half], [b[0] - px * half, b[1] - py * half]].map(mx);
-        cv.convex(tri, WHITE);
-        cv.stroke(tri.concat([tri[0]]), 5 * k, WHITE);
-    }
-    if (s.pin) {
-        // a map pin: a disc and a point under it, a dark hole
+    const mir = (p) => [s.mirror ? 96 - p[0] : p[0], p[1]];
+    let T = (p) => p, g = 1;
+    if (fit) {
         const pts = [];
-        for (let i = 0; i <= 24; i++) { const t = (-120 + 240 * i / 24) * Math.PI / 180; pts.push([48 + Math.sin(t) * 28, 40 - Math.cos(t) * 28]); }
-        pts.push([48, 90]);
-        cv.fill(pts.map(mx), WHITE);
-        cv.circle(48 * k, 40 * k, 28 * k, WHITE);
-        cv.circle(48 * k, 40 * k, 10 * k, [0, 26, 55, 255]);
+        s.line.forEach((l) => l.forEach((p) => pts.push(mir(p))));
+        if (s.head) pts.push(mir(s.head[0]));
+        if (s.pin) pts.push([20, 12], [76, 12], [48, 90]);
+        if (s.dot) pts.push([35, 35], [61, 61]);
+        // the roundabout's ring is part of the sign; the road not taken counts left / right only (never cut on the left)
+        if (s.ring) { const c = mir([s.ring[0], s.ring[1]]), R = s.ring[2]; pts.push([c[0] - R, c[1] - R], [c[0] + R, c[1] + R]); }
+        if (pts.length) {
+            let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+            pts.forEach((p) => { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
+            s.ghost.forEach((l) => l.forEach((p) => { const q = mir(p); x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); }));
+            const filled = s.pin || s.dot, pad = filled ? 0 : W;   // a stroked shape is W wider than its points
+            g = Math.min((fit.box - pad) / Math.max(1, x1 - x0), (fit.box - pad) / Math.max(1, y1 - y0));
+            if (s.dot) g = Math.min(g, 1);
+            // the head and the line keep their size: a shape shrunk much (straight, keep, U-turn: tall) would be all head,
+            // a U-turn's two legs would meet under it
+            if (!filled) g = Math.max(g, s.uturn ? 1 : 0.8);
+            const ox = fit.left + pad / 2, oy = (96 - (y1 - y0) * g) / 2;
+            T = (p) => [(p[0] - x0) * g + ox, (p[1] - y0) * g + oy];
+        }
     }
-    if (s.dot) cv.circle(48 * k, 48 * k, 13 * k, WHITE);
+    const M = (p) => T(mir(p));
+    const o = { ghost: [], line: [], ring: null, head: null, pin: null, dot: null };
+    if (s.head) {
+        // the head: the same size whatever the scale; the line then ends at its base
+        const tip = M(s.head[0]), ang = s.mirror ? -s.head[1] : s.head[1], v = u(ang), px = -v[1], py = v[0], half = 15;
+        const b = [tip[0] - v[0] * HL, tip[1] - v[1] * HL];
+        o.head = [tip, [b[0] + px * half, b[1] + py * half], [b[0] - px * half, b[1] - py * half]];
+        const end = [tip[0] - v[0] * (HL - 2), tip[1] - v[1] * (HL - 2)];
+        o.line = s.line.map((l) => l.slice(0, -1).map(M).concat([end]));
+    } else o.line = s.line.map((l) => l.map(M));
+    if (s.ring) o.ring = { c: M([s.ring[0], s.ring[1]]), r: s.ring[2] * g };
+    // the road not taken stays inside the picture (it goes on beyond: a flat cut at the edge looked broken)
+    const inY = (q) => [q[0], Math.max(W / 2 + 2, Math.min(96 - W / 2 - 2, q[1]))];
+    o.ghost = s.ghost.map((l) => l.map((q) => inY(M(q))));
+    if (s.pin) {
+        const pts = [];
+        for (let i = 0; i <= 24; i++) { const t = (-120 + 240 * i / 24) * Math.PI / 180; pts.push(M([48 + Math.sin(t) * 28, 40 - Math.cos(t) * 28])); }
+        pts.push(M([48, 90]));
+        o.pin = { pts: pts, c: M([48, 40]), r: 28 * g, hole: 10 * g };
+    }
+    if (s.dot) o.dot = { c: M([48, 48]), r: 13 * g };
+    return o;
+}
+
+/** The sign as RGBA pixels, size x size (the theme's Canvas). */
+function draw(Canvas, a, size, fit) {
+    const k = size / 96, cv = new Canvas(size, size), G = geometry(a, fit), K = (p) => [p[0] * k, p[1] * k];
+    cv.clear([0, 0, 0, 0]);
+    if (G.ring) cv.arc(G.ring.c[0] * k, G.ring.c[1] * k, (G.ring.r - W / 2) * k, (G.ring.r + W / 2) * k, 0, 360, GHOST);
+    G.ghost.forEach((p) => cv.stroke(p.map(K), W * k, GHOST));
+    G.line.forEach((p) => cv.stroke(p.map(K), W * k, WHITE));
+    if (G.head) { const t = G.head.map(K); cv.convex(t, WHITE); cv.stroke(t.concat([t[0]]), 5 * k, WHITE); }
+    if (G.pin) {
+        // a map pin: a disc and a point under it, a dark hole
+        cv.fill(G.pin.pts.map(K), WHITE);
+        cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.r * k, WHITE);
+        cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.hole * k, [0, 26, 55, 255]);
+    }
+    if (G.dot) cv.circle(G.dot.c[0] * k, G.dot.c[1] * k, G.dot.r * k, WHITE);
     return cv.d;
 }
 
-module.exports = { draw, shapes, MODE };
+/** The same sign as SVG (96 x 96), for the Figma board: the shapes the theme draws. */
+function svg(a, fit) {
+    const G = geometry(a, fit), f = (n) => Math.round(n * 10) / 10, P = (pts) => 'M ' + pts.map((p) => f(p[0]) + ' ' + f(p[1])).join(' L ');
+    const st = (d, op) => '<path d="' + d + '" stroke="#FFFFFF" stroke-opacity="' + op + '" stroke-width="' + W + '" stroke-linecap="round" stroke-linejoin="round" fill="none"/>';
+    let b = '';
+    if (G.ring) b += '<circle cx="' + f(G.ring.c[0]) + '" cy="' + f(G.ring.c[1]) + '" r="' + f(G.ring.r) + '" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="' + W + '"/>';
+    G.ghost.forEach((p) => { b += st(P(p), 0.3); });
+    G.line.forEach((p) => { b += st(P(p), 1); });
+    if (G.head) b += '<path d="' + P(G.head) + ' Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="5" stroke-linejoin="round"/>';
+    if (G.pin) b += '<path d="' + P(G.pin.pts) + ' Z" fill="#FFFFFF"/><circle cx="' + f(G.pin.c[0]) + '" cy="' + f(G.pin.c[1]) + '" r="' + f(G.pin.r) + '" fill="#FFFFFF"/><circle cx="' + f(G.pin.c[0]) + '" cy="' + f(G.pin.c[1]) + '" r="' + f(G.pin.hole) + '" fill="#001A37"/>';
+    if (G.dot) b += '<circle cx="' + f(G.dot.c[0]) + '" cy="' + f(G.dot.c[1]) + '" r="' + f(G.dot.r) + '" fill="#FFFFFF"/>';
+    return '<svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">' + b + '</svg>';
+}
+
+module.exports = { draw, svg, geometry, shapes, MODE };
