@@ -3,7 +3,9 @@
 const assert = require('assert');
 const L = require('../apps/threeads_cluster/layout');
 const S = require('../apps/threeads_cluster/shaders');
-const { Theme, GRACE_MS, MAX_HZ } = require('../apps/threeads_cluster/theme');
+const { Theme: RoundTheme, GRACE_MS, MAX_HZ } = require('../apps/threeads_cluster/theme');
+// 0.27.0: the round card is the default; the older tests check the classic card (tests of the round one use RoundTheme)
+class Theme extends RoundTheme { constructor(cr, o) { super(cr, Object.assign({ cardStyle: 'classic' }, o)); } }
 const { FakeCR } = require('../apps/threeads_cluster/fake_cr');
 const T = require('../apps/threeads_cluster/turn');
 const nav = require('../apps/threeads_cluster/nav');
@@ -1691,4 +1693,50 @@ test('0.26.5: Map style keeps Google\'s turn card and arrival bar (look_free*), 
     assert.strictEqual(m.look_free2_h, 135, 'the client sends look_free*');
 });
 
+test('0.27.0: the round card (default): one disc with the turn on top and the song below, hidden under the BC cards', () => {
+    const J = require('../apps/threeads_cluster/jpeg');
+    let t = 0;
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => t }).build(), RD = L.B8.round;
+    const lay = (ref) => cr.layers.get(ref), vis = (ref) => !!lay(ref).opts.visible;
+    const tr = th.refs.turn;
+    assert.ok(tr.disc && !vis(tr.disc), 'the disc, hidden at startup');
+    assert.strictEqual(lay(tr.disc).opts.x, RD.cx - RD.d / 2); assert.strictEqual(lay(tr.disc).opts.w, RD.d);
+    assert.ok(lay(tr.disc).opts.iw < RD.d, 'drawn smaller, stretched');
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' }, { travelS: 1560, distM: 18200 });
+    assert.ok(vis(tr.disc) && vis(tr.arrow) && vis(tr.texts.dist));
+    assert.strictEqual(lay(tr.texts.dist).opts.align, 'center');
+    assert.strictEqual(lay(tr.texts.dist).opts.x + lay(tr.texts.dist).opts.w / 2, RD.cx, 'the distance centred on the disc');
+    assert.strictEqual(lay(tr.arrow).opts.x + lay(tr.arrow).opts.w / 2, RD.cx, 'the arrow centred');
+    assert.ok(!th.refs.shade, 'no shade');
+    th.setMedia({ show: true, title: 'Keane - Somewhere Only We Know', song: 'Somewhere Only We Know', artist: 'Keane', radio: false });
+    const r = th.refs.media;
+    assert.ok(!r.bg && !r.card && !r.phBg, 'no square card, no background on the right');
+    assert.ok(vis(r.title[0]) && vis(r.artist));
+    assert.strictEqual(lay(r.title[0]).opts.y, RD.title.y, 'under the turn');
+    th.setCover(J.decode(Buffer.from(TINY_JPG, 'base64')));
+    assert.ok(vis(r.cover)); assert.strictEqual(lay(r.cover).opts.w, RD.d);
+    const px = lay(r.cover).pixels, n = lay(r.cover).opts.iw;
+    assert.strictEqual(px.length, n * n * 4);
+    assert.strictEqual(px[3], 0, 'cut to a circle: the corner is transparent');
+    assert.strictEqual(px[((n >> 1) * n + (n >> 1)) * 4 + 3], 255, 'whole in the middle');
+    th.setTurn(null, null);
+    assert.ok(vis(tr.disc), 'the song alone keeps the disc');
+    assert.strictEqual(lay(r.title[0]).opts.y, RD.title.y + RD.alone, 'and moves up');
+    th.setTurn({ kind: 'turn', dir: 'LEFT', dist: '150', unit: 'm', road: 'Main Street' }, null);
+    th.setBc(1);
+    assert.ok(!vis(tr.disc) && !vis(tr.arrow) && !vis(r.title[0]), 'under the pressure card: nothing of the round card');
+    th.setBc(3);
+    assert.ok(vis(tr.disc) && vis(tr.arrow) && !vis(r.title[0]), 'step 3 (nothing): the turn only');
+    th.setBc(0);
+    assert.ok(vis(tr.disc) && vis(tr.arrow) && vis(r.title[0]));
+    th.setMedia({ show: false, title: '' }); th.setTurn(null, null);
+    assert.ok(!vis(tr.disc), 'nothing: no disc');
+    const cl = new Theme(new FakeCR(), { now: () => 0 }).build();
+    assert.ok(!cl.refs.turn.disc, 'classic: no disc');
+    const st = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'cardStyle')[0];
+    assert.strictEqual(st.default, 'round'); assert.deepStrictEqual(st.options.map((o) => o[0]), ['round', 'classic']);
+    assert.ok(/settings\.get\('cardStyle'\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')), 'main.js passes it');
+});
+
 console.log('\n' + n + ' tests OK');
+

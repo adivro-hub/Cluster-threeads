@@ -2,6 +2,18 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.27.0 (28.12.2026, not published yet)
+
+- B8: the round card (Figma 240:21, "Fa varianta cu un singur cerc"), setting "Turn and music card (B8)", default Round:
+  one disc middle right (centre 1090,345, 420 px) with the cover cut to the circle and darkened as its background, the
+  turn on top (arrow, distance, street, lanes, all centred), the song below (title, artist, progress, time). Without a
+  turn the song moves up; without either the disc hides. Under the BC pressure / consumption cards and the side camera
+  window the whole disc hides; BC step 3 hides only the song. The volume pill under the disc. No blurred cover on the
+  black panel any more in this mode. Classic = the old card.
+- No new shader: the disc, the cover and the placeholder are images drawn at 0.7 of their size and stretched
+  (about 0.9 MB of pixels, less than the classic card's 1.3 MB).
+- 0.26.6 below is in this version too.
+
 ## 0.26.6 (28.12.2026, not published yet)
 
 - B8 in Inter, like the circles layout ("Nu am schimbat fontul?"); Thai stays Noto. The bottom row 34 -> 28 and the

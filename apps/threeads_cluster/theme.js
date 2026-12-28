@@ -80,6 +80,12 @@ class Theme extends EventEmitter {
         this.tr = (s) => T.thai(I.tr(this.lang, s));   // 0.21.0: Thai marks placed (turn.thai)
         this.v = U.labels(L.B8, this.u);
         this.C = L.turnCard(this.v);
+        // 0.27.0: the round card (setting "Turn and music card", B8 only): the turn and the song in one disc
+        this.cardStyle = o.cardStyle === 'classic' ? 'classic' : 'round';
+        if (this.round) {
+            this.v = Object.assign({}, this.v, { turn: Object.assign({}, this.v.turn, this.v.round.turn) });
+            this.C = L.roundTurnCard(this.v);
+        }
         this.art = o.art || require('./art');
         this.mapLook = L.withFree(o.mapStyle === 'custom' ? L.customLook(o.look) : L.MAP_LOOKS[o.mapStyle] || null, o.lookFree === 'on');   // 0.26.6: off ("Nu e bine, scoate", 27.12.2026): no setting, never sent   // 0.26.0: setting "Map style"
         // 0.24.9: the font (art.useFont): Noto by default; the circles ask Inter, Thai stays on Noto (Inter has no Thai)
@@ -683,6 +689,36 @@ class Theme extends EventEmitter {
     /** 0.19.2: the guidance (card, lanes, ETA row) is hidden while the car picture shows; re-applied when it goes. */
     _turnAgain() { if (this.lastTurn) this.setTurn(this.lastTurn[0], this.lastTurn[1]); }
 
+    /** 0.27.0: the round card's numbers (B8.round), or null (the classic card; the circles layout has none). */
+    get round() { return this.cardStyle === 'round' && this.v && this.v.round ? this.v.round : null; }
+
+    /** 0.27.0: the round card's cover: a square crop, darkened (more at the bottom), cut to a circle. */
+    _roundPixels(img) {
+        const RD = this.round, n = Math.round(RD.d * RD.k);
+        const px = M.coverPixels(img, n, n, n / 2, J.scaleCrop);
+        for (let y = 0; y < n; y++) {
+            const f = RD.dark[0] + (RD.dark[1] - RD.dark[0]) * y / (n - 1);
+            for (let x = 0, o = y * n * 4; x < n; x++, o += 4) { px[o] = px[o] * f; px[o + 1] = px[o + 1] * f; px[o + 2] = px[o + 2] * f; }
+        }
+        return px;
+    }
+
+    /** 0.27.0: the round card's dark disc: shown with a turn or a song. */
+    _discVis() {
+        const t = this.refs.turn, RD = this.round;
+        if (!RD || !t || !t.disc) return;
+        const on = !!(this.turnShown && this.turnShown.visible) || !!(this.media && this.media.on);
+        if (on === t.discOn) return;
+        t.discOn = on;
+        this.cr.set(t.disc, { visible: on });
+    }
+
+    /** 0.27.0: the round card stays under the BC cards (pressure, consumption) and the side camera window. */
+    _roundBlocked() {
+        const m = this.bcState && this.bcState.mode;
+        return !!this.round && (m === 1 || m === 2 || !!this.sideShown);
+    }
+
     /** 0.22.9: the turn card and the arrival row off (setting "Turn card / ETA"; a user: Google Maps over Android Auto
      *  draws its own). The HUD's turn is not touched. */
     setCardOff(off) {
@@ -720,6 +756,7 @@ class Theme extends EventEmitter {
         const C = K.card, CV = K.cover, Bg = K.bg, Canvas = this.art.Canvas;
         const r = {};
         const img = (x, y, w, h, iw, ih, z, klass) => cr.image({ target: 'panel', klass: klass || 'overlay', z: z, x: x, y: y, w: w, h: h, iw: iw, ih: ih, fps: 1, visible: false });
+        if (this.round) return this._buildMediaRound(img);
         r.bg = img(Bg.x, Bg.y, Bg.w, Bg.h, Bg.iw, Bg.ih, 1, 'content');
         r.card = this._cardImage(C, 2);
         r.cover = img(C.x + CV.x, C.y + CV.y, CV.w, CV.h, CV.w, CV.h, 3);
@@ -757,6 +794,14 @@ class Theme extends EventEmitter {
         vc.clear([0, 0, 0, 0]);
         vc.roundRect(0, 0, V.w, V.h, V.h / 2, V.color);
         vc.fillRect(V.w - V.h, 0, V.h, V.h, V.color);
+        this._volPill(r, V, vc);
+        this.refs.media = r;
+        this.media = { titleAt: 0, song: '', artist: '', show: false, title: '', lines: ['', ''], time: '', frac: -1, hasCover: false, hasBg: false, vis: null, label: '' };
+        return r;
+    }
+
+    _volPill(r, V, vc) {
+        const fr = this._fonts(), cr = this.cr;
         // the speaker: a rectangle, the cone and a wave (Figma: x 24, y 14, 16 x 26)
         vc.fillRect(24, 23, 7, 10, '#ffffff');
         vc.convex([[30, 23], [40, 15], [40, 41], [30, 33]], '#ffffff');
@@ -765,8 +810,38 @@ class Theme extends EventEmitter {
         const hv = this.fonts.small.px(V.em);
         r.volText = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: V.x + V.textX, y: V.y + V.textY, w: V.w - V.textX - 12, h: hv,
             font: fr.small, size: hv, color: [1, 1, 1, 1], align: 'left', max: 16, text: '', visible: false });
+    }
+
+    /* 0.27.0: the song in the round card (B8.round): the cover cut to the disc and darkened, the title, the artist,
+     * the progress and the time centred under the turn; no background on the right; the volume pill under the disc. */
+    _buildMediaRound(img) {
+        const fr = this._fonts(), K = this.v.media, RD = this.round, cr = this.cr, Canvas = this.art.Canvas;
+        const r = { bg: null, phBg: null, card: null, logo: null }, n = Math.round(RD.d * RD.k), x0 = RD.cx - RD.d / 2, y0 = RD.cy - RD.d / 2;
+        r.cover = img(x0, y0, RD.d, RD.d, n, n, 1);
+        const PH = M.gradientImg(K.placeholder);
+        r.phCover = img(x0, y0, RD.d, RD.d, n, n, 1);
+        cr.pixels(r.phCover, null, this._roundPixels(PH));
+        const txt = (y, w, em, color, align, max) => {
+            const h = this.fonts.small.px(em);
+            return cr.text({ target: 'panel', klass: 'overlay', z: 3, x: Math.round(RD.cx - w / 2), y: y, w: w, h: h,
+                font: fr.small, size: h, color: color, align: align || 'center', max: max || 64, text: '', visible: false });
+        };
+        const tk = RD.title;
+        r.title = [0, 1].map((i) => txt(tk.y + i * tk.lh, tk.w, tk.em, K.title.color));
+        r.artist = txt(RD.artist.y, tk.w, RD.artist.em, K.artist.color);
+        r.time = txt(RD.time.y, 120, RD.time.em, K.time.color, 'center', 12);
+        r.label = txt(tk.y + tk.lh, tk.w, RD.label.em, K.radio.grey, 'center', 24);
+        r.bar = this._bar(Math.round(RD.cx - RD.bar.w / 2), RD.bar.y, RD.bar.w, RD.bar.h, 3, K.bar.color);
+        // the volume: a whole pill, centred under the disc
+        const V0 = Object.assign({}, K.vol, RD.vol), vtw = Math.ceil(this.fonts.small.width(this.tr('Volume ') + '88', V0.em));
+        const vw = Math.max(V0.w, V0.textX + vtw + 24), V = Object.assign({}, V0, { x: Math.round(RD.cx - vw / 2), w: vw });
+        r.vol = img(V.x, V.y, V.w, V.h, V.w, V.h, 1);
+        const vc = new Canvas(V.w, V.h);
+        vc.clear([0, 0, 0, 0]);
+        vc.roundRect(0, 0, V.w, V.h, V.h / 2, V.color);
+        this._volPill(r, V, vc);
         this.refs.media = r;
-        this.media = { titleAt: 0, song: '', artist: '', show: false, title: '', lines: ['', ''], time: '', frac: -1, hasCover: false, hasBg: false, vis: null, label: '' };
+        this.media = { titleAt: 0, song: '', artist: '', show: false, title: '', lines: ['', ''], time: '', frac: -1, hasCover: false, hasBg: false, vis: null, label: '', on: false };
         return r;
     }
 
@@ -782,12 +857,12 @@ class Theme extends EventEmitter {
         const radio = !!(m && m.radio), song = (m && m.song) || (m && m.title) || '', artist = radio ? '' : ((m && m.artist) || '');
         if (show && (m.title !== s.title || song !== s.song || artist !== s.artist || radio !== s.radio)) {
             s.title = m.title; s.song = song;
-            const tk = this.v.media.title, small = this.fonts.small, wf = (x) => small.width(x, tk.em);
+            const tk = this.round ? this.round.title : this.v.media.title, small = this.fonts.small, wf = (x) => small.width(x, tk.em);
             // 0.8.30: with artist: the track on one line + the artist; without (radio, shows): the title on two lines
             const lines = artist ? [T.fit(song, tk.w, wf), ''] : M.wrap2(m.title, tk.w, wf);
             if (artist !== s.artist) {
                 s.artist = artist;
-                this.cr.setText(r.artist, T.fit(artist, tk.w, (x) => small.width(x, this.v.media.artist.em)));
+                this.cr.setText(r.artist, T.fit(artist, tk.w, (x) => small.width(x, (this.round || this.v.media).artist.em)));
             }
             [0, 1].forEach((i) => { if (lines[i] !== s.lines[i]) { s.lines[i] = lines[i]; this.cr.setText(r.title[i], lines[i]); } });
             s.titleAt = this.now();
@@ -819,6 +894,13 @@ class Theme extends EventEmitter {
         const r = this.refs.media || (img || logo ? this._buildMedia() : null);
         if (!r) return;
         const K = this.v.media, s = this.media;
+        if (this.round) {
+            // 0.27.0: the round card: the cover (or the station logo) on the whole disc
+            if (img || logo) this.cr.pixels(r.cover, null, this._roundPixels(logo || img));
+            s.hasCover = !!(img || logo); s.wide = true;
+            this._mediaVis(true);
+            return;
+        }
         if (img) this.cr.pixels(r.cover, null, M.coverPixels(img, K.cover.w, K.cover.h, K.cover.r, J.scaleCrop, K.card.color));
         if (img || logo) {
             const LG = K.radio.logo;
@@ -832,6 +914,11 @@ class Theme extends EventEmitter {
     }
 
     _mediaVis(force) {
+        if (this.round) {
+            // 0.27.0: the BC cards / the side camera hide the round card's turn too
+            const b = this._roundBlocked();
+            if (b !== !!this.roundWasBlocked) { this.roundWasBlocked = b; this._turnAgain(); }
+        }
         const r = this.refs.media, s = this.media, K = this.v.media;
         if (!r) return;
         const on = s.show && !(this.bcState && this.bcState.mode) && !this.sideShown;   // only at step 0 of the BC button
@@ -840,10 +927,23 @@ class Theme extends EventEmitter {
         const logo = radio && s.hasCover && !s.wide, cover = on && s.hasCover && !logo;
         // 0.8.26: no image = the artist placeholder (orange); for music / shows only after a few seconds
         const ph = on && !s.hasCover && (radio || this.now() - s.titleAt >= K.placeholder.wait);
-        const key = [on, cover, logo, ph, radio, s.time !== '', s.frac >= 0].join(',');
+        const RD = this.round, dy = RD && !(this.turnShown && this.turnShown.visible) ? RD.alone : 0;
+        const key = [on, cover, logo, ph, radio, s.time !== '', s.frac >= 0, dy, s.lines[1] !== ''].join(',');
         if (key === s.vis && !force) return;
         s.vis = key;
-        const set = (ref, v) => this.cr.set(ref, { visible: !!v });
+        s.on = on;
+        const set = (ref, v) => { if (ref) this.cr.set(ref, { visible: !!v }); };
+        if (RD) {
+            const tk = RD.title, lines = s.lines[1] ? 2 : 1;
+            [0, 1].forEach((i) => this.cr.set(r.title[i], { y: tk.y + dy + i * tk.lh, visible: on }));
+            this.cr.set(r.artist, { y: RD.artist.y + dy, visible: music && s.artist !== '' });
+            set(r.cover, cover); set(r.phCover, ph);
+            this.cr.set(r.label, { y: tk.y + dy + lines * tk.lh + 2, visible: radio && s.label !== '' });
+            this.cr.set(r.time, { y: RD.time.y + dy, visible: music && s.time !== '' });
+            this.cr.set(r.bar, { y: RD.bar.y + dy, visible: music && s.frac >= 0 });
+            this._discVis();
+            return;
+        }
         const ty = K.card.y + (logo ? K.radio.titleY : K.title.y);
         [0, 1].forEach((i) => this.cr.set(r.title[i], { y: ty + i * K.title.lh, visible: on }));
         set(r.artist, on && !s.radio && s.artist !== '');
@@ -1137,6 +1237,16 @@ class Theme extends EventEmitter {
         if (!fr) return;
         const fonts = this.fonts, refs = {};
         refs.font_big = fr.big; refs.font_small = fr.small;
+        const RD = this.round;
+        if (RD) {
+            // 0.27.0: the disc under the round card (half the memory: drawn at k, stretched)
+            const n = Math.round(RD.d * RD.k), Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(n, n);
+            cv.clear([0, 0, 0, 0]);
+            cv.roundRect(0, 0, n, n, n / 2, RD.disc);
+            refs.disc = cr.image({ target: 'panel', klass: 'overlay', z: 0, x: RD.cx - RD.d / 2, y: RD.cy - RD.d / 2, w: RD.d, h: RD.d, iw: n, ih: n, fps: 1, visible: false });
+            cr.pixels(refs.disc, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+            refs.discOn = false;
+        }
         const A = C.arrow;
         refs.arrow = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x + A.x, y: R.y + A.y, w: A.w, h: A.h, fs: S.ARROW_FS, visible: false });
         cr.uniform(refs.arrow, 'u_size', [A.w, A.h]);
@@ -1145,7 +1255,7 @@ class Theme extends EventEmitter {
         Object.keys(C.texts).forEach((k) => {
             const t = C.texts[k], f = fonts[t.font], h = f.px(t.em);
             refs.texts[k] = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + t.x, y: R.y + t.y, w: t.w, h: h,
-                font: refs['font_' + t.font], size: h, color: t.color, align: 'left', max: 48, text: '', visible: false });
+                font: refs['font_' + t.font], size: h, color: t.color, align: t.align || 'left', max: 48, text: '', visible: false });
         });
         // arrival time, time and km remaining on a single row at the bottom (C.trip, panel coordinates)
         {
@@ -1195,7 +1305,7 @@ class Theme extends EventEmitter {
     _strip(card) {
         const r = this.refs.turn, sh = this.turnShown, R = this.v.turn, St = this.C.strip, Th = St.then;
         const n = card && card.lanes ? card.lanes.n : 0, then = !!(card && card.then), on = !!card && (n > 0 || then);
-        this._vis(r.strip, on);
+        this._vis(r.strip, on && !St.noBg);   // 0.27.0: the round card's lanes have no strip of their own
         this._vis(r.lanes, on && n > 0);
         [r.thenText, r.thenArrow, r.thenGap].forEach((ref) => this._vis(ref, on && then));
         if (!on) return;
@@ -1246,14 +1356,16 @@ class Theme extends EventEmitter {
         // (a user: the card on the map, no ETA row)
         const off = this.carSt || (this.cardOff && this.etaOff);
         const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w, this.timeFormat);
-        const card = full && !this.cardOff ? full : null, tripVis = !!full && !this.etaOff;
-        const sh = this.turnShown, vis = !!card;
+        const card = full && !this.cardOff && !this._roundBlocked() ? full : null, tripVis = !!full && !this.etaOff;
+        const sh = this.turnShown, vis = !!card, was = sh.visible;
         sh.visible = vis;
         [r.arrow].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
         this._vis(r.trip, tripVis);
         this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
         this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card
         this._strip(card);
+        if (this.round && was !== vis) this._mediaVis(true);   // 0.27.0: the song moves up / down, the disc
+        this._discVis();
         if (tripVis) {
             const tl0 = ['eta', 'left', 'km'].map((k) => full[k]).filter(Boolean).join('   ');
             if (sh.trip !== tl0) { sh.trip = tl0; this.cr.setText(r.trip, tl0); }
@@ -1274,7 +1386,7 @@ class Theme extends EventEmitter {
      * starts at R.x. Sends only the changed positions. */
     _turnCx(card) {
         const R = this.v.turn, C = this.C, T = C.texts;
-        if (!card) return R.x + R.w / 2;
+        if (!card || this.round) return R.x + R.w / 2;
         const wd = (k) => (card[k] ? this.fonts[T[k].font].width(card[k], T[k].em) : 0);
         const w1 = T.dist.x + Math.max(wd('dist'), wd('road'));
         const row = ['eta', 'left', 'km'].filter((k) => card[k] && T[k]);
@@ -1283,6 +1395,7 @@ class Theme extends EventEmitter {
     }
 
     _center(card) {
+        if (this.round) return;   // 0.27.0: the round card's rows stay centred where they are built
         const r = this.refs.turn, C = this.C, T = C.texts;
         const wd = (k) => (card[k] ? this.fonts[T[k].font].width(card[k], T[k].em) : 0);
         const gap1 = T.dist.x - C.arrow.w, textW = Math.max(wd('dist'), wd('road'));

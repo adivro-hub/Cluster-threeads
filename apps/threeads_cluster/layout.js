@@ -137,6 +137,15 @@ const B8 = {
         placeholder: { wait: 4000, w: 256, h: 144, kx: 1, ky: 0.4, stops: [[0, [217, 115, 51]], [0.55, [140, 77, 64]], [1, [51, 41, 77]]] },
         vol: { x: 858, y: 360, w: 196, h: 56, em: 30, textX: 66, textY: 10, color: [10, 13, 18, 224], ms: 5000 },
     },
+    /* 0.27.0: the round card (Figma 240:21, "Fa varianta cu un singur cerc", 28.12.2026), setting "Turn and music card":
+     * one disc, middle right, with the cover (darkened) as its background, the turn on top, the song below; without a
+     * turn the song moves up by `alone`. Images and texts only (no new shader). The disc and the cover at `k` of their
+     * size, stretched by the service (less pixel memory). Coordinates are panel ones. */
+    round: { cx: 1090, cy: 345, d: 420, k: 0.7, disc: [10, 13, 18, 235], dark: [0.42, 0.3],
+        turn: { x: 890, y: 196, w: 400 },
+        title: { y: 430, w: 280, em: 22, lh: 26 }, artist: { y: 458, em: 18 }, bar: { y: 488, w: 170, h: 5 }, time: { y: 497, em: 16 },
+        label: { em: 18 }, alone: -110,
+        vol: { y: 580, w: 196, h: 52, em: 28, textX: 60, textY: 9 } },
 };
 
 /*
@@ -218,6 +227,21 @@ const TURN_CARD = {
 /** The turn card, with the layout's arrival-time row position (trip.x). */
 function turnCard(v) {
     return Object.assign({}, TURN_CARD, { trip: Object.assign({}, TURN_CARD.trip, v.trip) });
+}
+
+/* 0.27.0: the turn inside the round card (B8.round): everything centred in round.turn (w 400), one under the other: the
+ * arrow, the distance, the street, the lanes (no strip background). */
+const ROUND_TURN = {
+    arrow: { x: 158, y: 0, w: 84, h: 84 },
+    texts: {
+        dist: { x: 0, y: 88, w: 400, em: 52, font: 'big', color: [1, 1, 1, 1], align: 'center' },
+        road: { x: 40, y: 150, w: 320, em: 24, font: 'small', color: [0.85, 0.87, 0.90, 1], align: 'center' },
+    },
+    strip: { y: 184, h: 48, pad: 12, cell: 40, maxW: 300, noBg: true,
+        then: { text: { em: 22, w: 46, y: 13 }, arrow: { dx: 46, y: 6, w: 36, h: 36 }, gap: { dx: 86, em: 22, w: 70, y: 13 } } },
+};
+function roundTurnCard(v) {
+    return Object.assign({}, ROUND_TURN, { trip: Object.assign({}, TURN_CARD.trip, v.trip) });
 }
 
 /** Where the bottom BMW area (transparent) starts. */
@@ -579,4 +603,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

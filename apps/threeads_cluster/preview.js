@@ -288,6 +288,18 @@ function main() {
     // 0.23.2: a plug-in hybrid's battery in the consumption's place (setting "Hybrid battery")
     shots.push({ name: 'b8-hybrid-battery', map: true, tank: 95, temps: [31, 92], speed: 52, rpm: 0, cons: [3.3, null], range: 368, soc: 62,
         dest: { travelS: 420, distM: 4900 }, turn: { kind: 'turn', dir: 'LEFT', dist: '2.0', unit: 'km', road: 'Main Street', lanes: benzi } });
+    // 0.27.0: the round card (Figma 240:21): turn + song, song alone, turn alone, radio, lanes, the classic card
+    {
+        const B = { map: true, tank: 52, temps: [4, 92], speed: 49, rpm: 1700, cons: [7.4, null], range: 611, dest: { travelS: 2100, distM: 30000 } };
+        const rt = { kind: 'roundabout', exit: 2, exitAngle: -90, side: 'left', dist: '14', unit: 'km', road: 'Centura Bucuresti' };
+        const sg = { media: { show: true, title: 'Keane - Somewhere Only We Know', song: 'Somewhere Only We Know', artist: 'Keane', radio: false }, cover: true, progress: { elapsed: 94, total: 232 } };
+        [['b8-round-turn-music', Object.assign({ turn: rt }, sg)], ['b8-round-music', sg], ['b8-round-turn', { turn: rt }],
+            ['b8-round-lanes-music', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', lanes: benzi } }, sg)],
+            ['b8-round-radio', { turn: rt, media: { show: true, title: 'Kiss FM', radio: true, freq: '96.1', unit: 'MHz' } }],
+            ['b8-round-volume', Object.assign({ turn: rt, volume: 14 }, sg)], ['b8-round-pressure', Object.assign({ turn: rt, bc: 1 }, sg)],
+            ['b8-classic-turn-music', Object.assign({ turn: rt, cardStyle: 'classic' }, sg)]]
+            .forEach((e) => shots.push(Object.assign({ name: e[0] }, B, e[1])));
+    }
     // 0.24.0: the two circles layout (circles.js, Figma "Doua cercuri")
     const C0 = { circles: true, map: true, tank: 62, temps: [5, 92], speed: 87, rpm: 2300, cons: [6.8, null], range: 512, drive: { km: 34.2, min: 42 } };
     const route = { dest: { travelS: 1860, distM: 19000 }, turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', lanes: benzi } };
@@ -303,7 +315,7 @@ function main() {
     shots.filter((s) => !process.env.PREVIEW_MATCH || s.name.indexOf(process.env.PREVIEW_MATCH) >= 0).forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
-        const th = new (s.circles ? CirclesTheme : Theme)(cr, { now: () => t, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, timers: false, mapBright: process.env.PREVIEW_DIM, accent: process.env.PREVIEW_ACCENT ? process.env.PREVIEW_ACCENT.split(',').map(Number) : null }).build();   // 0.20.0: fades at their end
+        const th = new (s.circles ? CirclesTheme : Theme)(cr, { now: () => t, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, cardStyle: s.cardStyle || process.env.PREVIEW_CARD, timers: false, mapBright: process.env.PREVIEW_DIM, accent: process.env.PREVIEW_ACCENT ? process.env.PREVIEW_ACCENT.split(',').map(Number) : null }).build();   // 0.20.0: fades at their end
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);
