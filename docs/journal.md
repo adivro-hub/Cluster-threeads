@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased (28.12.2026): 0.31.0: the CarPlay card as the user's Figma 290:420 / 290:513, the new arrows
+## 0.31.0 (28.12.2026): the CarPlay card as the user's Figma 290:420 / 290:513, the new arrows (published, untested in the car)
 
 - The user edited the card in Figma (290:420: one-line street, 290:513: two lines): the turn part blue again (36,82,134),
   the new arrow left, the distance (54) and the street (25, up to two lines) right of it, left-aligned; the arrival centred:
