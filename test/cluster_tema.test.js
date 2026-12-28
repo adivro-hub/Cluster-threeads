@@ -1966,9 +1966,11 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
     const bg = cr.layers.get(th.refs.turn.bg).opts;
-    assert.ok(bg.visible && bg.x === 830 && bg.y === 512, 'the turn module left of the tower (0.33.2: 148 high, its bottom on the line)');
+    assert.ok(bg.visible && bg.x === 814 && bg.y === 512, 'the turn module left of the tower (0.33.2: 148 high, its bottom on the line)');
     // 0.33.2: one inner margin: the sign's column, the fine line and the arrival start 22 px in
     const C = th.C;
+    const tw = cr.layers.get(th.refs.g.tower).opts;
+    assert.ok(tw.x === 1189 - 15 && tw.w === 262 + 15, 'the M stripes (3 x 5 px) left of the tower, in its picture');
     assert.strictEqual(C.arrow.x + C.arrow.left, 22, 'the sign 22 px in');
     assert.strictEqual(C.bg.sepX, 22, 'the line 22 px in');
     assert.ok(C.eta.label.x === 22 && C.eta.sub.right === C.bg.w - 22, 'the arrival 22 px in on both sides');

@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.33.2: G's turn module and speed tower: one inner margin; the arrival on one row
+## 0.33.2 (28.12.2026): G: one inner margin in the turn module and the speed tower; the arrival on one row; the M stripes
 
 - The user: "Nu imi place ce este sub cardul de viraj ... e mult spatiu gol acolo" and "Aceasi problema cu paddingul din
   interior. Mai ales la sageata". The arrival is one row ("Ajungi la 15:07" left, "35 min · 30 km" right-aligned,
@@ -12,6 +12,11 @@ Newest first. No personal data (the repo is becoming public).
 - The speed tower too ("Padding si la cardul cu viteza"): it had 23 px at the sides but 59 above the oil line and 56
   under the rpm line. Now 69 px lower (G.tower y 469, 191 above the car's zone), its content 33 px lower (gView DY,
   G.limit): 23 px inside on every side.
+- "Ceva cu M, sa fie recognoscibil ca e bmw": a tricolour on the tower's top and the band's hairline in M colours were
+  not liked; "Poate in stanga cardului cu viteza ... lipite": three upright 5 px stripes (light blue, dark blue, red;
+  layout M_COLORS) flush against the tower's left side, from its top (cut on a "/" slant as in the M logo) down beside
+  the car's zone to the panel's bottom; drawn in the tower's picture (no new layer), its top left corner square. The
+  turn module 16 px further left (814). Preview option gM: 'left' (default), 'top', 'band', 'off'.
 
 ## 0.33.1 (28.12.2026): G's temperature on the band, the oil line above the speed, the rpm line under it
 
