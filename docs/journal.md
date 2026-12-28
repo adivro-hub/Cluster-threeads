@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.30.1 (28.12.2026, not published yet): "None" with CarPlay shows our turn card
+
+- The user's CarPlay photos (B8 None, sharp map): the map at the theme's size, sharp, but the phone draws no turn card
+  on the cluster (Android Auto's Google Maps does). So with "None" the theme hides its card and arrival row unless
+  CarPlay is connected (`entryButtonSetup` 15) and Android Auto does not guide (`st.aa`); then its classic B8 card and arrival show, top left of the map. The settings "Turn card / ETA" still win
+  (`setAaGuiding`, `_cardSync`). Preview `b8-none-carplay`. **Untested in the car.**
+
 ## 0.30.0 (28.12.2026): B8 "None", Figma 251:47 / 255:2 / 255:41 (variant A)
 
 - The BC card is back with card "None", coming out from under the map: 1060..1570 x 215..465, its part left of the

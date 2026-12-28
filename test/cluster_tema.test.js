@@ -1820,6 +1820,14 @@ test('0.29.0: B8 card "None": no card or arrival row of ours, the map layout b8w
     const shown = [...cr.layers.values()].filter((l) => l.kind === 'text' && l.opts.visible !== false && l.text).map((l) => l.text);
     assert.ok(!shown.some((x) => /300|35 min|31 min/.test(x)), 'nothing of ours: ' + shown);
     assert.strictEqual(th.round, null);
+    // 0.30.1: CarPlay draws no card on the cluster: without Android Auto guiding ours shows, with it again not
+    th.setAaGuiding(false);
+    const txt = () => [...cr.layers.values()].filter((l) => l.kind === 'text' && l.opts.visible !== false && l.text).map((l) => l.text);
+    assert.ok(txt().some((x) => /300/.test(x)), 'our card with CarPlay: ' + txt());
+    th.setCardOff(true);
+    assert.ok(!txt().some((x) => /300/.test(x)), 'the setting "Turn card: off" still wins');
+    th.setCardOff(false); th.setAaGuiding(true);
+    assert.ok(!txt().some((x) => /300/.test(x)), 'Android Auto guiding: the phone\'s card again: ' + txt());
     th.setMedia({ show: true, song: 'Song', artist: 'Artist', title: 'Artist - Song' }); th.setBc(1);
     // 0.30.0 (Figma 255:2 / 255:41): the BC card again, under the map; the song under the speed, right-aligned
     const vis = (l) => l.kind === 'text' && l.opts.visible !== false && l.text;

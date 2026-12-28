@@ -133,6 +133,8 @@ function engine(ctx) {
             if (!theme) return;
             const offBy = (v) => v === 'off' || (v === 'noaa' && st.aa), c = settings.get('card'), e = settings.get('eta');
             theme.setTimeFormat(settings.get('etaFormat'));
+            // 0.30.1: with "None" our card shows only with CarPlay connected and Android Auto not guiding
+            theme.setAaGuiding(!!st.aa || !st.carplay);
             theme.setCardOff(offBy(c));
             theme.setEtaOff(!e || e === 'same' ? offBy(c) : offBy(e));
         }
@@ -215,7 +217,7 @@ function engine(ctx) {
                 aaProvider = on;
             } else return;
             const aa = aaGuiding || aaProvider;
-            st.aa = aa; cardSync();
+            st.aa = aa; st.carplay = !!carplayOn; cardSync();
             const phone = carplayOn === null && aaOn === null && !aa ? undefined : !!carplayOn || !!aaOn || aa;
             if (phone === st.phone) return;
             st.phone = phone;

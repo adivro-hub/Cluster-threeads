@@ -119,7 +119,7 @@ class Theme extends EventEmitter {
         this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' ? 'classic' : 'round';
         // 0.29.0: "None": no turn card of ours (the phone's own on the sharp map, further right); the song on the right
         this.noCard = o.cardStyle === 'none' && o.sharpMap !== 'off';
-        if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.cardOff = true; this.etaOff = true; }
+        if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true; }
         this.sharp = o.sharpMap !== 'off';   // 0.28.0: setting "Sharp map (5 GHz)": the map layout at the map's size
         if (this.round) {
             this.v = Object.assign({}, this.v, { turn: Object.assign({}, this.v.turn, this.v.round.turn) });
@@ -789,10 +789,22 @@ class Theme extends EventEmitter {
     /** 0.22.9: the turn card and the arrival row off (setting "Turn card / ETA"; a user: Google Maps over Android Auto
      *  draws its own). The HUD's turn is not touched. */
     setCardOff(off) {
-        off = !!off;
-        off = off || !!this.noCard;
-        if (off === !!this.cardOff) return;
-        this.cardOff = off;
+        this.userCardOff = !!off;
+        this._cardSync();
+    }
+
+    /** 0.30.1: with "None" only Android Auto's Google Maps draws a turn card on the cluster map; CarPlay draws none
+     *  (the user's photo, 28.12.2026): our card and arrival show unless Android Auto guides. */
+    setAaGuiding(on) {
+        this.aaGuides = !!on;
+        this._cardSync();
+    }
+
+    _cardSync() {
+        const phone = !!this.noCard && !!this.aaGuides;
+        const c = !!this.userCardOff || phone, e = !!this.userEtaOff || phone;
+        if (c === !!this.cardOff && e === !!this.etaOff) return;
+        this.cardOff = c; this.etaOff = e;
         this._turnAgain();
     }
 
@@ -805,10 +817,8 @@ class Theme extends EventEmitter {
 
     /** 0.22.17: the arrival row (ETA, time and km left) off on its own (setting "Arrival time (ETA)"). */
     setEtaOff(off) {
-        off = !!off || !!this.noCard;   // 0.29.0: the phone's card has the arrival
-        if (off === !!this.etaOff) return;
-        this.etaOff = off;
-        this._turnAgain();
+        this.userEtaOff = !!off;
+        this._cardSync();
     }
 
     /*
