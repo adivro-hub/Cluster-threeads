@@ -218,7 +218,7 @@ const CIRCLES = {
  */
 const ONE = Object.assign({}, CIRCLES, {
     name: 'one',
-    map: { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, biasY: 0.5, layout: { name: 'full', safe: { x: 80, y: 120, w: 1160, h: 540 } } },
+    map: { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, biasY: 0.5, layout: { name: 'full', safe: { x: 80, y: 60, w: 1160, h: 600 } } },
     // our small turn card only when the map is not the sharp one (the phone's card is then cut off): top left
     turn: { x: 60, y: 40, w: 460, h: 112 },
     trip: { x: 60 },

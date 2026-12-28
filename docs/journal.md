@@ -8,7 +8,8 @@ Newest first. No personal data (the repo is becoming public).
   connected) and Google's card sat at the far right, behind the circle / the stripes. After a reconnect, B8 "None":
   Google splits it: the turn at the top left of the safe area, the arrival bar at its bottom centre; the turn under
   the cluster's camera housing (top centre, ~x 700-1100, y 0-110).
-- The safe areas of `b8w` and `full` from y 120 (was 40 / 60), so the phone's turn sits under the housing.
+- The safe area of `b8w` from y 120 (was 40), so the phone's turn sits under the housing. `full` as it was: with
+  the one circle the card came out in the middle of the map, left of the circle, clear of the housing (photo 07:23).
 
 ## 0.29.0 (28.12.2026, not published yet)
 
