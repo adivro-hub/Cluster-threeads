@@ -15,6 +15,9 @@ Newest first. No personal data (the repo is becoming public).
   1 px apart for bold: 30 with three digits, 36 with two) in one picture, left of the speed (None: x 1420, the theme's
   speed digits are wider than in Figma), until the next limit or its end; hidden while a BC card is open (same place).
   60 layers. Test `0.31.2`. 0.8.33 removed it because the camera misread limits: to watch in the car.
+- Figma (after publishing): an "Android Auto" row on Page 1 (303:34, 303:64): the 0.31.2 screen without our card (with
+  Android Auto guiding the theme shows none), a dashed placeholder where the phone draws its own card (safe area
+  200..1040 from y 120), one with the speed limit.
 
 ## 0.31.1 (28.12.2026): every turn sign the same size and left padding (published, untested in the car)
 
