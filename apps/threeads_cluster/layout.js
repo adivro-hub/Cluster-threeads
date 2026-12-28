@@ -546,6 +546,10 @@ const NONE = {
     bc: { card: { x: 1060, y: 215, w: 510, h: 250, r: 26, color: [10, 13, 18, 255] }, cx: 1432, cy: 340, k: 0.85, src: { cx: 1213, cy: 383 } },
     song: { right: 1823, w: 465, artist: { y: 505, em: 28, color: [0.67, 0.67, 0.67, 1] }, title: { y: 539, em: 28, color: [1, 1, 1, 1] },
         time: { y: 577, em: 20, color: [0.67, 0.67, 0.67, 1] } },
+    // 0.31.2: the camera's speed limit left of the speed (the user's Figma 290:581: 100 x 100 at 1450, 286)
+    // x 1420 (Figma 1450): the theme's speed digits are wider, "188" reaches ~1545
+    // the number Inter Bold 30 (the user's frame, three digits); two digits 36
+    limit: { x: 1420, y: 284, w: 100, ring: 10, em: 36, em3: 30 },
     // 0.30.5: the volume left of the song's title, on its row (only the speaker and the number, as big as the title)
     vol: { icon: 32, iconW: 34, iconDy: 0, iconGap: 8, gap: 24, textW: 70, color: [1, 1, 1, 1] },
 };

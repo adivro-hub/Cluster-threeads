@@ -320,6 +320,8 @@ function main() {
                 ['uturn-left', { kind: 'turn', dir: 'UTURN_LEFT' }], ['roundabout', { kind: 'roundabout', exit: 1, exitAngle: 90, side: 'right' }],
                 ['roundabout-left', { kind: 'roundabout', exit: 3, exitAngle: 270, side: 'right' }], ['destination', { kind: 'destination' }]]
                 .map((e) => ['b8-none-sign-' + e[0], Object.assign({ turn: Object.assign({ dist: '300', unit: 'm', road: 'Calea Victoriei' }, e[1]), cardStyle: 'none', carplay: true, lang: 'ro' }, sg)]),
+            ['b8-none-limit', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 138 })],
+            ['b8-none-limit-50', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', limit: 50 }, sg, { speed: 49 })],
             ['b8-none-carplay-lanes', Object.assign({ turn: Object.assign({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 }, lanes: benzi }), cardStyle: 'none', carplay: true, lang: 'ro' }, sg)],
             // 0.30.0 (Figma 255:2 / 255:41): the BC card under the map, the song under the speed
             ['b8-none-consumption', Object.assign({ turn: rt, cardStyle: 'none', bc: 2, inst: { n: 12.7, u: 'l/100' }, cons: [7.4, null], avgSpeed: 58 }, sg)],
@@ -370,6 +372,7 @@ function main() {
             th.setCover({ width: W, height: W, data: d });
         }
         if (s.volume !== undefined) th.setVolume(s.volume);   // 0.22.10
+        if (s.limit !== undefined) th.setLimit(s.limit);   // 0.31.2
         if (s.progress) th.setProgress(s.progress);
         if (s.drive) th.setDrive(s.drive);
         if (s.trip) th.setTrip(s.trip);

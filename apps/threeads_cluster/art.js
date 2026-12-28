@@ -45,6 +45,13 @@ function useFont(name) {
     return BARLOW.family;
 }
 
+/** 0.31.2: drawText in another baked font ('inter' / 'noto') for one drawing, then back to the theme's font. */
+function drawTextIn(name, cv, s, x, y, size, color, align) {
+    const prev = BARLOW;
+    useFont(name);
+    try { drawText(cv, s, x, y, size, color, align); } finally { BARLOW = prev; }
+}
+
 /** Text s in Barlow on the canvas (y = baseline, align left / center / right, color '#rrggbb'). */
 function drawText(cv, s, x, y, size, color, align) {
     const str = String(s), f = bfont(size, str);
@@ -216,4 +223,4 @@ function warnSign(w, h, color) {
     return Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
 }
 
-module.exports = { useFont, warnSign, noPassSign, limitSign, digitAtlas, label, carOutline, textFont, turnFonts, ASCII_CHARS, DIST_CHARS, CELL_H, CELL_ASPECT, Canvas };
+module.exports = { useFont, drawTextIn, warnSign, noPassSign, limitSign, digitAtlas, label, carOutline, textFont, turnFonts, ASCII_CHARS, DIST_CHARS, CELL_H, CELL_ASPECT, Canvas };

@@ -9,6 +9,12 @@ Newest first. No personal data (the repo is becoming public).
   16 .. 82 of its picture (and up / down as before).
 - The destination pin's hole in the card's blue (36,82,134), not near black, and bigger (13 of 28, was 10).
 - Figma: the 16 components on board 295:8 redrawn the same way (the screens' instances follow).
+- The camera's speed limit back (the user, Figma 290:581: "Hai sa punem pe cea citita de camera acum .. si vedem daca o
+  inlocuim pe parcurs" with the car's own limit): main.js LIMIT reads TrafficSignRecognitionFrontCamera (L.limitOf, the
+  parser kept since 0.8.x) and calls theme.setLimit(n): a red ring, a white disc and the number (Inter, drawn twice
+  1 px apart for bold: 30 with three digits, 36 with two) in one picture, left of the speed (None: x 1420, the theme's
+  speed digits are wider than in Figma), until the next limit or its end; hidden while a BC card is open (same place).
+  60 layers. Test `0.31.2`. 0.8.33 removed it because the camera misread limits: to watch in the car.
 
 ## 0.31.1 (28.12.2026): every turn sign the same size and left padding (published, untested in the car)
 

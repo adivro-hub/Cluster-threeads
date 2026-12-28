@@ -1910,5 +1910,21 @@ test('0.31.0: the new turn arrows draw every kind (pixels, never empty but NONE)
     th.stop();
 });
 
+test('0.31.2: the camera speed limit: shown with a limit, hidden at its end and under an open BC card, B8 None + CarPlay under 61 layers', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none' }).build();
+    th.setAaGuiding(false);
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' });
+    th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
+    const vis = () => cr.layers.get(th.refs.limit).opts.visible;
+    th.setLimit(130); assert.ok(vis(), 'a limit: shown');
+    th.setBc(1); assert.ok(!vis(), 'the BC card open: hidden');
+    th.setBc(0); assert.ok(vis(), 'the BC card closed: back');
+    th.setLimit(0); assert.ok(!vis(), 'the end of the limit: hidden');
+    th.setBc(2); th.setVolume(12); th.setLimit(50);
+    const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
+    assert.ok(layers <= 61, 'layers ' + layers);
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');
 

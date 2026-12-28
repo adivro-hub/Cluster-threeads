@@ -751,8 +751,11 @@ function engine(ctx) {
         // late to be of use); signs.js, sign_img.js and the theme's code stay, the setting is gone
         const SIGNS = false;
         const signsOn = () => SIGNS && settings.get('signs') !== 'off';
+        // 0.31.2: the speed limit the camera read, left of the speed (the user: "Hai sa punem pe cea citita de camera acum ..
+        // si vedem daca o inlocuim pe parcurs" with the car's own limit); until the next limit sign or its end
+        const LIMIT = true;
         function cameraSync() {
-            const want = tel.on || signsOn();
+            const want = tel.on || signsOn() || LIMIT;
             if (want && !camSub) {
                 camSub = Promise.resolve().then(() => ctx.signals.watch(CAMERA_SIGNS, '1', {
                     TrafficSignRecognitionFrontCamera: (v) => {
@@ -761,6 +764,7 @@ function engine(ctx) {
                         if (sk) { log.info('sign shown: ' + sk + (st.speed == null ? '' : ' (speed ' + Math.round(st.speed) + ')')); if (theme) theme.showSign(sk); }
                         // every event with a limit (or its end), short, with each sign's position; other types once
                         const brief = L.signsBrief(v), n = L.limitOf(v);
+                        if (LIMIT && n !== undefined && theme) theme.setLimit(n);   // 0 = the limit's end: hidden
                         if (n !== undefined || /LIMIT|WITHDRAWAL/.test(brief)) log.info('camera: ' + brief.slice(0, 600) + '  (speed ' + (st.speed == null ? '-' : Math.round(st.speed)) + ')');
                         else L.signTypesOf(v).forEach((t) => { if (!camTypes[t]) { camTypes[t] = true; log.info('camera: new sign ' + brief.slice(0, 300)); } });
                     },
