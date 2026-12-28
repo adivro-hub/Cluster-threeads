@@ -18,7 +18,7 @@ const PAD = 14;   // inside the rpm arc
 class OneTheme extends CirclesTheme {
     constructor(cr, opts) {
         super(cr, opts);
-        this.v = Object.assign({}, U.labels(L.ONE, this.u), { map: L.ONE.map });
+        this.v = Object.assign({}, U.labels(L.ONE, this.u), { map: L.cardPosMap('full', opts && opts.cardPos) });
         this.C = L.turnCard(this.v);
         this.K = this.v.circles;
         this.mapSub = !!this.subAmount;

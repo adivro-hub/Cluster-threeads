@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.29.3 (28.12.2026, not published yet)
+
+- Setting "Phone card position (sharp map)" (auto / left / middle / right): the safe area of B8 "None" and of the full
+  map moved (layout.js CARD_POS), each a layout of its own, all registered; the phone takes the new one at its next
+  connection. auto: B8 None left (0.29.2), the full map middle (0.29.0).
+
 ## 0.29.2 (28.12.2026, not published yet)
 
 - B8 "None": Google's turn on the left ("nu poti pune aia in stanga?"): it sits at the top left of the safe area, so

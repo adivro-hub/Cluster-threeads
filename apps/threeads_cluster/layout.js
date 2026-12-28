@@ -489,8 +489,33 @@ const APP_ID = 'threeads_cluster';
  */
 const B8_WIDE = Object.assign({}, B8.map, { layout: { name: 'b8w', safe: { x: 80, y: 120, w: 1060, h: 560 } } });
 
+/*
+ * 0.29.3: setting "Phone card position (sharp map)": the safe area moved, for B8 "None" and the full map. The phone puts
+ * its card at the safe area's top left (B8, photos 28.12.2026) and the car in its middle, so both move with it. Each
+ * variant is a layout of its own, all registered (the phone takes one at its connection).
+ */
+const CARD_POS = {
+    b8: { left: { name: 'b8w', safe: { x: 80, y: 120, w: 1060, h: 560 } },
+        middle: { name: 'b8wm', safe: { x: 360, y: 120, w: 780, h: 560 } },
+        right: { name: 'b8wr', safe: { x: 620, y: 120, w: 520, h: 560 } } },
+    full: { left: { name: 'fulll', safe: { x: 80, y: 60, w: 820, h: 600 } },
+        middle: { name: 'full', safe: { x: 80, y: 60, w: 1160, h: 600 } },
+        right: { name: 'fullr', safe: { x: 400, y: 60, w: 900, h: 600 } } },
+};
+const CARD_POS_DEFAULT = { b8: 'left', full: 'middle' };
+/** The map with the layout of `pos` (left / middle / right) for `which` (b8 / full). */
+function cardPosMap(which, pos) {
+    const P = CARD_POS[which], l = P[pos] || P[CARD_POS_DEFAULT[which]];
+    return Object.assign({}, which === 'b8' ? B8.map : ONE.map, { layout: l });
+}
+
 function mapLayouts() {
-    return [B8.map, B8_WIDE, ONE.map].map((m) => ({ name: m.layout.name, w: m.w, h: m.h, safe: m.layout.safe }));
+    const out = [{ name: B8.map.layout.name, w: B8.map.w, h: B8.map.h, safe: B8.map.layout.safe }];
+    ['b8', 'full'].forEach((k) => ['left', 'middle', 'right'].forEach((p) => {
+        const m = cardPosMap(k, p);
+        out.push({ name: m.layout.name, w: m.w, h: m.h, safe: m.layout.safe });
+    }));
+    return out;
 }
 
 /** The `host` message for the layout (cr.host('panel', ...)): where the map goes and which part of it. */
@@ -656,4 +681,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, B8_WIDE, CIRCLES, ONE, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

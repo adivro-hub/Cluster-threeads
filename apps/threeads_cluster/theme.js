@@ -84,7 +84,7 @@ class Theme extends EventEmitter {
         this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' ? 'classic' : 'round';
         // 0.29.0: "None": no turn card of ours (the phone's own on the sharp map, further right); the song on the right
         this.noCard = o.cardStyle === 'none' && o.sharpMap !== 'off';
-        if (this.noCard) { this.v = Object.assign({}, this.v, { map: L.B8_WIDE }); this.cardOff = true; this.etaOff = true; }
+        if (this.noCard) { this.v = Object.assign({}, this.v, { map: L.cardPosMap('b8', o.cardPos) }); this.cardOff = true; this.etaOff = true; }
         this.sharp = o.sharpMap !== 'off';   // 0.28.0: setting "Sharp map (5 GHz)": the map layout at the map's size
         if (this.round) {
             this.v = Object.assign({}, this.v, { turn: Object.assign({}, this.v.turn, this.v.round.turn) });
