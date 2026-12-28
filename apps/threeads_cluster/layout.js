@@ -289,7 +289,8 @@ const GCARD = {
     // 0.30.5: no background behind the turn part (the user: "fara bg"), the turn bigger, as wide as the card left under it
     bg: { x: 70, y: 229, w: 330, r: 18, top: 214, lanes: 64, eta: 103, noTop: true,
         colors: { top: [36, 82, 134, 255], lanes: [9, 46, 87, 255], eta: [0, 26, 55, 255] } },
-    arrow: { x: 8, y: 10, w: 100, h: 100 },
+    // 0.30.6: centred up / down on the distance's digits (the arrow was drawn ~14 px lower: "nu e pe acelasi rand")
+    arrow: { x: 8, y: -4, w: 100, h: 100 },
     texts: {
         dist: { x: 122, y: 24, w: 208, em: 66, font: 'big', color: [1, 1, 1, 1] },
         road: { x: 20, y: 124, w: 310, em: 30, font: 'small', color: [1, 1, 1, 1], two: true, lh: 38 },
