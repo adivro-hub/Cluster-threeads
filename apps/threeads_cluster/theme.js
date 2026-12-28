@@ -1262,6 +1262,14 @@ class Theme extends EventEmitter {
         tc.roundRect(1, 1, Tw.w - 2, Tw.top + Tw.r, Tw.r, Tw.color);
         tc.fillRect(1, Tw.top - 1, Tw.w - 2, Tw.h - Tw.top + 1, [0, 0, 0, 0]);   // clear what is under the tower's foot
         if (tc.strokeRoundRect) tc.strokeRoundRect(0.5, 0.5, Tw.w - 1, Tw.h + Tw.r, Tw.r, 1, Tw.line);
+        // 0.33.2 (gM 'left'): the top left corner square, so the stripes touch the tower all along ("Dar lipite")
+        if (gm === 'left') {
+            // each pixel of the corner copied from the same column under it (side outline + fill), its top row from the top outline
+            const R0 = Tw.r + 2, cp = (dx, dy, sx, sy) => { const d = (dy * Tw.w + dx) * 4, o = (sy * Tw.w + sx) * 4; for (let k = 0; k < 4; k++) tc.d[d + k] = tc.d[o + k]; };
+            for (let y = 0; y < R0; y++) for (let x = 0; x < R0; x++) cp(x, y, x, y === 0 ? 0 : R0 + 1);
+            for (let x = 0; x < R0; x++) cp(x, 0, R0 + 4, 0);
+            for (let y = 0; y < R0; y++) cp(0, y, 0, R0 + 1);
+        }
         // the tower ends at the line: below it only the two side lines (the zone between them is the car's)
         for (let y = Tw.top; y < Tw.h; y++) for (let x = 1; x < Tw.w - 1; x++) { const i = (y * Tw.w + x) * 4; tc.d[i] = tc.d[i + 1] = tc.d[i + 2] = tc.d[i + 3] = 0; }
         // 0.33.2 (gM 'top'): the three M colours along the tower's top, inside its round corners
