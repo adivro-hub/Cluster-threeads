@@ -30,6 +30,11 @@ Newest first. No personal data (the repo is becoming public).
   not possible (README: covered, the cluster draws a black square over the speed; the zone is a cutout the car draws
   through). C and D now have a black bar along the bottom (y 648-720, the map fading into it over 90 px) that the
   car's COMFORT / P sit in, with the song (C) or the BC row (D) on the same line.
+- "Niciuna nu ma convinge ... Mai bine facem ceva fix in zona aia": E (308:46) two pods flush with the bottom edge
+  (round top corners, near black, a fine top line): the right one is the instrument (limit, a thin speed, the rpm as a
+  line) whose base row is the car's COMFORT / P with range, consumption and tank beside it; the left one the
+  navigation. F (308:76) one pod on the right with a slanted left edge and the M stripes along it, its base the car's
+  zone; the turn as a big instruction left on a soft shade.
 - For the theme: the map at 1920 x 720 is the sharp map's "full" layout (as the removed full-map layouts); the
   panels' glass blur would need a new shader (to try in the car first): plain translucent black without it.
 
