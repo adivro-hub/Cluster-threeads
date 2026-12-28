@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.31.2: the signs centred in their column; the pin's hole in the card's blue
+## 0.31.2 (28.12.2026): the signs centred in their column; the pin's hole in the card's blue; the camera's speed limit (published, untested in the car)
 
 - The user (Figma screens): "la inainte ... sageata sa stea centrata", the destination pin the same: the signs were
   left-aligned (a narrow one left a wide gap before the text). Now each sign is centred left / right in the column
