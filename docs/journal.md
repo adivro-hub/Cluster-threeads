@@ -44,6 +44,11 @@ Newest first. No personal data (the repo is becoming public).
   alone (Light 110 after "Viteza nu trebuie sa fie foarte mare", the limit left of it, the rpm as a hairline, the base
   row the car's COMFORT / P and the range); the guide top left, the song top right (cover 72 on the outer side),
   both on soft shades; temperature and consumption left to the BC button. The user asked for a prompt for ChatGPT.
+- The user's idea (a ChatGPT picture: the car's zone as the foot of a narrow module, a hairline across the screen at
+  its top): G (311:58): a tower exactly 260 wide above the zone (x 1190..1450, y 400..660: limit, speed Light 80,
+  range, the rpm as a line), its fine outline going on down beside the zone (outside it: the line between COMFORT and
+  P in the picture is inside the car's cutout, we cannot draw there), a hairline across the screen at y 659 with a
+  near-black band under it (the song left, the BC values right), the turn card dark top right.
 - For the theme: the map at 1920 x 720 is the sharp map's "full" layout (as the removed full-map layouts); the
   panels' glass blur would need a new shader (to try in the car first): plain translucent black without it.
 
