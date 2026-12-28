@@ -1748,7 +1748,7 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
 
 test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the map size, the crop kept for the usual map', () => {
     const ls = L.mapLayouts();
-    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8w', 'b8wm', 'b8wr', 'fulll', 'full', 'fullr']);
+    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wr', 'fulll', 'full', 'fullr']);
     ls.forEach((l) => {
         assert.ok(/^[a-z0-9][a-z0-9_-]{0,31}$/.test(l.name));
         assert.ok(l.w >= 64 && l.w <= 1920 && l.w % 4 === 0, 'w: 64-1920, a multiple of 4');
@@ -1813,7 +1813,7 @@ test('0.29.0: full map, one circle: the sharp map 1920 x 720 (layout full), the 
 test('0.29.0: B8 card "None": no card or arrival row of ours, the map layout b8w (safe further right), the song card and the cover on the right', () => {
     const cr = new FakeCR();
     const th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none' }).build();
-    assert.strictEqual(cr.hosts.get('map').opts.layout, 'threeads_cluster/b8w');
+    assert.strictEqual(cr.hosts.get('map').opts.layout, 'threeads_cluster/b8wl');
     assert.ok(L.B8_WIDE.layout.safe.x + L.B8_WIDE.layout.safe.w > L.B8.map.layout.safe.x + L.B8.map.layout.safe.w && L.B8_WIDE.layout.safe.x + L.B8_WIDE.layout.safe.w <= L.slantX(L.B8, 720));
     th.setCardOff(false); th.setEtaOff(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' }, { travelS: 1860, distM: 19000 });
@@ -1831,7 +1831,7 @@ test('0.29.0: B8 card "None": no card or arrival row of ours, the map layout b8w
 test('0.29.3: setting "Phone card position": the safe area (and so the layout) per position, default left for B8 None, middle for the full map', () => {
     const { OneTheme } = require('../apps/threeads_cluster/one');
     const lay = (Cls, o) => { const cr = new FakeCR(); new Cls(cr, Object.assign({ now: () => 0, timers: false }, o)).build(); return cr.hosts.get('map').opts.layout; };
-    assert.strictEqual(lay(RoundTheme, { cardStyle: 'none' }), 'threeads_cluster/b8w');
+    assert.strictEqual(lay(RoundTheme, { cardStyle: 'none' }), 'threeads_cluster/b8wl');
     assert.strictEqual(lay(RoundTheme, { cardStyle: 'none', cardPos: 'middle' }), 'threeads_cluster/b8wm');
     assert.strictEqual(lay(RoundTheme, { cardStyle: 'none', cardPos: 'right' }), 'threeads_cluster/b8wr');
     assert.strictEqual(lay(OneTheme, {}), 'threeads_cluster/full');
@@ -1839,7 +1839,7 @@ test('0.29.3: setting "Phone card position": the safe area (and so the layout) p
     assert.strictEqual(lay(OneTheme, { cardPos: 'right' }), 'threeads_cluster/fullr');
     assert.strictEqual(lay(RoundTheme, { cardPos: 'right' }), 'threeads_cluster/b8', 'the round card keeps b8');
     const names = L.mapLayouts().map((l) => l.name);
-    ['b8w', 'b8wm', 'b8wr', 'fulll', 'full', 'fullr'].forEach((n) => assert.ok(names.indexOf(n) >= 0, n + ' registered'));
+    ['b8wl', 'b8wm', 'b8wr', 'fulll', 'full', 'fullr'].forEach((n) => assert.ok(names.indexOf(n) >= 0, n + ' registered'));
     const st = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'cardPos')[0];
     assert.strictEqual(st.default, 'auto');
     assert.ok(/cardPos: settings\.get\('cardPos'\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')));

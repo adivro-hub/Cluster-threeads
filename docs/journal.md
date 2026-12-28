@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.29.4 (28.12.2026, not published yet)
+
+- B8 "None" in the car (photos 28.12.2026, 220 dpi): Google's card follows the safe area's width. A wide one (1060,
+  "Left" in 0.29.3, and the full map's 1160): one card with the arrival, its right edge at the safe area's right, a third
+  down. A narrow one (840, 520): split: the turn at the safe area's top left (exactly x, y), the arrival bar at its
+  bottom centre; the car about the safe area's middle.
+- "Left" (and so auto for B8 None) now narrow: 200..1040 from y 120 (layout `b8wl`): the turn at the left under the
+  housing's level, the car about the middle of the map.
+
 ## 0.29.3 (28.12.2026, not published yet)
 
 - Setting "Phone card position (sharp map)" (auto / left / middle / right): the safe area of B8 "None" and of the full

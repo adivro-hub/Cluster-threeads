@@ -495,7 +495,7 @@ const B8_WIDE = Object.assign({}, B8.map, { layout: { name: 'b8w', safe: { x: 80
  * variant is a layout of its own, all registered (the phone takes one at its connection).
  */
 const CARD_POS = {
-    b8: { left: { name: 'b8w', safe: { x: 80, y: 120, w: 1060, h: 560 } },
+    b8: { left: { name: 'b8wl', safe: { x: 200, y: 120, w: 840, h: 560 } },
         middle: { name: 'b8wm', safe: { x: 360, y: 120, w: 780, h: 560 } },
         right: { name: 'b8wr', safe: { x: 620, y: 120, w: 520, h: 560 } } },
     full: { left: { name: 'fulll', safe: { x: 80, y: 60, w: 820, h: 600 } },
