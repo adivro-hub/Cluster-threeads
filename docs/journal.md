@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.29.5 (28.12.2026, not published yet)
+
+- "Ideal ar fi cardul complet, in stanga": Google keeps the card whole only in a wide safe area (900 did, 840 split it)
+  and puts it at the area's right edge. Test option "Left, whole card": the safe area 900 wide from x 40 (B8 None
+  `b8wc`, full map `fullc`): the whole card as far left as it can stay whole, ~x 480-940. Unknown: where the car goes
+  (in the wide areas it sat left of the card).
+
 ## 0.29.4 (28.12.2026, not published yet)
 
 - B8 "None" in the car (photos 28.12.2026, 220 dpi): Google's card follows the safe area's width. A wide one (1060,
