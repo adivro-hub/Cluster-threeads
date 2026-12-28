@@ -25,6 +25,7 @@ const EventEmitter = require('events');
 const L = require('./layout');
 const S = require('./shaders');
 const T = require('./turn');
+const TI = require('./turn_icons');   // 0.31.0: the new turn arrows, drawn as pictures
 const M = require('./media');
 const J = require('./jpeg');
 const U = require('./units');
@@ -1224,7 +1225,9 @@ class Theme extends EventEmitter {
 
     /** 0.30.3: the CarPlay card's background (Figma 272:40): the turn part, the lanes row (with lanes) and the arrival part,
      *  round corners; 0.30.4: no shadow under it (the user, 28.12.2026), so no margin around it either. */
-    _gcardImage(B, lanes) {
+    _gcardImage(B, lanes, two) {
+        // 0.31.0: two = the street on two lines: the turn part B.two taller (the arrival block lower)
+        if (two) B = Object.assign({}, B, { top: B.top + B.two });
         const P = 0, h = B.top + (lanes ? B.lanes : 0) + B.eta, W = B.w + 2 * P, H = h + 2 * P;
         const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: 1, x: B.x - P, y: B.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
         const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(W, H), K = B.colors;
@@ -1445,11 +1448,19 @@ class Theme extends EventEmitter {
         refs.font_big = fr.big; refs.font_small = fr.small;
         const RD = this.round;
         if (RD) { refs.disc = this._discImage(0); refs.discOn = false; }
-        if (C.bg) { refs.bg = this._gcardImage(C.bg, false); refs.bgL = C.noStrip ? null : this._gcardImage(C.bg, true); }
+        if (C.bg) {
+            refs.bg = this._gcardImage(C.bg, false); refs.bgL = C.noStrip ? null : this._gcardImage(C.bg, true);
+            refs.bg2 = C.bg.two ? this._gcardImage(C.bg, false, true) : null;   // 0.31.0: the street on two lines
+        }
         const A = C.arrow;
+        if (C.arrowImg) {
+            // 0.31.0: the new arrows (turn_icons.js) as a picture, redrawn on each new turn: no shader
+            refs.arrow = cr.image({ target: 'panel', klass: 'overlay', z: 2, x: R.x + A.x, y: R.y + A.y, w: A.w, h: A.h, iw: A.w, ih: A.h, fps: 1, visible: false });
+        } else {
         refs.arrow = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x + A.x, y: R.y + A.y, w: A.w, h: A.h, fs: S.ARROW_FS, visible: false });
         cr.uniform(refs.arrow, 'u_size', [A.w, A.h]);
         cr.uniform(refs.arrow, 'u_color', [1, 1, 1, 1]);
+        }
         refs.texts = {};
         Object.keys(C.texts).forEach((k) => {
             const t = C.texts[k], f = fonts[t.font], h = f.px(t.em);
@@ -1620,7 +1631,8 @@ class Theme extends EventEmitter {
         [r.arrow].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
         this._vis(r.trip, tripVis && !C.eta);
         const lanesOn = !C.noStrip && !!(card && ((card.lanes && card.lanes.n) || card.then));
-        this._vis(r.bg, vis && !lanesOn); this._vis(r.bgL, vis && lanesOn);   // 0.30.3: the CarPlay card, with / without lanes
+        const two = !!(C.bg && C.bg.two && card && card.road2);   // 0.31.0: the street on two lines: the taller picture
+        this._vis(r.bg, vis && !lanesOn && !two); this._vis(r.bgL, vis && lanesOn); this._vis(r.bg2, vis && two);   // 0.30.3: the CarPlay card, with / without lanes
         this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
         this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card
         this._strip(card);
@@ -1633,11 +1645,12 @@ class Theme extends EventEmitter {
         }
         if (this.round && was !== vis) this._mediaVis(true);   // 0.27.0: the song moves up / down, the disc
         this._discVis();
-        if (C.eta) this._gEta(full, tripVis && vis, lanesOn);
+        if (C.eta) this._gEta(full, tripVis && vis, lanesOn, two);
         if (C.texts.road.two && card) {
             // 0.30.3: the street on one line: the arrow, the distance and the street centred up / down in the turn part
             // 0.30.5: with no background behind it (bg.noTop) all of it goes a whole line down, to sit on the arrival block
-            const dy = card.road2 ? 0 : Math.round(C.texts.road.lh / (C.bg && C.bg.noTop ? 1 : 2)), R = this.v.turn;
+            // 0.31.0: with bg.two the rows stay put and the card grows instead
+            const dy = card.road2 || (C.bg && C.bg.two) ? 0 : Math.round(C.texts.road.lh / (C.bg && C.bg.noTop ? 1 : 2)), R = this.v.turn;
             if (sh.gDy !== dy) {
                 sh.gDy = dy;
                 this.cr.set(r.arrow, { y: R.y + C.arrow.y + dy });
@@ -1654,14 +1667,20 @@ class Theme extends EventEmitter {
         }
         if (!card) return full && tripVis ? full : null;
         const a = card.arrow, ak = [a.mode, a.angle, a.side].join(',');
-        if (ak !== sh.arrow) { sh.arrow = ak; this.cr.uniform(r.arrow, 'u_arrow', [a.mode, a.angle, a.side, 0]); }
+        if (ak !== sh.arrow) {
+            sh.arrow = ak;
+            if (C.arrowImg) {
+                const d = TI.draw(this.art.Canvas || require('./art').Canvas, a, C.arrow.w);
+                this.cr.pixels(r.arrow, null, Buffer.from(d.buffer, d.byteOffset, d.length));
+            } else this.cr.uniform(r.arrow, 'u_arrow', [a.mode, a.angle, a.side, 0]);
+        }
         Object.keys(r.texts).forEach((k) => {
             if (sh.texts[k] === card[k]) return;
             sh.texts[k] = card[k];
             this.cr.setText(r.texts[k], card[k]);
         });
         this._center(card);
-        if (this.C.center) this._gCenter(card, lanesOn);
+        if (this.C.center || this.C.etaCenter) this._gCenter(card, lanesOn);
         return card;
     }
 
@@ -1670,8 +1689,9 @@ class Theme extends EventEmitter {
         const r = this.refs.turn, C = this.C, T = C.texts, R = this.v.turn, f = this.fonts, cx = R.x + C.bg.w / 2;
         const wd = (k, s) => (s ? f[T[k].font].width(s, T[k].em) : 0);
         const gap = T.dist.x - C.arrow.x - C.arrow.w, ax = Math.round(cx - (C.arrow.w + gap + wd('dist', card.dist)) / 2);
-        const pos = [[r.arrow, ax], [r.texts.dist, ax + C.arrow.w + gap], [r.texts.road, Math.round(cx - wd('road', card.road) / 2)]];
-        if (r.road2) pos.push([r.road2, Math.round(cx - wd('road', card.road2) / 2)]);
+        // 0.31.0: C.etaCenter: only the arrival rows centred (the arrow, the distance and the street stay left-aligned)
+        const pos = C.center ? [[r.arrow, ax], [r.texts.dist, ax + C.arrow.w + gap], [r.texts.road, Math.round(cx - wd('road', card.road) / 2)]] : [];
+        if (C.center && r.road2) pos.push([r.road2, Math.round(cx - wd('road', card.road2) / 2)]);
         const E = C.eta, s = this.turnShown, lab = this.tr('Arrive at ');
         if (E && r.etaLabel) {
             const lw = f.small.width(lab, E.label.em), tw = f.small.width(s.gEtaT || '', E.label.em), x = Math.round(cx - (lw + tw) / 2);
@@ -1683,14 +1703,16 @@ class Theme extends EventEmitter {
 
     /** 0.30.3: the CarPlay card's arrival block: "Ajungi la" (regular) + the time (bold: drawn twice, 1 px apart),
      *  then the time and km left; under the lanes row when there is one. */
-    _gEta(full, on, lanes) {
+    _gEta(full, on, lanes, two) {
         const r = this.refs.turn, C = this.C, E = C.eta, R = this.v.turn, sh = this.turnShown, f = this.fonts;
         const t = on && full ? full.eta || '' : '';
         this._vis(r.etaLabel, !!t); this._vis(r.etaTime, !!t); this._vis(r.etaTimeS, !!t);
-        const sub = on && full ? ['left', 'km'].map((k) => full[k]).filter(Boolean).join('  \u00b7  ') : '';
+        // 0.31.0: E.words: "in 35 min si 30 km" (the user's Figma 290:420), one text layer
+        const sub = !(on && full) ? '' : E.words ? (full.left ? this.tr('in ') + full.left + (full.km ? this.tr(' and ') + full.km : '') : full.km || '')
+            : ['left', 'km'].map((k) => full[k]).filter(Boolean).join('  \u00b7  ');
         this._vis(r.etaSub, !!sub);
         if (!t && !sub) return;
-        const label = this.tr('Arrive at '), top = R.y + C.bg.top + (lanes ? C.bg.lanes : 0);
+        const label = this.tr('Arrive at '), top = R.y + C.bg.top + (lanes ? C.bg.lanes : 0) + (two ? C.bg.two : 0);
         const key = [label, t, sub, top].join('|');
         if (sh.gEta === key) return;
         sh.gEta = key; sh.gEtaT = t; sh.gEtaS = sub;
@@ -1698,8 +1720,8 @@ class Theme extends EventEmitter {
         this.cr.setText(r.etaLabel, label); this.cr.set(r.etaLabel, { y: top + E.label.dy });
         // 0.30.6 fix: with C.center _gCenter places them (it re-sends all: this one moved the time back to the left-aligned
         // place on every new arrival time while _gCenter's cache thought it centred: "Arrive at" under the time in the car)
-        [[r.etaTime, 0], [r.etaTimeS, 1]].forEach((e) => { this.cr.setText(e[0], t); this.cr.set(e[0], C.center ? { y: top + E.label.dy } : { x: R.x + E.label.x + lw + e[1], y: top + E.label.dy }); });
-        if (C.center) sh.gcx = null;
+        [[r.etaTime, 0], [r.etaTimeS, 1]].forEach((e) => { this.cr.setText(e[0], t); this.cr.set(e[0], C.center || C.etaCenter ? { y: top + E.label.dy } : { x: R.x + E.label.x + lw + e[1], y: top + E.label.dy }); });
+        if (C.center || C.etaCenter) sh.gcx = null;
         this.cr.setText(r.etaSub, sub); this.cr.set(r.etaSub, { y: top + E.sub.dy });
     }
 

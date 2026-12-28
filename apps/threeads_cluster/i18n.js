@@ -31,6 +31,8 @@ const RO = {
     'km/l average': 'km/l mediu',
     'then': 'apoi',
     'Arrive at ': 'Ajungi la ',
+    'in ': 'in ',          // 0.31.0: "in 35 min si 30 km" under the arrival time
+    ' and ': ' si ',
     'Exit ': 'Iesirea ',
     'Stop': 'Oprire',
     'Destination': 'Destinatia',

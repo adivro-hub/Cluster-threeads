@@ -1892,5 +1892,23 @@ test('0.30.7: the centred CarPlay card keeps the arrival time right of "Arrive a
     th.stop();
 });
 
+test('0.31.0: the new turn arrows draw every kind (pixels, never empty but NONE) and the card grows with a two-line street', () => {
+    const TI = require('../apps/threeads_cluster/turn_icons'), { Canvas } = require('../apps/threeads_cluster/art');
+    const lit = (a) => { const d = TI.draw(Canvas, a, 96); let k = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 128) k++; return k; };
+    [[1, 0, 0], [1, -45, 0], [1, 90, 0], [1, -135, 0], [1, 25, 0], [3, 0, -1], [3, 0, 1], [2, 90, 1], [2, 999, 1], [2, -90, -1], [4, 0, 0], [5, 0, 0]]
+        .forEach((e) => assert.ok(lit({ mode: e[0], angle: e[1], side: e[2] }) > 150, 'arrow ' + e.join(',')));
+    assert.strictEqual(lit({ mode: 0, angle: 0, side: 0 }), 0);
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => Date.UTC(2026, 11, 28, 11, 0), timers: false, cardStyle: 'none' }).build();
+    th.setAaGuiding(false);
+    const etaY = () => cr.layers.get(th.refs.turn.etaLabel).opts.y;
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura' }, { travelS: 2100, distM: 30000 });
+    const y1 = etaY();
+    assert.ok(cr.layers.get(th.refs.turn.bg).opts.visible && !cr.layers.get(th.refs.turn.bg2).opts.visible, 'one line: the short card');
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Avram Iancu Centura Bucuresti' }, { travelS: 2100, distM: 30000 });
+    assert.strictEqual(etaY(), y1 + th.C.bg.two, 'two lines: the arrival block lower');
+    assert.ok(!cr.layers.get(th.refs.turn.bg).opts.visible && cr.layers.get(th.refs.turn.bg2).opts.visible, 'two lines: the tall card');
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');
 

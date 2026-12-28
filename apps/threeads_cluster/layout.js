@@ -287,22 +287,24 @@ const GCARD = {
     left: true,
     // 0.30.6: no lanes row and no "then" (the user: "Then si benzile le putem elimina?")
     noStrip: true,
-    // 0.30.6: every row centred on the card's axis (the user chose the centred preview: "Asta pare mai ok")
-    center: true,
-    turn: { x: 70, y: 229, w: 330, h: 317 },
-    // 0.30.5: no background behind the turn part (the user: "fara bg"), the turn bigger, as wide as the card left under it
-    bg: { x: 70, y: 229, w: 330, r: 18, top: 214, lanes: 64, eta: 103, noTop: true,
+    // 0.31.0: the user's Figma 290:420 / 290:513: the turn part blue again, the new arrows (turn_icons.js, a picture),
+    // the distance and the street right of the arrow (left-aligned), the arrival centred; the street on two lines makes
+    // the turn part bg.two taller (the arrival block lower: a second card picture). No shadow (0.30.4).
+    arrowImg: true,
+    etaCenter: true,
+    turn: { x: 70, y: 229, w: 347, h: 291 },
+    bg: { x: 70, y: 229, w: 347, r: 18, top: 168, two: 18, lanes: 64, eta: 105,
         colors: { top: [36, 82, 134, 255], lanes: [9, 46, 87, 255], eta: [0, 26, 55, 255] } },
-    // 0.30.6: centred up / down on the distance's digits (the arrow was drawn ~14 px lower: "nu e pe acelasi rand")
-    arrow: { x: 8, y: -4, w: 100, h: 100 },
+    arrow: { x: 8, y: 38, w: 96, h: 96 },
     texts: {
-        dist: { x: 122, y: 24, w: 208, em: 66, font: 'big', color: [1, 1, 1, 1] },
-        road: { x: 20, y: 124, w: 310, em: 30, font: 'small', color: [1, 1, 1, 1], two: true, lh: 38 },
+        dist: { x: 104, y: 40, w: 236, em: 54, font: 'big', color: [1, 1, 1, 1] },
+        road: { x: 104, y: 101, w: 226, em: 25, font: 'small', color: [1, 1, 1, 1], two: true, lh: 33 },
     },
     trip: { x: 20, y: 0, w: 290, em: 20, font: 'small', color: [1, 1, 1, 1] },
     // the arrival block's rows, from the top of its part of the card
     // "Ajungi la" and the row under it light grey-blue, the time white (Figma 272:40)
-    eta: { label: { x: 20, dy: 19, em: 30, color: [0.82, 0.87, 0.92, 1] }, sub: { x: 20, dy: 57, em: 20, color: [0.82, 0.87, 0.92, 1] } },
+    // 0.31.0: "in 35 min si 30 km" (words), 25, one text layer (Figma 290:420, no bold: no extra layers)
+    eta: { words: true, label: { x: 20, dy: 16, em: 30, color: [0.82, 0.87, 0.92, 1] }, sub: { x: 20, dy: 54, em: 25, color: [0.82, 0.87, 0.92, 1] } },
     // the lanes from x 21; "then" (arrow 215, distance 249, the word under the arrow) right of 4 lanes
     // 0.30.6: y = bg.top (was 196 since 0.30.5 made the turn part 214 high: the lanes sat 18 px high in their row)
     strip: { y: 214, h: 64, pad: 21, cell: 46, maxW: 330, noBg: true,
@@ -310,7 +312,7 @@ const GCARD = {
         then: { inline: true, text: { em: 20, w: 70, y: 21 }, arrow: { dx: 0, y: 17, w: 30, h: 30 }, gap: { dx: 0, em: 20, w: 90, y: 21 } } },
 };
 /** Preview: GCARD with every row centred on the card's axis (the user: "nimic nu e centrat"). */
-function gCardCentered() { return Object.assign({}, GCARD, { center: true }); }
+function gCardCentered() { return Object.assign({}, GCARD, { center: true, etaCenter: false }); }
 function gTurnCard() { return GCARD; }
 /** Preview: the CarPlay card on the right, stacked (the user: "sageata pe un rand, distanta mai jos, strada si mai jos"):
  *  the arrow, under it the distance, under it the street, then the arrival block; narrower (270). */

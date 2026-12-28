@@ -2,6 +2,18 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased (28.12.2026): 0.31.0: the CarPlay card as the user's Figma 290:420 / 290:513, the new arrows
+
+- The user edited the card in Figma (290:420: one-line street, 290:513: two lines): the turn part blue again (36,82,134),
+  the new arrow left, the distance (54) and the street (25, up to two lines) right of it, left-aligned; the arrival centred:
+  "Ajungi la 15:07" and "in 35 min si 30 km" (25, no bold: one text layer; i18n 'in ', ' and '). 347 wide.
+- Two-line street: the turn part 168 -> 186 (`bg.two`), the arrival block 18 px lower: a second card picture (`bg2`),
+  59 layers. Test `0.31.0`.
+- The new arrows (turn_icons.js, the Figma board's shapes) drawn with the theme's Canvas into one image layer (it replaces
+  the ARROW_FS layer: no new shader, no new layer), redrawn on each new turn. The U-turns were the wrong way round on
+  the board (a left one went up the left side): fixed here and the two Figma components renamed.
+- No shadow (0.30.4), though the Figma frames have one. Untested in the car.
+
 ## Unreleased (28.12.2026): proposal: a bigger right part with the turn card next to the speed
 
 - The user: "partea dreapta mai mare, si sa pun acolo turn card ... pune in figma o propunere". Preview option `slantX`
