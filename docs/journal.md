@@ -40,6 +40,10 @@ Newest first. No personal data (the repo is becoming public).
   on its top edge), its base the car's COMFORT / P with temperature, range and consumption; inside: the cover with its
   progress, the title (two lines) and the artist, the limit, the speed (Light 130); the guide small top left (sign,
   300 m 40, street, arrival) on a soft shade, no box.
+- "Pare foarte aglomerat si negandita zona": F3 (310:55): one thing per place, 56 px margins: the M pod holds the speed
+  alone (Light 110 after "Viteza nu trebuie sa fie foarte mare", the limit left of it, the rpm as a hairline, the base
+  row the car's COMFORT / P and the range); the guide top left, the song top right (cover 72 on the outer side),
+  both on soft shades; temperature and consumption left to the BC button. The user asked for a prompt for ChatGPT.
 - For the theme: the map at 1920 x 720 is the sharp map's "full" layout (as the removed full-map layouts); the
   panels' glass blur would need a new shader (to try in the car first): plain translucent black without it.
 
