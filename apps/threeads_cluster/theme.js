@@ -692,6 +692,45 @@ class Theme extends EventEmitter {
     /** 0.27.0: the round card's numbers (B8.round), or null (the classic card; the circles layout has none). */
     get round() { return this.cardStyle === 'round' && this.v && this.v.round ? this.v.round : null; }
 
+    /** 0.27.0: the round card's disc (drawn at k of its size, stretched); 0.27.2: also the BC cards' (z 5). */
+    _discImage(z) {
+        const RD = this.round, n = Math.round(RD.d * RD.k), Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(n, n);
+        cv.clear([0, 0, 0, 0]);
+        cv.roundRect(0, 0, n, n, n / 2, RD.disc);
+        const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: z, x: RD.cx - RD.d / 2, y: RD.cy - RD.d / 2, w: RD.d, h: RD.d, iw: n, ih: n, fps: 1, visible: false });
+        this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        return ref;
+    }
+
+    /*
+     * 0.27.2: the round card's rows centred up and down ("centreaza totul"): the turn alone, the song alone or both, as
+     * one block on the disc's centre. The turn alone has its street on two lines. Returns the shifts: the turn's (all
+     * its layers), the lanes' extra (under a second street line) and the song's; lh = the street's line height.
+     */
+    _roundRows(card, music) {
+        const RD = this.round, C = this.C, R = this.v.turn, T0 = C.texts, St = C.strip;
+        const roadH = this.fonts.small.px(T0.road.em), lh = Math.round(roadH * 1.1);
+        const two = !!(card && card.road2), strip = !!(card && ((card.lanes && card.lanes.n) || card.then));
+        const turnH = !card ? 0 : (strip ? St.y + (two ? lh : 0) + St.h : T0.road.y + (two ? lh : 0) + roadH);
+        const tk = RD.title, songH = RD.time.y + this.fonts.small.px(RD.time.em) - tk.y, GAP = RD.gap;
+        const H = turnH + (card && music ? GAP : 0) + (music ? songH : 0);
+        const top = Math.round(RD.cy - H / 2);
+        return { turn: card ? top - R.y : 0, lanes: two ? lh : 0, song: music ? (card ? top + turnH + GAP : top) - tk.y : 0, lh: lh };
+    }
+
+    /** 0.27.2: moves the round card's turn layers (rows.turn; the lanes also by rows.lanes), only on change. */
+    _roundTurnY(rows) {
+        const r = this.refs.turn, R = this.v.turn, C = this.C, St = C.strip, Th = St.then, sh = this.turnShown;
+        const key = rows.turn + '|' + rows.lanes;
+        if (sh.roundY === key) return;
+        sh.roundY = key;
+        const y = R.y + rows.turn, ys = y + St.y + rows.lanes;
+        this.cr.set(r.arrow, { y: y + C.arrow.y });
+        Object.keys(r.texts).forEach((k) => this.cr.set(r.texts[k], { y: y + C.texts[k].y }));
+        this.cr.set(r.road2, { y: y + C.texts.road.y + rows.lh });
+        [[r.strip, 0], [r.lanes, 0], [r.thenText, Th.text.y], [r.thenArrow, Th.arrow.y], [r.thenGap, Th.gap.y]].forEach((e) => this.cr.set(e[0], { y: ys + e[1] }));
+    }
+
     /** 0.27.0: the round card's dark disc: shown with a turn or a song. */
     _discVis() {
         const t = this.refs.turn, RD = this.round;
@@ -918,7 +957,10 @@ class Theme extends EventEmitter {
         const logo = radio && s.hasCover && !s.wide, cover = on && s.hasCover && !logo;
         // 0.8.26: no image = the artist placeholder (orange); for music / shows only after a few seconds
         const ph = on && !s.hasCover && (radio || this.now() - s.titleAt >= K.placeholder.wait);
-        const RD = this.round, dy = RD && !(this.turnShown && this.turnShown.visible) ? RD.alone : 0;
+        const RD = this.round;
+        if (RD && (on !== !!s.on)) { s.on = on; this._turnAgain(); }   // 0.27.2: the turn re-centres with / without the song
+        if (RD && !(this.turnShown && this.turnShown.visible)) this.roundSongDy = this._roundRows(null, on).song;
+        const dy = RD ? this.roundSongDy || 0 : 0;
         const key = [on, cover, logo, ph, radio, s.time !== '', s.frac >= 0, dy, s.lines[1] !== ''].join(',');
         if (key === s.vis && !force) return;
         s.vis = key;
@@ -1028,7 +1070,7 @@ class Theme extends EventEmitter {
         if (!r || !r.card) return;
         this.bcCardBad = false;
         try { this.cr.drop(r.card); } catch (e) { /* gone */ }
-        r.card = this._cardImage(this.v.bc.card, 5);
+        r.card = (this.round ? this._discImage(5) : this._cardImage(this.v.bc.card, 5));
         this.cr.set(r.card, { visible: true, opacity: 1 });
         this.log.info('BC card: sent again');
     }
@@ -1115,7 +1157,7 @@ class Theme extends EventEmitter {
             else items(old).forEach((ref) => this._fadeOff(ref));
         }
         if (card && r.card && this.bcCardBad && !this.bcRetryT) this._bcCardAgain();
-        if (card && !r.card) r.card = this._cardImage(this.v.bc.card, 5);
+        if (card && !r.card) r.card = (this.round ? this._discImage(5) : this._cardImage(this.v.bc.card, 5));
         if (r.card) {
             if (card && !was) this._fade([r.card], 1, BC_IN_MS, 0);
             else if (!card) this._fadeOff(r.card);
@@ -1229,15 +1271,7 @@ class Theme extends EventEmitter {
         const fonts = this.fonts, refs = {};
         refs.font_big = fr.big; refs.font_small = fr.small;
         const RD = this.round;
-        if (RD) {
-            // 0.27.0: the disc under the round card (half the memory: drawn at k, stretched)
-            const n = Math.round(RD.d * RD.k), Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(n, n);
-            cv.clear([0, 0, 0, 0]);
-            cv.roundRect(0, 0, n, n, n / 2, RD.disc);
-            refs.disc = cr.image({ target: 'panel', klass: 'overlay', z: 0, x: RD.cx - RD.d / 2, y: RD.cy - RD.d / 2, w: RD.d, h: RD.d, iw: n, ih: n, fps: 1, visible: false });
-            cr.pixels(refs.disc, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
-            refs.discOn = false;
-        }
+        if (RD) { refs.disc = this._discImage(0); refs.discOn = false; }
         const A = C.arrow;
         refs.arrow = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x + A.x, y: R.y + A.y, w: A.w, h: A.h, fs: S.ARROW_FS, visible: false });
         cr.uniform(refs.arrow, 'u_size', [A.w, A.h]);
@@ -1248,6 +1282,12 @@ class Theme extends EventEmitter {
             refs.texts[k] = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + t.x, y: R.y + t.y, w: t.w, h: h,
                 font: refs['font_' + t.font], size: h, color: t.color, align: t.align || 'left', max: 48, text: '', visible: false });
         });
+        if (RD) {
+            // 0.27.2: the street's second line (the turn alone: "Exit 2 - Centura Bucuresti" was cut)
+            const t = C.texts.road, h = fonts.small.px(t.em);
+            refs.road2 = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + t.x, y: R.y + t.y + h, w: t.w, h: h,
+                font: refs.font_small, size: h, color: t.color, align: 'center', max: 48, text: '', visible: false });
+        }
         // arrival time, time and km remaining on a single row at the bottom (C.trip, panel coordinates)
         {
             const P = C.trip, h = fonts[P.font].px(P.em);
@@ -1276,7 +1316,7 @@ class Theme extends EventEmitter {
         this.refs.turn = refs;
         this.turnShown = { visible: false, arrow: '', texts: {}, strip: '', lanes: '', thenArrow: '', gap: '', vis: {} };
         // all start hidden
-        [refs.arrow, refs.strip, refs.lanes, refs.thenText, refs.thenArrow, refs.thenGap]
+        [refs.arrow, refs.strip, refs.lanes, refs.thenText, refs.thenArrow, refs.thenGap, refs.road2]
             .concat(Object.keys(refs.texts).map((k) => refs.texts[k])).filter((ref) => ref).forEach((ref) => { this.turnShown.vis[ref] = false; });
     }
 
@@ -1346,8 +1386,15 @@ class Theme extends EventEmitter {
         // 0.22.17: the card (arrow, distance, street, lanes) and the arrival row (eta, time and km left) each on their own
         // (a user: the card on the map, no ETA row)
         const off = this.carSt || (this.cardOff && this.etaOff);
-        const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), C.texts.road.w, this.timeFormat);
+        const RD = this.round, music = !!(RD && this.media && this.media.on);
+        const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), RD ? 0 : C.texts.road.w, this.timeFormat);
         const card = full && !this.cardOff && !this._roundBlocked() ? full : null, tripVis = !!full && !this.etaOff;
+        if (card && RD) {
+            // 0.27.2: the round card: the street on two lines when the turn is alone, else one (cut)
+            const wf = (s) => small.width(s, C.texts.road.em), w = C.texts.road.w;
+            const two = music ? [T.fit(card.road || '', w, wf), ''] : M.wrap2(card.road || '', w, wf);
+            card.road = two[0]; card.road2 = two[1];
+        }
         const sh = this.turnShown, vis = !!card, was = sh.visible;
         sh.visible = vis;
         [r.arrow].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
@@ -1355,6 +1402,13 @@ class Theme extends EventEmitter {
         this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
         this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card
         this._strip(card);
+        if (RD) {
+            this._vis(r.road2, vis && !!card.road2);
+            if (card && card.road2 !== sh.road2) { sh.road2 = card.road2; if (card.road2) this.cr.setText(r.road2, card.road2); }
+            const rows = this._roundRows(card, music);
+            if (card) this._roundTurnY(rows);
+            this.roundSongDy = rows.song;
+        }
         if (this.round && was !== vis) this._mediaVis(true);   // 0.27.0: the song moves up / down, the disc
         this._discVis();
         if (tripVis) {

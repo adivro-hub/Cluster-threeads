@@ -139,13 +139,13 @@ const B8 = {
     },
     /* 0.27.0: the round card (Figma 240:21, "Fa varianta cu un singur cerc", 28.12.2026), setting "Turn and music card":
      * one black disc with the turn on top, the song below (0.27.1: no cover inside; the blurred cover stays on the
-     * black panel, as with the classic card); without a turn the song moves up by `alone`. Images and texts only (no
+     * black panel, as with the classic card); the rows centred as one block (0.27.2, theme._roundRows). Images and texts only (no
      * new shader). The disc at `k` of its size, stretched by the service. Coordinates are panel ones. */
     // centred where the square card was (1213,383): on the M stripes ("cercul de ce nu este pe mijlocul dungilor?")
-    round: { cx: 1213, cy: 383, d: 420, k: 0.7, disc: [0, 0, 0, 255],   // 0.27.1: plain black ("il vreau negru simplu")
+    round: { cx: 1213, cy: 383, d: 420, k: 0.7, disc: [0, 0, 0, 225],   // 0.27.1: plain black; 0.27.2: a little transparent ("lasa-l un pic transparent")
         turn: { x: 1013, y: 234, w: 400 },
         title: { y: 468, w: 280, em: 22, lh: 26 }, artist: { y: 496, em: 18 }, bar: { y: 526, w: 170, h: 5 }, time: { y: 535, em: 16 },
-        label: { em: 18 }, alone: -110,
+        label: { em: 18 }, gap: 16,
         vol: { y: 600, w: 196, h: 52, em: 28, textX: 60, textY: 9 } },
 };
 

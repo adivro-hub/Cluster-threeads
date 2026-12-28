@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.27.2 (28.12.2026)
+
+- The round card centred up and down ("centreaza totul"): the turn alone, the song alone or both as one block on the
+  disc's centre (theme._roundRows). The turn alone has its street on two lines (a second text layer), so "Exit 2 -
+  Centura ..." is no longer cut; with the song it stays one line.
+- The disc a little transparent again (alpha 225, "lasa-l un pic transparent").
+- The BC pressure and consumption cards round too: the same disc in the same place, their contents unchanged.
+
 ## 0.27.1 (28.12.2026)
 
 - The round card plain black inside, no cover in it ("il vreau negru simplu"). The blurred cover is back on the black
