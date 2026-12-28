@@ -18,6 +18,8 @@ Newest first. No personal data (the repo is becoming public).
 - "Turn left (textul) il putem scoate sau acolo este si strada?": that row is the turn's description from the phone
   (nav.js roadOf): the street when there is one, else the instruction ("Turn left", "Exit the parking lot"). Not
   changed; asked the user.
+- The user chose the centred card ("Asta pare mai ok"): `GCARD.center` on: the arrow + distance, the street's lines and
+  the arrival centred on the card's axis.
 
 - 0.30.5 in the car (photo 11:00, CarPlay, parked): the turn with no background reads well on the map, the arrival block
   under it. The user: could the card (with its details) sit on the right, next to the speed, left of it?

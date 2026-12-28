@@ -287,6 +287,8 @@ const GCARD = {
     left: true,
     // 0.30.6: no lanes row and no "then" (the user: "Then si benzile le putem elimina?")
     noStrip: true,
+    // 0.30.6: every row centred on the card's axis (the user chose the centred preview: "Asta pare mai ok")
+    center: true,
     turn: { x: 70, y: 229, w: 330, h: 317 },
     // 0.30.5: no background behind the turn part (the user: "fara bg"), the turn bigger, as wide as the card left under it
     bg: { x: 70, y: 229, w: 330, r: 18, top: 214, lanes: 64, eta: 103, noTop: true,
