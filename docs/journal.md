@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased (28.12.2026): simulation: the CarPlay card on the right, left of the speed
+
+- 0.30.5 in the car (photo 11:00, CarPlay, parked): the turn with no background reads well on the map, the arrival block
+  under it. The user: could the card (with its details) sit on the right, next to the speed, left of it?
+- Preview-only theme option `gPos` { x, y } (`b8-none-carplay-right`, `-right-lanes`): the card at x 1300 (just right
+  of the stripes at its top), y 170 (120 with lanes) so it ends above the song; the rpm line then starts right of the card
+  (x 1655). It overlaps the BC card's place (1060..1570 x 215..465) when the BC button opens it. Not in the theme yet.
+
 ## 0.30.5 (28.12.2026): None: the volume on the song title's row; the CarPlay card without its top background, the turn bigger
 
 - The user: the volume left of the song on the right, "doar icon si numar"; and the turn card "fara bg-ul de sus".
