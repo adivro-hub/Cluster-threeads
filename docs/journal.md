@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## 0.30.3 (28.12.2026, not published yet): the CarPlay card as the user's Figma frame 272:40
+## 0.30.3 (28.12.2026): the CarPlay card as the user's Figma frame 272:40
 
 - 330 wide, blue (turn part 36,82,134; lanes row 9,46,87; arrival 0,26,55), top at y 229, round corners, shadow
   (`L.GCARD`, two background images: with / without the lanes row). The arrow 82 and the distance 54 side by side; the
