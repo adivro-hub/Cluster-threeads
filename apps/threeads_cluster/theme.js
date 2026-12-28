@@ -81,7 +81,10 @@ class Theme extends EventEmitter {
         this.v = U.labels(L.B8, this.u);
         this.C = L.turnCard(this.v);
         // 0.27.0: the round card (setting "Turn and music card", B8 only): the turn and the song in one disc
-        this.cardStyle = o.cardStyle === 'classic' ? 'classic' : 'round';
+        this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' ? 'classic' : 'round';
+        // 0.29.0: "None": no turn card of ours (the phone's own on the sharp map, further right); the song on the right
+        this.noCard = o.cardStyle === 'none' && o.sharpMap !== 'off';
+        if (this.noCard) { this.v = Object.assign({}, this.v, { map: L.B8_WIDE }); this.cardOff = true; this.etaOff = true; }
         this.sharp = o.sharpMap !== 'off';   // 0.28.0: setting "Sharp map (5 GHz)": the map layout at the map's size
         if (this.round) {
             this.v = Object.assign({}, this.v, { turn: Object.assign({}, this.v.turn, this.v.round.turn) });
@@ -752,6 +755,7 @@ class Theme extends EventEmitter {
      *  draws its own). The HUD's turn is not touched. */
     setCardOff(off) {
         off = !!off;
+        off = off || !!this.noCard;
         if (off === !!this.cardOff) return;
         this.cardOff = off;
         this._turnAgain();
@@ -766,7 +770,7 @@ class Theme extends EventEmitter {
 
     /** 0.22.17: the arrival row (ETA, time and km left) off on its own (setting "Arrival time (ETA)"). */
     setEtaOff(off) {
-        off = !!off;
+        off = !!off || !!this.noCard;   // 0.29.0: the phone's card has the arrival
         if (off === !!this.etaOff) return;
         this.etaOff = off;
         this._turnAgain();
@@ -978,6 +982,12 @@ class Theme extends EventEmitter {
             this._discVis();
             return;
         }
+        if (this.noCard) {
+            // 0.29.0: card "None": no square ("fara cerc, fara patrat"), only the cover behind the speed on the right
+            [r.title[0], r.title[1], r.artist, r.card, r.cover, r.logo, r.phCover, r.label, r.time, r.bar].forEach((x) => set(x, false));
+            set(r.bg, cover || logo); set(r.phBg, ph);
+            return;
+        }
         const ty = K.card.y + (logo ? K.radio.titleY : K.title.y);
         [0, 1].forEach((i) => this.cr.set(r.title[i], { y: ty + i * K.title.lh, visible: on }));
         set(r.artist, on && !s.radio && s.artist !== '');
@@ -1137,7 +1147,8 @@ class Theme extends EventEmitter {
     setBc(mode) {
         this.bcWant = mode;
         // 0.23.0: while the side camera window is open the cards (BC, media) stay hidden; they come back after it
-        this._applyBc(this.sideShown ? 0 : mode);
+        // 0.29.0: card "None": no BC card either ("fara patrat"; its numbers will go elsewhere)
+        this._applyBc(this.sideShown || this.noCard ? 0 : mode);
     }
 
     _applyBc(mode) {

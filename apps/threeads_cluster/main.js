@@ -23,6 +23,7 @@ const Car = require('./kit/car');
 const { ClusterRender } = require('./cluster_render_client.js');
 const { Theme } = require('./theme');
 const { CirclesTheme } = require('./circles');   // 0.24.0: setting "Layout"
+const { OneTheme } = require('./one');   // 0.29.0: "Full map, one circle"
 const nav = require('./nav');
 const T = require('./turn');
 const L = require('./layout');
@@ -639,7 +640,7 @@ function engine(ctx) {
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
                 // 0.24.0: setting "Layout": B8 (default) or the two circles (circles.js)
-                const Cls = settings.get('layout') === 'circles' ? CirclesTheme : Theme;
+                const Cls = { circles: CirclesTheme, one: OneTheme }[settings.get('layout')] || Theme;
                 theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapZoom: settings.get('circZoom'), mapPos: settings.get('circPos'), mapBright: settings.get('circDim'), mapStyle: settings.get('mapStyle'), cardStyle: settings.get('cardStyle'), sharpMap: settings.get('sharpMap'), lookFree: settings.get('lookFree'), look: { lookSat: settings.get('lookSat'), lookGain: settings.get('lookGain'), lookLift: settings.get('lookLift'), lookR: settings.get('lookR'), lookG: settings.get('lookG'), lookB: settings.get('lookB'), lookKeep: settings.get('lookKeep'), lookVivid: settings.get('lookVivid') } }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);

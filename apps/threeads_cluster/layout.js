@@ -211,6 +211,38 @@ const CIRCLES = {
 
 
 /*
+ * 0.29.0 (Figma 243:18 / 243:43, 28.12.2026): the map on the whole panel, sharp (its map layout `full`, 1920 x 720, the
+ * phone's turn card in it) and one circle on the right: the oil line, the speed, the rpm arc, the range with the tank,
+ * the trip (time, km, arrival) and, while music plays, the song. The circles' left circle moved and 1.2x; no right
+ * circle. BMW's mode and gear stay in the free zone at the bottom.
+ */
+const ONE = Object.assign({}, CIRCLES, {
+    name: 'one',
+    map: { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, biasY: 0.5, layout: { name: 'full', safe: { x: 80, y: 60, w: 1160, h: 600 } } },
+    // our small turn card only when the map is not the sharp one (the phone's card is then cut off): top left
+    turn: { x: 60, y: 40, w: 460, h: 112 },
+    trip: { x: 60 },
+    shade: { x: 0, y: 0, w: 640, h: 300, a: 0.6, withCard: true },
+    side: { x: 360, gap: 0, fade: 120 },
+    gauges: {
+        speed: { box: { x: 1430, y: 232, w: 340, h: 130 }, num: { x: 1430, y: 232, w: 340, h: 130, align: 0.5 }, max: 260, red: null,
+            color: [1, 1, 1, 1],
+            idle: { x: 1430, y: 262, w: 340, em: 50, text: "Let's Go", color: [1, 1, 1, 1], align: 'center' } },
+        rpm: CIRCLES.gauges.rpm,
+    },
+    circles: Object.assign({}, CIRCLES.circles, {
+        L: { cx: 1600, cy: 360, r: 240 }, R: null,
+        ring: Object.assign({}, CIRCLES.circles.ring, { r: 214, w: 14, numR: 174, numEm: 28, ends: false }),
+        oil: Object.assign({}, CIRCLES.circles.oil, { y: 214, w: 90 }),
+        fuel: { y: 384, barY: 424, bar: { w: 80, h: 6 }, em: 32, color: [0.79, 0.82, 0.86, 1] },
+        // the texts under the tank: the trip, then the song (two rows); without music the trip a bit lower and bigger
+        trip: { y: 446, em: 24, yAlone: 452, emAlone: 26 }, song: { y: 484, em: 22 }, artist: { y: 512, em: 18 },
+    }),
+    carWin: { x: 360, y: 0, w: 720, h: 720 },
+    media: { vol: { x: 1490, y: 612, w: 220, h: 52, em: 28, textX: 60, textY: 9, color: [10, 13, 18, 230], ms: 5000 } },
+});
+
+/*
  * The turn card (top left of the map), as in Figma: arrow (ARROW_FS), distance and street (text layers, PROTOCOL.md
  * "Text", font `big` or `small` (art.js) at size `em` px), coordinates relative to `turn`. The rows are centred on each
  * other (theme.js _center), the block starts at turn.x. Lanes (and "then") under it, centred.
@@ -451,9 +483,14 @@ function mapSize(targets) {
 /* 0.28.0: Maps on cluster's map layouts (its README "Map layouts"): the owner is this app's id */
 const APP_ID = 'threeads_cluster';
 /** The map layouts to register (cluster_map_layouts.register): B8's at its map size. */
+/*
+ * 0.29.0: B8 without our card (setting "Turn and music card": "None"; Figma 243:2): the phone's own turn card on the
+ * sharp map, its safe area further right (up to the M stripes at the bottom), so the card sits by the stripes.
+ */
+const B8_WIDE = Object.assign({}, B8.map, { layout: { name: 'b8w', safe: { x: 300, y: 40, w: 840, h: 640 } } });
+
 function mapLayouts() {
-    const m = B8.map;
-    return [{ name: m.layout.name, w: m.w, h: m.h, safe: m.layout.safe }];
+    return [B8.map, B8_WIDE, ONE.map].map((m) => ({ name: m.layout.name, w: m.w, h: m.h, safe: m.layout.safe }));
 }
 
 /** The `host` message for the layout (cr.host('panel', ...)): where the map goes and which part of it. */
@@ -619,4 +656,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, B8_WIDE, CIRCLES, ONE, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

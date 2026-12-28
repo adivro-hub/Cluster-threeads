@@ -18,6 +18,7 @@ const path = require('path');
 const { Canvas } = require('./art');
 const { Theme } = require('./theme');
 const { CirclesTheme } = require('./circles');
+const { OneTheme } = require('./one');
 const { FakeCR } = require('./fake_cr');
 const L = require('./layout');
 const S = require('./shaders');
@@ -297,7 +298,8 @@ function main() {
             ['b8-round-lanes-music', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', lanes: benzi } }, sg)],
             ['b8-round-radio', { turn: rt, media: { show: true, title: 'Kiss FM', radio: true, freq: '96.1', unit: 'MHz' } }],
             ['b8-round-volume', Object.assign({ turn: rt, volume: 14 }, sg)], ['b8-round-pressure', Object.assign({ turn: rt, bc: 1 }, sg)],
-            ['b8-classic-turn-music', Object.assign({ turn: rt, cardStyle: 'classic' }, sg)]]
+            ['b8-classic-turn-music', Object.assign({ turn: rt, cardStyle: 'classic' }, sg)],
+            ['b8-none-turn-music', Object.assign({ turn: rt, cardStyle: 'none' }, sg)], ['b8-none-turn', { turn: rt, cardStyle: 'none' }]]
             .forEach((e) => shots.push(Object.assign({ name: e[0] }, B, e[1])));
     }
     // 0.24.0: the two circles layout (circles.js, Figma "Doua cercuri")
@@ -312,10 +314,15 @@ function main() {
         ['circles-th-route-music', Object.assign({ lang: 'th' }, route, song)], ['circles-not-ready', { ready: false, speed: 0, rpm: 0, trip: { km: 18.2, min: 26, cons: 7.4 } }],
         ['circles-no-data', { speed: null, rpm: null, cons: null, range: null, tank: null }]]
         .forEach((e) => shots.push(Object.assign({ name: e[0] }, C0, e[1])));
+    // 0.29.0: the full map with one circle (one.js, Figma 243:18 / 243:43)
+    [['one-route', route], ['one-route-music', Object.assign({}, route, song)], ['one-music', song], ['one-idle', {}],
+        ['one-low-range', Object.assign({ range: 42, tank: 6 }, route)], ['one-volume', Object.assign({ volume: 14 }, route, song)],
+        ['one-not-sharp', Object.assign({ sharpMap: 'off' }, route)]]
+        .forEach((e) => shots.push(Object.assign({ name: e[0] }, C0, { circles: false, one: true }, e[1])));
     shots.filter((s) => !process.env.PREVIEW_MATCH || s.name.indexOf(process.env.PREVIEW_MATCH) >= 0).forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
-        const th = new (s.circles ? CirclesTheme : Theme)(cr, { now: () => t, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, cardStyle: s.cardStyle || process.env.PREVIEW_CARD, timers: false, mapBright: process.env.PREVIEW_DIM, accent: process.env.PREVIEW_ACCENT ? process.env.PREVIEW_ACCENT.split(',').map(Number) : null }).build();   // 0.20.0: fades at their end
+        const th = new (s.one ? OneTheme : s.circles ? CirclesTheme : Theme)(cr, { now: () => t, sharpMap: s.sharpMap, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, cardStyle: s.cardStyle || process.env.PREVIEW_CARD, timers: false, mapBright: process.env.PREVIEW_DIM, accent: process.env.PREVIEW_ACCENT ? process.env.PREVIEW_ACCENT.split(',').map(Number) : null }).build();   // 0.20.0: fades at their end
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);

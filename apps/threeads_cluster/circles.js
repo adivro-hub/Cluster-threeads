@@ -264,6 +264,7 @@ class CirclesTheme extends Theme {
         // the numbers 0..5 (red from the red line)
         const n = Math.floor(g.max / 1000), nh = 28;
         for (let k = 0; k <= n; k++) {
+            if (R.ends === false && (k === 0 || k === n)) continue;   // 0.29.0 (one.js): the texts under the tank are there
             const f = k * 1000 / g.max, a = (R.a0 + (R.a1 - R.a0) * f) * Math.PI / 180;
             const px = this.art.label(String(k), 40, nh, hex(k * 1000 >= g.red ? R.numRed : R.num));
             cv.blit({ w: 40, h: nh, d: px }, m + Math.sin(a) * R.numR - 20, m - Math.cos(a) * R.numR - nh / 2);

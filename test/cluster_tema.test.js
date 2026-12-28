@@ -1742,20 +1742,22 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
     const cl = new Theme(new FakeCR(), { now: () => 0 }).build();
     assert.ok(!cl.refs.turn.disc, 'classic: no disc');
     const st = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'cardStyle')[0];
-    assert.strictEqual(st.default, 'round'); assert.deepStrictEqual(st.options.map((o) => o[0]), ['round', 'classic']);
+    assert.strictEqual(st.default, 'round'); assert.deepStrictEqual(st.options.map((o) => o[0]), ['round', 'classic', 'none']);
     assert.ok(/settings\.get\('cardStyle'\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')), 'main.js passes it');
 });
 
 test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the map size, the crop kept for the usual map', () => {
     const ls = L.mapLayouts();
-    assert.deepStrictEqual(ls.map((l) => l.name), ['b8']);
+    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8w', 'full']);
     ls.forEach((l) => {
         assert.ok(/^[a-z0-9][a-z0-9_-]{0,31}$/.test(l.name));
         assert.ok(l.w >= 64 && l.w <= 1920 && l.w % 4 === 0, 'w: 64-1920, a multiple of 4');
         assert.ok(l.h >= 32 && l.h <= 720 && l.h % 2 === 0, 'h: an even 32-720');
         const sf = l.safe;
         assert.ok(sf.w >= 8 && sf.h >= 16 && sf.x >= 0 && sf.y >= 0 && sf.x + sf.w <= l.w && sf.y + sf.h <= l.h, 'safe inside');
-        assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720) - 100, 'safe left of the M stripes and the round card');
+        if (l.name === 'b8w') assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720), 'b8w: left of the stripes');
+        else if (l.name === 'b8') assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720) - 100, 'safe left of the M stripes and the round card');
+        else assert.ok(sf.x + sf.w <= L.ONE.circles.L.cx - L.ONE.circles.L.r - 100, 'safe left of the circle');
     });
     assert.strictEqual(ls[0].w, L.B8.map.w); assert.strictEqual(ls[0].h, L.B8.map.h);
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0 }).build();
@@ -1775,6 +1777,55 @@ test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the m
     const mj = require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8');
     assert.ok(/MapLayouts\.register\(L\.APP_ID, L\.mapLayouts\(\)/.test(mj) && /sharpMap: settings\.get\('sharpMap'\)/.test(mj), 'main.js registers and passes the setting');
     assert.strictEqual(require('../apps/threeads_cluster/app.json').id, L.APP_ID);
+});
+
+test('0.29.0: full map, one circle: the sharp map 1920 x 720 (layout full), the speed, range, trip and song in the circle', () => {
+    const { OneTheme } = require('../apps/threeads_cluster/one');
+    const cr = new FakeCR(); let t = 0;
+    const th = new OneTheme(cr, { now: () => t, timers: false }).build();
+    const o = cr.hosts.get('map').opts;
+    assert.strictEqual(o.layout, 'threeads_cluster/full');
+    assert.deepStrictEqual([o.x, o.y, o.w, o.h], [0, 0, 1920, 720]);
+    th.setValues(87, 2300); th.setRange(512); th.setTank(60);
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' }, { travelS: 1860, distM: 19000 });
+    th.setMedia({ show: true, song: 'Song', artist: 'Artist', title: 'Artist - Song' });
+    const texts = th.slots.map((r) => cr.layers.get(r)).filter((l) => l.opts.visible !== false && l.text).map((l) => l.text);
+    assert.ok(texts.some((x) => /31 min/.test(x) && /19 km/.test(x)), 'the trip: ' + texts);
+    assert.ok(texts.indexOf('Song') >= 0 && texts.indexOf('Artist') >= 0, 'the song: ' + texts);
+    const c = L.ONE.circles.L;
+    th.slots.forEach((r) => { const l = cr.layers.get(r); if (l.opts.visible === false) return;
+        assert.ok(l.opts.x >= c.cx - c.r && l.opts.x + l.opts.w <= c.cx + c.r, 'inside the circle'); });
+    // the sharp map: the phone's card, ours hidden; without it, ours at the top left
+    const shown = (c0) => [...c0.layers.values()].filter((l) => l.kind === 'text' && l.opts.visible !== false && l.text).map((l) => l.text);
+    assert.ok(shown(cr).indexOf('300 m') < 0, 'no turn card of ours over the sharp map');
+    const cr2 = new FakeCR();
+    const th2 = new OneTheme(cr2, { now: () => 0, timers: false, sharpMap: 'off' }).build();
+    assert.strictEqual(cr2.hosts.get('map').opts.layout, undefined);
+    th2.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' }, null);
+    assert.ok(shown(cr2).some((x) => /300/.test(x)), 'our card without the sharp map: ' + shown(cr2));
+    th.stop(); th2.stop();
+    const mj = require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8');
+    assert.ok(/one: OneTheme/.test(mj));
+    const lay = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'layout')[0];
+    assert.ok(lay.options.some((x) => x[0] === 'one'));
+});
+
+test('0.29.0: B8 card "None": no card or arrival row of ours, the map layout b8w (safe further right), the song card and the cover on the right', () => {
+    const cr = new FakeCR();
+    const th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none' }).build();
+    assert.strictEqual(cr.hosts.get('map').opts.layout, 'threeads_cluster/b8w');
+    assert.ok(L.B8_WIDE.layout.safe.x > L.B8.map.layout.safe.x && L.B8_WIDE.layout.safe.x + L.B8_WIDE.layout.safe.w <= L.slantX(L.B8, 720));
+    th.setCardOff(false); th.setEtaOff(false);
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' }, { travelS: 1860, distM: 19000 });
+    const shown = [...cr.layers.values()].filter((l) => l.kind === 'text' && l.opts.visible !== false && l.text).map((l) => l.text);
+    assert.ok(!shown.some((x) => /300|35 min|31 min/.test(x)), 'nothing of ours: ' + shown);
+    assert.strictEqual(th.round, null);
+    th.setMedia({ show: true, song: 'Song', artist: 'Artist', title: 'Artist - Song' }); th.setBc(1);
+    const shown2 = [...cr.layers.values()].filter((l) => l.kind === 'text' && l.opts.visible !== false && l.text).map((l) => l.text);
+    assert.ok(!shown2.some((x) => /Song|Artist|bar/.test(x)), 'no song card, no BC card: ' + shown2);
+    th.stop();
+    const off = new FakeCR(); new RoundTheme(off, { now: () => 0, timers: false, cardStyle: 'none', sharpMap: 'off' }).build();
+    assert.strictEqual(off.hosts.get('map').opts.layout, undefined, 'without the sharp map our card stays (classic)');
 });
 
 console.log('\n' + n + ' tests OK');

@@ -2,6 +2,20 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.29.0 (28.12.2026, not published yet)
+
+- 0.28.0 in the car (5 GHz, 220 dpi): the sharp map works ("e mai calitativa"), and Google Maps' own turn card shows on
+  it: Maps on cluster hides it by cropping, and a map layout is served whole.
+- New layout "Full map, one circle" (one.js, layout.js ONE; Figma 243:18 / 243:43): the map on the whole panel with
+  the map layout `full` (1920 x 720, the most Maps on cluster takes), the phone's card on the left, one circle on the
+  right (circles.js' left circle moved, 1.2x): the oil line, the speed, the rpm arc (no 0 and 5 at the ends: the
+  texts), the range with the tank, the trip (time, km, arrival) and the song while music plays. No right circle: the
+  BC button does nothing here. Without the sharp map (setting off) our small turn card at the top left.
+- B8 card "None" (setting "Turn and music card"; Figma 243:2; "fara cerc, fara patrat"): no card of ours (no turn, no
+  arrival row, no song square, no BC card: its numbers will go elsewhere), only the cover behind the speed; the map
+  layout `b8w` with the safe area further right (300..1140), so the phone's card sits by the stripes.
+- Setting "Sharp map (5 GHz)" for both. Not tried in the car yet.
+
 ## 0.28.0 (28.12.2026, not published yet)
 
 - B8's sharp map (setting "Sharp map (B8, 5 GHz)", default on): the theme registers a map layout with Maps on cluster
