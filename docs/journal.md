@@ -16,6 +16,10 @@ Newest first. No personal data (the repo is becoming public).
   `gPos.stack`): arrow 76 on its own row, the distance (58) under it, the street (26, two lines) under that, then the
   arrival block; 270 wide at x 1338, its bottom on the rpm line (y 120; 70 with lanes). The lanes row (cells 38) with
   4 lanes and a "then" is tight: the "then" arrow touches the last lane.
+- "Arata foarte inghesuit. Sa arate clean": `L.gCardClean` (`gPos.clean`, previews `b8-none-carplay-clean`,
+  `-clean-short`, `-clean-lanes`): stacked, no background at all, arrow 60, distance 52, street 24 light grey, the
+  arrival as plain text (grey, the time white), between the temperature's row and the rpm line. The lanes row is still
+  messy there (the lanes small, the "then" on the last lane, close to the arrival).
 
 ## 0.30.5 (28.12.2026): None: the volume on the song title's row; the CarPlay card without its top background, the turn bigger
 

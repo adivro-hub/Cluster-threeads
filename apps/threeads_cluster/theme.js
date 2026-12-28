@@ -122,7 +122,7 @@ class Theme extends EventEmitter {
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
             this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
-            if (o.gPos) { const P = o.gPos; this.C = P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
+            if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
                 const re = P.rpmX || P.x + this.C.bg.w + 25, rb = this.v.rpmBar;   // the rpm line starts right of the card
                 if (re > rb.x) this.v = Object.assign({}, this.v, { rpmBar: Object.assign({}, rb, { x: re, w: rb.x + rb.w - re }) }); }
 }
@@ -1222,6 +1222,7 @@ class Theme extends EventEmitter {
         const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: 1, x: B.x - P, y: B.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
         const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(W, H), K = B.colors;
         cv.clear([0, 0, 0, 0]);
+        if (B.none) { this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length)); return ref; }   // preview: no background
         if (B.noTop) {   // 0.30.5: only the lanes row (if any) and the arrival, all corners round
             cv.roundRect(P, P + B.top, B.w, h - B.top, B.r, K.eta);
             if (lanes) { cv.roundRect(P, P + B.top, B.w, B.lanes, B.r, K.lanes); cv.roundRect(P, P + B.top + B.lanes - B.r, B.w, B.r, 0, K.lanes); }

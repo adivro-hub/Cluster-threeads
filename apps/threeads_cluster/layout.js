@@ -319,6 +319,19 @@ function gCardStack(x, y) {
     C.turn.h = C.bg.top + C.bg.lanes + C.bg.eta;
     return C;
 }
+/** Preview: "clean" (the user: "Sa arate clean"): stacked, no background at all, smaller, more air between the rows;
+ *  the arrival as plain text, grey with the time white. */
+function gCardClean(x, y) {
+    const C = gCardStack(x, y), w = 270;
+    C.arrow = { x: 0, y: 0, w: 60, h: 60 };
+    C.texts.dist = Object.assign(C.texts.dist, { x: 4, y: 70, w: w - 4, em: 52 });
+    C.texts.road = Object.assign(C.texts.road, { x: 4, y: 140, w: w - 4, em: 24, lh: 30, color: [0.85, 0.87, 0.9, 1] });
+    C.bg = Object.assign(C.bg, { top: 206, lanes: 50, eta: 70, none: true });
+    C.eta = { label: Object.assign(C.eta.label, { x: 4, dy: 8, em: 24, color: [0.67, 0.67, 0.67, 1] }), sub: Object.assign(C.eta.sub, { x: 4, dy: 40, em: 18, color: [0.67, 0.67, 0.67, 1] }) };
+    C.strip = Object.assign(C.strip, { y: 206, h: 50, pad: 0 });
+    C.turn.h = C.bg.top + C.bg.lanes + C.bg.eta;
+    return C;
+}
 /** Preview: GCARD scaled by k (sizes, positions, text sizes; not the colours) and placed at x / y. */
 function gCardAt(k, x, y) {
     const sc = (o, key) => {
@@ -766,4 +779,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, noneView, GCARD, gTurnCard, gCardAt, gCardStack, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, noneView, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
