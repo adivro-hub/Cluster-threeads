@@ -218,7 +218,7 @@ const CIRCLES = {
  */
 const ONE = Object.assign({}, CIRCLES, {
     name: 'one',
-    map: { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, biasY: 0.5, layout: { name: 'full', safe: { x: 80, y: 60, w: 1160, h: 600 } } },
+    map: { x: 0, y: 0, w: 1920, h: 720, r: 0, vig: 1, biasY: 0.5, layout: { name: 'full', safe: { x: 80, y: 120, w: 1160, h: 540 } } },
     // our small turn card only when the map is not the sharp one (the phone's card is then cut off): top left
     turn: { x: 60, y: 40, w: 460, h: 112 },
     trip: { x: 60 },
@@ -487,7 +487,7 @@ const APP_ID = 'threeads_cluster';
  * 0.29.0: B8 without our card (setting "Turn and music card": "None"; Figma 243:2): the phone's own turn card on the
  * sharp map, its safe area further right (up to the M stripes at the bottom), so the card sits by the stripes.
  */
-const B8_WIDE = Object.assign({}, B8.map, { layout: { name: 'b8w', safe: { x: 300, y: 40, w: 840, h: 640 } } });
+const B8_WIDE = Object.assign({}, B8.map, { layout: { name: 'b8w', safe: { x: 300, y: 120, w: 840, h: 560 } } });
 
 function mapLayouts() {
     return [B8.map, B8_WIDE, ONE.map].map((m) => ({ name: m.layout.name, w: m.w, h: m.h, safe: m.layout.safe }));

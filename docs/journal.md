@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.29.1 (28.12.2026, not published yet)
+
+- 0.29.0 in the car: before the phone connected again it had neither new layout (they are registered after it
+  connected) and Google's card sat at the far right, behind the circle / the stripes. After a reconnect, B8 "None":
+  Google splits it: the turn at the top left of the safe area, the arrival bar at its bottom centre; the turn under
+  the cluster's camera housing (top centre, ~x 700-1100, y 0-110).
+- The safe areas of `b8w` and `full` from y 120 (was 40 / 60), so the phone's turn sits under the housing.
+
 ## 0.29.0 (28.12.2026, not published yet)
 
 - 0.28.0 in the car (5 GHz, 220 dpi): the sharp map works ("e mai calitativa"), and Google Maps' own turn card shows on
