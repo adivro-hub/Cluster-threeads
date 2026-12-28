@@ -13,6 +13,10 @@ Newest first. No personal data (the repo is becoming public).
 - Figma: board 295:8 "Iconuri viraje · aliniate, aceeasi marime (0.31.1, editabile)" (components `viraj 0.31.1 / <name>`
   from `svg()`), and the screens 295:134 / 295:168: copies of the user's 290:420 / 290:513 as the theme draws them now
   (the new sign, the text at x 112, "in 35 min si 30 km" regular, no shadow). The user's frames unchanged.
+- Figma cleanup (the user: "fa curat acolo, sunt prea multe .. vechi"): Page 1's 239 old frames and texts moved (not
+  deleted) to a new page "Arhiva (vechi)"; Page 1 now: the 0.31.1 screens (295:134, 295:168 and six more signs:
+  left, straight, keep right, roundabout left (two-line card), U-turn, destination), the icon board 295:8, the user's
+  290:420 / 290:513, the bigger-right proposal (288:2, 290:476), in labelled rows. The other pages untouched.
 
 ## 0.31.0 (28.12.2026): the CarPlay card as the user's Figma 290:420 / 290:513, the new arrows (published, untested in the car)
 
