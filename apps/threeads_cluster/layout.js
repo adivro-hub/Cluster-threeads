@@ -278,6 +278,23 @@ const ROUND_TURN = {
     strip: { y: 184, h: 48, pad: 12, cell: 40, maxW: 300, noBg: true,
         then: { text: { em: 22, w: 46, y: 13 }, arrow: { dx: 46, y: 6, w: 36, h: 36 }, gap: { dx: 86, em: 22, w: 70, y: 13 } } },
 };
+/* 0.30.2: "None" with CarPlay (it draws no card on the cluster): a card like Google Maps' own on Android Auto, top left
+ * of the map: green with the arrow, the distance and the street, a dark row under it with the arrival (the user: "ceva
+ * similar ca la google", "cardul in stanga"). Panel coordinates in turn / bg; the rest relative to turn. */
+const GCARD = {
+    // a bit in from the top left corner (the cluster's housing rounds it)
+    turn: { x: 70, y: 56, w: 470, h: 214 },
+    bg: { x: 70, y: 56, w: 470, h: 214, r: 18, top: 150, green: [16, 138, 82, 255], dark: [28, 30, 34, 245] },
+    left: true,
+    arrow: { x: 22, y: 27, w: 96, h: 96 },
+    texts: {
+        dist: { x: 136, y: 20, w: 310, em: 52, font: 'big', color: [1, 1, 1, 1] },
+        road: { x: 138, y: 86, w: 310, em: 30, font: 'small', color: [1, 1, 1, 1] },
+    },
+    trip: { x: 94, y: 216, w: 430, em: 30, font: 'small', color: [1, 1, 1, 1] },
+    strip: Object.assign({}, TURN_CARD.strip, { y: 226 }),
+};
+function gTurnCard() { return GCARD; }
 function roundTurnCard(v) {
     return Object.assign({}, ROUND_TURN, { trip: Object.assign({}, TURN_CARD.trip, v.trip) });
 }
@@ -710,4 +727,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, noneView, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, noneView, GCARD, gTurnCard, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

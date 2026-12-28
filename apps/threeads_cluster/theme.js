@@ -119,7 +119,8 @@ class Theme extends EventEmitter {
         this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' ? 'classic' : 'round';
         // 0.29.0: "None": no turn card of ours (the phone's own on the sharp map, further right); the song on the right
         this.noCard = o.cardStyle === 'none' && o.sharpMap !== 'off';
-        if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true; }
+        if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
+            this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn }); }   // 0.30.2: shown with CarPlay
         this.sharp = o.sharpMap !== 'off';   // 0.28.0: setting "Sharp map (5 GHz)": the map layout at the map's size
         if (this.round) {
             this.v = Object.assign({}, this.v, { turn: Object.assign({}, this.v.turn, this.v.round.turn) });
@@ -1164,6 +1165,20 @@ class Theme extends EventEmitter {
         this.log.info('BC card: sent again');
     }
 
+    /** 0.30.2: the Google-like card's background: green top (the turn), dark row (the arrival), round corners, shadow. */
+    _gcardImage(B) {
+        const P = CARD_PAD, W = B.w + 2 * P, H = B.h + 2 * P;
+        const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: 1, x: B.x - P, y: B.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
+        const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(W, H);
+        cv.clear([0, 0, 0, 0]);
+        cardShadow(cv.d, W, H, P, B);
+        cv.roundRect(P, P, B.w, B.h, B.r, B.dark);
+        cv.roundRect(P, P, B.w, B.top, B.r, B.green);
+        cv.roundRect(P, P + B.top - B.r * 2, B.w, B.r * 2, 0, B.green);
+        this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        return ref;
+    }
+
     _cardImage(C, z, under) {
         const P = CARD_PAD, W = C.w + 2 * P, H = C.h + 2 * P;
         const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: z, x: C.x - P, y: C.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
@@ -1364,6 +1379,7 @@ class Theme extends EventEmitter {
         refs.font_big = fr.big; refs.font_small = fr.small;
         const RD = this.round;
         if (RD) { refs.disc = this._discImage(0); refs.discOn = false; }
+        if (C.bg) refs.bg = this._gcardImage(C.bg);
         const A = C.arrow;
         refs.arrow = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x + A.x, y: R.y + A.y, w: A.w, h: A.h, fs: S.ARROW_FS, visible: false });
         cr.uniform(refs.arrow, 'u_size', [A.w, A.h]);
@@ -1491,6 +1507,7 @@ class Theme extends EventEmitter {
         sh.visible = vis;
         [r.arrow].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
         this._vis(r.trip, tripVis);
+        this._vis(r.bg, vis);   // 0.30.2: the Google-like card
         this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
         this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card
         this._strip(card);
@@ -1504,7 +1521,7 @@ class Theme extends EventEmitter {
         if (this.round && was !== vis) this._mediaVis(true);   // 0.27.0: the song moves up / down, the disc
         this._discVis();
         if (tripVis) {
-            const tl0 = ['eta', 'left', 'km'].map((k) => full[k]).filter(Boolean).join('   ');
+            const tl0 = ['eta', 'left', 'km'].map((k) => full[k]).filter(Boolean).join(C.left ? '  \u00b7  ' : '   ');
             if (sh.trip !== tl0) { sh.trip = tl0; this.cr.setText(r.trip, tl0); }
         }
         if (!card) return full && tripVis ? full : null;
@@ -1532,7 +1549,7 @@ class Theme extends EventEmitter {
     }
 
     _center(card) {
-        if (this.round) return;   // 0.27.0: the round card's rows stay centred where they are built
+        if (this.round || this.C.left) return;   // 0.30.2: the Google-like card: everything left-aligned where built   // 0.27.0: the round card's rows stay centred where they are built
         const r = this.refs.turn, C = this.C, T = C.texts;
         const wd = (k) => (card[k] ? this.fonts[T[k].font].width(card[k], T[k].em) : 0);
         const gap1 = T.dist.x - C.arrow.w, textW = Math.max(wd('dist'), wd('road'));
