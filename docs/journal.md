@@ -10,6 +10,9 @@ Newest first. No personal data (the repo is becoming public).
   bottom centre; the car about the safe area's middle.
 - "Left" (and so auto for B8 None) now narrow: 200..1040 from y 120 (layout `b8wl`): the turn at the left under the
   housing's level, the car about the middle of the map.
+- Published; in the car (photo 09:37): as expected, the turn on one line at the top left, the arrival bar at the
+  bottom centre, the car about the middle of the map. The full map with "Right" (fullr, 900 wide): one whole card by
+  the circle.
 
 ## 0.29.3 (28.12.2026, not published yet)
 
