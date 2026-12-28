@@ -2,13 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.33.2: G's turn module: one inner margin, the arrival on one row
+## Unreleased: 0.33.2: G's turn module and speed tower: one inner margin; the arrival on one row
 
 - The user: "Nu imi place ce este sub cardul de viraj ... e mult spatiu gol acolo" and "Aceasi problema cu paddingul din
   interior. Mai ales la sageata". The arrival is one row ("Ajungi la 15:07" left, "35 min · 30 km" right-aligned,
   Inter 19); the module is 12 px lower (148 high, its bottom still on the line). One inner margin of 22 px (layout
   gModuleCard GP) for the sign, the fine line and the arrival; the sign drawn 1:1 (96 px picture, 52 px sign; it was
   a 72 px picture with the sign scaled to ~38 px, 12 px from the edge), centred on the distance + street.
+- The speed tower too ("Padding si la cardul cu viteza"): it had 23 px at the sides but 59 above the oil line and 56
+  under the rpm line. Now 69 px lower (G.tower y 469, 191 above the car's zone), its content 33 px lower (gView DY,
+  G.limit): 23 px inside on every side.
 
 ## 0.33.1 (28.12.2026): G's temperature on the band, the oil line above the speed, the rpm line under it
 
