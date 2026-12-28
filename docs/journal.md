@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## 0.30.4 (28.12.2026, not published yet): "None" under cluster-render's 64 layers; no shadow under the CarPlay card
+## 0.30.4 (28.12.2026): "None" under cluster-render's 64 layers; no shadow under the CarPlay card
 
 - The user's photos (B8 None, CarPlay): no song under the speed, no background behind the BC cards (their texts showed).
   Cause: cluster-render takes at most 64 layers from an app (PROTOCOL.md, `too many layers`); 0.30.1-0.30.3's CarPlay
