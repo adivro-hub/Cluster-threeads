@@ -12,6 +12,10 @@ Newest first. No personal data (the repo is becoming public).
   one hidden layer), nor the trip row under the CarPlay card (it has its own arrival rows): 60 layers. Test
   `0.30.4: B8 "None" with CarPlay ... under 64 layers`.
 - The CarPlay card has no shadow under it (the user: "Nu vreau umbra sub cardul de viraj").
+- Tried in the car (photo 28.12.2026, CarPlay route, parked): works. The song (artist, title, time) under the speed, the
+  cover behind it, the bottom row (mode, gear, BC values), the CarPlay card top left with no shadow ("0 m", the street on
+  one line, "Arrive at 12:47", "12 min · 7.6 km"). In the photo the card looks lighter than the preview (the arrival row
+  grey, not dark navy): probably the glare on the screen; to confirm with the user.
 
 ## 0.30.3 (28.12.2026): the CarPlay card as the user's Figma frame 272:40
 
