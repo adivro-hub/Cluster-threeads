@@ -301,6 +301,7 @@ function main() {
             ['b8-classic-turn-music', Object.assign({ turn: rt, cardStyle: 'classic' }, sg)],
             ['b8-none-turn-music', Object.assign({ turn: rt, cardStyle: 'none' }, sg)], ['b8-none-turn', { turn: rt, cardStyle: 'none' }],
             ['b8-none-carplay', Object.assign({ turn: rt, cardStyle: 'none', carplay: true }, sg)],
+            ['b8-none-carplay-lanes', Object.assign({ turn: Object.assign({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 }, lanes: benzi }), cardStyle: 'none', carplay: true, lang: 'ro' }, sg)],
             // 0.30.0 (Figma 255:2 / 255:41): the BC card under the map, the song under the speed
             ['b8-none-consumption', Object.assign({ turn: rt, cardStyle: 'none', bc: 2, inst: { n: 12.7, u: 'l/100' }, cons: [7.4, null], avgSpeed: 58 }, sg)],
             ['b8-none-pressure', Object.assign({ turn: rt, cardStyle: 'none', bc: 1, tyres: [[2.4, 2.4, 1.7, 2.6], [2.4, 2.4, 2.4, 2.4]] }, sg)]]
