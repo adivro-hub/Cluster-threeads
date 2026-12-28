@@ -131,8 +131,19 @@ const DIST_CHARS = '0123456789.,: kmiydft/-PRNDSM';
 function textFont(family, size, chars, slots) {
     const f = bfont(size, chars);
     if (!f) return null;
+    // 0.31.3: what Inter lacks (Thai: the user in Thailand, "nu mai are fonturile pentru thai") from Noto at the same size
+    // (0.26.6 put every layout on Inter and its Thai letters were dropped unless the theme's language was Thai)
+    let fb = null;
+    if (BARLOW !== FONTS.noto) {
+        const n = FONTS.noto.sizes.filter((q) => q.size === f.size)[0];
+        if (n) { if (!n.alpha) n.alpha = zlib.inflateSync(Buffer.from(n.alpha0, 'base64')); fb = n; }
+    }
     const W = 512, list = [];
-    for (const ch of chars) { const code = ch.codePointAt(0), g = f.glyphs[code]; if (g) list.push({ code: code, g: g }); }
+    for (const ch of chars) {
+        const code = ch.codePointAt(0), g = f.glyphs[code];
+        if (g) list.push({ code: code, g: g, f: f });
+        else if (fb && fb.glyphs[code]) list.push({ code: code, g: fb.glyphs[code], f: fb });
+    }
     list.sort((a, b) => b.g[3] - a.g[3]);
     let x = 2, y = 0, rowH = 0;
     list.forEach((e) => {
@@ -158,8 +169,8 @@ function textFont(family, size, chars, slots) {
         const g = e.g;
         if (!g[2] || !g[3]) return;
         for (let r = 0; r < g[3]; r++) {
-            const src = (g[1] + r) * f.atlasW + g[0];
-            f.alpha.copy(px, (e.y + r) * W + e.x, src, src + g[2]);
+            const src = (g[1] + r) * e.f.atlasW + g[0];
+            e.f.alpha.copy(px, (e.y + r) * W + e.x, src, src + g[2]);
         }
     });
     const line = f.ascent + f.descent, adv = {};

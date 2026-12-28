@@ -1926,5 +1926,16 @@ test('0.31.2: the camera speed limit: shown with a limit, hidden at its end and 
     th.stop();
 });
 
+test('0.31.3: Thai street and song names in Inter (theme in English): the Thai letters come from Noto (0.26.6-0.31.2 dropped them)', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none', lang: 'en' }).build();
+    th.setAaGuiding(false);
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: '\u0e16\u0e19\u0e19\u0e2a\u0e38\u0e02\u0e38\u0e21\u0e27\u0e34\u0e17' });
+    const road = cr.layers.get(th.refs.turn.texts.road).text || '';
+    assert.ok(/[\u0e00-\u0e7f]/.test(road), 'the street kept its Thai letters: "' + road + '"');
+    // the text layer's atlas has the Thai glyphs (without them cluster-render draws nothing for those letters)
+    assert.ok((' ' + th.fonts.small.glyphs).indexOf(' ' + 0x0e16 + ':') >= 0, 'the small font has U+0E16');
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');
 

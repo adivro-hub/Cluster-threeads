@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.31.3: Thai names back (Inter + Noto's Thai)
+
+- The user in Thailand: "nu mai are fonturile pentru thai, sunt doar chineze". 0.26.6 put every layout on Inter (the
+  theme in English); Inter has no Thai, so the text atlases lacked the Thai glyphs and Thai street / song names drew
+  nothing (Chinese / Japanese kept working: cjk.js has its own cells). art.textFont now takes what the font lacks
+  from Noto at the same size (32 / 64 / 110). Preview `b8-none-thai` (before: the street and the song empty).
+  Test `0.31.3` (fails without the fix). The HUD (hud_text.js) uses Noto already.
+
 ## 0.31.2 (28.12.2026): the signs centred in their column; the pin's hole in the card's blue; the camera's speed limit (published, untested in the car)
 
 - The user (Figma screens): "la inainte ... sageata sa stea centrata", the destination pin the same: the signs were
