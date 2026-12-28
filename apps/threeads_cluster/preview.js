@@ -374,7 +374,7 @@ function main() {
             th.setCover({ width: W, height: W, data: d });
         }
         if (s.volume !== undefined) th.setVolume(s.volume);   // 0.22.10
-        if (s.limit !== undefined) th.setLimit(s.limit);   // 0.31.2
+        if (s.limit !== undefined) { th.setLimit(s.limit); th.limitStep(th.limitT0 + 6000); }   // 0.31.2; 0.31.4: past the blink
         if (s.progress) th.setProgress(s.progress);
         if (s.drive) th.setDrive(s.drive);
         if (s.trip) th.setTrip(s.trip);

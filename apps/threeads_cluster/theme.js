@@ -36,6 +36,8 @@ const Sg = require('./signs');
 const SIGN = { x: 1468, y: 317, w: 100, h: 100 };
 // 0.31.2: the camera's speed limit left of the speed (other layouts; card "None": L.NONE.limit)
 const LIMIT = { x: 1468, y: 317, w: 100, ring: 10, em: 36, em3: 30 };
+// 0.31.4: a new limit sign blinks this long (1 s period), stays on to LIMIT_MS, then goes away by itself
+const LIMIT_BLINK_MS = 5000, LIMIT_MS = 10000;
 
 const GRACE_MS = 8000;
 /** At most this many value updates per second (the rest are folded into the last one). */
@@ -1867,33 +1869,48 @@ class Theme extends EventEmitter {
 
     /**
      * 0.31.2: the speed limit the front camera read (the user's Figma 290:581: a red ring, a white disc, the number;
-     * left of the speed), until the next sign or the limit's end (n 0 / null: hidden). One picture with the number drawn
-     * in (one layer), redrawn when the limit changes. Hidden while a BC card is open (it sits where the sign is).
+     * left of the speed). 0.31.4 (the user: the last value stayed, "chiar si cand camera nu mai vede nimica"): each new
+     * sign blinks LIMIT_BLINK_MS, stays on to LIMIT_MS, then goes by itself; n 0 / null (the limit's end): hidden now.
+     * One picture with the number drawn in (one layer), redrawn when the number changes. Hidden while a BC card is open.
      */
     setLimit(n) {
         n = typeof n === 'number' && n >= 5 && n <= 200 ? Math.round(n) : 0;
-        if (n === this.limitN) return;
-        this.limitN = n;
-        if (n) {
+        if (!n) { this.limitN = 0; this.limitT0 = null; this._limitVis(); return; }
+        if (n !== this.limitDrawn) {
+            this.limitDrawn = n;
             const P = this.noCard ? L.NONE.limit : LIMIT, Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(P.w, P.w);
             cv.clear([0, 0, 0, 0]);
             const r = P.w / 2;
             cv.circle(r, r, r, [219, 33, 28, 255]);
             cv.circle(r, r, r - P.ring, [255, 255, 255, 255]);
             const size = n >= 100 ? P.em3 : P.em;
-            // Inter Medium, as in the Figma frame (art.drawTextIn: the theme's font stays as it is)
-            const A = this.art.drawTextIn ? this.art : require('./art');
             // Inter Bold 30 in the Figma frame: the theme has Inter Medium only, so drawn twice 1 px apart (as the arrival time)
+            const A = this.art.drawTextIn ? this.art : require('./art');
             [0, 1].forEach((dx) => A.drawTextIn('inter', cv, String(n), r - 0.5 + dx, Math.round(r + size * 0.36), size, '#141414', 'center'));
             if (!this.refs.limit) this.refs.limit = this.cr.image({ target: 'panel', klass: 'overlay', z: 6, x: P.x, y: P.y, w: P.w, h: P.w, iw: P.w, ih: P.w, fps: 1, visible: false });
             this.cr.pixels(this.refs.limit, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         }
+        this.limitN = n; this.limitT0 = this.now();
+        this.limitStep();
+        if (this.timers && !this.limitTick) {
+            this.limitTick = setInterval(() => { try { this.limitStep(); } catch (e) { this.log.warn('limit: ' + e); } }, 100);
+            if (this.limitTick.unref) this.limitTick.unref();
+        }
+    }
+
+    /** One step of the limit's blink (the timer, every 100 ms; tests call it with at). */
+    limitStep(at) {
+        if (this.limitT0 == null) { this._limitVis(); return; }
+        const e = (at === undefined ? this.now() : at) - this.limitT0;
+        this.limitLit = e >= 0 && e < LIMIT_MS && (e >= LIMIT_BLINK_MS || (e % 1000) < 500);
+        if (e >= LIMIT_MS) { this.limitN = 0; this.limitT0 = null; }
         this._limitVis();
+        if (this.limitT0 == null && this.limitTick) { clearInterval(this.limitTick); this.limitTick = null; }
     }
 
     _limitVis() {
         if (!this.refs.limit) return;
-        const on = !!this.limitN && !(this.bcState && this.bcState.mode);
+        const on = !!this.limitN && this.limitT0 != null && !!this.limitLit && !(this.bcState && this.bcState.mode);
         if (on !== this.limitOn) { this.limitOn = on; this.cr.set(this.refs.limit, { visible: on }); }
     }
 
@@ -1912,6 +1929,7 @@ class Theme extends EventEmitter {
 
     stop() {
         if (this.signTick) { clearInterval(this.signTick); this.signTick = null; }
+        if (this.limitTick) { clearInterval(this.limitTick); this.limitTick = null; }
         this._carTimer(false);
         if (this.fadeTick) { clearInterval(this.fadeTick); this.fadeTick = null; }
         this.cr.cutout('panel', null, 2);

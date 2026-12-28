@@ -1917,6 +1917,18 @@ test('0.31.2: the camera speed limit: shown with a limit, hidden at its end and 
     th.setBc(1); assert.ok(!vis(), 'the BC card open: hidden');
     th.setBc(0); assert.ok(vis(), 'the BC card closed: back');
     th.setLimit(0); assert.ok(!vis(), 'the end of the limit: hidden');
+    // 0.31.4: a new sign blinks 5 s (1 s period), stays on to 10 s, then goes by itself
+    th.setLimit(90); const t0 = th.limitT0;
+    th.limitStep(t0 + 200); assert.ok(vis(), 'blink: on');
+    th.limitStep(t0 + 700); assert.ok(!vis(), 'blink: off');
+    th.limitStep(t0 + 6000); assert.ok(vis(), 'after the blink: on');
+    th.limitStep(t0 + 10000); assert.ok(!vis(), 'after 10 s: gone');
+    th.limitStep(t0 + 12000); assert.ok(!vis(), 'stays gone');
+    const sign = (ts, n, type) => ({ trafficSign: [{ type: type || 'SPEED_LIMIT', value: n, timestampSec: ts, timestamp: ts * 1000 }] });
+    const a1 = L.limitSeen(sign(100, 50)), a2 = L.limitSeen(sign(100, 50)), a3 = L.limitSeen(sign(130, 50));
+    assert.ok(a1.n === 50 && a1.id === a2.id, 'the same sign repeated: the same id');
+    assert.ok(a3.id !== a1.id, 'a new sign of the same value: a new id');
+    assert.strictEqual(L.limitOf(sign(100, 50)), 50, 'limitOf unchanged');
     th.setBc(2); th.setVolume(12); th.setLimit(50);
     const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
     assert.ok(layers <= 61, 'layers ' + layers);

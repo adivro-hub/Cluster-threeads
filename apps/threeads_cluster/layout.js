@@ -760,7 +760,7 @@ function fmtInst(c) { return !c ? '--' : (Math.round(c.n * 10) / 10).toFixed(1) 
  * restrictions), undefined if there is nothing usable (the previous limit stays).
  */
 const FREE = (x) => x == null || x === 'SIGNAL_UNFILLED' || x === 'NONE';
-function limitOf(v) {
+function limitOf(v, detail) {
     const list = v && typeof v === 'object' && Array.isArray(v.trafficSign) ? v.trafficSign : [];
     const rec = v && v.trafficSignRecognition, unit = rec && rec.speedLimitUnit;
     if (unit && unit !== 'KM_H') return undefined;
@@ -776,10 +776,13 @@ function limitOf(v) {
         // 0.8.11: GENERAL_WITHDRAWAL (end of all restrictions, seen in the car after a roadworks limit)
         if (end && !/SPEED|LIMIT|RESTRICTION|ALL|GENERAL/.test(t)) return;
         const at = Number(s.timestampSec) || 0, x = s.location && isFinite(s.location.x) ? s.location.x : 1e9;
-        if (!best || at > best.at || (at === best.at && x < best.x)) best = { n: end ? 0 : n, at, x };
+        if (!best || at > best.at || (at === best.at && x < best.x)) best = { n: end ? 0 : n, at, x, id: t + '|' + s.timestampSec + '|' + s.timestamp };
     });
-    return best ? best.n : undefined;
+    return detail ? best || undefined : best ? best.n : undefined;
 }
+/** 0.31.4: the limit and which sign it came from ({ n, id }; id = type|timestampSec|timestamp: the camera repeats a sign
+ *  in the next events with the same id, so a new id = a sign seen now), or undefined. */
+function limitSeen(v) { return limitOf(v, true); }
 /** For the log: the real signs in the event, short (type, value, side (L = left, R = right, up = overhead), x ahead / y lateral (+ left) in m, plate). */
 function signsBrief(v) {
     const list = v && typeof v === 'object' && Array.isArray(v.trafficSign) ? v.trafficSign : [];
@@ -797,4 +800,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, noneView, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, noneView, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

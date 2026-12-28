@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.31.4: the speed limit blinks, then goes
+
+- The user (0.31.3 in the car): the limit is not exact and the last value stayed "chiar si cand camera nu mai vede
+  nimica"; "sa palpaie ... 5 secunde sau 10 secunde, dupa care dispare singura" until we read the car's own limit.
+  Now a sign seen now (L.limitSeen: a new type|timestampSec|timestamp; the camera repeats a sign in the next events
+  with the same id) shows it: it blinks 5 s (1 s period), stays on to 10 s, then goes (theme.limitStep, 100 ms timer);
+  the same sign repeated does not bring it back; the limit's end hides it at once. Test `0.31.2` extended.
+
 ## 0.31.3 (28.12.2026): Thai names back (Inter + Noto's Thai); settings 38 -> 16 (published, untested in the car)
 
 - The user in Thailand: "nu mai are fonturile pentru thai, sunt doar chineze". 0.26.6 put every layout on Inter (the

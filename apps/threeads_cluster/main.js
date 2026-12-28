@@ -764,6 +764,7 @@ function engine(ctx) {
         // 0.31.2: the speed limit the camera read, left of the speed (the user: "Hai sa punem pe cea citita de camera acum ..
         // si vedem daca o inlocuim pe parcurs" with the car's own limit); until the next limit sign or its end
         const LIMIT = true;
+        let limitId = null;
         function cameraSync() {
             const want = tel.on || signsOn() || LIMIT;
             if (want && !camSub) {
@@ -774,7 +775,10 @@ function engine(ctx) {
                         if (sk) { log.info('sign shown: ' + sk + (st.speed == null ? '' : ' (speed ' + Math.round(st.speed) + ')')); if (theme) theme.showSign(sk); }
                         // every event with a limit (or its end), short, with each sign's position; other types once
                         const brief = L.signsBrief(v), n = L.limitOf(v);
-                        if (LIMIT && n !== undefined && theme) theme.setLimit(n);   // 0 = the limit's end: hidden
+                        // 0.31.4: only a sign seen now (a new id) shows the limit (it blinks, then goes); the camera repeats the
+                        // same sign in the next events: ignored; the limit's end hides it at once
+                        const ls = LIMIT ? L.limitSeen(v) : undefined;
+                        if (ls && theme && (ls.n === 0 || ls.id !== limitId)) { limitId = ls.id; theme.setLimit(ls.n); }
                         if (n !== undefined || /LIMIT|WITHDRAWAL/.test(brief)) log.info('camera: ' + brief.slice(0, 600) + '  (speed ' + (st.speed == null ? '-' : Math.round(st.speed)) + ')');
                         else L.signTypesOf(v).forEach((t) => { if (!camTypes[t]) { camTypes[t] = true; log.info('camera: new sign ' + brief.slice(0, 300)); } });
                     },
