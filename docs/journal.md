@@ -2,6 +2,19 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.28.0 (28.12.2026, not published yet)
+
+- B8's sharp map (setting "Sharp map (B8, 5 GHz)", default on): the theme registers a map layout with Maps on cluster
+  (its README "Map layouts"; `cluster_map_layouts.js` copied from Maps on cluster 0.21.x, MPL-2.0) of 1420 x 720, B8's
+  map size, and hosts the map with `layout: threeads_cluster/b8`. The phone then draws the map at that size: no
+  1.3-1.5x stretch of the 1088 x 480 map. The host keeps its crop: when the phone has not the layout (2.4 GHz: at most
+  1280 x 720; Maps on cluster or cluster-render too old) Maps on cluster serves the usual map with that crop
+  (map_feed.cpp: a layout's picture fills the host's rect, else the src part).
+- Applies at the phone's next connection. The text on the map will look smaller (1:1 instead of stretched): the
+  density (dpi) in Maps on cluster may need raising.
+- Our copy of cluster_render_client.js sends a host's `layout` and reads the hello's `host_layout`.
+- Not tried in the car yet. The safe area (80,60 880 x 600) is a guess: left of the round card and the stripes.
+
 ## 0.27.2 (28.12.2026)
 
 - The round card centred up and down ("centreaza totul"): the turn alone, the song alone or both as one block on the

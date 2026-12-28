@@ -67,7 +67,12 @@ function srcCrop(w, h, biasY, biasX, src) {
 const B8 = {
     name: 'B8',
     // the map: 1420 wide, cropped towards the right (biasX), so the car (the stream's centre) lands left of the camera
-    map: { x: 0, y: 0, w: 1420, h: 720, r: 0, vig: 110, biasY: 0.5, biasX: 0.85 },
+    map: { x: 0, y: 0, w: 1420, h: 720, r: 0, vig: 110, biasY: 0.5, biasX: 0.85,
+        // 0.28.0: the sharp map (setting "Sharp map"): Maps on cluster's map layout at the map's own size, drawn by the
+        // phone at 1420 x 720 (no 1.3-1.5x stretch of the 1088 x 480 map). Over 5 GHz only (2.4 GHz: at most 1280 x
+        // 720, Maps on cluster then serves the usual map, cropped as before). safe: where the phone keeps the car
+        // and the route, left of the round card and the M stripes
+        layout: { name: 'b8', safe: { x: 80, y: 60, w: 880, h: 600 } } },
     stripY: 720,                                    // no transparent bottom BMW area (only the `free` zone)
     // the M edge: x at y 0, angle from vertical ("/"), stripe width; at y 672 it reaches x ~1160 (0.6.5)
     slant: { x: 1378, deg: 18, band: 11 },
@@ -443,11 +448,21 @@ function mapSize(targets) {
     return w >= 64 && h >= 64 && w <= 4096 && h <= 4096 ? { w: w, h: h } : null;
 }
 
+/* 0.28.0: Maps on cluster's map layouts (its README "Map layouts"): the owner is this app's id */
+const APP_ID = 'threeads_cluster';
+/** The map layouts to register (cluster_map_layouts.register): B8's at its map size. */
+function mapLayouts() {
+    const m = B8.map;
+    return [{ name: m.layout.name, w: m.w, h: m.h, safe: m.layout.safe }];
+}
+
 /** The `host` message for the layout (cr.host('panel', ...)): where the map goes and which part of it. */
-function hostOpts(v, shown, src, look) {
+function hostOpts(v, shown, src, look, sharp) {
     const m = v.map, c = m.zoom ? zoomCrop(m, src) : srcCrop(m.w, m.h, m.biasY, m.biasX, src);
     const o = { target: 'map', x: m.x, y: m.y, w: m.w, h: m.h, src_x: c.src_x, src_y: c.src_y, src_w: c.src_w, src_h: c.src_h,
         shown: shown !== false };
+    // 0.28.0: the map layout (the crop above stays for the usual map, served when the phone has not the layout)
+    if (sharp && m.layout) o.layout = APP_ID + '/' + m.layout.name;
     if (look) Object.keys(look).forEach((k) => { o[k] = look[k]; });
     return o;
 }
@@ -604,4 +619,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, CIRCLES, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

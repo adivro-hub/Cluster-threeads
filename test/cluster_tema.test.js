@@ -68,7 +68,7 @@ test('build: map host in the panel, with the layout crop; window closed until th
     const t = make();
     const h = t.cr.hosts.get('map');
     assert.ok(h && h.into === 'panel');
-    assert.deepStrictEqual(h.opts, L.hostOpts(L.B8));
+    assert.deepStrictEqual(h.opts, L.hostOpts(L.B8, true, null, null, true), '0.28.0: with the map layout');
     assert.strictEqual(h.opts.shown, true);
     const bg = t.cr.layers.get(t.th.refs.bg);
     assert.strictEqual(bg.opts.fs, S.BG_FS);
@@ -1744,6 +1744,37 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
     const st = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'cardStyle')[0];
     assert.strictEqual(st.default, 'round'); assert.deepStrictEqual(st.options.map((o) => o[0]), ['round', 'classic']);
     assert.ok(/settings\.get\('cardStyle'\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')), 'main.js passes it');
+});
+
+test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the map size, the crop kept for the usual map', () => {
+    const ls = L.mapLayouts();
+    assert.deepStrictEqual(ls.map((l) => l.name), ['b8']);
+    ls.forEach((l) => {
+        assert.ok(/^[a-z0-9][a-z0-9_-]{0,31}$/.test(l.name));
+        assert.ok(l.w >= 64 && l.w <= 1920 && l.w % 4 === 0, 'w: 64-1920, a multiple of 4');
+        assert.ok(l.h >= 32 && l.h <= 720 && l.h % 2 === 0, 'h: an even 32-720');
+        const sf = l.safe;
+        assert.ok(sf.w >= 8 && sf.h >= 16 && sf.x >= 0 && sf.y >= 0 && sf.x + sf.w <= l.w && sf.y + sf.h <= l.h, 'safe inside');
+        assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720) - 100, 'safe left of the M stripes and the round card');
+    });
+    assert.strictEqual(ls[0].w, L.B8.map.w); assert.strictEqual(ls[0].h, L.B8.map.h);
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0 }).build();
+    const o = cr.hosts.get('map').opts;
+    assert.strictEqual(o.layout, 'threeads_cluster/b8');
+    assert.ok(o.src_w > 0 && o.src_h > 0, 'the crop stays (the usual map when the phone has not the layout)');
+    const off = new FakeCR(); new RoundTheme(off, { now: () => 0, sharpMap: 'off' }).build();
+    assert.strictEqual(off.hosts.get('map').opts.layout, undefined, 'setting off: no layout');
+    const { CirclesTheme } = require('../apps/threeads_cluster/circles');
+    const cc = new FakeCR(); new CirclesTheme(cc, { now: () => 0, timers: false }).build();
+    assert.strictEqual(cc.hosts.get('map').opts.layout, undefined, 'the circles layout: none');
+    th.stop();
+    const real = new (require('../apps/threeads_cluster/cluster_render_client').ClusterRender)({ path: '/nonexistent' });
+    assert.strictEqual(real._hostMsg({ op: 'host', into: 'panel' }, o).layout, 'threeads_cluster/b8', 'the client sends it');
+    const st = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'sharpMap')[0];
+    assert.strictEqual(st.default, 'on');
+    const mj = require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8');
+    assert.ok(/MapLayouts\.register\(L\.APP_ID, L\.mapLayouts\(\)/.test(mj) && /sharpMap: settings\.get\('sharpMap'\)/.test(mj), 'main.js registers and passes the setting');
+    assert.strictEqual(require('../apps/threeads_cluster/app.json').id, L.APP_ID);
 });
 
 console.log('\n' + n + ' tests OK');

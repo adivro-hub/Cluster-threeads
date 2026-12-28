@@ -330,6 +330,7 @@ class ClusterRender extends EventEmitter {
             this.backend = ev.backend;
             this.targets = ev.targets;
             this.hostEdge = ev.host_edge === 1;   /* takes a host's edge_* */
+            this.hostLayout = ev.host_layout === 1;   /* 0.28.0: takes a host's layout */
             this.hostLook = ev.host_look >= 1;   /* takes a host's look_* (2: and look_vivid) */
             this.preload = ev.preload === 1;      /* knows a layer's preload */
             this.othersFps = ev.others_fps === 1;   /* knows a layer's others_fps */
@@ -778,6 +779,8 @@ class ClusterRender extends EventEmitter {
         m.shown = flag(opts.shown !== false);
         /* with shown false, hidden while into is on screen, not shown on the target's own slot */
         if (opts.hide) m.hide = 1;
+        /* 0.28.0: the picture wanted of the hosted producer (Maps on cluster's map layouts; PROTOCOL.md "The host's layout") */
+        if (opts.layout) m.layout = opts.layout;
         /* the part: all four with src_w and src_h, else none (all of it), as the C++ client */
         if (opts.src_w && opts.src_h) {
             m.src_x = opts.src_x || 0;

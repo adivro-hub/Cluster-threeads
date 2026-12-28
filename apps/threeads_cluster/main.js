@@ -37,6 +37,7 @@ const { Telemetry } = require('./telemetry');
 const I = require('./i18n');
 const Sg = require('./signs');
 const Hud = require('./hud');
+const MapLayouts = require('./cluster_map_layouts.js');   // 0.28.0: Maps on cluster's map layouts (MPL-2.0, its README)
 const CarPic = require('./car');
 
 const W = 1600, H = 560;
@@ -619,13 +620,27 @@ function engine(ctx) {
         }
         setInterval(warnSync, 1000);
 
+        // 0.28.0: B8's sharp map: its map layout registered with Maps on cluster once per start (kept by it while this
+        // app is installed; the phone takes it at its next connection). Without Maps on cluster, or an older one: logged
+        let layoutsDone = false;
+        function registerLayouts() {
+            if (layoutsDone) return;
+            layoutsDone = true;
+            try {
+                MapLayouts.register(L.APP_ID, L.mapLayouts(), (err) => {
+                    log.info(err ? 'map layouts: not registered: ' + err.message : 'map layouts: registered (' + L.mapLayouts().map((l) => l.name + ' ' + l.w + 'x' + l.h).join(', ') + '; the phone takes them at its next connection)');
+                });
+            } catch (e) { log.warn('map layouts: ' + e.message); }
+        }
+
         function startTheme() {
             if (theme) return;
+            registerLayouts();
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
                 // 0.24.0: setting "Layout": B8 (default) or the two circles (circles.js)
                 const Cls = settings.get('layout') === 'circles' ? CirclesTheme : Theme;
-                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapZoom: settings.get('circZoom'), mapPos: settings.get('circPos'), mapBright: settings.get('circDim'), mapStyle: settings.get('mapStyle'), cardStyle: settings.get('cardStyle'), lookFree: settings.get('lookFree'), look: { lookSat: settings.get('lookSat'), lookGain: settings.get('lookGain'), lookLift: settings.get('lookLift'), lookR: settings.get('lookR'), lookG: settings.get('lookG'), lookB: settings.get('lookB'), lookKeep: settings.get('lookKeep'), lookVivid: settings.get('lookVivid') } }).build();
+                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapZoom: settings.get('circZoom'), mapPos: settings.get('circPos'), mapBright: settings.get('circDim'), mapStyle: settings.get('mapStyle'), cardStyle: settings.get('cardStyle'), sharpMap: settings.get('sharpMap'), lookFree: settings.get('lookFree'), look: { lookSat: settings.get('lookSat'), lookGain: settings.get('lookGain'), lookLift: settings.get('lookLift'), lookR: settings.get('lookR'), lookG: settings.get('lookG'), lookB: settings.get('lookB'), lookKeep: settings.get('lookKeep'), lookVivid: settings.get('lookVivid') } }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -703,7 +718,7 @@ function engine(ctx) {
         if (ctx.onPanic) ctx.onPanic((on) => { hudPanic = on; if (on) { stopTheme(); if (hud) hud.hide(); } });
 
         // units or language changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => String(settings.get('layout')) + '|' + String(settings.get('cardStyle')) + '|' + String(settings.get('circZoom')) + '|' + String(settings.get('circPos')) + '|' + String(settings.get('circDim')) + '|' + String(settings.get('mapStyle')) + '|' + String(settings.get('lookFree')) + '|' + String(settings.get('lookSat')) + '|' + String(settings.get('lookGain')) + '|' + String(settings.get('lookLift')) + '|' + String(settings.get('lookR')) + '|' + String(settings.get('lookG')) + '|' + String(settings.get('lookB')) + '|' + String(settings.get('lookKeep')) + '|' + String(settings.get('lookVivid')) + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
+        const themeKey = () => String(settings.get('layout')) + '|' + String(settings.get('cardStyle')) + '|' + String(settings.get('sharpMap')) + '|' + String(settings.get('circZoom')) + '|' + String(settings.get('circPos')) + '|' + String(settings.get('circDim')) + '|' + String(settings.get('mapStyle')) + '|' + String(settings.get('lookFree')) + '|' + String(settings.get('lookSat')) + '|' + String(settings.get('lookGain')) + '|' + String(settings.get('lookLift')) + '|' + String(settings.get('lookR')) + '|' + String(settings.get('lookG')) + '|' + String(settings.get('lookB')) + '|' + String(settings.get('lookKeep')) + '|' + String(settings.get('lookVivid')) + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
         let lastKey = themeKey();
         settings.onChange(() => {
             hudSettings();
