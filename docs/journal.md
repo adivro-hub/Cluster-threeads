@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.31.3: Thai names back (Inter + Noto's Thai)
+## 0.31.3 (28.12.2026): Thai names back (Inter + Noto's Thai); settings 38 -> 16 (published, untested in the car)
 
 - The user in Thailand: "nu mai are fonturile pentru thai, sunt doar chineze". 0.26.6 put every layout on Inter (the
   theme in English); Inter has no Thai, so the text atlases lacked the Thai glyphs and Thai street / song names drew
