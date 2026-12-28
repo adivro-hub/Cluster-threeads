@@ -1404,9 +1404,10 @@ class Theme extends EventEmitter {
             const E = C.eta, hl = fonts.small.px(E.label.em), hb = fonts.big.px(E.label.em), hs = fonts.small.px(E.sub.em);
             refs.etaLabel = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x, y: R.y, w: 160, h: hl,
                 font: refs.font_small, size: hl, color: E.label.color, align: 'left', max: 24, text: '', visible: false });
-            refs.etaTime = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x, y: R.y, w: 150, h: hb,
-                font: refs.font_big, size: hb, color: [1, 1, 1, 1], align: 'left', max: 12, text: '', visible: false });
-            refs.etaTimeS = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x, y: R.y, w: 150, h: hl,
+            // the time "bold": the theme has one typeface (art.js bfont), so drawn twice, the second 1 px to the right
+            refs.etaTime = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x, y: R.y, w: 150, h: hl,
+                font: refs.font_small, size: hl, color: [1, 1, 1, 1], align: 'left', max: 12, text: '', visible: false });
+            refs.etaTimeS = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.label.x + 1, y: R.y, w: 150, h: hl,
                 font: refs.font_small, size: hl, color: [1, 1, 1, 1], align: 'left', max: 12, text: '', visible: false });
             refs.etaSub = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + E.sub.x, y: R.y, w: 290, h: hs,
                 font: refs.font_small, size: hs, color: E.sub.color, align: 'left', max: 32, text: '', visible: false });
@@ -1547,6 +1548,15 @@ class Theme extends EventEmitter {
         if (this.round && was !== vis) this._mediaVis(true);   // 0.27.0: the song moves up / down, the disc
         this._discVis();
         if (C.eta) this._gEta(full, tripVis && vis, !!(card && ((card.lanes && card.lanes.n) || card.then)));
+        if (C.texts.road.two && card) {
+            // 0.30.3: the street on one line: the arrow, the distance and the street centred up / down in the turn part
+            const dy = card.road2 ? 0 : Math.round(C.texts.road.lh / 2), R = this.v.turn;
+            if (sh.gDy !== dy) {
+                sh.gDy = dy;
+                this.cr.set(r.arrow, { y: R.y + C.arrow.y + dy });
+                ['dist', 'road'].forEach((k) => this.cr.set(r.texts[k], { y: R.y + C.texts[k].y + dy }));
+            }
+        }
         if (C.texts.road.two) {
             this._vis(r.road2, vis && !!card.road2);
             if (card && card.road2 !== sh.road2) { sh.road2 = card.road2; if (card.road2) this.cr.setText(r.road2, card.road2); }
@@ -1567,12 +1577,12 @@ class Theme extends EventEmitter {
         return card;
     }
 
-    /** 0.30.3: the CarPlay card's arrival block: "Ajungi la" + the time (bold where the big font has its characters),
+    /** 0.30.3: the CarPlay card's arrival block: "Ajungi la" (regular) + the time (bold: drawn twice, 1 px apart),
      *  then the time and km left; under the lanes row when there is one. */
     _gEta(full, on, lanes) {
         const r = this.refs.turn, C = this.C, E = C.eta, R = this.v.turn, sh = this.turnShown, f = this.fonts;
-        const t = on && full ? full.eta || '' : '', big = !!t && t.split('').every((ch) => (this.art.DIST_CHARS || require('./art').DIST_CHARS).indexOf(ch) >= 0);
-        this._vis(r.etaLabel, !!t); this._vis(r.etaTime, !!t && big); this._vis(r.etaTimeS, !!t && !big);
+        const t = on && full ? full.eta || '' : '';
+        this._vis(r.etaLabel, !!t); this._vis(r.etaTime, !!t); this._vis(r.etaTimeS, !!t);
         const sub = on && full ? ['left', 'km'].map((k) => full[k]).filter(Boolean).join('  \u00b7  ') : '';
         this._vis(r.etaSub, !!sub);
         if (!t && !sub) return;
@@ -1582,8 +1592,7 @@ class Theme extends EventEmitter {
         sh.gEta = key;
         const lw = Math.round(f.small.width(label, E.label.em));
         this.cr.setText(r.etaLabel, label); this.cr.set(r.etaLabel, { y: top + E.label.dy });
-        const tr = big ? r.etaTime : r.etaTimeS;
-        this.cr.setText(tr, t); this.cr.set(tr, { x: R.x + E.label.x + lw, y: top + E.label.dy });
+        [[r.etaTime, 0], [r.etaTimeS, 1]].forEach((e) => { this.cr.setText(e[0], t); this.cr.set(e[0], { x: R.x + E.label.x + lw + e[1], y: top + E.label.dy }); });
         this.cr.setText(r.etaSub, sub); this.cr.set(r.etaSub, { y: top + E.sub.dy });
     }
 
