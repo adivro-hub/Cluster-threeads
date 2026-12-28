@@ -10,6 +10,9 @@ Newest first. No personal data (the repo is becoming public).
   picture (24 from the card's edge), centred up / down; the line width (11) and the head (20 x 30) the same for all;
   the road not taken kept inside the picture. The distance and the street 8 px further right (x 112). `svg()` gives the
   same shapes for Figma. Previews `b8-none-sign-*`.
+- Figma: board 295:8 "Iconuri viraje · aliniate, aceeasi marime (0.31.1, editabile)" (components `viraj 0.31.1 / <name>`
+  from `svg()`), and the screens 295:134 / 295:168: copies of the user's 290:420 / 290:513 as the theme draws them now
+  (the new sign, the text at x 112, "in 35 min si 30 km" regular, no shadow). The user's frames unchanged.
 
 ## 0.31.0 (28.12.2026): the CarPlay card as the user's Figma 290:420 / 290:513, the new arrows (published, untested in the car)
 
