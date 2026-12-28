@@ -285,7 +285,9 @@ const GCARD = {
     // 0.30.3: the user's Figma frame 272:40 (330 wide, blue): the turn (arrow + distance, the street on up to two lines),
     // the lanes row (only with lanes or a "then"), the arrival ("Ajungi la 15:07", time and km left)
     left: true,
-    turn: { x: 70, y: 229, w: 330, h: 381 },
+    // 0.30.6: no lanes row and no "then" (the user: "Then si benzile le putem elimina?")
+    noStrip: true,
+    turn: { x: 70, y: 229, w: 330, h: 317 },
     // 0.30.5: no background behind the turn part (the user: "fara bg"), the turn bigger, as wide as the card left under it
     bg: { x: 70, y: 229, w: 330, r: 18, top: 214, lanes: 64, eta: 103, noTop: true,
         colors: { top: [36, 82, 134, 255], lanes: [9, 46, 87, 255], eta: [0, 26, 55, 255] } },

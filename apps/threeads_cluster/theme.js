@@ -1439,7 +1439,7 @@ class Theme extends EventEmitter {
         refs.font_big = fr.big; refs.font_small = fr.small;
         const RD = this.round;
         if (RD) { refs.disc = this._discImage(0); refs.discOn = false; }
-        if (C.bg) { refs.bg = this._gcardImage(C.bg, false); refs.bgL = this._gcardImage(C.bg, true); }
+        if (C.bg) { refs.bg = this._gcardImage(C.bg, false); refs.bgL = C.noStrip ? null : this._gcardImage(C.bg, true); }
         const A = C.arrow;
         refs.arrow = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x + A.x, y: R.y + A.y, w: A.w, h: A.h, fs: S.ARROW_FS, visible: false });
         cr.uniform(refs.arrow, 'u_size', [A.w, A.h]);
@@ -1482,7 +1482,9 @@ class Theme extends EventEmitter {
                 font: refs['font_' + P.font], size: h, color: P.color, align: 'left', max: 48, text: '', visible: false });
         }
         // the row below the card: background, lanes, "then" + small arrow + distance
+        // 0.30.6: C.noStrip (the CarPlay card, the user: "Then si benzile le putem elimina?"): none of it, 6 layers less
         const St = C.strip, Th = St.then, y = R.y + St.y, small = fonts.small;
+        if (!C.noStrip) {
         refs.strip = cr.effect({ target: 'panel', klass: 'overlay', z: 0, x: R.x, y: y, w: R.w, h: St.h, fs: S.CHIP_FS, visible: false });
         cr.uniform(refs.strip, 'u_size', [R.w, St.h]);
         cr.uniform(refs.strip, 'u_bar', [0, 0, 0, 0]);
@@ -1500,6 +1502,7 @@ class Theme extends EventEmitter {
         cr.uniform(refs.thenArrow, 'u_color', [1, 1, 1, 1]);
         refs.thenGap = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x, y: y + Th.gap.y, w: Th.gap.w, h: small.px(Th.gap.em),
             font: refs.font_small, size: small.px(Th.gap.em), color: [0.54, 0.59, 0.66, 1], align: 'left', max: 16, text: '', visible: false });
+        }
         this.refs.turn = refs;
         this.turnShown = { visible: false, arrow: '', texts: {}, strip: '', lanes: '', thenArrow: '', gap: '', vis: {} };
         // all start hidden
@@ -1522,6 +1525,7 @@ class Theme extends EventEmitter {
      */
     _strip(card) {
         const r = this.refs.turn, sh = this.turnShown, R = this.v.turn, St = this.C.strip, Th = St.then;
+        if (this.C.noStrip) return;
         const n = card && card.lanes ? card.lanes.n : 0, then = !!(card && card.then), on = !!card && (n > 0 || then);
         this._vis(r.strip, on && !St.noBg);   // 0.27.0: the round card's lanes have no strip of their own
         this._vis(r.lanes, on && n > 0);
@@ -1609,7 +1613,7 @@ class Theme extends EventEmitter {
         sh.visible = vis;
         [r.arrow].concat(Object.keys(r.texts).map((k) => r.texts[k])).forEach((ref) => this._vis(ref, vis));
         this._vis(r.trip, tripVis && !C.eta);
-        const lanesOn = !!(card && ((card.lanes && card.lanes.n) || card.then));
+        const lanesOn = !C.noStrip && !!(card && ((card.lanes && card.lanes.n) || card.then));
         this._vis(r.bg, vis && !lanesOn); this._vis(r.bgL, vis && lanesOn);   // 0.30.3: the CarPlay card, with / without lanes
         this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
         this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card
@@ -1623,7 +1627,7 @@ class Theme extends EventEmitter {
         }
         if (this.round && was !== vis) this._mediaVis(true);   // 0.27.0: the song moves up / down, the disc
         this._discVis();
-        if (C.eta) this._gEta(full, tripVis && vis, !!(card && ((card.lanes && card.lanes.n) || card.then)));
+        if (C.eta) this._gEta(full, tripVis && vis, lanesOn);
         if (C.texts.road.two && card) {
             // 0.30.3: the street on one line: the arrow, the distance and the street centred up / down in the turn part
             // 0.30.5: with no background behind it (bg.noTop) all of it goes a whole line down, to sit on the arrival block

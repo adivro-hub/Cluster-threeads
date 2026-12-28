@@ -13,6 +13,11 @@ Newest first. No personal data (the repo is becoming public).
   `b8-none-carplay-then`: the fixed left-aligned card with a "then" and no lanes.
 - "De ce icon-ul ... nu este pe acelasi rand ca distanta?": the arrow's shape sits low in its 100 px box (measured: arrow
   313..376, digits 306..354, 14 px lower); `GCARD.arrow.y` 10 -> -4: both centred at y 330.
+- "Then si benzile le putem elimina?": `GCARD.noStrip`: the CarPlay card has no lanes row and no "then" (their layers
+  and the card picture with the lanes row are not made: B8 None with CarPlay 58 layers/assets in the preview, was 64).
+- "Turn left (textul) il putem scoate sau acolo este si strada?": that row is the turn's description from the phone
+  (nav.js roadOf): the street when there is one, else the instruction ("Turn left", "Exit the parking lot"). Not
+  changed; asked the user.
 
 - 0.30.5 in the car (photo 11:00, CarPlay, parked): the turn with no background reads well on the map, the arrival block
   under it. The user: could the card (with its details) sit on the right, next to the speed, left of it?
