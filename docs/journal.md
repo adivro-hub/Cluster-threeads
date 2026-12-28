@@ -21,6 +21,9 @@ Newest first. No personal data (the repo is becoming public).
   map (~x 480-940 as expected, the arrival inside it), the car left of it; the song under the speed, the bottom row
   centred on the BMW strip, the block higher: as in Figma. A bright cover makes the speed and the song a little harder
   to read. BC card not photographed yet.
+- CarPlay (photo 10:50, B8 None): the map drawn at the theme's size too (sharp, up to the stripes, no black), the
+  route on it, the car about the middle of the map, low. No turn card on the cluster in that photo (route preview, or
+  the phone draws none there?): to see with navigation running.
 
 ## 0.29.5 (28.12.2026, not published yet)
 
