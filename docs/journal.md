@@ -2,6 +2,22 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.30.0 (28.12.2026, not published yet): B8 "None", Figma 251:47 / 255:2 / 255:41 (variant A)
+
+- The BC card is back with card "None", coming out from under the map: 1060..1570 x 215..465, its part left of the
+  slanted edge cut (`cutLeftOf`), centred on the block oil line - speed - rpm line. Contents: B8's BC card scaled 0.85
+  around its centre and moved into the visible part (`L.NONE.bc`, `noneBc`). The rpm line starts right of the card
+  (x 1595).
+- BC button with "None": 3 steps, nothing -> consumption -> pressure (main.js `seq`).
+- The pressure card: the car seen from above as a picture (`car_top.js` from `data/car/top.png`, generated with Figma AI,
+  no brand / logo; `scripts/car_top.py`); the black around it lets the card show through.
+- The song under the speed, right-aligned (artist grey 28, title white 28, "1:34 / 3:52" grey 20); the date makes room
+  for it. It stays with the BC card open (and the cover behind).
+- The speed block (temperature, oil line, speed, km/h, rpm line) 34 px higher with "None" (`L.noneView`), as in the
+  user's frames.
+- All B8: the bottom row 11 px lower (y 673): with Inter it sat a little high; now centred on the BMW strip 660..720.
+- Preview shots `b8-none-consumption`, `b8-none-pressure`. **Untested in the car.**
+
 ## 0.29.5 (28.12.2026, not published yet)
 
 - "Ideal ar fi cardul complet, in stanga": Google keeps the card whole only in a wide safe area (900 did, 840 split it)

@@ -460,10 +460,27 @@ function rangeWarn(km) {
  * under the speed (artist, title, time / length), right-aligned like the speed; the date then makes room.
  */
 const NONE = {
-    bc: { card: { x: 1060, y: 249, w: 510, h: 250, r: 26, color: [10, 13, 18, 255] }, cx: 1432, cy: 374, k: 0.85, src: { cx: 1213, cy: 383 } },
+    // the block (temperature, oil line, speed, rpm line) 34 px higher (Figma 251:47): oil 229 .. rpm 451, centre 340
+    up: 34,
+    bc: { card: { x: 1060, y: 215, w: 510, h: 250, r: 26, color: [10, 13, 18, 255] }, cx: 1432, cy: 340, k: 0.85, src: { cx: 1213, cy: 383 } },
     song: { right: 1823, w: 465, artist: { y: 505, em: 28, color: [0.67, 0.67, 0.67, 1] }, title: { y: 539, em: 28, color: [1, 1, 1, 1] },
         time: { y: 577, em: 20, color: [0.67, 0.67, 0.67, 1] } },
 };
+/** 0.30.0: B8 (with units) for card "None": the speed block NONE.up px higher. */
+function noneView(v) {
+    const d = NONE.up, up = (o) => Object.assign({}, o, { y: o.y - d });
+    const sp = v.gauges.speed, rp = v.gauges.rpm;
+    return Object.assign({}, v, {
+        temps: { ext: up(v.temps.ext), oil: up(v.temps.oil) },
+        // the rpm line starts right of the BC card (Figma 255:2: x 1595)
+        rpmBar: Object.assign(up(v.rpmBar), { x: NONE.bc.card.x + NONE.bc.card.w + 25, w: v.rpmBar.x + v.rpmBar.w - (NONE.bc.card.x + NONE.bc.card.w + 25) }),
+        gauges: Object.assign({}, v.gauges, {
+            speed: Object.assign({}, sp, { box: up(sp.box), num: up(sp.num), label: up(sp.label), idle: up(sp.idle) }),
+            rpm: Object.assign({}, rp, { box: up(rp.box) }),
+        }),
+    });
+}
+
 /** The layout's slanted edge as u_slant [x at y 0, dx/dy, stripe width, 1] or zero. "/": x decreases downwards. */
 function slantU(v) {
     const k = v.slant;
@@ -693,4 +710,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, noneView, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

@@ -299,7 +299,10 @@ function main() {
             ['b8-round-radio', { turn: rt, media: { show: true, title: 'Kiss FM', radio: true, freq: '96.1', unit: 'MHz' } }],
             ['b8-round-volume', Object.assign({ turn: rt, volume: 14 }, sg)], ['b8-round-pressure', Object.assign({ turn: rt, bc: 1 }, sg)],
             ['b8-classic-turn-music', Object.assign({ turn: rt, cardStyle: 'classic' }, sg)],
-            ['b8-none-turn-music', Object.assign({ turn: rt, cardStyle: 'none' }, sg)], ['b8-none-turn', { turn: rt, cardStyle: 'none' }]]
+            ['b8-none-turn-music', Object.assign({ turn: rt, cardStyle: 'none' }, sg)], ['b8-none-turn', { turn: rt, cardStyle: 'none' }],
+            // 0.30.0 (Figma 255:2 / 255:41): the BC card under the map, the song under the speed
+            ['b8-none-consumption', Object.assign({ turn: rt, cardStyle: 'none', bc: 2, inst: { n: 12.7, u: 'l/100' }, cons: [7.4, null], avgSpeed: 58 }, sg)],
+            ['b8-none-pressure', Object.assign({ turn: rt, cardStyle: 'none', bc: 1, tyres: [[2.4, 2.4, 1.7, 2.6], [2.4, 2.4, 2.4, 2.4]] }, sg)]]
             .forEach((e) => shots.push(Object.assign({ name: e[0] }, B, e[1])));
     }
     // 0.24.0: the two circles layout (circles.js, Figma "Doua cercuri")

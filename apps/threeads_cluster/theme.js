@@ -70,6 +70,19 @@ function noneBc(bc) {
     };
 }
 
+/** 0.30.0: the car from above (car_top.js), decoded once; null if it cannot be read. */
+let CAR_TOP;
+function carTop() {
+    if (CAR_TOP === undefined) { try { const t = require('./car_top'); CAR_TOP = J.decode(Buffer.from(t.jpg, 'base64')); } catch (e) { CAR_TOP = null; } }
+    return CAR_TOP;
+}
+/** Its pixels at w x h: the black around it (and in its dark paint) lets the card show through. */
+function carTopPixels(img, w, h) {
+    const d = J.scaleCrop(img, w, h);
+    for (let i = 0; i < d.length; i += 4) d[i + 3] = Math.min(255, Math.max(d[i], d[i + 1], d[i + 2]) * 10);
+    return d;
+}
+
 /** Alpha 0 left of edge(panel y) (panel x), with a 1 px soft step; ox, oy = the image's place on the panel. */
 function cutLeftOf(d, W, H, ox, oy, edge) {
     for (let y = 0; y < H; y++) {
@@ -106,7 +119,7 @@ class Theme extends EventEmitter {
         this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' ? 'classic' : 'round';
         // 0.29.0: "None": no turn card of ours (the phone's own on the sharp map, further right); the song on the right
         this.noCard = o.cardStyle === 'none' && o.sharpMap !== 'off';
-        if (this.noCard) { this.v = Object.assign({}, this.v, { map: L.cardPosMap('b8', o.cardPos) }); this.cardOff = true; this.etaOff = true; }
+        if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.cardOff = true; this.etaOff = true; }
         this.sharp = o.sharpMap !== 'off';   // 0.28.0: setting "Sharp map (5 GHz)": the map layout at the map's size
         if (this.round) {
             this.v = Object.assign({}, this.v, { turn: Object.assign({}, this.v.turn, this.v.round.turn) });
@@ -1079,11 +1092,13 @@ class Theme extends EventEmitter {
         // 0.15.0: its image (~400 KB of pixels) is sent on the first press (setBc), not at startup
         r.card = null;
         // wheel dots (FS, FD, SS, SD): BAR_FS discs; the car seen from above = an image sent once
-        r.dots = B.dots.map((d) => this._bar(d[0], d[1], Math.round(pk(10)), Math.round(pk(10)), 6, [0.6, 0.6, 0.6, 1]));
+        r.dots = B.dots.map((d) => this._bar(Math.round(d[0]), Math.round(d[1]), Math.round(pk(10)), Math.round(pk(10)), 6, [0.6, 0.6, 0.6, 1]));
         // 0.9.1 (public repo): the car outline drawn by us (art.carOutline, as in 0.8.1), not a photo; centered in its place
-        const K = B.car, CW = Math.round(64 * k), CH = Math.round(130 * k);
-        r.car = cr.image({ target: 'panel', klass: 'overlay', z: 6, x: K.x + (K.w - CW) / 2, y: K.y + (K.h - CH) / 2, w: CW, h: CH, iw: CW, ih: CH, fps: 1, visible: false });
-        cr.pixels(r.car, null, this.art.carOutline ? this.art.carOutline(CW, CH) : Buffer.alloc(CW * CH * 4));
+        // 0.30.0: card "None": the car seen from above as a picture (car_top.js, generated, no brand), as tall as its place
+        const top = N ? carTop() : null;
+        const K = B.car, CH = top ? Math.round(K.h) : Math.round(130 * k), CW = top ? Math.round(CH * top.width / top.height) : Math.round(64 * k);
+        r.car = cr.image({ target: 'panel', klass: 'overlay', z: 6, x: Math.round(K.x + (K.w - CW) / 2), y: Math.round(K.y + (K.h - CH) / 2), w: CW, h: CH, iw: CW, ih: CH, fps: 1, visible: false });
+        cr.pixels(r.car, null, top ? carTopPixels(top, CW, CH) : this.art.carOutline ? this.art.carOutline(CW, CH) : Buffer.alloc(CW * CH * 4));
         r.parts = { 1: r.dots.concat([r.car]), 2: [] };
         const grey = [0.6, 0.6, 0.6, 1], white = [1, 1, 1, 1];
         // [screen, key, center x, top y, width, size, color, font, text] - absolute, from Figma
@@ -1105,8 +1120,9 @@ class Theme extends EventEmitter {
         }
         if (fr) {
             TX.forEach((e) => {
-                const h = this.fonts[e[7]].px(pk(e[5])), w = pk(e[4]);
-                r.t[e[0]][e[1]] = cr.text({ target: 'panel', klass: 'overlay', z: 7, x: px(e[2]) - w / 2, y: py(e[3]), w: w, h: h,
+                // integers: cluster-render's layer rectangles (a fraction misplaced the text in the preview)
+                const h = this.fonts[e[7]].px(Math.round(pk(e[5]))), w = Math.round(pk(e[4]));
+                r.t[e[0]][e[1]] = cr.text({ target: 'panel', klass: 'overlay', z: 7, x: Math.round(px(e[2]) - w / 2), y: Math.round(py(e[3])), w: w, h: h,
                     font: fr[e[7]], size: h, color: e[6], align: 'center', max: 16, text: e[8], visible: false });
             });
         }
