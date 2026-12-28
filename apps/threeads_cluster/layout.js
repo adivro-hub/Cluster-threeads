@@ -575,6 +575,8 @@ const G = {
 };
 /** 0.33.0: B8 "None" (noneView, with units) moved into G's places. */
 function gView(v, temp) {
+    // 0.33.1: the user chose the temperature on the band ("A doua, cu 4 mutat jos"); 'row' / 'stack' stay for previews
+    if (!temp) temp = 'band';
     const sp = v.gauges.speed;
     return Object.assign({}, v, {
         slant: null,
@@ -590,7 +592,7 @@ function gView(v, temp) {
         // 0.33.1 (temp): 'row' the temperature small at the left of the oil line's row; 'band' on the band right of the tower
         temps: temp === 'row' ? { ext: Object.assign({}, v.temps.ext, { right: 1212 + 64, y: 449, em: 20, color: [0.6, 0.64, 0.7, 1] }), oil: Object.assign({}, v.temps.oil, { x: 1292, y: 459, w: 136, h: 6 }) }
             : temp === 'band' ? { ext: Object.assign({}, v.temps.ext, { right: 1560, y: 676, em: 22, color: [0.6, 0.64, 0.7, 1] }), oil: Object.assign({}, v.temps.oil, { x: 1212, y: 459, w: 216, h: 6 }) }
-            : { ext: Object.assign({}, v.temps.ext, { right: 1428, y: 426, em: 26 }), oil: Object.assign({}, v.temps.oil, { x: 1212, y: 470, w: 216, h: 6 }) },
+            : /* 'stack' (0.33.0) */ { ext: Object.assign({}, v.temps.ext, { right: 1428, y: 426, em: 26 }), oil: Object.assign({}, v.temps.oil, { x: 1212, y: 470, w: 216, h: 6 }) },
         clock: Object.assign({}, v.clock, { right: -10 }),
         warn: Object.assign({}, v.warn, { right: 1864, cy: 630 }),
         info: Object.assign({}, v.info, { right: 1864, y: 676, em: 22 }),

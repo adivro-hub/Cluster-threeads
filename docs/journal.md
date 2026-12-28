@@ -2,10 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.33.1: G's tower as in B8: the temperature and the oil line above the speed, the rpm line under it
+## 0.33.1 (28.12.2026): G's temperature on the band, the oil line above the speed, the rpm line under it
 
-- 0.33.0 put both lines under the speed; the user: "Nu doua linii una sub alta. Una peste viteza, una sub". Now (top to
-  bottom): the temperature (y 426), the oil line (470), the limit + the speed (496..560), km/h, the rpm line (600).
+- 0.33.0 put both lines under the speed; the user: "Nu doua linii una sub alta. Una peste viteza, una sub". Then the
+  temperature in the tower was not liked; of two choices (preview option gTemp: 'row' = beside the oil line, 'band' =
+  on the line at the bottom, right of the tower) the user took the band ("A doua, cu 4 mutat jos. Foloseste tot
+  inter"). Now: the oil line alone above the speed (y 459, full width), the limit + the speed, km/h, the rpm line
+  (600); "4 °C" on the band (right 1560, y 676, grey, Inter 22), before the BC values. All text in G is Inter (Noto
+  only for Thai). The 0.33.0 placement stays as gTemp 'stack' for previews.
 
 ## 0.33.0 (28.12.2026): layout G, "2027 (test)" (published with 0.32.0; untested in the car)
 
