@@ -89,7 +89,7 @@ const B8 = {
     side: { x: 560, gap: 36, fade: 160 },
     // bottom row on the right: "2.2   611 km   52%   7.4 l", right-aligned with the speed; range yellow below 100 km,
     // red below 50 (0.8.14); 34 px so the tank fits too without entering the free zone (0.8.6)
-    info: { right: 1823, y: 662, em: 28, color: [1, 1, 1, 1],   // 0.26.6: 28 with Inter (wider than Noto; the longest row stays right of P)
+    info: { right: 1823, y: 673, em: 28, color: [1, 1, 1, 1],   // 0.30.0: y 673 (was 662: sat a little high with Inter, centred on the BMW strip 660..720 as in Figma 251:47); 0.26.6: 28 with Inter (wider than Noto; the longest row stays right of P)
         rangeWarn: { yellow: [1, 0.80, 0.10, 1], red: [0.93, 0.18, 0.15, 1] } },
     gauges: {
         // 0.8.2: digits 128 px tall, right-aligned; "km/h" under them (0.8.3); "Let's Go" with no speed (0.8.31, Figma 115:2)
