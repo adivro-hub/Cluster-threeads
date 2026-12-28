@@ -489,8 +489,8 @@ const NONE = {
     bc: { card: { x: 1060, y: 215, w: 510, h: 250, r: 26, color: [10, 13, 18, 255] }, cx: 1432, cy: 340, k: 0.85, src: { cx: 1213, cy: 383 } },
     song: { right: 1823, w: 465, artist: { y: 505, em: 28, color: [0.67, 0.67, 0.67, 1] }, title: { y: 539, em: 28, color: [1, 1, 1, 1] },
         time: { y: 577, em: 20, color: [0.67, 0.67, 0.67, 1] } },
-    // 0.30.5: the volume left of the song (only the speaker and the number), centred on its three rows
-    vol: { y: 529, icon: 40, iconW: 42, iconGap: 10, gap: 28, em: 34, textY: -1, textW: 70, color: [1, 1, 1, 1] },
+    // 0.30.5: the volume left of the song's title, on its row (only the speaker and the number, as big as the title)
+    vol: { icon: 32, iconW: 34, iconDy: 0, iconGap: 8, gap: 24, textW: 70, color: [1, 1, 1, 1] },
 };
 /** 0.30.0: B8 (with units) for card "None": the speed block NONE.up px higher. */
 function noneView(v) {

@@ -885,7 +885,8 @@ class Theme extends EventEmitter {
         cr.pixels(r.phBg, null, M.blurBg(PH, Bg, (y) => L.slantX(this.v, y), J.scaleCrop));
         // 0.30.5: card "None": the volume left of the song under the speed, only the speaker and the number (no pill)
         if (NC) {
-            const VN = L.NONE.vol, IW = VN.iconW, vc = new Canvas(IW, VN.icon);
+            // 0.30.5: on the title's row (the user: "in linie cu titlul"): the number as big as the title, the icon centred on it
+            const VN = L.NONE.vol, IW = VN.iconW, vc = new Canvas(IW, VN.icon), TT = L.NONE.song.title, htt = this.fonts.small.px(TT.em);
             vc.clear([0, 0, 0, 0]);
             // the speaker in a 28-unit box: the body, the cone and two waves on its right (arc angles from 12 o'clock)
             const k = VN.icon / 28;
@@ -893,10 +894,10 @@ class Theme extends EventEmitter {
             vc.convex([[6 * k, 9 * k], [15 * k, 2 * k], [15 * k, 26 * k], [6 * k, 19 * k]], '#ffffff');
             vc.arc(15 * k, 14 * k, 5 * k, 7.5 * k, 50, 130, '#ffffff', { round: true });
             vc.arc(15 * k, 14 * k, 10 * k, 12.5 * k, 45, 135, '#ffffff', { round: true });
-            r.vol = img(0, VN.y, IW, VN.icon, IW, VN.icon, 3);
+            r.vol = img(0, Math.round(TT.y + (htt - VN.icon) / 2) + VN.iconDy, IW, VN.icon, IW, VN.icon, 3);
             cr.pixels(r.vol, null, Buffer.from(vc.d.buffer, vc.d.byteOffset, vc.d.length));
-            const hv = this.fonts.small.px(VN.em);
-            r.volText = cr.text({ target: 'panel', klass: 'overlay', z: 3, x: 0, y: VN.y + VN.textY, w: VN.textW, h: hv,
+            const hv = htt;
+            r.volText = cr.text({ target: 'panel', klass: 'overlay', z: 3, x: 0, y: TT.y, w: VN.textW, h: hv,
                 font: fr.small, size: hv, color: VN.color, align: 'left', max: 4, text: '', visible: false });
             this.refs.media = r;
             this.media = { titleAt: 0, song: '', artist: '', show: false, title: '', lines: ['', ''], time: '', frac: -1, hasCover: false, hasBg: false, vis: null, label: '' };
@@ -1124,8 +1125,8 @@ class Theme extends EventEmitter {
     _ncVolPos() {
         const r = this.refs.media, s = this.media, SG = L.NONE.song, VN = L.NONE.vol, small = this.fonts.small;
         if (!r || !r.nc) return;
-        const w = Math.max(small.width(s.ncArtistT || '', SG.artist.em), small.width(s.ncTitleT || '', SG.title.em), small.width(s.ncTime || '', SG.time.em));
-        const nw = Math.ceil(small.width(s.volText || '', VN.em)), x = Math.round(SG.right - w - VN.gap - nw - VN.iconGap - VN.iconW);
+        const w = small.width(s.ncTitleT || '', SG.title.em);   // left of the title, on its row
+        const nw = Math.ceil(small.width(s.volText || '', SG.title.em)), x = Math.round(SG.right - w - VN.gap - nw - VN.iconGap - VN.iconW);
         if (x === s.ncVolX) return;
         s.ncVolX = x;
         this.cr.set(r.vol, { x: x }); this.cr.set(r.volText, { x: x + VN.iconW + VN.iconGap });
