@@ -497,16 +497,14 @@ const B8_WIDE = Object.assign({}, B8.map, { layout: { name: 'b8w', safe: { x: 80
 const CARD_POS = {
     b8: { left: { name: 'b8wl', safe: { x: 200, y: 120, w: 840, h: 560 } },
         middle: { name: 'b8wm', safe: { x: 360, y: 120, w: 780, h: 560 } },
-        right: { name: 'b8wr', safe: { x: 620, y: 120, w: 520, h: 560 } },
         // 0.29.5 (test): the whole card at the left: a safe area just wide enough for it (900 kept it whole), ending at 940
         whole: { name: 'b8wc', safe: { x: 40, y: 120, w: 900, h: 560 } } },
     full: { left: { name: 'fulll', safe: { x: 80, y: 60, w: 820, h: 600 } },
         middle: { name: 'full', safe: { x: 80, y: 60, w: 1160, h: 600 } },
-        right: { name: 'fullr', safe: { x: 400, y: 60, w: 900, h: 600 } },
         whole: { name: 'fullc', safe: { x: 40, y: 60, w: 900, h: 600 } } },
 };
 const CARD_POS_DEFAULT = { b8: 'left', full: 'middle' };
-/** The map with the layout of `pos` (left / middle / right) for `which` (b8 / full). */
+/** The map with the layout of `pos` (left / middle / whole; another, e.g. 0.29.3's right: the default) for `which` (b8 / full). */
 function cardPosMap(which, pos) {
     const P = CARD_POS[which], l = P[pos] || P[CARD_POS_DEFAULT[which]];
     return Object.assign({}, which === 'b8' ? B8.map : ONE.map, { layout: l });
@@ -514,7 +512,7 @@ function cardPosMap(which, pos) {
 
 function mapLayouts() {
     const out = [{ name: B8.map.layout.name, w: B8.map.w, h: B8.map.h, safe: B8.map.layout.safe }];
-    ['b8', 'full'].forEach((k) => ['left', 'middle', 'right', 'whole'].forEach((p) => {
+    ['b8', 'full'].forEach((k) => ['left', 'middle', 'whole'].forEach((p) => {
         const m = cardPosMap(k, p);
         out.push({ name: m.layout.name, w: m.w, h: m.h, safe: m.layout.safe });
     }));

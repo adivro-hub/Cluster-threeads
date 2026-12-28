@@ -8,6 +8,7 @@ Newest first. No personal data (the repo is becoming public).
   and puts it at the area's right edge. Test option "Left, whole card": the safe area 900 wide from x 40 (B8 None
   `b8wc`, full map `fullc`): the whole card as far left as it can stay whole, ~x 480-940. Unknown: where the car goes
   (in the wide areas it sat left of the card).
+- "Right" removed (not used); a stored "right" gives the default.
 
 ## 0.29.4 (28.12.2026, not published yet)
 

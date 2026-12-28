@@ -1748,7 +1748,7 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
 
 test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the map size, the crop kept for the usual map', () => {
     const ls = L.mapLayouts();
-    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wr', 'b8wc', 'fulll', 'full', 'fullr', 'fullc']);
+    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc']);
     ls.forEach((l) => {
         assert.ok(/^[a-z0-9][a-z0-9_-]{0,31}$/.test(l.name));
         assert.ok(l.w >= 64 && l.w <= 1920 && l.w % 4 === 0, 'w: 64-1920, a multiple of 4');
@@ -1833,13 +1833,15 @@ test('0.29.3: setting "Phone card position": the safe area (and so the layout) p
     const lay = (Cls, o) => { const cr = new FakeCR(); new Cls(cr, Object.assign({ now: () => 0, timers: false }, o)).build(); return cr.hosts.get('map').opts.layout; };
     assert.strictEqual(lay(RoundTheme, { cardStyle: 'none' }), 'threeads_cluster/b8wl');
     assert.strictEqual(lay(RoundTheme, { cardStyle: 'none', cardPos: 'middle' }), 'threeads_cluster/b8wm');
-    assert.strictEqual(lay(RoundTheme, { cardStyle: 'none', cardPos: 'right' }), 'threeads_cluster/b8wr');
+    assert.strictEqual(lay(RoundTheme, { cardStyle: 'none', cardPos: 'right' }), 'threeads_cluster/b8wl', 'the removed right: the default');
+    assert.strictEqual(lay(RoundTheme, { cardStyle: 'none', cardPos: 'whole' }), 'threeads_cluster/b8wc');
     assert.strictEqual(lay(OneTheme, {}), 'threeads_cluster/full');
     assert.strictEqual(lay(OneTheme, { cardPos: 'left' }), 'threeads_cluster/fulll');
-    assert.strictEqual(lay(OneTheme, { cardPos: 'right' }), 'threeads_cluster/fullr');
+    assert.strictEqual(lay(OneTheme, { cardPos: 'right' }), 'threeads_cluster/full');
+    assert.strictEqual(lay(OneTheme, { cardPos: 'whole' }), 'threeads_cluster/fullc');
     assert.strictEqual(lay(RoundTheme, { cardPos: 'right' }), 'threeads_cluster/b8', 'the round card keeps b8');
     const names = L.mapLayouts().map((l) => l.name);
-    ['b8wl', 'b8wm', 'b8wr', 'fulll', 'full', 'fullr'].forEach((n) => assert.ok(names.indexOf(n) >= 0, n + ' registered'));
+    ['b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc'].forEach((n) => assert.ok(names.indexOf(n) >= 0, n + ' registered'));
     const st = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'cardPos')[0];
     assert.strictEqual(st.default, 'auto');
     assert.ok(/cardPos: settings\.get\('cardPos'\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')));
