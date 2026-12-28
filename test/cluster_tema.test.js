@@ -1745,7 +1745,7 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
 
 test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the map size, the crop kept for the usual map', () => {
     const ls = L.mapLayouts();
-    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc']);
+    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc', 'gfull']);
     ls.forEach((l) => {
         assert.ok(/^[a-z0-9][a-z0-9_-]{0,31}$/.test(l.name));
         assert.ok(l.w >= 64 && l.w <= 1920 && l.w % 4 === 0, 'w: 64-1920, a multiple of 4');
@@ -1969,6 +1969,9 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     assert.ok(bg.visible && bg.x === 814 && bg.y === 512, 'the turn module left of the tower (0.33.2: 148 high, its bottom on the line)');
     // 0.33.2: one inner margin: the sign's column, the fine line and the arrival start 22 px in
     const C = th.C;
+    // 0.33.4: G's map layout keeps the car above the turn module and the tower
+    const gm = th.v.map.layout;
+    assert.ok(gm.name === 'gfull' && gm.safe.y + gm.safe.h <= 469 && gm.safe.x + gm.safe.w <= 1189, 'the safe area above the module and left of the tower');
     const tw = cr.layers.get(th.refs.g.tower).opts;
     assert.ok(tw.x === 1189 - 15 && tw.w === 262 + 15, 'the M stripes (3 x 5 px) left of the tower, in its picture');
     assert.strictEqual(C.arrow.x + C.arrow.left, 22, 'the sign 22 px in');

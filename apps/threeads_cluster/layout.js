@@ -585,7 +585,7 @@ function gView(v, temp) {
     const sp = v.gauges.speed;
     return Object.assign({}, v, {
         slant: null,
-        map: cardPosMap('full'),
+        map: Object.assign({}, ONE.map, { layout: G_MAP }),
         gauges: Object.assign({}, v.gauges, {
             speed: Object.assign({}, sp, { box: { x: 1276, y: 496 + DY, w: 152, h: 64 }, num: { x: 1276, y: 496 + DY, w: 152, h: 64, align: 1 }, color: [1, 1, 1, 1],
                 label: Object.assign({}, sp.label, { x: 1328, y: 564 + DY, w: 100, h: 18 }),
@@ -689,6 +689,12 @@ const CARD_POS = {
         whole: { name: 'fullc', safe: { x: 40, y: 60, w: 900, h: 600 } } },
 };
 const CARD_POS_DEFAULT = { b8: 'left', full: 'middle' };
+/*
+ * 0.33.4: G's own map layout: in the car (28.12.2026) the phone put the car under G's turn module ("Masina este astupata
+ * de cardul directie"); the safe area now ends above the module and the tower (G.card / G.tower: y 469..512), so the
+ * car, the route's end and the phone's own card (Android Auto) stay on the open map.
+ */
+const G_MAP = { name: 'gfull', safe: { x: 80, y: 60, w: 1100, h: 400 } };
 /** The map with the layout of `pos` (left / middle / whole; another, e.g. 0.29.3's right: the default) for `which` (b8 / full). */
 function cardPosMap(which, pos) {
     const P = CARD_POS[which], l = P[pos] || P[CARD_POS_DEFAULT[which]];
@@ -701,6 +707,7 @@ function mapLayouts() {
         const m = cardPosMap(k, p);
         out.push({ name: m.layout.name, w: m.w, h: m.h, safe: m.layout.safe });
     }));
+    out.push({ name: G_MAP.name, w: ONE.map.w, h: ONE.map.h, safe: G_MAP.safe });
     return out;
 }
 

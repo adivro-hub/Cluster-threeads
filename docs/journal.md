@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.33.4: G's own map layout (gfull): the car above the turn module
+
+- In the car (0.33.3, CarPlay, G): "Masina este astupata de cardul directie": the route came down left of the module
+  and ended under it. G used the full map's layout ('full', safe 80..1240 x 60..660), whose bottom runs under the
+  module and the band. G now registers its own layout 'gfull' (safe x 80..1180, y 60..460: above the module and the
+  tower, left of the tower). The phone takes a layout at its connection: after switching to G, reconnect it.
+- Not clear yet whether the photo was taken before a reconnection (the car's place also matches the None layout
+  b8wl stretched). A black square at the top right of the map (near the route's end) is the phone's (not ours?): to see.
+
 ## 0.33.3 (28.12.2026): maxDiskUsage 32 MB (0.32.0 .. 0.33.2 did not install)
 
 - In the car the Store failed: "UPDATE_FAILED: AppManager::install failed due update exceeds 'maxDiskUsage'. Abort
