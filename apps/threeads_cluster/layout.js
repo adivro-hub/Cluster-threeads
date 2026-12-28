@@ -299,9 +299,13 @@ const GCARD = {
     // "Ajungi la" and the row under it light grey-blue, the time white (Figma 272:40)
     eta: { label: { x: 20, dy: 19, em: 30, color: [0.82, 0.87, 0.92, 1] }, sub: { x: 20, dy: 57, em: 20, color: [0.82, 0.87, 0.92, 1] } },
     // the lanes from x 21; "then" (arrow 215, distance 249, the word under the arrow) right of 4 lanes
-    strip: { y: 196, h: 64, pad: 21, cell: 46, maxW: 330, noBg: true,
-        then: { text: { em: 15, w: 60, y: 42, dx: -11 }, arrow: { dx: -11, y: 11, w: 30, h: 30 }, gap: { dx: 23, em: 20, w: 76, y: 14 } } },
+    // 0.30.6: y = bg.top (was 196 since 0.30.5 made the turn part 214 high: the lanes sat 18 px high in their row)
+    strip: { y: 214, h: 64, pad: 21, cell: 46, maxW: 330, noBg: true,
+        // 0.30.6: "then", the arrow and the distance on one line (the car's photo: the arrow and the word stacked in the corner)
+        then: { inline: true, text: { em: 20, w: 70, y: 21 }, arrow: { dx: 0, y: 17, w: 30, h: 30 }, gap: { dx: 0, em: 20, w: 90, y: 21 } } },
 };
+/** Preview: GCARD with every row centred on the card's axis (the user: "nimic nu e centrat"). */
+function gCardCentered() { return Object.assign({}, GCARD, { center: true }); }
 function gTurnCard() { return GCARD; }
 /** Preview: the CarPlay card on the right, stacked (the user: "sageata pe un rand, distanta mai jos, strada si mai jos"):
  *  the arrow, under it the distance, under it the street, then the arrival block; narrower (270). */
@@ -779,4 +783,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, noneView, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, noneView, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

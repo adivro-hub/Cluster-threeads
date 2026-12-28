@@ -4,6 +4,14 @@ Newest first. No personal data (the repo is becoming public).
 
 ## Unreleased (28.12.2026): simulation: the CarPlay card on the right, left of the speed
 
+- 0.30.5 in the car (photo 13:05, "Turn left", then right): "nimic nu e centrat". The "then" row with no lanes had the
+  small arrow and the word stacked in its top-left corner, the rest empty; and the lanes row sat 18 px high (`strip.y`
+  stayed 196 when 0.30.5 made the turn part 214). Fixed on the branch: `strip.y` 214; `then.inline`: "apoi", the arrow
+  and "120 m" on one line, centred up / down (with lanes only the arrow and the distance, so 4 lanes fit in 330).
+- Preview `gCenter` (`L.gCardCentered`, previews `b8-none-carplay-center`, `-center-then`, `-center-lanes`): every row
+  centred on the card's axis (arrow + distance, the street's lines, the lanes + "then", the arrival). Preview
+  `b8-none-carplay-then`: the fixed left-aligned card with a "then" and no lanes.
+
 - 0.30.5 in the car (photo 11:00, CarPlay, parked): the turn with no background reads well on the map, the arrival block
   under it. The user: could the card (with its details) sit on the right, next to the speed, left of it?
 - Preview-only theme option `gPos` { x, y } (`b8-none-carplay-right`, `-right-lanes`): the card at x 1300 (just right

@@ -121,6 +121,7 @@ class Theme extends EventEmitter {
         this.noCard = o.cardStyle === 'none' && o.sharpMap !== 'off';
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
             this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
+            if (o.gCenter) this.C = L.gCardCentered();   // preview only: every row centred on the card's axis
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
                 const re = P.rpmX || P.x + this.C.bg.w + 25, rb = this.v.rpmBar;   // the rpm line starts right of the card
@@ -1525,24 +1526,43 @@ class Theme extends EventEmitter {
         this._vis(r.strip, on && !St.noBg);   // 0.27.0: the round card's lanes have no strip of their own
         this._vis(r.lanes, on && n > 0);
         [r.thenText, r.thenArrow, r.thenGap].forEach((ref) => this._vis(ref, on && then));
+        // 0.30.6: inline with lanes: no "then" word (the row is the card's width: 4 lanes, the arrow and "120 m" fit)
+        if (Th.inline && n) this._vis(r.thenText, false);
         if (!on) return;
         const lw = n * St.cell, tx = St.pad + (n ? lw + St.pad : 0);
-        const w = Math.min(St.maxW || R.w, then ? tx + Th.gap.dx + Th.gap.w : tx);
+        // 0.30.6: Th.inline: "then", the small arrow and the distance on one line, centred up / down in the row
+        const small = this.fonts.small, IG = 8;
+        const itw = Th.inline && then && !n ? Math.ceil(small.width(this.tr('then'), Th.text.em)) : 0;
+        const igw = Th.inline && then ? Math.ceil(small.width(card.then.gap || '', Th.gap.em)) : 0;
+        const iw = (itw ? itw + IG : 0) + Th.arrow.w + (igw ? IG + igw : 0);
+        let w = Math.min(St.maxW || R.w, then ? (Th.inline ? tx + iw + St.pad : tx + Th.gap.dx + Th.gap.w) : tx);
+        if (this.C.bg && this.C.bg.noTop) w = this.C.bg.w;   // the CarPlay card: its lanes row is the card's width
         // centered under the card (the center moves with the text width), never left of the card's edge: many lanes
         // and a "then" are wider than the card, and centered they went off the panel on the left
         const x0 = this.C.left ? R.x : Math.max(R.x, Math.round(this._turnCx(card) - w / 2));   // 0.30.3: the CarPlay card: from its left edge
-        const key = n + '|' + then + '|' + x0;
+        // 0.30.6: C.center: the lanes and the "then" group centred in the row
+        const cw = lw + (n && then ? St.pad : 0) + (then ? (Th.inline ? iw : Th.gap.dx + Th.gap.w) : 0);
+        const gx = this.C.center ? Math.round((w - cw) / 2) - (n ? St.pad : 0) : 0;
+        const key = n + '|' + then + '|' + x0 + '|' + itw + '|' + igw;
         if (key !== sh.strip) {
             sh.strip = key;
             this.cr.set(r.strip, { x: x0, w: w });
             this.cr.uniform(r.strip, 'u_size', [w, St.h]);
             if (n) {
-                this.cr.set(r.lanes, { x: x0 + St.pad - 10, w: lw + 20 });
+                this.cr.set(r.lanes, { x: x0 + gx + St.pad - 10, w: lw + 20 });
                 this.cr.uniform(r.lanes, 'u_size', [lw + 20, St.h]);
             }
+            const tx2 = this.C.center ? gx + (n ? St.pad + lw + St.pad : 0) : tx;
+            if (Th.inline) {
+                const y = R.y + St.y, ht = small.px(Th.text.em), hg = small.px(Th.gap.em);
+                this.cr.set(r.thenText, { x: x0 + tx2, y: y + Math.round((St.h - ht) / 2) });
+                this.cr.set(r.thenArrow, { x: x0 + tx2 + (itw ? itw + IG : 0), y: y + Math.round((St.h - Th.arrow.h) / 2) });
+                this.cr.set(r.thenGap, { x: x0 + tx2 + (itw ? itw + IG : 0) + Th.arrow.w + IG, y: y + Math.round((St.h - hg) / 2) });
+            } else {
             this.cr.set(r.thenText, { x: x0 + tx + (Th.text.dx || 0) });
             this.cr.set(r.thenArrow, { x: x0 + tx + Th.arrow.dx });
             this.cr.set(r.thenGap, { x: x0 + tx + Th.gap.dx });
+            }
         }
         if (n) {
             const Ls = card.lanes, lk = Ls.codes.join(',') + '|' + Ls.solid + '|' + Ls.cutL + Ls.cutR;
@@ -1631,7 +1651,24 @@ class Theme extends EventEmitter {
             this.cr.setText(r.texts[k], card[k]);
         });
         this._center(card);
+        if (this.C.center) this._gCenter(card, lanesOn);
         return card;
+    }
+
+    /** 0.30.6 (C.center): the CarPlay card's rows centred on its axis: arrow + distance, the street's lines, the arrival. */
+    _gCenter(card, lanes) {
+        const r = this.refs.turn, C = this.C, T = C.texts, R = this.v.turn, f = this.fonts, cx = R.x + C.bg.w / 2;
+        const wd = (k, s) => (s ? f[T[k].font].width(s, T[k].em) : 0);
+        const gap = T.dist.x - C.arrow.x - C.arrow.w, ax = Math.round(cx - (C.arrow.w + gap + wd('dist', card.dist)) / 2);
+        const pos = [[r.arrow, ax], [r.texts.dist, ax + C.arrow.w + gap], [r.texts.road, Math.round(cx - wd('road', card.road) / 2)]];
+        if (r.road2) pos.push([r.road2, Math.round(cx - wd('road', card.road2) / 2)]);
+        const E = C.eta, s = this.turnShown, lab = this.tr('Arrive at ');
+        if (E && r.etaLabel) {
+            const lw = f.small.width(lab, E.label.em), tw = f.small.width(s.gEtaT || '', E.label.em), x = Math.round(cx - (lw + tw) / 2);
+            pos.push([r.etaLabel, x], [r.etaTime, Math.round(x + lw)], [r.etaTimeS, Math.round(x + lw) + 1], [r.etaSub, Math.round(cx - f.small.width(s.gEtaS || '', E.sub.em) / 2)]);
+        }
+        const xs = s.gcx || (s.gcx = []);
+        pos.forEach((p, i) => { if (xs[i] !== p[1]) { xs[i] = p[1]; this.cr.set(p[0], { x: p[1] }); } });
     }
 
     /** 0.30.3: the CarPlay card's arrival block: "Ajungi la" (regular) + the time (bold: drawn twice, 1 px apart),
@@ -1646,7 +1683,7 @@ class Theme extends EventEmitter {
         const label = this.tr('Arrive at '), top = R.y + C.bg.top + (lanes ? C.bg.lanes : 0);
         const key = [label, t, sub, top].join('|');
         if (sh.gEta === key) return;
-        sh.gEta = key;
+        sh.gEta = key; sh.gEtaT = t; sh.gEtaS = sub;
         const lw = Math.round(f.small.width(label, E.label.em));
         this.cr.setText(r.etaLabel, label); this.cr.set(r.etaLabel, { y: top + E.label.dy });
         [[r.etaTime, 0], [r.etaTimeS, 1]].forEach((e) => { this.cr.setText(e[0], t); this.cr.set(e[0], { x: R.x + E.label.x + lw + e[1], y: top + E.label.dy }); });
