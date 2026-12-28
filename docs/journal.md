@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.31.4: the speed limit blinks, then goes
+## 0.31.4 (28.12.2026): the speed limit blinks, then goes (published, untested in the car)
 
 - The user (0.31.3 in the car): the limit is not exact and the last value stayed "chiar si cand camera nu mai vede
   nimica"; "sa palpaie ... 5 secunde sau 10 secunde, dupa care dispare singura" until we read the car's own limit.
