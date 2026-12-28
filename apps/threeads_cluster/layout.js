@@ -569,7 +569,7 @@ const G = {
     song: { left: 56, x: 56, right: 56 + 560, w: 560, align: 'left', artist: { y: 586, em: 20, color: [0.6, 0.62, 0.66, 1] },
         title: { y: 610, em: 24, color: [1, 1, 1, 1] }, time: { y: 676, em: 18, color: [0.6, 0.62, 0.66, 1] } },
     vol: { icon: 26, iconW: 28, iconDy: 0, iconGap: 6, gap: 20, textW: 60, color: [1, 1, 1, 1] },
-    limit: { x: 1212, y: 432, w: 56, ring: 6, em: 22, em3: 19 },
+    limit: { x: 1212, y: 500, w: 56, ring: 6, em: 22, em3: 19 },
     // the turn module: left of the tower (14 px), rising from the line (y 500..660), dark, square at the bottom
     card: { x: 830, y: 500, w: 346 },
 };
@@ -580,14 +580,14 @@ function gView(v) {
         slant: null,
         map: cardPosMap('full'),
         gauges: Object.assign({}, v.gauges, {
-            speed: Object.assign({}, sp, { box: { x: 1276, y: 428, w: 152, h: 64 }, num: { x: 1276, y: 428, w: 152, h: 64, align: 1 }, color: [1, 1, 1, 1],
-                label: Object.assign({}, sp.label, { x: 1328, y: 496, w: 100, h: 18 }),
-                idle: Object.assign({}, sp.idle, { x: 1212, y: 432, w: 216, em: 30 }) }),
-            rpm: Object.assign({}, v.gauges.rpm, { box: { x: 1212, y: 616, w: 4, h: 4 } }),
+            speed: Object.assign({}, sp, { box: { x: 1276, y: 496, w: 152, h: 64 }, num: { x: 1276, y: 496, w: 152, h: 64, align: 1 }, color: [1, 1, 1, 1],
+                label: Object.assign({}, sp.label, { x: 1328, y: 564, w: 100, h: 18 }),
+                idle: Object.assign({}, sp.idle, { x: 1212, y: 506, w: 216, em: 30 }) }),
+            rpm: Object.assign({}, v.gauges.rpm, { box: { x: 1212, y: 600, w: 4, h: 4 } }),
         }),
-        rpmBar: Object.assign({}, v.rpmBar, { x: 1212, y: 616, w: 216, h: 4, fromRight: false }),
-        // the outside temperature and, under it, the oil line (as in B8), above the rpm line
-        temps: { ext: Object.assign({}, v.temps.ext, { right: 1428, y: 540, em: 26 }), oil: Object.assign({}, v.temps.oil, { x: 1212, y: 588, w: 216, h: 6 }) },
+        rpmBar: Object.assign({}, v.rpmBar, { x: 1212, y: 600, w: 216, h: 4, fromRight: false }),
+        // as in B8: the outside temperature and the oil line above the speed, the rpm line under it ("una peste viteza, una sub")
+        temps: { ext: Object.assign({}, v.temps.ext, { right: 1428, y: 426, em: 26 }), oil: Object.assign({}, v.temps.oil, { x: 1212, y: 470, w: 216, h: 6 }) },
         clock: Object.assign({}, v.clock, { right: -10 }),
         warn: Object.assign({}, v.warn, { right: 1864, cy: 630 }),
         info: Object.assign({}, v.info, { right: 1864, y: 676, em: 22 }),

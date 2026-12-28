@@ -2,6 +2,11 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.33.1: G's tower as in B8: the temperature and the oil line above the speed, the rpm line under it
+
+- 0.33.0 put both lines under the speed; the user: "Nu doua linii una sub alta. Una peste viteza, una sub". Now (top to
+  bottom): the temperature (y 426), the oil line (470), the limit + the speed (496..560), km/h, the rpm line (600).
+
 ## 0.33.0 (28.12.2026): layout G, "2027 (test)" (published with 0.32.0; untested in the car)
 
 - The user (in the car): "Hai sa vad live" the Figma G (311:58). Setting "Turn and music card" gets "2027 (test)" (g);
