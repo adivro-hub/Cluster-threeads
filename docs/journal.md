@@ -2,6 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Figma (28.12.2026): proposals for a new cluster variant, the map in front
+
+- The user: "Hai sa mai facem o varianta de cluster. Propune ceva, figma 1st. Tot harta in primplan". New page
+  "Propuneri · cluster nou (harta in prim-plan)" (305:33): A (305:34) panoramic: the map 1920 wide, a dark band at
+  the bottom it fades into (speed 150 and the limit right, the song left, the BC row in the middle), the turn card top
+  left; B (305:68) floating panels: the whole map, three dark translucent panels (turn card top left, speed + limit +
+  temperature top right, song and BC row bottom right). Both keep the car's mode / gear zone free. Not in the theme.
+- For the theme: the map at 1920 x 720 is the sharp map's "full" layout (as the removed full-map layouts); the
+  panels' glass blur would need a new shader (to try in the car first): plain translucent black without it.
+
 ## 0.31.4 (28.12.2026): the speed limit blinks, then goes (published, untested in the car)
 
 - The user (0.31.3 in the car): the limit is not exact and the last value stayed "chiar si cand camera nu mai vede
