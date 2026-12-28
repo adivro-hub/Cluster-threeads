@@ -9,6 +9,12 @@ Newest first. No personal data (the repo is becoming public).
   the blurred cover 248 px wider; the centred CarPlay card (0.30.7) at x 1110 y 150, the rpm line from x 1640.
 - Figma: frame 288:2 "Propunere · dreapta mai mare · card viraj langa viteza (0.30.7)" (a copy of 268:2, editable:
   the card as auto layout), next to the CarPlay frames. No Figma AI credits used.
+- New turn icons (the user: "icon-uri noi de viraje - mai bune ca cele actuale"): 16 arrows drawn as SVG
+  (`docs/icons/turn_icons.py`: line 11 px, round caps, a filled head, the road not taken at 30 %; straight, slight /
+  normal / sharp left and right, keep left / right, U-turns, roundabout right / straight / left, destination, the
+  follow-the-route dot), on the Figma board 291:2 "Iconuri viraje · propunere (editabile)" as components
+  `viraj / <name>`. No Figma AI credits. In the theme they would be images (no shader change), or ARROW_FS redrawn
+  (a shader change: try in the car first).
 - In the car it would need a narrower map from the phone (the sharp map layout `b8` is 1420 x 720, its safe area
   880 wide): a new layout name and safe area for Maps on cluster.
 
