@@ -1876,5 +1876,21 @@ test('0.30.4: B8 "None" with CarPlay, a route, the song and both BC cards stays 
     th.stop();
 });
 
+test('0.30.7: the centred CarPlay card keeps the arrival time right of "Arrive at" when the time changes (0.30.6 in the car: over it)', () => {
+    let now = Date.UTC(2026, 11, 28, 11, 0);
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => now, timers: false, cardStyle: 'none' }).build();
+    th.setAaGuiding(false);
+    const turn = { kind: 'turn', dir: 'LEFT', dist: '10', unit: 'm', road: 'Exit the parking lot' };
+    const check = (what) => {
+        const r = th.refs.turn, L = cr.layers.get(r.etaLabel).opts, T = cr.layers.get(r.etaTime).opts;
+        const lw = th.fonts.small.width(L.text || th.tr('Arrive at '), th.C.eta.label.em);
+        assert.ok(T.x >= L.x + lw - 1, what + ': time x ' + T.x + ' < label x ' + L.x + ' + ' + Math.round(lw));
+    };
+    th.setTurn(turn, { travelS: 660, distM: 7400 }); check('first');
+    now += 61000; th.setTurn(turn, { travelS: 600, distM: 7300 }); check('a minute later');
+    now += 3600000; th.setTurn(turn, { travelS: 600, distM: 7300 }); check('an hour later');
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');
 

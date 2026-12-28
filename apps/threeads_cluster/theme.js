@@ -1690,7 +1690,10 @@ class Theme extends EventEmitter {
         sh.gEta = key; sh.gEtaT = t; sh.gEtaS = sub;
         const lw = Math.round(f.small.width(label, E.label.em));
         this.cr.setText(r.etaLabel, label); this.cr.set(r.etaLabel, { y: top + E.label.dy });
-        [[r.etaTime, 0], [r.etaTimeS, 1]].forEach((e) => { this.cr.setText(e[0], t); this.cr.set(e[0], { x: R.x + E.label.x + lw + e[1], y: top + E.label.dy }); });
+        // 0.30.6 fix: with C.center _gCenter places them (it re-sends all: this one moved the time back to the left-aligned
+        // place on every new arrival time while _gCenter's cache thought it centred: "Arrive at" under the time in the car)
+        [[r.etaTime, 0], [r.etaTimeS, 1]].forEach((e) => { this.cr.setText(e[0], t); this.cr.set(e[0], C.center ? { y: top + E.label.dy } : { x: R.x + E.label.x + lw + e[1], y: top + E.label.dy }); });
+        if (C.center) sh.gcx = null;
         this.cr.setText(r.etaSub, sub); this.cr.set(r.etaSub, { y: top + E.sub.dy });
     }
 

@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.30.7 fix: "Arrive at" under the time on the centred card
+
+- 0.30.6 in the car (photo 11:18): the arrival time drawn over "Arrive at". `_gEta` put the time back at its
+  left-aligned place on every new arrival time while `_gCenter`'s cache of sent positions said it was centred (the
+  preview sets the time once, so it looked right). Now `_gEta` leaves x to `_gCenter` and clears its cache. Test `0.30.7`
+  (fails without the fix: "time x 220 < label x 138 + 130").
+
 ## 0.30.6 (28.12.2026): the CarPlay card centred, no lanes / "then", the arrow on the distance's row; previews of it on the right
 
 - Published 28.12.2026 (main); untested in the car. Layers with B8 None + CarPlay: 58 (was 64).
