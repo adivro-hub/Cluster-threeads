@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.30.7 fix: "Arrive at" under the time on the centred card
+## 0.30.7 (28.12.2026): "Arrive at" no longer under the time on the centred card (published, untested in the car)
 
 - 0.30.6 in the car (photo 11:18): the arrival time drawn over "Arrive at". `_gEta` put the time back at its
   left-aligned place on every new arrival time while `_gCenter`'s cache of sent positions said it was centred (the
