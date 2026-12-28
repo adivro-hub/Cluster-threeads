@@ -282,16 +282,16 @@ const ROUND_TURN = {
  * of the map: green with the arrow, the distance and the street, a dark row under it with the arrival (the user: "ceva
  * similar ca la google", "cardul in stanga"). Panel coordinates in turn / bg; the rest relative to turn. */
 const GCARD = {
-    // a bit in from the top left corner (the cluster's housing rounds it)
-    turn: { x: 70, y: 56, w: 470, h: 214 },
-    bg: { x: 70, y: 56, w: 470, h: 214, r: 18, top: 150, green: [16, 138, 82, 255], dark: [28, 30, 34, 245] },
+    // left, centred up / down on the panel (the user: "centrat sus/jos"): (720 - 214) / 2
+    turn: { x: 70, y: 253, w: 470, h: 214 },
+    bg: { x: 70, y: 253, w: 470, h: 214, r: 18, top: 150, green: [16, 138, 82, 255], dark: [28, 30, 34, 245] },
     left: true,
     arrow: { x: 22, y: 27, w: 96, h: 96 },
     texts: {
         dist: { x: 136, y: 20, w: 310, em: 52, font: 'big', color: [1, 1, 1, 1] },
         road: { x: 138, y: 86, w: 310, em: 30, font: 'small', color: [1, 1, 1, 1] },
     },
-    trip: { x: 94, y: 216, w: 430, em: 30, font: 'small', color: [1, 1, 1, 1] },
+    trip: { x: 94, y: 413, w: 430, em: 30, font: 'small', color: [1, 1, 1, 1] },
     strip: Object.assign({}, TURN_CARD.strip, { y: 226 }),
 };
 function gTurnCard() { return GCARD; }
