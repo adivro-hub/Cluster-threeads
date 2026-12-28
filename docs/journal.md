@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## 0.30.1 / 0.30.2 (28.12.2026, not published yet): "None" with CarPlay shows our turn card, Google-like
+## 0.30.1 / 0.30.2 (28.12.2026): "None" with CarPlay shows our turn card, Google-like
 
 - The user's CarPlay photos (B8 None, sharp map): the map at the theme's size, sharp, but the phone draws no turn card
   on the cluster (Android Auto's Google Maps does). So with "None" the theme hides its card and arrival row unless
