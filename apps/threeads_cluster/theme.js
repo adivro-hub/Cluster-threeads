@@ -121,6 +121,12 @@ class Theme extends EventEmitter {
         this.noCard = o.cardStyle === 'none' && o.sharpMap !== 'off';
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
             this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
+            // preview only (o.slantX): the slanted edge further left, a bigger right part
+            if (o.slantX) {
+                const d = this.v.slant.x - o.slantX, M0 = this.v.media, B0 = M0.bg;   // the map narrower, the cover wider by d
+                this.v = Object.assign({}, this.v, { slant: Object.assign({}, this.v.slant, { x: o.slantX }), map: Object.assign({}, this.v.map, { w: this.v.map.w - d }),
+                    media: Object.assign({}, M0, { bg: Object.assign({}, B0, { x: B0.x - d, w: B0.w + d, iw: Math.round((B0.w + d) / 2) }) }) });
+            }
             if (o.gCenter) this.C = L.gCardCentered();   // preview only: every row centred on the card's axis
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });

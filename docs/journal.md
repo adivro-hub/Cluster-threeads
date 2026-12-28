@@ -2,6 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased (28.12.2026): proposal: a bigger right part with the turn card next to the speed
+
+- The user: "partea dreapta mai mare, si sa pun acolo turn card ... pune in figma o propunere". Preview option `slantX`
+  (`b8-none-wide-right`, `-wide-right-short`): the M edge 248 px further left (x 1130 at the top), the map 1172 wide,
+  the blurred cover 248 px wider; the centred CarPlay card (0.30.7) at x 1110 y 150, the rpm line from x 1640.
+- Figma: frame 288:2 "Propunere · dreapta mai mare · card viraj langa viteza (0.30.7)" (a copy of 268:2, editable:
+  the card as auto layout), next to the CarPlay frames. No Figma AI credits used.
+- In the car it would need a narrower map from the phone (the sharp map layout `b8` is 1420 x 720, its safe area
+  880 wide): a new layout name and safe area for Maps on cluster.
+
 ## 0.30.7 (28.12.2026): "Arrive at" no longer under the time on the centred card (published, untested in the car)
 
 - 0.30.6 in the car (photo 11:18): the arrival time drawn over "Arrive at". `_gEta` put the time back at its
