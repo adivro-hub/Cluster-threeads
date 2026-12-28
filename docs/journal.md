@@ -5,7 +5,7 @@ Newest first. No personal data (the repo is becoming public).
 ## 0.27.0 (28.12.2026, not published yet)
 
 - B8: the round card (Figma 240:21, "Fa varianta cu un singur cerc"), setting "Turn and music card (B8)", default Round:
-  one disc middle right (centre 1090,345, 420 px) with the cover cut to the circle and darkened as its background, the
+  one disc on the M stripes, where the square card was (centre 1213,383, 420 px) with the cover cut to the circle and darkened as its background, the
   turn on top (arrow, distance, street, lanes, all centred), the song below (title, artist, progress, time). Without a
   turn the song moves up; without either the disc hides. Under the BC pressure / consumption cards and the side camera
   window the whole disc hides; BC step 3 hides only the song. The volume pill under the disc. No blurred cover on the

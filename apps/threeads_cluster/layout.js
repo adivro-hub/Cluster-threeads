@@ -141,11 +141,12 @@ const B8 = {
      * one disc, middle right, with the cover (darkened) as its background, the turn on top, the song below; without a
      * turn the song moves up by `alone`. Images and texts only (no new shader). The disc and the cover at `k` of their
      * size, stretched by the service (less pixel memory). Coordinates are panel ones. */
-    round: { cx: 1090, cy: 345, d: 420, k: 0.7, disc: [10, 13, 18, 235], dark: [0.42, 0.3],
-        turn: { x: 890, y: 196, w: 400 },
-        title: { y: 430, w: 280, em: 22, lh: 26 }, artist: { y: 458, em: 18 }, bar: { y: 488, w: 170, h: 5 }, time: { y: 497, em: 16 },
+    // centred where the square card was (1213,383): on the M stripes ("cercul de ce nu este pe mijlocul dungilor?")
+    round: { cx: 1213, cy: 383, d: 420, k: 0.7, disc: [10, 13, 18, 235], dark: [0.42, 0.3],
+        turn: { x: 1013, y: 234, w: 400 },
+        title: { y: 468, w: 280, em: 22, lh: 26 }, artist: { y: 496, em: 18 }, bar: { y: 526, w: 170, h: 5 }, time: { y: 535, em: 16 },
         label: { em: 18 }, alone: -110,
-        vol: { y: 580, w: 196, h: 52, em: 28, textX: 60, textY: 9 } },
+        vol: { y: 600, w: 196, h: 52, em: 28, textX: 60, textY: 9 } },
 };
 
 /*
