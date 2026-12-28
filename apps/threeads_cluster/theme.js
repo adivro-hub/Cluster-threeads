@@ -136,7 +136,7 @@ class Theme extends EventEmitter {
                     media: Object.assign({}, M0, { bg: Object.assign({}, B0, { x: B0.x - d, w: B0.w + d, iw: Math.round((B0.w + d) / 2) }) }) });
             }
             if (o.gCenter) this.C = L.gCardCentered();   // preview only: every row centred on the card's axis
-            if (this.g) { this.gM = o.gM; this.v = L.gView(this.v, o.gTemp); this.C = L.gModuleCard(); this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
+            if (this.g) { this.gM = o.gM; this.v = L.gView(this.v, o.gTemp); this.C = L.gModuleCard(o.gM === 'left' ? -L.G.m.left.shift : 0); this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
                 const re = P.rpmX || P.x + this.C.bg.w + 25, rb = this.v.rpmBar;   // the rpm line starts right of the card
@@ -1272,8 +1272,20 @@ class Theme extends EventEmitter {
                 const c = Mm.colors[Math.min(2, Math.floor((x - 1) / third))]; tc.d[i] = c[0]; tc.d[i + 1] = c[1]; tc.d[i + 2] = c[2]; tc.d[i + 3] = 255;
             }
         }
-        const tower = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: Tw.x, y: Tw.y, w: Tw.w, h: Tw.h, iw: Tw.w, ih: Tw.h, fps: 1, visible: true });
-        send(tower, tc);
+        // 0.33.2 (gM 'left'): the three M stripes upright left of the tower, from its top to the panel's bottom (beside the
+        // car's zone): the picture ML px wider to the left
+        let pic = tc, px = Tw.x, pw = Tw.w;
+        if (gm === 'left') {
+            const ML = Mm.left.w * 3 + Mm.left.gap, wc = new Canvas(Tw.w + ML, Tw.h);
+            wc.clear([0, 0, 0, 0]);
+            for (let y = 0; y < Tw.h; y++) wc.d.set(tc.d.subarray(y * Tw.w * 4, (y + 1) * Tw.w * 4), (y * (Tw.w + ML) + ML) * 4);
+            // the tops cut on a slant ("/", as in the M logo): each column starts Mm.left.slant px lower than the one right of it
+            const SW = Mm.left.w * 3;
+            Mm.colors.forEach((c, i) => { for (let x = i * Mm.left.w; x < (i + 1) * Mm.left.w; x++) wc.fillRect(x, Math.round((SW - 1 - x) * Mm.left.slant), 1, Tw.h, c); });
+            pic = wc; px = Tw.x - ML; pw = Tw.w + ML;
+        }
+        const tower = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: px, y: Tw.y, w: pw, h: Tw.h, iw: pw, ih: Tw.h, fps: 1, visible: true });
+        send(tower, pic);
         this.refs.g = { fade: fade, band: band, tower: tower };
     }
 

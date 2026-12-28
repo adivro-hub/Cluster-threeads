@@ -563,7 +563,7 @@ const NONE = {
 // 0.33.2: the M colours (light blue, dark blue, red) for G's M accent (preview option gM: 'top' / 'band')
 const M_COLORS = [[129, 196, 255, 255], [22, 88, 142, 255], [231, 34, 46, 255]];
 const G = {
-    m: { colors: M_COLORS, h: 2 },
+    m: { colors: M_COLORS, h: 2, left: { w: 5, gap: 4, shift: 20, slant: 1 } },
     // the band (with the hairline on its first row) and the map's fade into it: tiny pictures stretched by the cluster
     band: { y: 659, h: 61, color: [3, 4, 8, 235], line: [255, 255, 255, 40] },
     fade: { y: 520, h: 139, a: 0.9 },
@@ -604,8 +604,9 @@ function gView(v, temp) {
     });
 }
 /** 0.33.0: the CarPlay turn card as G's module: dark, one-line street, a fine line above the arrival, square bottom. */
-function gModuleCard() {
-    const C = JSON.parse(JSON.stringify(GCARD)), K = G.card;
+function gModuleCard(dx) {
+    // 0.33.2: dx moves the module (left, to make room for the M stripes beside the tower)
+    const C = JSON.parse(JSON.stringify(GCARD)), K = Object.assign({}, G.card, { x: G.card.x + (dx || 0) });
     // 0.33.2: the arrival on one row ("Ajungi la 15:07" left, "35 min · 30 km" right): the user: too much empty space
     const ey = K.y + 12;
     C.turn = { x: K.x, y: ey, w: K.w, h: 148 };

@@ -326,6 +326,7 @@ function main() {
                 { media: { show: true, title: 'บอดี้สแลม - ความเชื่อ', song: 'ความเชื่อ', artist: 'บอดี้สแลม', radio: false } })],
             ['g-carplay', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 138 })],
             ['g-temp-row', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gTemp: 'row' }, sg, { speed: 138 })],
+            ['g-m-left', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gM: 'left' }, sg, { speed: 138 })],
             ['g-m-top', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gM: 'top' }, sg, { speed: 138 })],
             ['g-m-band', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gM: 'band' }, sg, { speed: 138 })],
             ['g-temp-band', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gTemp: 'band' }, sg, { speed: 138 })],
