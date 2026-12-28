@@ -21,6 +21,11 @@ Newest first. No personal data (the repo is becoming public).
   the bottom it fades into (speed 150 and the limit right, the song left, the BC row in the middle), the turn card top
   left; B (305:68) floating panels: the whole map, three dark translucent panels (turn card top left, speed + limit +
   temperature top right, song and BC row bottom right). Both keep the car's mode / gear zone free. Not in the theme.
+- "Ceva de 2027. Aia cu panouri pare 2020": C (306:40) one dynamic capsule bottom centre (turn | speed | limit, the rpm
+  as a thin route-coloured line under it), a thin top row (arrival, temperature, range), the map's edges fade; D
+  (306:78) typography on the map, no boxes: a huge thin speed right and the turn as a big instruction left, each on
+  a soft radial shade, the limit a thin ring next to the speed. Thin / light digits would need Inter Thin / Light
+  baked (bake-fonts.py; digits only, the 230 px size is a big atlas).
 - For the theme: the map at 1920 x 720 is the sharp map's "full" layout (as the removed full-map layouts); the
   panels' glass blur would need a new shader (to try in the car first): plain translucent black without it.
 
