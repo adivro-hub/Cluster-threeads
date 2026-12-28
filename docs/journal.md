@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.26.6 (28.12.2026, not published yet)
+
+- B8 in Inter, like the circles layout ("Nu am schimbat fontul?"); Thai stays Noto. The bottom row 34 -> 28 and the
+  warning row 24 -> 22, because Inter is wider (the longest row stays right of COMFORT / P).
+- No shade under the turn card ("Nu mai vreau umbra de la indicatie").
+- Thicker turn signs, closer to Android Auto's: strokes 7-7.5 (were 5), bigger heads, the roundabout with a solid arc
+  from the entry to the exit over a faint ring.
+- The free parts for Google's card and bar are off and their setting is gone ("Nu e bine, scoate").
+
 ## 2026-12-27 – 0.26.5: Google's turn card and arrival bar in their own colours
 
 - The user likes BMW (photo 27.12.2026) but wants Google Maps' own turn card and its arrival bar in their colours.

@@ -84,7 +84,7 @@ const B8 = {
     side: { x: 560, gap: 36, fade: 160 },
     // bottom row on the right: "2.2   611 km   52%   7.4 l", right-aligned with the speed; range yellow below 100 km,
     // red below 50 (0.8.14); 34 px so the tank fits too without entering the free zone (0.8.6)
-    info: { right: 1823, y: 662, em: 34, color: [1, 1, 1, 1],
+    info: { right: 1823, y: 662, em: 28, color: [1, 1, 1, 1],   // 0.26.6: 28 with Inter (wider than Noto; the longest row stays right of P)
         rangeWarn: { yellow: [1, 0.80, 0.10, 1], red: [0.93, 0.18, 0.15, 1] } },
     gauges: {
         // 0.8.2: digits 128 px tall, right-aligned; "km/h" under them (0.8.3); "Let's Go" with no speed (0.8.31, Figma 115:2)
@@ -103,7 +103,8 @@ const B8 = {
     clock: { right: 1824, y: 502, w: 420, em: 30, color: [1, 1, 1, 1] },
     // 0.9.0 (Figma 119:2): the car's warnings (Check Control): triangle + message between the date and the bottom row,
     // right-aligned; white = new / red active, grey = old yellow still active; "+N" = other active messages
-    warn: { right: 1824, cy: 584, em: 24, moreEm: 20, tri: { w: 32, h: 28 }, gap: 10, maxW: 365,
+    warn: { right: 1824, cy: 584, em: 22, moreEm: 20,   // 0.26.6: 22 with Inter (wider than Noto)
+        tri: { w: 32, h: 28 }, gap: 10, maxW: 365,
         white: [1, 1, 1, 1], dim: [0.62, 0.64, 0.68, 1], red: '#dc211c', yellow: '#fab81a' },
     // 0.8.19: the BC button screens (Figma 82:687 pressure, 82:797 consumption): a card like the media one, same place
     bc: { card: { x: 1051, y: 224, w: 324, h: 318, r: 20, color: [10, 13, 18, 255] },

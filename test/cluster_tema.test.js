@@ -196,7 +196,8 @@ test('shaders: GLSL ES 1.00, small, the uniforms sent exist in the shader', () =
         assert.ok(Buffer.byteLength(fs) < 4096, 'small shader');
         assert.ok(!/\bin\b|\bout\b|texture\(/.test(fs.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '')), 'no GLSL 3 syntax (comments aside)');
     });
-    assert.deepStrictEqual(all.filter((fs) => !used.has(fs)), [], 'every shader is used');
+    // 0.26.6: SHADE_FS only in the circles layout (the halos): B8 has no shade under its card any more
+    assert.deepStrictEqual(all.filter((fs) => !used.has(fs) && fs !== S.SHADE_FS), [], 'every shader is used');
     used.forEach((names, fs) => names.forEach((nm) => assert.ok(new RegExp('uniform \\w+ ' + nm + '\\b').test(fs), nm)));
 });
 
@@ -300,7 +301,7 @@ test('card in the theme: hidden until a maneuver arrives, then only changes; nul
     th.setTurn(null, null);
     const hid = cr.msgs.slice(i);
     assert.ok(hid.every((x) => x.op === 'set' && x.visible === false), 'only hides');
-    assert.deepStrictEqual(hid.map((x) => x.ref).sort(), all.concat([th.refs.shade]).sort(), 'the card and its shade');
+    assert.deepStrictEqual(hid.map((x) => x.ref).sort(), all.slice().sort(), '0.26.6: the card (no shade any more)');
     assert.ok(!make().th.refs.turn, 'art without fonts: no card');
     // in the card and visible (under the hood); texts inside the card rectangle (horizontally)
     const R = L.B8.turn;
@@ -312,6 +313,7 @@ test('card in the theme: hidden until a maneuver arrives, then only changes; nul
 });
 
 test('card fonts: from the kit atlases, small, with the needed characters', () => {
+    realArt.useFont('noto');   // 0.26.6: B8 builds with Inter now; Noto's atlas is the one with every script
     const f = realArt.turnFonts();
     assert.ok(f.big.w * f.big.h < 64 * 1024 && f.small.w * f.small.h < 512 * 1024, "0.22.15: with Latin diacritics, Thai, Greek, Cyrillic, Vietnamese and 128 CJK cells, under 512 K");
     const has = (font, ch) => new RegExp('(^| )' + ch.charCodeAt(0) + ':').test(font.glyphs);
@@ -813,17 +815,8 @@ test('0.8.14: range yellow below 100 km, red below 50, rest of the row white, sa
     assert.strictEqual(txt(r.text), '2.2   52%   7.4 l');
     assert.strictEqual(xr(r.text), K.right);
 });
-test('0.8.15: shadow centered on the turn card, only when the card is shown', () => {
-    const cr = new FakeCR(), th = new Theme(cr, { now: () => 0 }).build(), sd = L.B8.shade;
-    const o = () => cr.layers.get(th.refs.shade).opts;
-    assert.strictEqual(o().visible, false, 'no card (Waze): no shadow');
-    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Aviatorilor' }, { travelS: 1560, distM: 18200 });
-    assert.strictEqual(o().visible, true);
-    th.setTurn(null, null);
-    assert.strictEqual(o().visible, false);
-    const R = L.B8.turn, cx = sd.x + sd.w / 2, cy = sd.y + sd.h / 2;
-    assert.ok(Math.abs(cx - 274) < 70 && cx < R.x + R.w, 'shadow center on the card (content x ~78-470), not right of it');
-    assert.ok(Math.abs(cy - 375) < 20, 'vertically on the card (y ~285-465)');
+test('0.26.6: no shade under the turn card ("Nu mai vreau umbra de la indicatie")', () => {
+    assert.ok(!new Theme(new FakeCR(), { now: () => 0 }).build().refs.shade);
 });
 test('0.8.17: without CarPlay the window stays closed and the text appears', () => {
     const cr = new FakeCR(), th = new Theme(cr, { now: () => 0 }).build();
@@ -1051,7 +1044,7 @@ test('0.8.18/0.8.19: media card at BC button step 0, hidden at pressure, consump
     // square = logo
     th.setCover({ width: 24, height: 24, data: Buffer.alloc(24 * 24 * 4, 200) }); assert.ok(tj.width > 0);
     assert.ok(vis(r.logo) && vis(r.bg) && !vis(r.cover) && !vis(r.phCover) && vis(r.label) && vis(r.title[0]));
-    assert.strictEqual(cr.layers.get(r.label).opts.y, 224 + 245);
+    assert.strictEqual(cr.layers.get(r.label).opts.y, 224 + 275, '0.26.6: Inter is wider, the station takes two lines');
     assert.strictEqual(cr.layers.get(r.label).text, '90.8 MHz');
     assert.strictEqual(cr.layers.get(r.title[0]).opts.y, 224 + 205);
     th.setBc(1); assert.ok(!vis(r.label) && !vis(r.logo)); th.setBc(0);
@@ -1182,6 +1175,7 @@ test('0.20.4: BC cards: the old contents out first, then the new in (no overlap)
 });
 
 test('0.21.0: Noto Sans with Thai; tone marks low without an upper vowel, moved left after a tall consonant', () => {
+    realArt.useFont('noto');   // Thai: Noto (the theme uses it for th)
     const T = require('../apps/threeads_cluster/turn'), f = realArt.turnFonts().small;
     const cp = (s) => Array.from(s).map((c) => c.codePointAt(0).toString(16));
     assert.deepStrictEqual(cp(T.thai('\u0e01\u0e48')), ['e01', 'f70a'], 'ก่ : low tone');

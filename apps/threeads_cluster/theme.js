@@ -83,7 +83,7 @@ class Theme extends EventEmitter {
         this.art = o.art || require('./art');
         this.mapLook = L.withFree(o.mapStyle === 'custom' ? L.customLook(o.look) : L.MAP_LOOKS[o.mapStyle] || null, o.lookFree === 'on');   // 0.26.6: off ("Nu e bine, scoate", 27.12.2026): no setting, never sent   // 0.26.0: setting "Map style"
         // 0.24.9: the font (art.useFont): Noto by default; the circles ask Inter, Thai stays on Noto (Inter has no Thai)
-        if (this.art.useFont) this.font = this.art.useFont(o.font && I.of(o.lang) !== 'th' ? o.font : 'noto');
+        if (this.art.useFont) this.font = this.art.useFont(I.of(o.lang) !== 'th' ? o.font || 'inter' : 'noto');   // 0.26.6: Inter in every layout
         this.log = o.log || { info() {}, warn() {} };
         this.now = o.now || Date.now;
         this.refs = {};
@@ -157,7 +157,9 @@ class Theme extends EventEmitter {
             this._gauge(k, null);
         });
 
-        {
+        // 0.26.6: no shade under the turn card ("Nu mai vreau umbra de la indicatie", 28.12.2026); layouts can ask for
+        // it again with shade.on
+        if (v.shade && v.shade.on) {
             const sd = v.shade;
             this.refs.shade = cr.effect({ target: 'panel', klass: 'overlay', z: 0, x: sd.x, y: sd.y, w: sd.w, h: sd.h, fs: S.SHADE_FS,
                 visible: !sd.withCard });

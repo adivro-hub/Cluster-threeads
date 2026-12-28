@@ -221,35 +221,45 @@ float head(vec2 p, vec2 at, vec2 dir, float len) {
     return max(-(u + 2.0), v - (len - u) * 0.8) * 0.78;
 }
 void main() {
+    /* 0.26.6: thicker strokes and a solid roundabout like Android Auto's ("semnele mai groase", 28.12.2026) */
     vec2 p = v_uv * u_size * (90.0 / u_size.y);
     float m = u_arrow.x, d = 1000.0, faint = 1000.0;
     float a = radians(u_arrow.y);
     vec2 dir = vec2(sin(a), -cos(a));
     if (m > 0.5 && m < 1.5) {
-        vec2 c = vec2(45.0, 50.0), e = c + dir * 22.0;
-        d = min(seg(p, vec2(45.0, 84.0), c), seg(p, c, e)) - 5.0;
-        d = min(d, head(p, e, dir, 16.0));
+        vec2 c = vec2(45.0, 52.0), e = c + dir * 18.0;
+        d = min(seg(p, vec2(45.0, 86.0), c), seg(p, c, e)) - 7.5;
+        d = min(d, head(p, e - dir * 2.0, dir, 24.0));
     } else if (m < 2.5 && m > 1.5) {
         vec2 c = vec2(45.0, 42.0);
-        faint = abs(length(p - c) - 15.0) - 3.0;
-        d = seg(p, vec2(45.0, 84.0), vec2(45.0, 57.0)) - 5.0;
+        float r = 16.0;
+        vec2 q = p - c;
+        float ang = degrees(atan(q.x, -q.y));
+        float ring = abs(length(q) - r);
+        faint = ring - 4.0;
+        d = seg(p, vec2(45.0, 86.0), vec2(45.0, c.y + r)) - 7.0;
         if (u_arrow.y < 360.0) {
-            vec2 e = c + dir * 26.0;
-            d = min(d, seg(p, c + dir * 15.0, e) - 5.0);
-            d = min(d, head(p, e, dir, 13.0));
+            float s = u_arrow.z > 0.0 ? mod(180.0 - u_arrow.y, 360.0) : mod(u_arrow.y - 180.0, 360.0);
+            float t = u_arrow.z > 0.0 ? mod(180.0 - ang, 360.0) : mod(ang - 180.0, 360.0);
+            if (t <= s + 2.0) d = min(d, ring - 6.0);
+            vec2 e = c + dir * (r + 6.0);
+            d = min(d, seg(p, c + dir * r, e) - 7.0);
+            d = min(d, head(p, e, dir, 14.0));
+        } else {
+            d = min(d, ring - 6.0);
         }
     } else if (m < 3.5 && m > 2.5) {
         float s = u_arrow.z;
         vec2 c = vec2(45.0, 40.0);
-        float arc = p.y < c.y ? abs(length(p - c) - 13.0) : 1000.0;
-        d = min(min(seg(p, vec2(45.0 - 13.0 * s, 84.0), vec2(45.0 - 13.0 * s, 40.0)), arc),
-                seg(p, vec2(45.0 + 13.0 * s, 40.0), vec2(45.0 + 13.0 * s, 52.0))) - 5.0;
-        d = min(d, head(p, vec2(45.0 + 13.0 * s, 52.0), vec2(0.0, 1.0), 16.0));
+        float arc = p.y < c.y ? abs(length(p - c) - 14.0) : 1000.0;
+        d = min(min(seg(p, vec2(45.0 - 14.0 * s, 86.0), vec2(45.0 - 14.0 * s, 40.0)), arc),
+                seg(p, vec2(45.0 + 14.0 * s, 40.0), vec2(45.0 + 14.0 * s, 50.0))) - 7.0;
+        d = min(d, head(p, vec2(45.0 + 14.0 * s, 50.0), vec2(0.0, 1.0), 20.0));
     } else if (m < 4.5 && m > 3.5) {
-        d = min(abs(length(p - vec2(45.0, 40.0)) - 18.0) - 4.0, length(p - vec2(45.0, 40.0)) - 7.0);
-        d = min(d, seg(p, vec2(45.0, 58.0), vec2(45.0, 80.0)) - 4.0);
+        d = min(abs(length(p - vec2(45.0, 38.0)) - 18.0) - 6.0, length(p - vec2(45.0, 38.0)) - 7.0);
+        d = min(d, seg(p, vec2(45.0, 58.0), vec2(45.0, 82.0)) - 6.0);
     } else if (m > 4.5) {
-        d = length(p - vec2(45.0, 45.0)) - 9.0;
+        d = length(p - vec2(45.0, 45.0)) - 11.0;
     }
     float k = 90.0 / u_size.y;
     float ink = clamp(0.5 - d / k, 0.0, 1.0);
@@ -443,26 +453,34 @@ function arrow(u) {
         const px = X * k, py = Y * k;
         let d = 1000.0, faint = 1000.0;
         if (m > 0.5 && m < 1.5) {
-            const ex = 45 + dx * 22, ey = 50 + dy * 22;
-            d = Math.min(seg(px, py, 45, 84, 45, 50), seg(px, py, 45, 50, ex, ey)) - 5;
-            d = Math.min(d, head(px, py, ex, ey, dx, dy, 16));
+            const ex = 45 + dx * 18, ey = 52 + dy * 18;
+            d = Math.min(seg(px, py, 45, 86, 45, 52), seg(px, py, 45, 52, ex, ey)) - 7.5;
+            d = Math.min(d, head(px, py, ex - dx * 2, ey - dy * 2, dx, dy, 24));
         } else if (m < 2.5 && m > 1.5) {
-            faint = Math.abs(len(px - 45, py - 42) - 15) - 3;
-            d = seg(px, py, 45, 84, 45, 57) - 5;
+            const qx = px - 45, qy = py - 42, r = 16, ring = Math.abs(len(qx, qy) - r);
+            const ang = Math.atan2(qx, -qy) * 180 / Math.PI;
+            const mod = (x, n) => x - n * Math.floor(x / n);
+            faint = ring - 4;
+            d = seg(px, py, 45, 86, 45, 42 + r) - 7;
             if (A[1] < 360) {
-                const ex = 45 + dx * 26, ey = 42 + dy * 26;
-                d = Math.min(d, seg(px, py, 45 + dx * 15, 42 + dy * 15, ex, ey) - 5);
-                d = Math.min(d, head(px, py, ex, ey, dx, dy, 13));
+                const sp = s > 0 ? mod(180 - A[1], 360) : mod(A[1] - 180, 360);
+                const t = s > 0 ? mod(180 - ang, 360) : mod(ang - 180, 360);
+                if (t <= sp + 2) d = Math.min(d, ring - 6);
+                const ex = 45 + dx * (r + 6), ey = 42 + dy * (r + 6);
+                d = Math.min(d, seg(px, py, 45 + dx * r, 42 + dy * r, ex, ey) - 7);
+                d = Math.min(d, head(px, py, ex, ey, dx, dy, 14));
+            } else {
+                d = Math.min(d, ring - 6);
             }
         } else if (m < 3.5 && m > 2.5) {
-            const arc = py < 40 ? Math.abs(len(px - 45, py - 40) - 13) : 1000.0;
-            d = Math.min(Math.min(seg(px, py, 45 - 13 * s, 84, 45 - 13 * s, 40), arc), seg(px, py, 45 + 13 * s, 40, 45 + 13 * s, 52)) - 5;
-            d = Math.min(d, head(px, py, 45 + 13 * s, 52, 0, 1, 16));
+            const arc = py < 40 ? Math.abs(len(px - 45, py - 40) - 14) : 1000.0;
+            d = Math.min(Math.min(seg(px, py, 45 - 14 * s, 86, 45 - 14 * s, 40), arc), seg(px, py, 45 + 14 * s, 40, 45 + 14 * s, 50)) - 7;
+            d = Math.min(d, head(px, py, 45 + 14 * s, 50, 0, 1, 20));
         } else if (m < 4.5 && m > 3.5) {
-            d = Math.min(Math.abs(len(px - 45, py - 40) - 18) - 4, len(px - 45, py - 40) - 7);
-            d = Math.min(d, seg(px, py, 45, 58, 45, 80) - 4);
+            d = Math.min(Math.abs(len(px - 45, py - 38) - 18) - 6, len(px - 45, py - 38) - 7);
+            d = Math.min(d, seg(px, py, 45, 58, 45, 82) - 6);
         } else if (m > 4.5) {
-            d = len(px - 45, py - 45) - 9;
+            d = len(px - 45, py - 45) - 11;
         }
         const ink = clamp(0.5 - d / k, 0, 1), fa = clamp(0.5 - faint / k, 0, 1) * 0.45;
         return [C[0], C[1], C[2], C[3] * Math.max(ink, fa)];
