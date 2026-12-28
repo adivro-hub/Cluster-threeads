@@ -453,6 +453,17 @@ function rangeWarn(km) {
     return n < 50 ? 2 : n < 100 ? 1 : 0;
 }
 
+/**
+ * 0.30.0 (Figma 255:2 / 255:41, variant A, 28.12.2026): card "None" with the sharp map: the BC card comes out from under
+ * the map (its left part cut along the slanted edge), between the stripes and the speed, centred on the block oil line -
+ * speed - rpm line (y 263..485). Its contents are B8's (bc) scaled by k around src, moved to (cx, cy). The song stays
+ * under the speed (artist, title, time / length), right-aligned like the speed; the date then makes room.
+ */
+const NONE = {
+    bc: { card: { x: 1060, y: 249, w: 510, h: 250, r: 26, color: [10, 13, 18, 255] }, cx: 1432, cy: 374, k: 0.85, src: { cx: 1213, cy: 383 } },
+    song: { right: 1823, w: 465, artist: { y: 505, em: 28, color: [0.67, 0.67, 0.67, 1] }, title: { y: 539, em: 28, color: [1, 1, 1, 1] },
+        time: { y: 577, em: 20, color: [0.67, 0.67, 0.67, 1] } },
+};
 /** The layout's slanted edge as u_slant [x at y 0, dx/dy, stripe width, 1] or zero. "/": x decreases downwards. */
 function slantU(v) {
     const k = v.slant;
@@ -682,4 +693,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

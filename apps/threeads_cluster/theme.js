@@ -60,6 +60,28 @@ function cardShadow(d, W, H, P, C) {
     }
 }
 
+/** 0.30.0: B8's BC card (bc) for card "None": L.NONE.bc's card, the wheel dots and the car scaled and moved. */
+function noneBc(bc) {
+    const N = L.NONE.bc, k = N.k, px = (x) => N.cx + (x - N.src.cx) * k, py = (y) => N.cy + (y - N.src.cy) * k;
+    return {
+        card: N.card,
+        dots: bc.dots.map((d) => [Math.round(px(d[0] + 5) - 5 * k), Math.round(py(d[1] + 5) - 5 * k)]),
+        car: { x: px(bc.car.x), y: py(bc.car.y), w: bc.car.w * k, h: bc.car.h * k },
+    };
+}
+
+/** Alpha 0 left of edge(panel y) (panel x), with a 1 px soft step; ox, oy = the image's place on the panel. */
+function cutLeftOf(d, W, H, ox, oy, edge) {
+    for (let y = 0; y < H; y++) {
+        const e = edge(oy + y + 0.5) - ox;
+        for (let x = 0; x < W && x < e + 1; x++) {
+            const f = Math.min(1, Math.max(0, x + 0.5 - e));
+            const i = (y * W + x) * 4 + 3;
+            d[i] = Math.round(d[i] * f);
+        }
+    }
+}
+
 class Theme extends EventEmitter {
     /**
      * cr   : ClusterRender (or fake) - not yet connected
@@ -804,6 +826,15 @@ class Theme extends EventEmitter {
             font: fr.small, size: hm, color: tm.color, align: 'right', max: 12, text: '', visible: false });
         const bk = K.bar;
         r.bar = this._bar(C.x + bk.x, C.y + bk.y, bk.w, bk.h, 3, bk.color);
+        // 0.30.0: card "None": the song under the speed, right-aligned (Figma 251:47): artist, title, time / length
+        if (this.noCard) {
+            const SG = L.NONE.song, t = (k, max) => {
+                const e = SG[k], h = this.fonts.small.px(e.em);
+                return cr.text({ target: 'panel', klass: 'overlay', z: 3, x: SG.right - SG.w, y: e.y, w: SG.w, h: h,
+                    font: fr.small, size: h, color: e.color, align: 'right', max: max, text: '', visible: false });
+            };
+            r.nc = { artist: t('artist', 64), title: t('title', 64), time: t('time', 16) };
+        }
         // 0.8.21: radio with logo (Figma 92:1149): square logo on top, the station, "90.8 MHz", the blurred background
         const RK = K.radio, LG = RK.logo;
         r.logo = img(C.x + LG.x, C.y + LG.y, LG.w, LG.h, LG.w, LG.h, 3);
@@ -900,6 +931,12 @@ class Theme extends EventEmitter {
                 this.cr.setText(r.artist, T.fit(artist, tk.w, (x) => small.width(x, (this.round || this.v.media).artist.em)));
             }
             [0, 1].forEach((i) => { if (lines[i] !== s.lines[i]) { s.lines[i] = lines[i]; this.cr.setText(r.title[i], lines[i]); } });
+            if (r.nc) {
+                const SG = L.NONE.song, fit = (x, em) => T.fit(x, SG.w, (y) => small.width(y, em));
+                this.cr.setText(r.nc.artist, fit(artist, SG.artist.em));
+                this.cr.setText(r.nc.title, fit(artist ? song : (m.title || ''), SG.title.em));
+                s.ncArtist = artist;
+            }
             s.titleAt = this.now();
         }
         s.radio = !!(m && m.radio);
@@ -915,6 +952,10 @@ class Theme extends EventEmitter {
         const time = p ? M.fmtTime(p.elapsed) : '';
         const frac = p ? Math.round(p.elapsed / p.total * 200) / 200 : -1;
         if (time !== s.time) { s.time = time; this.cr.setText(r.time, time); }
+        if (r.nc) {
+            const t2 = p && p.total > 0 ? time + ' / ' + M.fmtTime(p.total) : time;
+            if (t2 !== s.ncTime) { s.ncTime = t2; this.cr.setText(r.nc.time, t2); }
+        }
         if (frac !== s.frac) {
             const had = s.frac >= 0;
             s.frac = frac;
@@ -956,7 +997,8 @@ class Theme extends EventEmitter {
         }
         const r = this.refs.media, s = this.media, K = this.v.media;
         if (!r) return;
-        const on = s.show && !(this.bcState && this.bcState.mode) && !this.sideShown;   // only at step 0 of the BC button
+        // only at step 0 of the BC button; 0.30.0: card "None" keeps the song (cover, texts) with the BC card open
+        const on = s.show && !(this.bcState && this.bcState.mode && !this.noCard) && !this.sideShown;
         const radio = on && s.radio, music = on && !s.radio;
         // radio: square logo / wide photo (like music); music and shows: the cover
         const logo = radio && s.hasCover && !s.wide, cover = on && s.hasCover && !logo;
@@ -986,6 +1028,13 @@ class Theme extends EventEmitter {
             // 0.29.0: card "None": no square ("fara cerc, fara patrat"), only the cover behind the speed on the right
             [r.title[0], r.title[1], r.artist, r.card, r.cover, r.logo, r.phCover, r.label, r.time, r.bar].forEach((x) => set(x, false));
             set(r.bg, cover || logo); set(r.phBg, ph);
+            // 0.30.0: the song under the speed stays with the BC card open (only the side camera hides it); the date
+            // makes room for it
+            const song = s.show && !this.sideShown;
+            if (r.nc) {
+                set(r.nc.title, song); set(r.nc.artist, song && !s.radio && !!s.ncArtist); set(r.nc.time, song && !s.radio && !!s.ncTime);
+            }
+            if (this.refs.clock && song !== !!this.clockHidden) { this.clockHidden = song; this.cr.set(this.refs.clock, { visible: !song }); }
             return;
         }
         const ty = K.card.y + (logo ? K.radio.titleY : K.title.y);
@@ -1021,15 +1070,18 @@ class Theme extends EventEmitter {
 
     _buildBc() {
         const fr = this._fonts();
-        const cr = this.cr, B = this.v.bc, C = B.card;
+        const cr = this.cr, B = this.noCard ? noneBc(this.v.bc) : this.v.bc, C = B.card;
         const r = { t: { 1: {}, 2: {} } };
+        // 0.30.0: card "None": B8's contents scaled (k) and moved (Figma 255:2); px / py / pk map a B8 x / y / size
+        const N = this.noCard ? L.NONE.bc : null, k = N ? N.k : 1;
+        const px = (x) => (N ? N.cx + (x - N.src.cx) * k : x), py = (y) => (N ? N.cy + (y - N.src.cy) * k : y), pk = (n) => n * k;
         // 0.8.19 (Figma 82:687 pressure, 82:797 consumption): a card like the media one, replacing the circle, same place.
         // 0.15.0: its image (~400 KB of pixels) is sent on the first press (setBc), not at startup
         r.card = null;
         // wheel dots (FS, FD, SS, SD): BAR_FS discs; the car seen from above = an image sent once
-        r.dots = B.dots.map((d) => this._bar(d[0], d[1], 10, 10, 6, [0.6, 0.6, 0.6, 1]));
+        r.dots = B.dots.map((d) => this._bar(d[0], d[1], Math.round(pk(10)), Math.round(pk(10)), 6, [0.6, 0.6, 0.6, 1]));
         // 0.9.1 (public repo): the car outline drawn by us (art.carOutline, as in 0.8.1), not a photo; centered in its place
-        const K = B.car, CW = 64, CH = 130;
+        const K = B.car, CW = Math.round(64 * k), CH = Math.round(130 * k);
         r.car = cr.image({ target: 'panel', klass: 'overlay', z: 6, x: K.x + (K.w - CW) / 2, y: K.y + (K.h - CH) / 2, w: CW, h: CH, iw: CW, ih: CH, fps: 1, visible: false });
         cr.pixels(r.car, null, this.art.carOutline ? this.art.carOutline(CW, CH) : Buffer.alloc(CW * CH * 4));
         r.parts = { 1: r.dots.concat([r.car]), 2: [] };
@@ -1047,14 +1099,14 @@ class Theme extends EventEmitter {
         ];
         if (this.tyreTemperature) {
             ['fl', 'fr', 'rl', 'rr'].forEach((wheel, i) => {
-                const dot = B.dots[i];
+                const dot = this.v.bc.dots[i];   // B8's: TX is mapped below
                 TX.push([1, wheel + 'Temp', dot[0] + 5, dot[1] + 14, 100, 20, grey, 'small', '']);
             });
         }
         if (fr) {
             TX.forEach((e) => {
-                const h = this.fonts[e[7]].px(e[5]);
-                r.t[e[0]][e[1]] = cr.text({ target: 'panel', klass: 'overlay', z: 7, x: e[2] - e[4] / 2, y: e[3], w: e[4], h: h,
+                const h = this.fonts[e[7]].px(pk(e[5])), w = pk(e[4]);
+                r.t[e[0]][e[1]] = cr.text({ target: 'panel', klass: 'overlay', z: 7, x: px(e[2]) - w / 2, y: py(e[3]), w: w, h: h,
                     font: fr[e[7]], size: h, color: e[6], align: 'center', max: 16, text: e[8], visible: false });
             });
         }
@@ -1086,7 +1138,7 @@ class Theme extends EventEmitter {
         this.log.info('BC card: sent again');
     }
 
-    _cardImage(C, z) {
+    _cardImage(C, z, under) {
         const P = CARD_PAD, W = C.w + 2 * P, H = C.h + 2 * P;
         const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: z, x: C.x - P, y: C.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
         const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(W, H);
@@ -1094,6 +1146,8 @@ class Theme extends EventEmitter {
         cardShadow(cv.d, W, H, P, C);
         cv.roundRect(P, P, C.w, C.h, C.r, C.color);
         if (cv.strokeRoundRect) cv.strokeRoundRect(P + 0.75, P + 0.75, C.w - 1.5, C.h - 1.5, C.r, 1.5, [52, 58, 70, 255]);
+        // 0.30.0: "under the map": nothing left of the slanted edge (the map and the stripes are there), 1 px soft
+        if (under) cutLeftOf(cv.d, W, H, C.x - P, C.y - P, (y) => L.slantX(this.v, y));
         this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         return ref;
     }
@@ -1147,8 +1201,8 @@ class Theme extends EventEmitter {
     setBc(mode) {
         this.bcWant = mode;
         // 0.23.0: while the side camera window is open the cards (BC, media) stay hidden; they come back after it
-        // 0.29.0: card "None": no BC card either ("fara patrat"; its numbers will go elsewhere)
-        this._applyBc(this.sideShown || this.noCard ? 0 : mode);
+        // 0.30.0: card "None" has the BC card again (Figma 255:2, under the map), in 3 steps (main.js)
+        this._applyBc(this.sideShown ? 0 : mode);
     }
 
     _applyBc(mode) {
@@ -1169,7 +1223,7 @@ class Theme extends EventEmitter {
             else items(old).forEach((ref) => this._fadeOff(ref));
         }
         if (card && r.card && this.bcCardBad && !this.bcRetryT) this._bcCardAgain();
-        if (card && !r.card) r.card = (this.round ? this._discImage(5) : this._cardImage(this.v.bc.card, 5));
+        if (card && !r.card) r.card = (this.round ? this._discImage(5) : this.noCard ? this._cardImage(L.NONE.bc.card, 5, true) : this._cardImage(this.v.bc.card, 5));
         if (r.card) {
             if (card && !was) this._fade([r.card], 1, BC_IN_MS, 0);
             else if (!card) this._fadeOff(r.card);

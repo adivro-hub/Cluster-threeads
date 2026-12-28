@@ -1821,8 +1821,17 @@ test('0.29.0: B8 card "None": no card or arrival row of ours, the map layout b8w
     assert.ok(!shown.some((x) => /300|35 min|31 min/.test(x)), 'nothing of ours: ' + shown);
     assert.strictEqual(th.round, null);
     th.setMedia({ show: true, song: 'Song', artist: 'Artist', title: 'Artist - Song' }); th.setBc(1);
-    const shown2 = [...cr.layers.values()].filter((l) => l.kind === 'text' && l.opts.visible !== false && l.text).map((l) => l.text);
-    assert.ok(!shown2.some((x) => /Song|Artist|bar/.test(x)), 'no song card, no BC card: ' + shown2);
+    // 0.30.0 (Figma 255:2 / 255:41): the BC card again, under the map; the song under the speed, right-aligned
+    const vis = (l) => l.kind === 'text' && l.opts.visible !== false && l.text;
+    const shown2 = [...cr.layers.values()].filter(vis);
+    const song = shown2.filter((l) => l.text === 'Song');
+    assert.strictEqual(song.length, 1, 'the song once, under the speed: ' + shown2.map((l) => l.text));
+    assert.strictEqual(song[0].opts.align, 'right');
+    assert.strictEqual(song[0].opts.x + song[0].opts.w, L.NONE.song.right);
+    assert.ok(shown2.some((l) => l.text === 'PRESSURE'), 'the BC card: ' + shown2.map((l) => l.text));
+    const p = shown2.filter((l) => l.text === 'PRESSURE')[0];
+    assert.ok(p.opts.x >= L.slantX(L.B8, p.opts.y), 'the BC texts right of the map edge');
+    assert.ok(!shown2.some((l) => /, \d{2}\.\d{2}\.\d{4}/.test(l.text)), 'the date makes room for the song');
     th.stop();
     const off = new FakeCR(); new RoundTheme(off, { now: () => 0, timers: false, cardStyle: 'none', sharpMap: 'off' }).build();
     assert.strictEqual(off.hosts.get('map').opts.layout, undefined, 'without the sharp map our card stays (classic)');

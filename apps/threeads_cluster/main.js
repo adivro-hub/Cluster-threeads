@@ -532,7 +532,9 @@ function engine(ctx) {
         const bcOn = () => settings.get('bc') !== 'off';
         function bcPress() {
             // 0.8.19: 4 steps - music (the media card), pressure, consumption, nothing
-            st.bc = (st.bc + 1) % 4; st.bcN++;
+            // 0.30.0: card "None" (the song always under the speed): 3 steps - nothing, consumption, pressure
+            const seq = theme && theme.noCard ? [0, 2, 1] : [0, 1, 2, 3];
+            st.bc = seq[(seq.indexOf(st.bc) + 1) % seq.length]; st.bcN++;
             log.info('BC pressed: ' + BC_NAMES[st.bc]);
             if (theme) theme.setBc(st.bc);
             render();
