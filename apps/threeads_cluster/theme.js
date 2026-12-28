@@ -1873,8 +1873,11 @@ class Theme extends EventEmitter {
      * sign blinks LIMIT_BLINK_MS, stays on to LIMIT_MS, then goes by itself; n 0 / null (the limit's end): hidden now.
      * One picture with the number drawn in (one layer), redrawn when the number changes. Hidden while a BC card is open.
      */
-    setLimit(n) {
+    setLimit(n, steady) {
         n = typeof n === 'number' && n >= 5 && n <= 200 ? Math.round(n) : 0;
+        // 0.32.0: steady (the limit from the map + camera, map_limits.js): it blinks as a new sign, then stays on until the
+        // next value (no LIMIT_MS)
+        this.limitSteady = !!steady;
         if (!n) { this.limitN = 0; this.limitT0 = null; this._limitVis(); return; }
         if (n !== this.limitDrawn) {
             this.limitDrawn = n;
@@ -1902,10 +1905,11 @@ class Theme extends EventEmitter {
     limitStep(at) {
         if (this.limitT0 == null) { this._limitVis(); return; }
         const e = (at === undefined ? this.now() : at) - this.limitT0;
-        this.limitLit = e >= 0 && e < LIMIT_MS && (e >= LIMIT_BLINK_MS || (e % 1000) < 500);
-        if (e >= LIMIT_MS) { this.limitN = 0; this.limitT0 = null; }
+        this.limitLit = e >= 0 && (this.limitSteady || e < LIMIT_MS) && (e >= LIMIT_BLINK_MS || (e % 1000) < 500);
+        if (e >= LIMIT_MS && !this.limitSteady) { this.limitN = 0; this.limitT0 = null; }
         this._limitVis();
-        if (this.limitT0 == null && this.limitTick) { clearInterval(this.limitTick); this.limitTick = null; }
+        // steady: the timer is only needed while it blinks
+        if ((this.limitT0 == null || (this.limitSteady && e >= LIMIT_BLINK_MS)) && this.limitTick) { clearInterval(this.limitTick); this.limitTick = null; }
     }
 
     _limitVis() {

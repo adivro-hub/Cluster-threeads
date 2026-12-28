@@ -1935,6 +1935,18 @@ test('0.31.2: the camera speed limit: shown with a limit, hidden at its end and 
     th.stop();
 });
 
+test('0.32.0: the speed limit from the map + camera is steady: it blinks 5 s, then stays until the next value', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none' }).build();
+    const vis = () => cr.layers.get(th.refs.limit).opts.visible;
+    th.setLimit(50, true); const t0 = th.limitT0;
+    th.limitStep(t0 + 700); assert.ok(!vis(), 'blinks');
+    th.limitStep(t0 + 6000); assert.ok(vis(), 'on after the blink');
+    th.limitStep(t0 + 60000); assert.ok(vis(), 'still on after a minute');
+    th.setLimit(0, true); assert.ok(!vis(), 'no limit: hidden');
+    th.setLimit(90); th.limitStep(th.limitT0 + 10000); assert.ok(!vis(), 'not steady (camera only): gone after 10 s');
+    th.stop();
+});
+
 test('0.31.3: Thai street and song names in Inter (theme in English): the Thai letters come from Noto (0.26.6-0.31.2 dropped them)', () => {
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none', lang: 'en' }).build();
     th.setAaGuiding(false);

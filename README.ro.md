@@ -99,6 +99,7 @@ tema revine la următoarea pornire.
   e citit în unitatea setată în computerul de bord (l/100 km, km/l sau mpg) și convertit.
 - **BC button**: butonul BC de pe maneta semnalizării trece prin muzică → presiunea în pneuri → consum → ascuns.
 - **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, mile, °C, mpg, psi) sau US (mph, mile, °F, mpg, psi).
+- **Speed limit**: *Camera + map* (implicit): semnele de limită citite de camera din față, altfel limita drumului pe care ești, dintr-o hartă OpenStreetMap offline (vezi [Limita de viteză](#limita-de-viteză)); *Camera*: fiecare semn 10 s, apoi dispare; *Off*.
 - **Data sharing**: întreabă-mă / activat / dezactivat (vezi [Date](#date)).
 - **Demo data**: ca să încerci tema fără să mergi.
 
@@ -156,6 +157,21 @@ oricare ar fi limba. Greaca, chirilica și vietnameza sunt și ele în font, iar
 japoneza (~9.500 de caractere uzuale, Noto Sans SC) se desenează în font pe măsură ce apar. Alte scrieri (coreeană,
 arabă...) nu se afișează; coperta melodiei apare totuși. Etichetele setărilor rămân în engleză. Numele mesajelor Check Control vin de la mașină, în limba setată în iDrive.
 
+## Limita de viteză
+
+Mașina nu dă aplicațiilor limita pe care o arată pe cluster / HUD, așa că tema o calculează (0.32.0, deocamdată doar România):
+
+- **harta**: o hartă OpenStreetMap offline a drumurilor din România, în aplicație (`map_limits_data.js`, ~13 MB, făcută cu
+  `scripts/map_overpass.sh` + `scripts/map_limits.py`): limita drumului unde OSM o are, altfel cea legală (50 în localitate,
+  90 în afara ei, 100 pe drum expres, 130 pe autostradă; străzile 50). Poziția mașinii pe hartă (navigația iDrive) găsește
+  drumul; e **folosită doar pe head unit, niciodată salvată, scrisă în log sau trimisă**;
+- **camera**: un semn de limită citit de ea are prioritate, până la prima intersecție de după el, sfârșitul limitei sau
+  cel mult 500 m (30 sau mai puțin în localitate) / 1 km (localitate) / 2 km (în afara ei). Un semn chiar la o intersecție e
+  ignorat (semnele drumurilor laterale), iar pe autostradă un semn sub 60 trebuie văzut de două ori (ieșiri).
+
+O valoare nouă clipește 5 s, apoi rămâne până la următoarea. Limitele scurte care lipsesc din OSM (școli, treceri) vin doar
+de la cameră; OSM poate fi greșit sau vechi unde nu l-a cartografiat nimeni. Fără hartă sau poziție revine la *Camera*.
+
 ## Avertizările mașinii (Check Control)
 
 Panoul temei acoperă mesajul Check Control al mașinii, așa că tema îl scrie singură: un rând mic sub dată, cu un
@@ -209,7 +225,8 @@ Pentru altele, le pui în `data/radio/` și rulezi `node scripts/radio.js`; vezi
 ## Dezvoltare
 
 ```sh
-node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/car.test.js && node test/doors.test.js && node test/telemetry.test.js && node scripts/check-node8.js
+node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/car.test.js && node test/doors.test.js && node test/telemetry.test.js && node test/map_limits.test.js && node scripts/check-node8.js
+sh scripts/map_overpass.sh osm && sh scripts/map_overpass.sh osm https://overpass.openstreetmap.fr/api/interpreter streets && python3 scripts/map_limits.py osm/*.osm   # harta limitelor (pip install osmium)
 node native/threeads-telemetry-d/test/test_sender.js && node server/test/test_worker.mjs   # tool-ul de trimitere, serverul
 python3 kit/tools/build.py --preview-only threeads_cluster     # fără SDK
 ```
@@ -224,5 +241,6 @@ Pe unitate rulează Node.js 8: fără `?.`, `??`, `catch {}` fără parametru, `
 - `apps/threeads_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/threeads_cluster/LICENSE-nav.txt)).
 - Fonturile Noto Sans, Noto Sans Thai și Noto Sans SC: SIL OFL ([OFL-Noto.txt](apps/threeads_cluster/OFL-Noto.txt)).
 - Fontul Inter (tema cu doua cercuri): SIL OFL ([OFL-Inter.txt](apps/threeads_cluster/OFL-Inter.txt)).
+- `apps/threeads_cluster/map_limits_data.js`: datele hărții © contribuitorii [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL 1.0.
 
 Fără legătură cu BMW AG. BMW și iDrive sunt mărci ale BMW AG.

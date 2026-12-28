@@ -100,6 +100,7 @@ In the app: **Settings**. The defaults are the recommended ones.
   whatever unit its on-board computer is set to (l/100 km, km/l or mpg) and converted.
 - **BC button**: the BC button on the indicator stalk cycles music → tyre pressure → consumption → hidden.
 - **Units**: metric (km/h, km, °C, l/100 km, bar), UK (mph, miles, °C, mpg, psi) or US (mph, miles, °F, mpg, psi).
+- **Speed limit**: *Camera + map* (default): the limit signs the front camera reads, else the limit of the road you are on from an offline OpenStreetMap map (see [Speed limit](#speed-limit)); *Camera*: each sign for 10 s, then it goes; *Off*.
 - **Data sharing**: ask me / on / off (see [Data](#data)).
 - **Demo data**: for trying the theme without driving.
 
@@ -157,6 +158,21 @@ characters, Noto Sans SC) are drawn into the font as they appear. Other scripts 
 song's cover still is.
 The settings' own labels stay in English. Check Control message names come from the car, in the language set in iDrive.
 
+## Speed limit
+
+The car does not give apps the limit it shows on the cluster / HUD, so the theme works it out (0.32.0, Romania only for now):
+
+- the **map**: an offline OpenStreetMap map of Romania's roads in the app (`map_limits_data.js`, ~13 MB, made with
+  `scripts/map_overpass.sh` + `scripts/map_limits.py`): the road's limit where OSM has it, else by the law (50 in a town,
+  90 outside, 100 on an expressway, 130 on a motorway; streets 50). The car's position on the map (iDrive's navigation)
+  finds the road; it is **used on the head unit only, never stored, logged or shared**;
+- the **camera**: a limit sign it reads wins, until the first junction after it, the limit's end, or at most 500 m
+  (30 or less in a town) / 1 km (town) / 2 km (outside). A sign right at a junction is ignored (side roads' signs), and
+  on a motorway a sign under 60 needs to be seen twice (exits).
+
+A new value blinks 5 s, then stays until the next one. Short limits missing from OSM (school zones, crossings) come from
+the camera only; OSM can be wrong or old where nobody mapped it. Without the map or the position it falls back to *Camera*.
+
 ## Car warnings (Check Control)
 
 The theme's panel covers the car's own Check Control message, so the theme shows it itself: a small line under
@@ -209,7 +225,8 @@ stations. To add others, put them in `data/radio/` and run `node scripts/radio.j
 ## Development
 
 ```sh
-node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/car.test.js && node test/doors.test.js && node test/telemetry.test.js && node scripts/check-node8.js
+node test/cluster_tema.test.js && node test/warn.test.js && node test/hud.test.js && node test/car.test.js && node test/doors.test.js && node test/telemetry.test.js && node test/map_limits.test.js && node scripts/check-node8.js
+sh scripts/map_overpass.sh osm && sh scripts/map_overpass.sh osm https://overpass.openstreetmap.fr/api/interpreter streets && python3 scripts/map_limits.py osm/*.osm   # the speed limit map (pip install osmium)
 node native/threeads-telemetry-d/test/test_sender.js && node server/test/test_worker.mjs   # the sender tool, the server
 python3 kit/tools/build.py --preview-only threeads_cluster     # no SDK needed
 ```
@@ -224,5 +241,6 @@ The head unit runs Node.js 8: no `?.`, `??`, `catch {}` without a parameter, `.f
 - `apps/threeads_cluster/cluster_render_client.js`: MPL-2.0 ([LICENSE-nav.txt](apps/threeads_cluster/LICENSE-nav.txt)).
 - Noto Sans, Noto Sans Thai and Noto Sans SC fonts: SIL OFL ([OFL-Noto.txt](apps/threeads_cluster/OFL-Noto.txt)).
 - Inter font (the two circles layout): SIL OFL ([OFL-Inter.txt](apps/threeads_cluster/OFL-Inter.txt)).
+- `apps/threeads_cluster/map_limits_data.js`: map data © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, ODbL 1.0.
 
 Not affiliated with or endorsed by BMW AG. BMW and iDrive are trademarks of BMW AG.

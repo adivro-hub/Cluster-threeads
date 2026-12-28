@@ -2,7 +2,7 @@
   "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render) with the Maps on cluster map (CarPlay or Android Auto): B8, the map on the left 2/3 with the turn card, ETA and lanes, a slanted edge with M stripes, speed, rpm and range on the right; or two circles over a full-width map. Map style (BMW, custom) needs a Cluster renderer with host_look (adivro-hub/idrive-apps).",
-  "version": "0.31.4",
+  "version": "0.32.0",
   "vendor": "custom",
   "loggingId": "OATC",
   "iconGlyph": "MAP",
@@ -132,6 +132,11 @@
       "_broadcasts": [
         "sendTasuResponse"
       ]
+    },
+    "de.bmw.infotainment.navigation.mapcontrol.MapControl": {
+      "_optional": "the car's position on the map, for the offline speed limit map (used on the unit only, never stored or sent)",
+      "_instances": "*",
+      "currentMapPosition": "rs"
     }
   },
   "screens": [
@@ -213,10 +218,22 @@
       "type": "choice",
       "default": "original",
       "options": [
-        ["original", "Original (as the phone sends it)"],
-        ["bmw", "BMW (dark, the route kept; needs cluster-render with host_look)"],
-        ["bmwColor", "BMW, more colour"],
-        ["bmwLight", "BMW, light (brightness 100, colour 30)"]
+        [
+          "original",
+          "Original (as the phone sends it)"
+        ],
+        [
+          "bmw",
+          "BMW (dark, the route kept; needs cluster-render with host_look)"
+        ],
+        [
+          "bmwColor",
+          "BMW, more colour"
+        ],
+        [
+          "bmwLight",
+          "BMW, light (brightness 100, colour 30)"
+        ]
       ]
     },
     {
@@ -247,8 +264,14 @@
       "default": "24h",
       "markDefault": true,
       "options": [
-        ["24h", "24-hour (14:35)"],
-        ["12h", "12-hour (2:35 PM)"]
+        [
+          "24h",
+          "24-hour (14:35)"
+        ],
+        [
+          "12h",
+          "12-hour (2:35 PM)"
+        ]
       ]
     },
     {
@@ -341,9 +364,18 @@
       "type": "choice",
       "default": "off",
       "options": [
-        ["off", "Off"],
-        ["C", "Car reports °C"],
-        ["F", "Car reports °F"]
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "C",
+          "Car reports °C"
+        ],
+        [
+          "F",
+          "Car reports °F"
+        ]
       ]
     },
     {
@@ -438,6 +470,27 @@
         [
           "83",
           "83 l"
+        ]
+      ]
+    },
+    {
+      "key": "speedLimit",
+      "label": "Speed limit",
+      "type": "choice",
+      "default": "map",
+      "markDefault": true,
+      "options": [
+        [
+          "map",
+          "Camera + map: the signs, else the OpenStreetMap limit"
+        ],
+        [
+          "camera",
+          "Camera: each sign for 10 s"
+        ],
+        [
+          "off",
+          "Off"
         ]
       ]
     },

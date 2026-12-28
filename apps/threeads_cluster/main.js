@@ -52,6 +52,7 @@ const LIGHT = 'de.bmw.body.Light';
 const TPMS = 'de.bmw.infotainment.vehicle.TPMS';
 const CDS2 = 'de.bmw.infotainment.vehicle.CDS2';
 const CAMERA_SIGNS = 'de.bmw.environmentalmodel.SignRecognitionFrontCamera';
+const MAP_CONTROL = 'de.bmw.infotainment.navigation.mapcontrol.MapControl';   // 0.32.0: the car's position for map_limits.js
 // 0.8.18: now playing and the volume (found with Stalk signals 0.6-0.7.2, 09.12.2026)
 const MEDIA = 'de.bmw.infotainment.hmi.hmimediastate.HmiMediaState';
 const AUDIO_CMD = 'org.genivi.am.commandinterface.CommandControl';
@@ -735,6 +736,7 @@ function engine(ctx) {
         // units or language changed in settings: theme rebuilt (only if it is on)
         const themeKey = () => String(settings.get('cardStyle')) + '|' + String(settings.get('sharpMap')) + '|' + mapStyleOf() + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
         let lastKey = themeKey();
+        let lastLimitMode = null;   // 0.32.0: set once limitMode exists (below)
         settings.onChange(() => {
             hudSettings();
             if (theme) theme.setCar(carPic());
@@ -746,6 +748,10 @@ function engine(ctx) {
             cardSync();
             bcSync();
             cameraSync();
+            mapSync();
+            // 0.32.0: the speed limit's mode changed: what was shown goes
+            if (lastLimitMode !== null && limitMode() !== lastLimitMode) { shownLimit = ''; if (theme) theme.setLimit(0); }
+            lastLimitMode = limitMode();
             sideSync();
             socSync();
             consentChanged();
@@ -765,6 +771,57 @@ function engine(ctx) {
         // si vedem daca o inlocuim pe parcurs" with the car's own limit); until the next limit sign or its end
         const LIMIT = true;
         let limitId = null;
+        // 0.32.0: setting "Speed limit": 'map' (default) = the camera's signs combined with an offline OpenStreetMap map at the
+        // car's position (map_limits.js), shown until the next value; 'camera' = 0.31.4 (each sign blinks, then goes); 'off'.
+        // The position (MapControl.currentMapPosition) stays in memory only: never logged, stored or shared (README).
+        const limitMode = () => { const m = settings.get('speedLimit'); return m === 'camera' || m === 'off' ? m : 'map'; };
+        lastLimitMode = limitMode();
+        let ML = null, mapLim = null, fusion = null, posAt = 0, posPrev = null, posFmt = '', mapSubs = null, shownLimit = '';
+        function mapLoad() {
+            if (mapLim) return true;
+            try {
+                ML = require('./map_limits');
+                const data = require('./map_limits_data');
+                mapLim = new ML.MapLimits(data); fusion = new ML.Fusion();
+                log.info('limit: OSM map from ' + data.made + ', ' + Object.keys(data.tiles).length + ' tiles');
+                return true;
+            } catch (e) { log.warn('limit: no OSM map (' + e + ')'); ML = null; mapLim = null; fusion = null; return false; }
+        }
+        const posFresh = () => Date.now() - posAt < 10000;
+        function limitApply(why) {
+            if (!fusion || !theme) return;
+            const v = fusion.value(), n = v.limit || 0, key = n + ' ' + (v.src || '');
+            if (key === shownLimit && theme.limitN === n) return;
+            shownLimit = key;
+            log.info('limit: shown ' + (n || '-') + ' ' + (v.src || '') + (why ? ' (' + why + ')' : ''));
+            theme.setLimit(n, true);
+        }
+        function onPosition(v) {
+            const now = Date.now();
+            if (now - posAt < 1000 || !mapLim) return;
+            const num = (x) => (typeof x === 'number' ? x : (x && typeof x === 'object' ? Object.keys(x).map((k) => x[k]).filter((y) => typeof y === 'number')[0] : undefined));
+            const g = ML.degrees(num(v && v.latitude), num(v && v.longitude));
+            const fmt = g ? 'scale ' + g.scale : 'unknown format (' + typeof (v && v.latitude) + ')';
+            if (fmt !== posFmt) { posFmt = fmt; log.info('limit: position ' + fmt); }
+            if (!g) return;
+            posAt = now;
+            const m = posPrev ? ML.dist(posPrev.lat, posPrev.lon, g.lat, g.lon) : 0;
+            posPrev = g;
+            const r = mapLim.lookup(g.lat, g.lon);
+            fusion.onMap(r, now, m);
+            limitApply(r ? r.kind + (r.dist != null ? ' ' + r.dist + ' m' : '') : 'no road');
+        }
+        function mapSync() {
+            const want = LIMIT && limitMode() === 'map' && mapLoad();
+            if (want && !mapSubs) {
+                mapSubs = ['Main_Instance_01', 'Main_Instance_02'].map((inst) => Promise.resolve().then(() => ctx.signals.watch(MAP_CONTROL, inst, {
+                    currentMapPosition: (v) => { try { onPosition(v); } catch (e) { log.warn('limit: ' + e); } },
+                }, log)).catch((e) => { log.warn('map position: ' + e); return null; }));
+            } else if (!want && mapSubs) {
+                mapSubs.forEach((p) => p.then((r) => r && r.shutdown && r.shutdown()).catch(() => {}));
+                mapSubs = null; posAt = 0; posPrev = null;
+            }
+        }
         function cameraSync() {
             const want = tel.on || signsOn() || LIMIT;
             if (want && !camSub) {
@@ -777,8 +834,17 @@ function engine(ctx) {
                         const brief = L.signsBrief(v), n = L.limitOf(v);
                         // 0.31.4: only a sign seen now (a new id) shows the limit (it blinks, then goes); the camera repeats the
                         // same sign in the next events: ignored; the limit's end hides it at once
-                        const ls = LIMIT ? L.limitSeen(v) : undefined;
-                        if (ls && theme && (ls.n === 0 || ls.id !== limitId)) { limitId = ls.id; theme.setLimit(ls.n); }
+                        const mode = limitMode();
+                        const ls = LIMIT && mode !== 'off' ? L.limitSeen(v) : undefined;
+                        if (ls && (ls.n === 0 || ls.id !== limitId)) {
+                            limitId = ls.id;
+                            if (mode === 'map' && fusion && posFresh()) {
+                                // 0.32.0: the sign goes through the fusion (junctions, side roads, motorway exits)
+                                const r = fusion.onSign({ n: ls.n, end: ls.n === 0, side: null }, Date.now());
+                                log.info('limit: sign ' + (ls.n || 'end') + ': ' + r);
+                                limitApply('sign');
+                            } else if (theme) theme.setLimit(ls.n);   // no map / no position: 0.31.4, blinks then goes
+                        }
                         if (n !== undefined || /LIMIT|WITHDRAWAL/.test(brief)) log.info('camera: ' + brief.slice(0, 600) + '  (speed ' + (st.speed == null ? '-' : Math.round(st.speed)) + ')');
                         else L.signTypesOf(v).forEach((t) => { if (!camTypes[t]) { camTypes[t] = true; log.info('camera: new sign ' + brief.slice(0, 300)); } });
                     },
@@ -791,6 +857,7 @@ function engine(ctx) {
 
         bcSync();
         cameraSync();
+        mapSync();
 
         // 0.23.0: the side camera window (side.js, setting "Side camera window", off by default): open while the left or
         // right signal is on, 0.5 s after (0.23.1); hazards never. With the setting off, no subscription

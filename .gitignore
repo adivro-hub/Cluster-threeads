@@ -38,3 +38,7 @@ __pycache__/
 kit/tools/.font-cache/
 kit/renderd/build/
 
+
+# OpenStreetMap sources for scripts/map_limits.py (the result, apps/threeads_cluster/map_limits_data.js, is committed)
+*.osm
+*.osm.pbf

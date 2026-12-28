@@ -2,6 +2,18 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.32.0 (28.12.2026): the speed limit from an offline OpenStreetMap map + the camera (not yet published, untested in the car)
+
+- The user wants the limit the car shows; the car does not give it to apps (x5-termene's journal, av_semnale 0.2–1.3:
+  TrafficSignDisplayControl not offered, navigation adasng.CCP / foresight MPP "Service unavailable", no DID in KAFAS /
+  KOMBI found yet). The car's position does come: MapControl.currentMapPosition (Main_Instance_01 / _02).
+- map_limits.js (from x5-termene's av_semnale 1.4.2 harta.js): the nearest road in map_limits_data.js (Romania from
+  Overpass, `scripts/map_overpass.sh` + `scripts/map_limits.py`: 609 322 road pieces, 487 526 junctions, 13 863 towns,
+  13.4 MB; ODbL) and the fusion with the camera's limit signs (until the first junction / end / 500 m–2 km; signs at a
+  junction ignored; low signs on a motorway need two). theme.setLimit(n, true): blinks 5 s, then steady.
+- Setting **Speed limit**: Camera + map (default) / Camera (0.31.4) / Off. No position for 10 s or no map: as Camera.
+- The position stays in memory: never logged (only "limit: position scale ..."), stored or shared (telemetry unchanged).
+- Tests: test/map_limits.test.js (6), cluster_tema `0.32.0`. Memory with the map: ~50 MB more; to watch in the car.
 ## Figma (28.12.2026): proposals for a new cluster variant, the map in front
 
 - The user: "Hai sa mai facem o varianta de cluster. Propune ceva, figma 1st. Tot harta in primplan". New page
