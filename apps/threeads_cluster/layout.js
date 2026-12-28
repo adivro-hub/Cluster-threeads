@@ -487,7 +487,7 @@ const APP_ID = 'threeads_cluster';
  * 0.29.0: B8 without our card (setting "Turn and music card": "None"; Figma 243:2): the phone's own turn card on the
  * sharp map, its safe area further right (up to the M stripes at the bottom), so the card sits by the stripes.
  */
-const B8_WIDE = Object.assign({}, B8.map, { layout: { name: 'b8w', safe: { x: 300, y: 120, w: 840, h: 560 } } });
+const B8_WIDE = Object.assign({}, B8.map, { layout: { name: 'b8w', safe: { x: 80, y: 120, w: 1060, h: 560 } } });
 
 function mapLayouts() {
     return [B8.map, B8_WIDE, ONE.map].map((m) => ({ name: m.layout.name, w: m.w, h: m.h, safe: m.layout.safe }));

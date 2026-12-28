@@ -1814,7 +1814,7 @@ test('0.29.0: B8 card "None": no card or arrival row of ours, the map layout b8w
     const cr = new FakeCR();
     const th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none' }).build();
     assert.strictEqual(cr.hosts.get('map').opts.layout, 'threeads_cluster/b8w');
-    assert.ok(L.B8_WIDE.layout.safe.x > L.B8.map.layout.safe.x && L.B8_WIDE.layout.safe.x + L.B8_WIDE.layout.safe.w <= L.slantX(L.B8, 720));
+    assert.ok(L.B8_WIDE.layout.safe.x + L.B8_WIDE.layout.safe.w > L.B8.map.layout.safe.x + L.B8.map.layout.safe.w && L.B8_WIDE.layout.safe.x + L.B8_WIDE.layout.safe.w <= L.slantX(L.B8, 720));
     th.setCardOff(false); th.setEtaOff(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' }, { travelS: 1860, distM: 19000 });
     const shown = [...cr.layers.values()].filter((l) => l.kind === 'text' && l.opts.visible !== false && l.text).map((l) => l.text);

@@ -2,6 +2,11 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## 0.29.2 (28.12.2026, not published yet)
+
+- B8 "None": Google's turn on the left ("nu poti pune aia in stanga?"): it sits at the top left of the safe area, so
+  `b8w`'s safe area from x 80 (was 300), 80..1140: the turn at the left, the car and the route centred on the map.
+
 ## 0.29.1 (28.12.2026, not published yet)
 
 - 0.29.0 in the car: before the phone connected again it had neither new layout (they are registered after it
