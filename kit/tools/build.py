@@ -752,6 +752,12 @@ def build(app_id, language='en', preview_only=False):
     if credit(language):
         locale['credit'] = credit(language)['corner']
     json.dump(locale, open(os.path.join(src, 'javascript', 'kit', 'locale.json'), 'w', encoding='utf-8', newline='\n'), ensure_ascii=False)
+    # the unit's AppManager refuses an update bigger than the package's maxDiskUsage ("update exceeds 'maxDiskUsage'",
+    # threeads_cluster 0.33.2 in the car): fail here instead, with 1 MB kept for the SDK and what the app writes
+    used = sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(src) for f in fs)
+    budget = pkg['oapAppSettings']['maxDiskUsage']
+    if used + 1048576 > budget:
+        raise ValueError('%s: the package (%d bytes) + 1 MB exceeds maxDiskUsage (%d): raise "maxDiskUsage" in app.json or shrink it' % (app_id, used, budget))
     if preview_only:
         print('%s %s: offline preview in %s (NO SDK, NOT INSTALLABLE)' % (app_id, ver, stage))
         return
