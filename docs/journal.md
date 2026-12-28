@@ -11,9 +11,11 @@ Newest first. No personal data (the repo is becoming public).
   centred on it, 24 px left of the title.
 - The speaker's wave was drawn above the cone (arc angles count from 12 o'clock; -50..50 is the top), in the pill too
   (the user: "Icon-ul volumului are ceva ciudat"): now right of it, 50..130, round ends; None has two waves.
-- Turn card without the top background (theme option `gNoTop`, preview only for now): the arrow, the distance and the street
-  straight on the map; the lanes row and the arrival keep their background, all corners round. Previews
-  `b8-none-carplay-notop`, `b8-none-carplay-lanes-notop`. Untested in the car; not published.
+- The CarPlay card with no background behind the turn part (the user chose it: "fara bg"; `GCARD.bg.noTop`): the arrow,
+  the distance and the street straight on the map, bigger ("cat cardul ramas cu bg"): arrow 100, distance 66, street 30
+  (line 38), as wide as the arrival block (330); the lanes row and the arrival keep their background, all corners round.
+  The street on one line: all of it one line lower, sitting on the arrival block. Previews `b8-none-carplay`,
+  `b8-none-carplay-short`, `b8-none-carplay-lanes`. Untested in the car; not published.
 
 ## 0.30.4 (28.12.2026): "None" under cluster-render's 64 layers; no shadow under the CarPlay card
 

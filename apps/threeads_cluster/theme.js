@@ -121,8 +121,7 @@ class Theme extends EventEmitter {
         this.noCard = o.cardStyle === 'none' && o.sharpMap !== 'off';
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
             this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
-            // 0.30.5 (preview): the turn part (arrow, distance, street) straight on the map, no background behind it
-            if (o.gNoTop) this.C = Object.assign({}, this.C, { bg: Object.assign({}, this.C.bg, { noTop: true }) }); }
+}
         this.sharp = o.sharpMap !== 'off';   // 0.28.0: setting "Sharp map (5 GHz)": the map layout at the map's size
         if (this.round) {
             this.v = Object.assign({}, this.v, { turn: Object.assign({}, this.v.turn, this.v.round.turn) });
@@ -1602,7 +1601,8 @@ class Theme extends EventEmitter {
         if (C.eta) this._gEta(full, tripVis && vis, !!(card && ((card.lanes && card.lanes.n) || card.then)));
         if (C.texts.road.two && card) {
             // 0.30.3: the street on one line: the arrow, the distance and the street centred up / down in the turn part
-            const dy = card.road2 ? 0 : Math.round(C.texts.road.lh / 2), R = this.v.turn;
+            // 0.30.5: with no background behind it (bg.noTop) all of it goes a whole line down, to sit on the arrival block
+            const dy = card.road2 ? 0 : Math.round(C.texts.road.lh / (C.bg && C.bg.noTop ? 1 : 2)), R = this.v.turn;
             if (sh.gDy !== dy) {
                 sh.gDy = dy;
                 this.cr.set(r.arrow, { y: R.y + C.arrow.y + dy });

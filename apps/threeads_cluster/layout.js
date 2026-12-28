@@ -285,13 +285,14 @@ const GCARD = {
     // 0.30.3: the user's Figma frame 272:40 (330 wide, blue): the turn (arrow + distance, the street on up to two lines),
     // the lanes row (only with lanes or a "then"), the arrival ("Ajungi la 15:07", time and km left)
     left: true,
-    turn: { x: 70, y: 229, w: 330, h: 363 },
-    bg: { x: 70, y: 229, w: 330, r: 18, top: 196, lanes: 64, eta: 103,
+    turn: { x: 70, y: 229, w: 330, h: 381 },
+    // 0.30.5: no background behind the turn part (the user: "fara bg"), the turn bigger, as wide as the card left under it
+    bg: { x: 70, y: 229, w: 330, r: 18, top: 214, lanes: 64, eta: 103, noTop: true,
         colors: { top: [36, 82, 134, 255], lanes: [9, 46, 87, 255], eta: [0, 26, 55, 255] } },
-    arrow: { x: 17, y: 19, w: 82, h: 82 },
+    arrow: { x: 8, y: 10, w: 100, h: 100 },
     texts: {
-        dist: { x: 112, y: 30, w: 210, em: 54, font: 'big', color: [1, 1, 1, 1] },
-        road: { x: 25, y: 113, w: 290, em: 25, font: 'small', color: [1, 1, 1, 1], two: true, lh: 33 },
+        dist: { x: 122, y: 24, w: 208, em: 66, font: 'big', color: [1, 1, 1, 1] },
+        road: { x: 20, y: 124, w: 310, em: 30, font: 'small', color: [1, 1, 1, 1], two: true, lh: 38 },
     },
     trip: { x: 20, y: 0, w: 290, em: 20, font: 'small', color: [1, 1, 1, 1] },
     // the arrival block's rows, from the top of its part of the card
