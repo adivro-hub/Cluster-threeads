@@ -9,6 +9,9 @@ Newest first. No personal data (the repo is becoming public).
 - Preview-only theme option `gPos` { x, y } (`b8-none-carplay-right`, `-right-lanes`): the card at x 1300 (just right
   of the stripes at its top), y 170 (120 with lanes) so it ends above the song; the rpm line then starts right of the card
   (x 1655). It overlaps the BC card's place (1060..1570 x 215..465) when the BC button opens it. Not in the theme yet.
+- "Optimizeaza putin toata zona aia": the card scaled 0.88 (`L.gCardAt`: 290 wide, arrow 88, distance 58), at x 1322
+  y 176: the distance on the temperature's row, the arrival block's bottom on the rpm line; the rpm line from x 1640,
+  under the speed's digits; 30 px between the card and the speed.
 
 ## 0.30.5 (28.12.2026): None: the volume on the song title's row; the CarPlay card without its top background, the turn bigger
 

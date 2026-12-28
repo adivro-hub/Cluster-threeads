@@ -303,6 +303,19 @@ const GCARD = {
         then: { text: { em: 15, w: 60, y: 42, dx: -11 }, arrow: { dx: -11, y: 11, w: 30, h: 30 }, gap: { dx: 23, em: 20, w: 76, y: 14 } } },
 };
 function gTurnCard() { return GCARD; }
+/** Preview: GCARD scaled by k (sizes, positions, text sizes; not the colours) and placed at x / y. */
+function gCardAt(k, x, y) {
+    const sc = (o, key) => {
+        if (typeof o === 'number') return key === 'r' ? o : Math.round(o * k);
+        if (Array.isArray(o) || !o || typeof o !== 'object') return o;
+        const r = {};
+        Object.keys(o).forEach((q) => { r[q] = q === 'colors' || q === 'color' ? o[q] : sc(o[q], q); });
+        return r;
+    };
+    const C = sc(GCARD);
+    C.turn = Object.assign(C.turn, { x: x, y: y }); C.bg = Object.assign(C.bg, { x: x, y: y });
+    return C;
+}
 function roundTurnCard(v) {
     return Object.assign({}, ROUND_TURN, { trip: Object.assign({}, TURN_CARD.trip, v.trip) });
 }
@@ -737,4 +750,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, noneView, GCARD, gTurnCard, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, noneView, GCARD, gTurnCard, gCardAt, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

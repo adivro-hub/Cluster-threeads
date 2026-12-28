@@ -122,8 +122,8 @@ class Theme extends EventEmitter {
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
             this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
-            if (o.gPos) { const P = o.gPos; this.C = Object.assign({}, this.C, { turn: Object.assign({}, this.C.turn, P), bg: Object.assign({}, this.C.bg, P) }); this.v = Object.assign({}, this.v, { turn: this.C.turn });
-                const re = P.x + this.C.bg.w + 25, rb = this.v.rpmBar;   // the rpm line starts right of the card
+            if (o.gPos) { const P = o.gPos; this.C = L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
+                const re = P.rpmX || P.x + this.C.bg.w + 25, rb = this.v.rpmBar;   // the rpm line starts right of the card
                 if (re > rb.x) this.v = Object.assign({}, this.v, { rpmBar: Object.assign({}, rb, { x: re, w: rb.x + rb.w - re }) }); }
 }
         this.sharp = o.sharpMap !== 'off';   // 0.28.0: setting "Sharp map (5 GHz)": the map layout at the map's size
