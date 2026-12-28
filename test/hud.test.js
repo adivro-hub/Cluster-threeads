@@ -37,11 +37,11 @@ test('placement: bottom right corner, 150 % at most', () => {
     assert.ok(far.x >= 0 && far.y >= 0, 'stays in the scene');
 });
 
-test('settings: off by default, sizes up to 150 %', () => {
+test('settings: one HUD setting, off by default (0.31.3: size 150 %, arrival time, white, not moved: fixed)', () => {
     const s = (k) => app.settings.filter((x) => x.key === k)[0];
     assert.strictEqual(s('hud').default, 'off');
-    assert.ok(Math.max.apply(null, s('hudSize').steps) <= 150 && s('hudSize').default <= 150);
-    ['hudEta', 'hudX', 'hudY', 'hudPalette'].forEach((k) => assert.ok(s(k), k));
+    assert.deepStrictEqual(s('hud').options.map((o) => o[0]), ['off', 'route', 'near']);
+    ['hudSize', 'hudEta', 'hudX', 'hudY', 'hudPalette'].forEach((k) => assert.ok(!s(k), k + ' gone'));
 });
 
 test('update: layer made once, then only what changed; nothing to show: layer dropped', () => {

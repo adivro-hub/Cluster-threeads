@@ -1278,8 +1278,9 @@ test('0.22.9: the turn card / ETA can be turned off', () => {
     assert.strictEqual(th.setTurn(m, null), null);
     th.setCardOff(false); th.setEtaOff(false);
     assert.strictEqual(cr.layers.get(th.refs.turn.arrow).opts.visible, true, 'back');
-    const set = require('../apps/threeads_cluster/app.json').settings.filter((o) => o.key === 'card')[0];
-    assert.ok(set && set.default === 'on' && set.options.map((o) => o[0]).join() === 'on,noaa,off');
+    // 0.31.3: no setting any more: on, off while Android Auto guides (main.js cardSync)
+    assert.ok(!require('../apps/threeads_cluster/app.json').settings.some((o) => o.key === 'card' || o.key === 'eta'), 'no Turn card / Arrival setting');
+    assert.ok(/theme\.setCardOff\(!!st\.aa\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')));
 });
 
 test('0.22.17: the turn card and the ETA row each on their own', () => {
@@ -1299,8 +1300,7 @@ test('0.22.17: the turn card and the ETA row each on their own', () => {
     th.setEtaOff(true);
     assert.strictEqual(vis(th.refs.turn.trip), false);
     assert.strictEqual(th.setTurn(m, d), null, 'both off');
-    const set = require('../apps/threeads_cluster/app.json').settings.filter((o) => o.key === 'eta')[0];
-    assert.ok(set && set.default === 'same' && set.options.map((o) => o[0]).join() === 'same,on,noaa,off');
+    assert.ok(/theme\.setEtaOff\(!!st\.aa\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')), '0.31.3: off with Android Auto');
 });
 
 test('0.22.15: Chinese / Japanese titles: the card and its cover stay, the characters through the font slots', () => {
@@ -1666,13 +1666,10 @@ test('0.26.4: Map style Custom: the Custom map settings in the host, clamped; de
     o = cr.hosts.get('map').opts;
     assert.deepStrictEqual([o.look_sat, o.look_gain, o.look_vivid], [30, 60, 40]);
     th.stop();
+    // 0.31.3: the Custom map settings are gone (the theme's code for them stays); a stored 'custom' is the original
     const app = require('../apps/threeads_cluster/app.json');
-    ['lookSat', 'lookGain', 'lookLift', 'lookR', 'lookG', 'lookB', 'lookKeep', 'lookVivid'].forEach((k) => {
-        const s = app.settings.find((x) => x.key === k);
-        assert.ok(s && s.type === 'number' && s.steps.indexOf(s.default) >= 0, k);
-    });
-    const main = require('fs').readFileSync(require('path').join(__dirname, '../apps/threeads_cluster/main.js'), 'utf8');
-    assert.ok(/String\(settings\.get\('lookVivid'\)\)/.test(main), 'a change rebuilds the theme');
+    assert.ok(!app.settings.some((x) => /^look/.test(x.key)), 'no Custom map settings');
+    assert.ok(!app.settings.find((x) => x.key === 'mapStyle').options.some((o) => o[0] === 'custom'), 'no Custom map style');
 });
 
 test('0.26.5: Map style keeps Google\'s turn card and arrival bar (look_free*), off with the setting; Original sends none', () => {
@@ -1805,9 +1802,9 @@ test('0.29.0: full map, one circle: the sharp map 1920 x 720 (layout full), the 
     assert.ok(shown(cr2).some((x) => /300/.test(x)), 'our card without the sharp map: ' + shown(cr2));
     th.stop(); th2.stop();
     const mj = require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8');
-    assert.ok(/one: OneTheme/.test(mj));
-    const lay = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'layout')[0];
-    assert.ok(lay.options.some((x) => x[0] === 'one'));
+    // 0.31.3: B8 only: no setting "Layout", main.js always builds Theme (one.js stays, unused)
+    assert.ok(/const Cls = Theme;/.test(mj));
+    assert.ok(!require('../apps/threeads_cluster/app.json').settings.some((x) => x.key === 'layout'));
 });
 
 test('0.29.0: B8 card "None": no card or arrival row of ours, the map layout b8w (safe further right), the song card and the cover on the right', () => {
@@ -1859,9 +1856,9 @@ test('0.29.3: setting "Phone card position": the safe area (and so the layout) p
     assert.strictEqual(lay(RoundTheme, { cardPos: 'right' }), 'threeads_cluster/b8', 'the round card keeps b8');
     const names = L.mapLayouts().map((l) => l.name);
     ['b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc'].forEach((n) => assert.ok(names.indexOf(n) >= 0, n + ' registered'));
-    const st = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'cardPos')[0];
-    assert.strictEqual(st.default, 'auto');
-    assert.ok(/cardPos: settings\.get\('cardPos'\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')));
+    // 0.31.3: no setting "Phone card position": always auto
+    assert.ok(!require('../apps/threeads_cluster/app.json').settings.some((x) => x.key === 'cardPos'));
+    assert.ok(!/settings\.get\('cardPos'\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')));
 });
 
 test('0.30.4: B8 "None" with CarPlay, a route, the song and both BC cards stays under 64 layers (70 in 0.30.3: refused in the car)', () => {

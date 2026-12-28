@@ -170,27 +170,6 @@
       ]
     },
     {
-      "key": "layout",
-      "label": "Layout",
-      "type": "choice",
-      "default": "b8",
-      "markDefault": true,
-      "options": [
-        [
-          "b8",
-          "Map on the left, speed on the right (B8)"
-        ],
-        [
-          "circles",
-          "Full map, two circles"
-        ],
-        [
-          "one",
-          "Full map, one circle (sharp over 5 GHz)"
-        ]
-      ]
-    },
-    {
       "key": "sharpMap",
       "label": "Sharp map (5 GHz)",
       "type": "choice",
@@ -204,31 +183,6 @@
         [
           "off",
           "Off: the usual map, stretched"
-        ]
-      ]
-    },
-    {
-      "key": "cardPos",
-      "label": "Phone card position (sharp map)",
-      "type": "choice",
-      "default": "auto",
-      "markDefault": true,
-      "options": [
-        [
-          "auto",
-          "As made: B8 None left, full map middle"
-        ],
-        [
-          "left",
-          "Left: the card at the left, the car in the middle of the map"
-        ],
-        [
-          "middle",
-          "Middle: the card and the car a bit to the right"
-        ],
-        [
-          "whole",
-          "Left, whole card (test): the whole card as far left as it stays whole (new: reconnect the phone once)"
         ]
       ]
     },
@@ -254,51 +208,6 @@
       ]
     },
     {
-      "key": "circZoom",
-      "label": "Map zoom (two circles)",
-      "type": "choice",
-      "default": "176",
-      "markDefault": true,
-      "options": [
-        ["150", "1.5x: the whole map, black sides"],
-        ["176", "1.76x: the whole width"],
-        ["200", "2x"],
-        ["225", "2.25x"],
-        ["250", "2.5x"]
-      ]
-    },
-    {
-      "key": "circPos",
-      "label": "Map position (two circles)",
-      "type": "choice",
-      "default": "mid",
-      "markDefault": true,
-      "options": [
-        ["lowest", "The car lowest"],
-        ["low", "The car lower"],
-        ["mid", "Middle"],
-        ["high", "The car higher"],
-        ["highest", "The car highest"]
-      ]
-    },
-    {
-      "key": "circDim",
-      "label": "Map brightness (two circles)",
-      "type": "choice",
-      "default": "100",
-      "markDefault": true,
-      "options": [
-        ["100", "100%"],
-        ["80", "80%"],
-        ["60", "60%"],
-        ["40", "40%"],
-        ["sub40", "Darken, light (route kept)"],
-        ["sub60", "Darken, medium (route kept)"],
-        ["sub85", "Darken, strong (route kept)"],
-        ["sub", "Darken, strongest (test)"]
-      ]
-    },
-    {
       "key": "mapStyle",
       "label": "Map style",
       "type": "choice",
@@ -307,18 +216,9 @@
         ["original", "Original (as the phone sends it)"],
         ["bmw", "BMW (dark, the route kept; needs cluster-render with host_look)"],
         ["bmwColor", "BMW, more colour"],
-        ["bmwLight", "BMW, light (brightness 100, colour 30)"],
-        ["custom", "Custom (the Custom map settings below)"]
+        ["bmwLight", "BMW, light (brightness 100, colour 30)"]
       ]
     },
-    {"key": "lookSat", "label": "Custom map: colour (how much of the map's colour stays)", "type": "number", "unit": "%", "default": 30, "labels": {"0": "Grey", "100": "Original colours"}, "steps": [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]},
-    {"key": "lookGain", "label": "Custom map: brightness (lower = darker)", "type": "number", "unit": "%", "default": 60, "labels": {"100": "As bright as the original"}, "steps": [20, 30, 40, 50, 60, 70, 80, 90, 100]},
-    {"key": "lookLift", "label": "Custom map: lifted black (higher = shadows greyer, less black)", "type": "number", "unit": "%", "default": 5, "labels": {"0": "Pure black"}, "steps": [0, 2, 4, 5, 6, 8, 10, 15, 20]},
-    {"key": "lookR", "label": "Custom map: tint red (less = colder)", "type": "number", "unit": "%", "default": 85, "labels": {"100": "No tint"}, "steps": [50, 60, 70, 80, 85, 90, 95, 100, 110, 120, 140]},
-    {"key": "lookG", "label": "Custom map: tint green", "type": "number", "unit": "%", "default": 95, "labels": {"100": "No tint"}, "steps": [50, 60, 70, 80, 85, 90, 95, 100, 110, 120, 140]},
-    {"key": "lookB", "label": "Custom map: tint blue (more = navy)", "type": "number", "unit": "%", "default": 120, "labels": {"100": "No tint"}, "steps": [60, 80, 90, 100, 110, 120, 130, 140, 160, 180, 200]},
-    {"key": "lookKeep", "label": "Custom map: keep bright parts (labels, white streets) from this brightness", "type": "number", "unit": "%", "default": 72, "labels": {"0": "Keep none", "100": "Keep none but pure white"}, "steps": [0, 50, 60, 65, 70, 72, 75, 80, 90, 100]},
-    {"key": "lookVivid", "label": "Custom map: keep strong colours (route, traffic) from this strength (lower = more kept)", "type": "number", "unit": "%", "default": 40, "labels": {"0": "Off"}, "steps": [0, 20, 30, 35, 40, 45, 50, 60, 80]},
     {
       "key": "mapwin",
       "label": "Map window",
@@ -337,52 +237,6 @@
         [
           "always",
           "Always (when the car is ready)"
-        ]
-      ]
-    },
-    {
-      "key": "card",
-      "label": "Turn card",
-      "type": "choice",
-      "default": "on",
-      "markDefault": true,
-      "options": [
-        [
-          "on",
-          "On"
-        ],
-        [
-          "noaa",
-          "Off with Android Auto (it draws its own)"
-        ],
-        [
-          "off",
-          "Off"
-        ]
-      ]
-    },
-    {
-      "key": "eta",
-      "label": "Arrival time (ETA)",
-      "type": "choice",
-      "default": "same",
-      "markDefault": true,
-      "options": [
-        [
-          "same",
-          "Like the turn card"
-        ],
-        [
-          "on",
-          "On"
-        ],
-        [
-          "noaa",
-          "Off with Android Auto"
-        ],
-        [
-          "off",
-          "Off"
         ]
       ]
     },
@@ -432,84 +286,6 @@
         [
           "near",
           "Only turns under 1 km (and lanes)"
-        ]
-      ]
-    },
-    {
-      "key": "hudEta",
-      "label": "HUD: arrival time and time left",
-      "type": "bool",
-      "default": true
-    },
-    {
-      "key": "hudSize",
-      "label": "HUD size",
-      "type": "number",
-      "unit": "%",
-      "default": 150,
-      "steps": [
-        100,
-        110,
-        125,
-        140,
-        150
-      ]
-    },
-    {
-      "key": "hudX",
-      "label": "HUD: left / right",
-      "type": "number",
-      "unit": "px",
-      "default": 0,
-      "labels": {
-        "0": "Bottom right corner"
-      },
-      "steps": [
-        -240,
-        -200,
-        -160,
-        -120,
-        -80,
-        -40,
-        -20,
-        0,
-        20,
-        40
-      ]
-    },
-    {
-      "key": "hudY",
-      "label": "HUD: up / down",
-      "type": "number",
-      "unit": "px",
-      "default": 0,
-      "labels": {
-        "0": "Bottom right corner"
-      },
-      "steps": [
-        -120,
-        -80,
-        -40,
-        -20,
-        -10,
-        0,
-        10,
-        20
-      ]
-    },
-    {
-      "key": "hudPalette",
-      "label": "HUD colours",
-      "type": "choice",
-      "default": "colour",
-      "options": [
-        [
-          "colour",
-          "White"
-        ],
-        [
-          "amber",
-          "Amber (night)"
         ]
       ]
     },
@@ -568,16 +344,6 @@
         ["off", "Off"],
         ["C", "Car reports °C"],
         ["F", "Car reports °F"]
-      ]
-    },
-    {
-      "key": "side",
-      "label": "Side camera window",
-      "type": "choice",
-      "default": "off",
-      "options": [
-        ["off", "Off"],
-        ["on", "On turn signal (no picture yet)"]
       ]
     },
     {
@@ -713,26 +479,6 @@
         [
           "off",
           "Off"
-        ]
-      ]
-    },
-    {
-      "key": "demo",
-      "label": "Demo data",
-      "type": "choice",
-      "default": "off",
-      "options": [
-        [
-          "off",
-          "Off"
-        ],
-        [
-          "auto",
-          "Auto (until the car sends data)"
-        ],
-        [
-          "on",
-          "On"
         ]
       ]
     }

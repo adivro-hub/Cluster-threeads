@@ -9,6 +9,14 @@ Newest first. No personal data (the repo is becoming public).
   nothing (Chinese / Japanese kept working: cjk.js has its own cells). art.textFont now takes what the font lacks
   from Noto at the same size (32 / 64 / 110). Preview `b8-none-thai` (before: the street and the song empty).
   Test `0.31.3` (fails without the fix). The HUD (hud_text.js) uses Noto already.
+- Settings cleanup (the user: "sunt foarte multe si inutile"), 38 -> 16. Gone: the 8 Custom map settings (and the
+  "Custom" map style; a stored 'custom' is the original map), "Layout" with its three two-circles settings (B8 only:
+  circles.js / one.js no longer loaded), "Side camera window" (no picture yet), "Demo data" (the kit's car still asks:
+  main.js answers "off", or with no setting it would start demo data when the car is silent 5 s), "Phone card
+  position" (auto). "Turn card" + "Arrival time" -> none ("nu pot fi by default?"): on, off while Android Auto guides.
+  HUD -> one setting (off / route / near); its arrival time on, size 150 %, not moved, white. main.js no longer reads
+  any removed key (a value stored in the car has no effect). Left: autostart, sharpMap, cardStyle, mapStyle, mapwin,
+  etaFormat, bc, hud, units, pressure, tyreTemperature, hvSoc, cons, tank, lang, telemetry.
 
 ## 0.31.2 (28.12.2026): the signs centred in their column; the pin's hole in the card's blue; the camera's speed limit (published, untested in the car)
 

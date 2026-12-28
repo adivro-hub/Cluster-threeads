@@ -22,8 +22,7 @@ const mgu = require('./kit/mgu');
 const Car = require('./kit/car');
 const { ClusterRender } = require('./cluster_render_client.js');
 const { Theme } = require('./theme');
-const { CirclesTheme } = require('./circles');   // 0.24.0: setting "Layout"
-const { OneTheme } = require('./one');   // 0.29.0: "Full map, one circle"
+// 0.31.3: the layouts "two circles" / "one circle" (circles.js, one.js) are no longer loaded: B8 only
 const nav = require('./nav');
 const T = require('./turn');
 const L = require('./layout');
@@ -83,6 +82,8 @@ function engine(ctx) {
         };
         // 0.17.0: the language of the texts (setting "Language", i18n.js)
         const lang = () => I.of(settings.get('lang'));
+        // 0.31.3: "Custom" map style is gone (its 8 settings too): a stored 'custom' is the original map
+        const mapStyleOf = () => { const m = settings.get('mapStyle'); return m === 'custom' ? 'original' : String(m || 'original'); };
         const tr = (x) => I.tr(lang(), x);
         let ui = null, screen = null;    // the app's screen, once it is opened (attach)
         // the state shown on screen
@@ -96,7 +97,13 @@ function engine(ctx) {
         // on change), read-only; the first raw value goes to the log
         const firstRaw = {};
         const logFirst = (k, v) => { if (!firstRaw[k]) { firstRaw[k] = true; log.info(k + ': first raw ' + String((() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })()).slice(0, 160)); } };
-        const car = new Car(ctx, ['rpm', 'speed', 'condition'], {
+        // 0.31.3: the setting "Demo data" is gone: the kit's car still asks for it, and with none it would start demo data
+        // whenever the car is silent for 5 s; for it "demo" stays off (its default before)
+        const carSettings = Object.create(ctx.settings);
+        carSettings.get = (k) => (k === 'demo' ? 'off' : ctx.settings.get(k));
+        const carCtx = Object.create(ctx);
+        carCtx.settings = carSettings;
+        const car = new Car(carCtx, ['rpm', 'speed', 'condition'], {
             'de.bmw.infotainment.vehicle.CDS': { statusEngineTemperature: (v) => {
                 logFirst('oil', v); st.oil = L.oilOf(v); if (theme) theme.setTemps(st.ext, st.oil);
             } },
@@ -131,12 +138,13 @@ function engine(ctx) {
         // 0.22.17: the arrival row has its own setting ("Like the turn card" by default: as before)
         function cardSync() {
             if (!theme) return;
-            const offBy = (v) => v === 'off' || (v === 'noaa' && st.aa), c = settings.get('card'), e = settings.get('eta');
+            // 0.31.3: no settings "Turn card" / "Arrival time" any more (the user: "on ... pentru carplay - off pentru android
+            // - nu pot fi by default?"): our card and arrival on, off while Android Auto guides (it draws its own)
             theme.setTimeFormat(settings.get('etaFormat'));
             // 0.30.1: with "None" our card shows only with CarPlay connected and Android Auto not guiding
             theme.setAaGuiding(!!st.aa || !st.carplay);
-            theme.setCardOff(offBy(c));
-            theme.setEtaOff(!e || e === 'same' ? offBy(c) : offBy(e));
+            theme.setCardOff(!!st.aa);
+            theme.setEtaOff(!!st.aa);
         }
         /** 0.22.10: Android Auto's fields in this unit's interface catalog, logged once per version (a warning, so the
          *  log reaches the telemetry when data sharing is on). Names only. */
@@ -238,18 +246,19 @@ function engine(ctx) {
         const HUD_ETA_STALE_MS = 120000;     // an arrival time not renewed for this long is not shown
         function hudOn() { return (settings.get('hud') || 'off') !== 'off' && !hudPanic; }
         function hudEta() {
-            if (settings.get('hudEta') === false || !directions.routing() || !dest || dest.travelS == null) return null;
+            // 0.31.3: one HUD setting (off / route / near): the arrival time always, size 150 %, not moved, white
+            if (!directions.routing() || !dest || dest.travelS == null) return null;
             if (Date.now() - destAt > HUD_ETA_STALE_MS) return null;
             return { at: T.clockRO(Date.now() + dest.travelS * 1000, settings.get('etaFormat')), left: T.fmtLeft(dest.travelS) };
         }
         function hudTick() {
             try {
                 if (!hudOn()) { if (hud) { hud.close(); hud = null; log.info('hud: off'); } st.hud = ''; return; }
-                if (!hud) hud = Hud.create(log, { place: () => ({ dx: settings.get('hudX'), dy: settings.get('hudY'), scale: (Number(settings.get('hudSize')) || 100) / 100 }) });
+                if (!hud) hud = Hud.create(log, { place: () => ({ dx: 0, dy: 0, scale: 1.5 }) });
                 const v = directions.view(settings.get('hud') === 'near' ? 'near' : 'route');
                 // on a BMW route without readable turns nav.js says to give way to BMW's own card
                 const m = v.giveWay ? null : v.show, e = v.giveWay ? null : hudEta();
-                hud.update(m, e, { palette: settings.get('hudPalette') || 'colour' });
+                hud.update(m, e, { palette: 'colour' });
                 const line = hud.sampling() ? 'sample' : m ? nav.describe(m).replace(/ <\d+ chars>/, '') : v.giveWay ? 'left to BMW' : 'nothing';
                 const core = line.replace(/ [\d.,]+ (km|m|mi|yd|ft)\b/, '');
                 if (core !== hudLine) { hudLine = core; log.info('hud: ' + line + (e ? ' | arrival ' + e.at + ', ' + e.left : '')); }
@@ -644,8 +653,9 @@ function engine(ctx) {
             try {
                 cr = new ClusterRender(ctx.spec.id, SOCKET);
                 // 0.24.0: setting "Layout": B8 (default) or the two circles (circles.js)
-                const Cls = { circles: CirclesTheme, one: OneTheme }[settings.get('layout')] || Theme;
-                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapZoom: settings.get('circZoom'), mapPos: settings.get('circPos'), mapBright: settings.get('circDim'), mapStyle: settings.get('mapStyle'), cardStyle: settings.get('cardStyle'), sharpMap: settings.get('sharpMap'), cardPos: settings.get('cardPos'), lookFree: settings.get('lookFree'), look: { lookSat: settings.get('lookSat'), lookGain: settings.get('lookGain'), lookLift: settings.get('lookLift'), lookR: settings.get('lookR'), lookG: settings.get('lookG'), lookB: settings.get('lookB'), lookKeep: settings.get('lookKeep'), lookVivid: settings.get('lookVivid') } }).build();
+                // 0.31.3: B8 only (the setting "Layout" is gone; circles.js / one.js stay, unused)
+                const Cls = Theme;
+                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapStyle: mapStyleOf(), cardStyle: settings.get('cardStyle'), sharpMap: settings.get('sharpMap') }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -723,7 +733,7 @@ function engine(ctx) {
         if (ctx.onPanic) ctx.onPanic((on) => { hudPanic = on; if (on) { stopTheme(); if (hud) hud.hide(); } });
 
         // units or language changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => String(settings.get('layout')) + '|' + String(settings.get('cardStyle')) + '|' + String(settings.get('sharpMap')) + '|' + String(settings.get('cardPos')) + '|' + String(settings.get('circZoom')) + '|' + String(settings.get('circPos')) + '|' + String(settings.get('circDim')) + '|' + String(settings.get('mapStyle')) + '|' + String(settings.get('lookFree')) + '|' + String(settings.get('lookSat')) + '|' + String(settings.get('lookGain')) + '|' + String(settings.get('lookLift')) + '|' + String(settings.get('lookR')) + '|' + String(settings.get('lookG')) + '|' + String(settings.get('lookB')) + '|' + String(settings.get('lookKeep')) + '|' + String(settings.get('lookVivid')) + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
+        const themeKey = () => String(settings.get('cardStyle')) + '|' + String(settings.get('sharpMap')) + '|' + mapStyleOf() + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
         let lastKey = themeKey();
         settings.onChange(() => {
             hudSettings();
@@ -782,7 +792,7 @@ function engine(ctx) {
         // right signal is on, 0.5 s after (0.23.1); hazards never. With the setting off, no subscription
         const side = new SideCam.Side();
         let sideSub = null, sidePrev = null;
-        const sideOn = () => settings.get('side') === 'on';
+        const sideOn = () => false;   // 0.31.3: the setting "Side camera window" is gone (no picture yet); side.js stays
         function sideSync() {
             if (sideOn() && !sideSub) {
                 sideSub = Promise.resolve().then(() => ctx.signals.watch(LIGHT, '1', {
