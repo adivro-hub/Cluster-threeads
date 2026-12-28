@@ -26,6 +26,10 @@ Newest first. No personal data (the repo is becoming public).
   (306:78) typography on the map, no boxes: a huge thin speed right and the turn as a big instruction left, each on
   a soft radial shade, the limit a thin ring next to the speed. Thin / light digits would need Inter Thin / Light
   baked (bake-fonts.py; digits only, the 230 px size is a big atlas).
+- "Ceva sa acopere si acel confort si treapta? Sau sa fie negru fundalul acolo": covering the car's mode / gear zone is
+  not possible (README: covered, the cluster draws a black square over the speed; the zone is a cutout the car draws
+  through). C and D now have a black bar along the bottom (y 648-720, the map fading into it over 90 px) that the
+  car's COMFORT / P sit in, with the song (C) or the BC row (D) on the same line.
 - For the theme: the map at 1920 x 720 is the sharp map's "full" layout (as the removed full-map layouts); the
   panels' glass blur would need a new shader (to try in the car first): plain translucent black without it.
 
