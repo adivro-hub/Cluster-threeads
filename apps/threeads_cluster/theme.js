@@ -136,7 +136,7 @@ class Theme extends EventEmitter {
                     media: Object.assign({}, M0, { bg: Object.assign({}, B0, { x: B0.x - d, w: B0.w + d, iw: Math.round((B0.w + d) / 2) }) }) });
             }
             if (o.gCenter) this.C = L.gCardCentered();   // preview only: every row centred on the card's axis
-            if (this.g) { this.v = L.gView(this.v, o.gTemp); this.C = L.gModuleCard(); this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
+            if (this.g) { this.gM = o.gM; this.v = L.gView(this.v, o.gTemp); this.C = L.gModuleCard(); this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
                 const re = P.rpmX || P.x + this.C.bg.w + 25, rb = this.v.rpmBar;   // the rpm line starts right of the card
@@ -1252,6 +1252,9 @@ class Theme extends EventEmitter {
         send(fade, fc);
         const Bd = G.band, bc = new Canvas(4, Bd.h);
         bc.fillRect(0, 0, 4, Bd.h, Bd.color); bc.fillRect(0, 0, 4, 1, Bd.line);
+        const Mm = G.m, gm = this.gM;
+        // 0.33.2 (gM 'band'): the band's hairline as the three M lines
+        if (gm === 'band') Mm.colors.forEach((c, i) => bc.fillRect(0, i * Mm.h, 4, Mm.h, c));
         const band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: Bd.y, w: PANEL_W, h: Bd.h, iw: 4, ih: Bd.h, fps: 1, visible: true });
         send(band, bc);
         const Tw = G.tower, tc = new Canvas(Tw.w, Tw.h);
@@ -1261,6 +1264,14 @@ class Theme extends EventEmitter {
         if (tc.strokeRoundRect) tc.strokeRoundRect(0.5, 0.5, Tw.w - 1, Tw.h + Tw.r, Tw.r, 1, Tw.line);
         // the tower ends at the line: below it only the two side lines (the zone between them is the car's)
         for (let y = Tw.top; y < Tw.h; y++) for (let x = 1; x < Tw.w - 1; x++) { const i = (y * Tw.w + x) * 4; tc.d[i] = tc.d[i + 1] = tc.d[i + 2] = tc.d[i + 3] = 0; }
+        // 0.33.2 (gM 'top'): the three M colours along the tower's top, inside its round corners
+        if (gm === 'top') {
+            const third = Math.floor((Tw.w - 2) / 3);
+            for (let y = 1; y < 1 + Mm.h * 2; y++) for (let x = 1; x < Tw.w - 1; x++) {
+                const i = (y * Tw.w + x) * 4; if (tc.d[i + 3] < 128) continue;
+                const c = Mm.colors[Math.min(2, Math.floor((x - 1) / third))]; tc.d[i] = c[0]; tc.d[i + 1] = c[1]; tc.d[i + 2] = c[2]; tc.d[i + 3] = 255;
+            }
+        }
         const tower = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: Tw.x, y: Tw.y, w: Tw.w, h: Tw.h, iw: Tw.w, ih: Tw.h, fps: 1, visible: true });
         send(tower, tc);
         this.refs.g = { fade: fade, band: band, tower: tower };

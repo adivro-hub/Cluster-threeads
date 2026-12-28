@@ -326,6 +326,8 @@ function main() {
                 { media: { show: true, title: 'บอดี้สแลม - ความเชื่อ', song: 'ความเชื่อ', artist: 'บอดี้สแลม', radio: false } })],
             ['g-carplay', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 138 })],
             ['g-temp-row', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gTemp: 'row' }, sg, { speed: 138 })],
+            ['g-m-top', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gM: 'top' }, sg, { speed: 138 })],
+            ['g-m-band', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gM: 'band' }, sg, { speed: 138 })],
             ['g-temp-band', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gTemp: 'band' }, sg, { speed: 138 })],
             ['g-android', Object.assign({ turn: rt, cardStyle: 'g', lang: 'ro' }, sg, { speed: 49 })],
             ['g-volume', Object.assign({ turn: { kind: 'turn', dir: 'LEFT', dist: '1.5', unit: 'km', road: 'Soseaua Kiseleff' }, cardStyle: 'g', carplay: true, lang: 'ro', volume: 14 }, sg, { speed: 72 })],
@@ -355,7 +357,7 @@ function main() {
     shots.filter((s) => !process.env.PREVIEW_MATCH || s.name.indexOf(process.env.PREVIEW_MATCH) >= 0).forEach((s) => {
         let t = Date.UTC(2026, 11, 7, 10, 30);   // 12:30 in Romania (the clock's fallback without the car's offset)
         const cr = new FakeCR();
-        const th = new (s.one ? OneTheme : s.circles ? CirclesTheme : Theme)(cr, { now: () => t, sharpMap: s.sharpMap, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, cardStyle: s.cardStyle || process.env.PREVIEW_CARD, gPos: s.gPos, gCenter: s.gCenter, slantX: s.slantX, gTemp: s.gTemp, timers: false, mapBright: process.env.PREVIEW_DIM, accent: process.env.PREVIEW_ACCENT ? process.env.PREVIEW_ACCENT.split(',').map(Number) : null }).build();   // 0.20.0: fades at their end
+        const th = new (s.one ? OneTheme : s.circles ? CirclesTheme : Theme)(cr, { now: () => t, sharpMap: s.sharpMap, units: s.units, pressure: s.pressure, cons: s.consUnit, lang: s.lang, cardStyle: s.cardStyle || process.env.PREVIEW_CARD, gPos: s.gPos, gCenter: s.gCenter, slantX: s.slantX, gTemp: s.gTemp, gM: s.gM, timers: false, mapBright: process.env.PREVIEW_DIM, accent: process.env.PREVIEW_ACCENT ? process.env.PREVIEW_ACCENT.split(',').map(Number) : null }).build();   // 0.20.0: fades at their end
         if (s.map) cr.serviceHost('panel');
         t += 1000;
         th.setValues(s.speed, s.rpm);

@@ -560,7 +560,10 @@ const NONE = {
  * whose outline goes on down beside the zone; the turn as a module rising from the same line left of the tower; the
  * song on the band (left), the BC values on it (right). Built on card "None" (noneView), its pieces moved here.
  */
+// 0.33.2: the M colours (light blue, dark blue, red) for G's M accent (preview option gM: 'top' / 'band')
+const M_COLORS = [[129, 196, 255, 255], [22, 88, 142, 255], [231, 34, 46, 255]];
 const G = {
+    m: { colors: M_COLORS, h: 2 },
     // the band (with the hairline on its first row) and the map's fade into it: tiny pictures stretched by the cluster
     band: { y: 659, h: 61, color: [3, 4, 8, 235], line: [255, 255, 255, 40] },
     fade: { y: 520, h: 139, a: 0.9 },
