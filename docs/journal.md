@@ -2,7 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.34.3: G: the car 40 px lower with both phones; a bigger speed, limit and band values
+## Unreleased: 0.34.4: G: Android Auto's card higher again, its car where it is
+
+- In the car (0.34.3, Android Auto): "E ok. Doar ca ala de indicatii de la android ... este prea jos acum": the card
+  sits at the safe area's top (y 100 put it on the tower), the car in its middle. 'gfull5': safe y 50..650 (was
+  100..600): the card 50 px up, the car's middle unchanged. CarPlay's (gcp3) unchanged.
+
+## 0.34.3 (29.12.2026): G: the car 40 px lower with both phones; a bigger speed, limit and band values
 
 - "Coboara-o 40 px la amandoua": with the band gone left of the tower, both map layouts 40 px lower (safe y 100..600):
   Android Auto 'gfull4' (x 80..1651), CarPlay 'gcp3' (x 80..1201). New names, so the phone takes them as new.
