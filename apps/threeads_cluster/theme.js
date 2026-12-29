@@ -139,7 +139,9 @@ class Theme extends EventEmitter {
             if (this.g) { this.gM = o.gM || 'left'; this.gPhone = o.gPhone || null; this.v = L.gView(this.v, o.gTemp, this.gPhone); this.C = L.gModuleCard(this.gM === 'left' ? -L.G.m.left.shift : 0);   // 0.33.2: the M stripes left of the tower by default ('top' / 'band' / 'off' for previews)
 
                 // 0.34.0: the turn card top right, B8's colours (o.gCard 'module': the 0.33 module left of the tower)
-                if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = L.gCardAt(T.k, T.x, T.y); }
+                this.gSide = !!o.gSide;
+                if (this.gSide) { const T = L.G.side.card; this.C = L.gCardAt(T.k, T.x, T.y); this.v = L.gSideView(this.v); }
+                else if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = L.gCardAt(T.k, T.x, T.y); }
                 this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
@@ -1263,7 +1265,7 @@ class Theme extends EventEmitter {
     _buildG() {
         const cr = this.cr, G = L.G, Canvas = this.art.Canvas || require('./art').Canvas, PANEL_W = 1920;
         const send = (ref, cv) => cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
-        const F = G.fade, fc = new Canvas(4, F.h);
+        const F = this.gSide ? Object.assign({}, G.fade, { h: 720 - G.fade.y }) : G.fade, fc = new Canvas(4, F.h);   // 0.35.0 (gSide): no band: the fade to the bottom
         for (let y = 0; y < F.h; y++) { const a = Math.round(255 * F.a * (y / (F.h - 1)) * (y / (F.h - 1))); fc.fillRect(0, y, 4, 1, [3, 4, 8, a]); }
         const fade = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: F.y, w: PANEL_W, h: F.h, iw: 4, ih: F.h, fps: 1, visible: true });
         send(fade, fc);
@@ -1272,8 +1274,14 @@ class Theme extends EventEmitter {
         const Mm = G.m, gm = this.gM;
         // 0.33.2 (gM 'band'): the band's hairline as the three M lines
         if (gm === 'band') Mm.colors.forEach((c, i) => bc.fillRect(0, i * Mm.h, 4, Mm.h, c));
-        const band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: Bd.y, w: PANEL_W, h: Bd.h, iw: 4, ih: Bd.h, fps: 1, visible: true });
-        send(band, bc);
+        let band = null;
+        if (!this.gSide) { band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: Bd.y, w: PANEL_W, h: Bd.h, iw: 4, ih: Bd.h, fps: 1, visible: true }); send(band, bc); }
+        else {
+            // 0.35.0: the side column: black, a soft left edge (S.edge px), stretched down the panel
+            const S = G.side, sw = PANEL_W - S.x, sc = new Canvas(sw, 4);
+            for (let x = 0; x < sw; x++) { const t = Math.min(1, x / S.edge); sc.fillRect(x, 0, 1, 4, [S.color[0], S.color[1], S.color[2], Math.round(S.color[3] * t * t)]); }
+            band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: S.x, y: 0, w: sw, h: 720, iw: sw, ih: 4, fps: 1, visible: true }); send(band, sc);
+        }
         const Tw = G.tower, tc = new Canvas(Tw.w, Tw.h);
         tc.clear([0, 0, 0, 0]);
         tc.roundRect(1, 1, Tw.w - 2, Tw.top + Tw.r, Tw.r, Tw.color);

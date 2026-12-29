@@ -567,6 +567,10 @@ const G = {
     // 0.34.0: the CarPlay turn card at the top right, over the car's parking brake slot ("Pune cardul de viraj unde
     // este ... dreptunghiul ala negru"), as B8's card (its blue; GCARD scaled k)
     cardTR: { k: 1, x: 1543, y: 170 },
+    // 0.35.0 (test, preview gSide): a black column on the right (the car's parking brake slot in it, unseen), the turn
+    // card at its top, the temperature, the BC values and the warning under it; no band (only the tower)
+    side: { x: 1480, edge: 40, color: [3, 4, 8, 255], card: { k: 1, x: 1500, y: 40 },
+        ext: { right: 1847, y: 400, em: 30 }, info: { right: 1847, y: 456, em: 24 }, warn: { right: 1847, cy: 540 } },
     // the band (with the hairline on its first row) and the map's fade into it: tiny pictures stretched by the cluster
     band: { y: 659, h: 61, color: [3, 4, 8, 235], line: [255, 255, 255, 40] },
     fade: { y: 520, h: 139, a: 0.9 },
@@ -710,6 +714,15 @@ const G_MAP = { name: 'gfull3', safe: { x: 80, y: 60, w: 1571, h: 500 } };
  * app names the one of the phone it saw last (main.js phone.json).
  */
 const G_MAP_CP = { name: 'gcp', safe: { x: 80, y: 60, w: 1121, h: 500 } };
+/** 0.35.0: G with the side column (gSide): the right-hand items moved into it. */
+function gSideView(v) {
+    const S = G.side;
+    return Object.assign({}, v, {
+        temps: Object.assign({}, v.temps, { ext: Object.assign({}, v.temps.ext, { right: S.ext.right, y: S.ext.y, em: S.ext.em, color: [1, 1, 1, 1] }) }),
+        info: Object.assign({}, v.info, { right: S.info.right, y: S.info.y, em: S.info.em }),
+        warn: Object.assign({}, v.warn, { right: S.warn.right, cy: S.warn.cy }),
+    });
+}
 /** G's map layout for the phone kind ('carplay' / other). */
 function gMap(phone) { return Object.assign({}, ONE.map, { layout: phone === 'carplay' ? G_MAP_CP : G_MAP }); }
 /** The map with the layout of `pos` (left / middle / whole; another, e.g. 0.29.3's right: the default) for `which` (b8 / full). */
@@ -895,4 +908,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, noneView, G, gView, gMap, gModuleCard, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, noneView, G, gView, gMap, gSideView, gModuleCard, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
