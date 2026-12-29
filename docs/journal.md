@@ -2,6 +2,19 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Note (29.12.2026): Android Auto centres its card vertically, like the car
+
+- From the photo with gfull6 (safe y 10..690): the card at y ~215..460 and the car at y ~335, both on the safe area's
+  middle (350). So Android Auto puts its card at the safe area's right edge but centred up / down, not at its top;
+  0.34.4 (50..650) and 0.35.1 (10..690) kept the middle of 0.34.3 (100..600) and moved nothing. Up / down, the card
+  and the car move together (the middle); left / right they part (the card at the right edge, the car centred in
+  what is left). The user: "lasa asa momentan" until another drive. To raise both: the middle 40 px up (y 10..610) or
+  20 px (y 10..650).
+- 0.35.2's video sinks (telemetry and the user's logs, iDrive 7): aapd and carplay hold one sink each,
+  avb://media_transport.avb_streaming.15 (the cluster's second display); /etc/aapd.conf describes MAIN_DISPLAY by
+  codecs only; carplay reads /etc/cinemo/cinemo_options.xml (no /etc/carplay.conf). The main display's video does not
+  go over AVB: Android Auto's satellite view (main display only) cannot be taken for the cluster this way.
+
 ## 0.35.2 (29.12.2026): where the unit sends the phones' video (read only), for a satellite map on the cluster
 
 - The user: Android Auto's satellite view works on the main display, not on the cluster: the cluster map is the phone's
