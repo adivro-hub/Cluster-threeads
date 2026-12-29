@@ -365,6 +365,8 @@ class Theme extends EventEmitter {
         // side); the range in three layers (white, yellow, red), only the matching one is visible (no color change on a layer)
         this.refs.info = { text: mk(), mid: [mk(), mk(K.rangeWarn.yellow), mk(K.rangeWarn.red)], post: mk() };
         if (K.stack) this.refs.info.post2 = mk();   // 0.35.0: one value per row: the tank and the consumption apart
+        // 0.35.0 (G): the oil temperature in the tank's place, in three layers: white (normal), blue (cold), red (too hot)
+        if (K.oilTank) this.refs.info.oil = [mk(), mk([0.31, 0.64, 1, 1]), mk([0.93, 0.18, 0.15, 1])];
         this.bot = { range: null, rpm: null, cons: null, tank: null, soc: null, text: '', parts: null, warn: null };
     }
 
@@ -379,6 +381,19 @@ class Theme extends EventEmitter {
             const x = Math.round(right) - 700;
             if (t && b[key] !== x) { b[key] = x; this.cr.set(ref, { x: x }); }
         };
+        if (K.oilTank && r.oil) {
+            // 0.35.0 (G): rpm, range, the oil temperature (its colour layer), the consumption; right-aligned at K.right
+            const ot = b.oilText || '', lv = b.oilLvl || 0, oT = old.oilT || '', oL = old.oilL || 0, sepW = wd('   '), gapW = wd('  ');
+            let oilR, midR2, preR2;
+            if (p.mid) { oilR = K.right - (p.post ? wd(p.post) + sepW : 0); midR2 = oilR - (ot ? wd(ot) + gapW : 0); preR2 = midR2 - wd(p.mid) - wd(p.preSep); }
+            else { preR2 = K.right; oilR = K.right - (p.pre ? wd(p.pre) + gapW : 0); midR2 = oilR; }
+            set(r.text, p.pre, old.pre, preR2, 'xPre');
+            r.mid.forEach((ref, i) => set(ref, i === warn ? p.mid : '', i === old.warn ? old.mid : '', midR2, 'xMid' + i));
+            set(r.post, p.post, old.post, K.right, 'xPost');
+            r.oil.forEach((ref, i) => set(ref, i === lv ? ot : '', i === oL ? oT : '', oilR, 'xOil' + i));
+            b.parts = { pre: p.pre, mid: p.mid, post: p.post, warn: warn, oilT: ot, oilL: lv };
+            return;
+        }
         if (K.stack) {
             // 0.35.0 (G's strip): one value per row, right-aligned at K.right, from K.y down by K.stack px; empty rows skipped
             const ps = String(p.post || '').split(/\s{2,}/), rows = [['pre', p.pre], ['mid', p.mid], ['post', ps[0] || ''], ['post2', ps.slice(1).join(' ')]];
@@ -408,11 +423,15 @@ class Theme extends EventEmitter {
         if (!r) return;
         Object.keys(o).forEach((k) => { b[k] = o[k]; });
         const u = this.u, ru = U.dist(b.range, u), cu = U.cons(b.cons, u), un = { dist: u.dist, cons: u.cons };
-        const t = L.bottomText(ru, b.rpm, cu, b.tank, un, b.soc);
+        // 0.35.0 (G): the oil temperature ("52°") in the tank's place
+        // 0.35.0 (G): the oil temperature ("52°") in the tank's place, coloured by oilBar's limits (cold < 70, hot >= 130)
+        const OK = this.v.info.oilTank, OT = this.v.temps.oil, hasO = OK && b.oil != null && isFinite(b.oil);
+        b.oilText = hasO ? Math.round(U.temp(b.oil, u)) + '°' : ''; b.oilLvl = hasO ? (b.oil < OT.cold ? 1 : b.oil >= OT.hot ? 2 : 0) : 0;
+        const t = L.bottomText(ru, b.rpm, cu, OK ? null : b.tank, un, b.soc) + (OK ? '|' + b.oilText + b.oilLvl : '');
         const w = L.rangeWarn(b.range);
         if (t === b.text && w === b.warn) return;
         b.text = t; b.warn = w;
-        this._bottomSplit(L.bottomParts(ru, b.rpm, cu, b.tank, un, b.soc), w);
+        this._bottomSplit(L.bottomParts(ru, b.rpm, cu, OK ? null : b.tank, un, b.soc), w);
     }
 
     /** 0.23.2: the high-voltage battery's charge (percent, null = none): on the bottom row in the consumption's place. */
@@ -437,11 +456,13 @@ class Theme extends EventEmitter {
             refs.ext = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: E.right - E.w, y: E.y, w: E.w, h: h,
                 font: fr.small, size: h, color: E.color, align: 'right', max: 8, text: '', visible: false });
         }
-        refs.oil = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: O.x, y: O.y, w: O.w, h: O.h,
-            fs: S.BAR_FS, visible: false });
-        cr.uniform(refs.oil, 'u_size', [O.w, O.h]);
-        cr.uniform(refs.oil, 'u_val', [0, 0, 0, 0]);
-        cr.uniform(refs.oil, 'u_color', [0.31, 0.64, 1, 1]);
+        if (!O.off) {   // 0.35.0: G has no oil line (the oil temperature on the band)
+            refs.oil = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: O.x, y: O.y, w: O.w, h: O.h,
+                fs: S.BAR_FS, visible: false });
+            cr.uniform(refs.oil, 'u_size', [O.w, O.h]);
+            cr.uniform(refs.oil, 'u_val', [0, 0, 0, 0]);
+            cr.uniform(refs.oil, 'u_color', [0.31, 0.64, 1, 1]);
+        }
         this.refs.temps = refs;
         this.tempShown = { ext: '', oil: '' };
     }
@@ -456,6 +477,9 @@ class Theme extends EventEmitter {
             if (t) this.cr.setText(r.ext, t);
             sh.ext = t;
         }
+        // 0.35.0 (G): the oil temperature in the bottom row, in the tank's place
+        if (this.v.info && this.v.info.oilTank) this._bottom({ oil: oil });
+        if (!r.oil) return;
         const b = L.oilBar(oil, this.v.temps.oil), k = b.known ? Math.round(b.frac * 200) + ':' + b.color.join(',') : '';
         if (k !== sh.oil) {
             if ((k !== '') !== (sh.oil !== '')) this.cr.set(r.oil, { visible: k !== '' });
@@ -466,6 +490,7 @@ class Theme extends EventEmitter {
 
     /** rpm as a horizontal line under the speed (BAR_FS): white, red from `red`; hidden while unknown. */
     _buildRpmBar() {
+        if (this.v.rpmBar.off) return;   // 0.35.0: G has none
         const R = this.v.rpmBar, ref = this.cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: R.x, y: R.y, w: R.w, h: R.h,
             fs: S.BAR_FS, visible: false });
         this.cr.uniform(ref, 'u_size', [R.w, R.h]);

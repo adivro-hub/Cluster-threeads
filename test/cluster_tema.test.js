@@ -1967,7 +1967,7 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
     const bg = cr.layers.get(th.refs.turn.bg).opts;
-    assert.ok(bg.visible && bg.x === 1363 && bg.y === 175, '0.34.0: the turn card top right (over the parking brake slot), B8\'s card');
+    assert.ok(bg.visible && bg.x === 1363 && bg.y === 195, '0.34.0: the turn card top right (over the parking brake slot), B8\'s card');
     assert.deepStrictEqual(th.C.bg.colors.top.slice(0, 3), [28, 105, 212], '0.35.0: BMW blue (the Android Auto-like card)');
     assert.ok(th.C.eta.row && !th.C.etaCenter, 'the arrival on one row, left-aligned');
     const thM = new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'g', gCard: 'module' }).build();
@@ -1997,6 +1997,13 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     assert.ok(gc.visible && gc.x === 56 && gc.w === 132, 'the cover left of the song (132 px)');
     assert.strictEqual(cr.layers.get(th.refs.media.nc.title).opts.x, 220, 'the title right of the cover');
     assert.ok(cr.layers.get(th.refs.media.nc.time).opts.y > cr.layers.get(th.refs.media.nc.title).opts.y, 'the time under the title');
+    // 0.35.0: the oil temperature in the tank's place, coloured: 52 cold (blue), 95 normal (white), 140 hot (red)
+    th.setRange(611); th.setTank(52); th.setCons(7.4, null);
+    const oilShown = () => th.refs.info.oil.map((x) => { const l = cr.layers.get(x); return l.opts.visible ? l.text : ''; });
+    th.setTemps(4, 52); assert.deepStrictEqual(oilShown(), ['', '52°', ''], 'cold: blue');
+    th.setTemps(4, 95); assert.deepStrictEqual(oilShown(), ['95°', '', ''], 'normal: white');
+    th.setTemps(4, 140); assert.deepStrictEqual(oilShown(), ['', '', '140°'], 'hot: red');
+    assert.ok(!th.refs.temps.oil && !th.refs.rpmBar, 'no oil line, no rpm line in G');
     const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
     assert.ok(layers <= 61, 'layers ' + layers);
     const app = require('../apps/threeads_cluster/app.json');

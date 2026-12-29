@@ -16,6 +16,11 @@ Newest first. No personal data (the repo is becoming public).
   band from the tower, x 1189), the cover 132 px at (56, 548) with the rows at x 220 (y 572 / 601 / 636), the turn card
   180 px further left and 5 px lower (x 1363, y 175). Figma: two editable G frames (CarPlay 315:60, Android Auto
   315:119), every piece a layer, Inter.
+- The user's frame 314:727 ("am inlocuit procentul rezervorului cu temperatura uleiului"): no oil line and no rpm line
+  in the tower (v.temps.oil.off, v.rpmBar.off: their layers not made); the tower 35 px lower (y 498); the limit at
+  (1218, 541), the speed box y 531, km/h at right 1452, y 612; the turn card y 195. On the band the oil temperature
+  ("92°") in the tank's place (v.info.oilTank), in three layers like the range: white normal, blue below 70 (cold),
+  red from 130 (oilBar's limits; "albastru cand e rece, rosu cand e prea mult, alb normal"). Preview g-oil-cold.
 - (In 0.35.0, from the speed-limits session's branch, commit ce194c9:) the camera's sign is no longer dropped where OSM
   splits a road:
 - In the car (0.33.3, a county road): HUD 40, the cluster 30; up a ramp to a 70 sign the HUD went to 50, the cluster
