@@ -577,7 +577,7 @@ const G = {
     card: { x: 830, y: 500, w: 346 },
 };
 /** 0.33.0: B8 "None" (noneView, with units) moved into G's places. */
-function gView(v, temp) {
+function gView(v, temp, phone) {
     // 0.33.1: the user chose the temperature on the band ("A doua, cu 4 mutat jos"); 'row' / 'stack' stay for previews
     if (!temp) temp = 'band';
     // 0.33.2: the tower 69 px lower (23 px inside on every side, "Padding si la cardul cu viteza"): its content DY lower
@@ -585,7 +585,7 @@ function gView(v, temp) {
     const sp = v.gauges.speed;
     return Object.assign({}, v, {
         slant: null,
-        map: Object.assign({}, ONE.map, { layout: G_MAP }),
+        map: gMap(phone),
         gauges: Object.assign({}, v.gauges, {
             speed: Object.assign({}, sp, { box: { x: 1276, y: 496 + DY, w: 152, h: 64 }, num: { x: 1276, y: 496 + DY, w: 152, h: 64, align: 1 }, color: [1, 1, 1, 1],
                 label: Object.assign({}, sp.label, { x: 1328, y: 564 + DY, w: 100, h: 18 }),
@@ -698,6 +698,15 @@ const CARD_POS_DEFAULT = { b8: 'left', full: 'middle' };
 // x ~450 y ~350): the safe area to the tower's right edge and lower, so the card sits above the speed and the car
 // ~140 px further right and ~90 px lower ("masina mai jos ... mai in dreapta, aproape de centru")
 const G_MAP = { name: 'gfull2', safe: { x: 80, y: 60, w: 1371, h: 500 } };
+/*
+ * 0.33.6: CarPlay keeps the left of the safe area for its card (ours is drawn instead) and centres the car in the rest:
+ * with gfull2 the car at x ~965 (x + w / 2 + ~200). The user: "In CarPlay ... 100, 150 px mai in stanga ... doar in
+ * CarPlay": its own layout 250 px narrower (the car ~125 px left). The phone takes a layout at its connection, so the
+ * app names the one of the phone it saw last (main.js phone.json).
+ */
+const G_MAP_CP = { name: 'gcp', safe: { x: 80, y: 60, w: 1121, h: 500 } };
+/** G's map layout for the phone kind ('carplay' / other). */
+function gMap(phone) { return Object.assign({}, ONE.map, { layout: phone === 'carplay' ? G_MAP_CP : G_MAP }); }
 /** The map with the layout of `pos` (left / middle / whole; another, e.g. 0.29.3's right: the default) for `which` (b8 / full). */
 function cardPosMap(which, pos) {
     const P = CARD_POS[which], l = P[pos] || P[CARD_POS_DEFAULT[which]];
@@ -711,6 +720,7 @@ function mapLayouts() {
         out.push({ name: m.layout.name, w: m.w, h: m.h, safe: m.layout.safe });
     }));
     out.push({ name: G_MAP.name, w: ONE.map.w, h: ONE.map.h, safe: G_MAP.safe });
+    out.push({ name: G_MAP_CP.name, w: ONE.map.w, h: ONE.map.h, safe: G_MAP_CP.safe });
     return out;
 }
 
@@ -880,4 +890,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, noneView, G, gView, gModuleCard, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, noneView, G, gView, gMap, gModuleCard, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

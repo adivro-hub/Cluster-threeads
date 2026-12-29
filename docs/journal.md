@@ -2,7 +2,18 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.33.5: G's map layout wider and lower (gfull2)
+## Unreleased: 0.33.6: G: CarPlay's own map layout (gcp), the car ~125 px further left
+
+- In the car (0.33.5, CarPlay, G): the car at x ~965, just above our turn module: CarPlay keeps the safe area's left
+  for its card and centres the car in the rest. The user: "100, 150 px mai in stanga ... doar in CarPlay". Android Auto
+  does the opposite (its card right, the car left), so one safe area cannot move only one of them.
+- 'gcp' (safe x 80..1201, y 60..560) for CarPlay, 'gfull2' for Android Auto. The phone takes a layout at its
+  connection, before we know which phone it is: main.js keeps the kind last seen (dataDir/phone.json, from
+  carplay.active / Android Auto guiding) and passes it to the theme at build (gPhone); a new kind re-sends the host
+  with its layout (theme.setGPhone), for the next connection. So after a change of phone: one connection with the
+  other's layout, then reconnect.
+
+## 0.33.5 (29.12.2026): G's map layout wider and lower (gfull2)
 
 - In the car (0.33.4, Android Auto, G): the phone's card sits at the safe area's right edge (x ~820..1171, y ~174..340)
   and the car in the middle of what is left (x ~450, y ~350). The user: the car lower and further right ("100 px, aproape

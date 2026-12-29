@@ -199,6 +199,18 @@ function engine(ctx) {
                 if (mark) fs.writeFileSync(mark, ver);
             } catch (e) { log.info('electric range: ' + String(e && e.message || e).slice(0, 120)); }
         }
+        // 0.33.6: the last phone kind (carplay / aa), for G's map layout at the next connection
+        const PHONE_FILE = ctx.dataDir ? require('path').join(ctx.dataDir, 'phone.json') : '';
+        let phoneKind = null;
+        try { if (PHONE_FILE) phoneKind = JSON.parse(fs.readFileSync(PHONE_FILE, 'utf8')).kind || null; } catch (e) { phoneKind = null; }
+        function lastPhone() { return phoneKind; }
+        function phoneSeen(kind) {
+            if (!kind) return;
+            if (theme && theme.setGPhone) theme.setGPhone(kind);
+            if (kind === phoneKind) return;
+            phoneKind = kind;
+            try { if (PHONE_FILE) fs.writeFileSync(PHONE_FILE, JSON.stringify({ kind: kind })); } catch (e) { log.warn('phone kind: ' + e); }
+        }
         const directions = nav.start(ctx, log, { wanted: () => st.on || hudOn(), onField: (src, name, v) => {
             if (src === 'carplay' && name === 'entryButtonSetup') {
                 const on = Number(v) > 0;
@@ -227,6 +239,7 @@ function engine(ctx) {
             } else return;
             const aa = aaGuiding || aaProvider;
             st.aa = aa; st.carplay = !!carplayOn; cardSync();
+            phoneSeen(aa ? 'aa' : carplayOn ? 'carplay' : null);
             const phone = carplayOn === null && aaOn === null && !aa ? undefined : !!carplayOn || !!aaOn || aa;
             if (phone === st.phone) return;
             st.phone = phone;
@@ -656,7 +669,7 @@ function engine(ctx) {
                 // 0.24.0: setting "Layout": B8 (default) or the two circles (circles.js)
                 // 0.31.3: B8 only (the setting "Layout" is gone; circles.js / one.js stay, unused)
                 const Cls = Theme;
-                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapStyle: mapStyleOf(), cardStyle: settings.get('cardStyle'), sharpMap: settings.get('sharpMap') }).build();
+                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapStyle: mapStyleOf(), cardStyle: settings.get('cardStyle'), sharpMap: settings.get('sharpMap'), gPhone: lastPhone() }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);

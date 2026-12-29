@@ -136,7 +136,7 @@ class Theme extends EventEmitter {
                     media: Object.assign({}, M0, { bg: Object.assign({}, B0, { x: B0.x - d, w: B0.w + d, iw: Math.round((B0.w + d) / 2) }) }) });
             }
             if (o.gCenter) this.C = L.gCardCentered();   // preview only: every row centred on the card's axis
-            if (this.g) { this.gM = o.gM || 'left'; this.v = L.gView(this.v, o.gTemp); this.C = L.gModuleCard(this.gM === 'left' ? -L.G.m.left.shift : 0);   // 0.33.2: the M stripes left of the tower by default ('top' / 'band' / 'off' for previews)
+            if (this.g) { this.gM = o.gM || 'left'; this.gPhone = o.gPhone || null; this.v = L.gView(this.v, o.gTemp, this.gPhone); this.C = L.gModuleCard(this.gM === 'left' ? -L.G.m.left.shift : 0);   // 0.33.2: the M stripes left of the tower by default ('top' / 'band' / 'off' for previews)
  this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
@@ -275,6 +275,19 @@ class Theme extends EventEmitter {
             this.emit('quarantine', this.quarantine);
         });
         return this;
+    }
+
+    /**
+     * 0.33.6: G: the phone kind seen ('carplay' / 'aa'): its map layout named in the host (the phone takes it at its next
+     * connection). Returns true when it changed.
+     */
+    setGPhone(kind) {
+        if (!this.g || !kind || kind === this.gPhone) return false;
+        this.gPhone = kind;
+        this.v = Object.assign({}, this.v, { map: L.gMap(kind) });
+        this.cr.host('panel', L.hostOpts(this.v, true, this.mapSrc || null, this.mapLook, this.sharp));
+        this.log.info('G: map layout ' + this.v.map.layout.name + ' for ' + kind + ' (from its next connection)');
+        return true;
     }
 
     /** 0.24.5: the hello's targets: the map's size; a new one re-sends our host with the crop for it. */
