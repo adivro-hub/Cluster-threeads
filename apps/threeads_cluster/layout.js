@@ -594,9 +594,11 @@ const G = {
     // bottom right, left of the strip
     side: { x: 1830, w: 90, color: [0, 0, 0, 255], line: [255, 255, 255, 40],
         ext: { right: 1906, y: 296, em: 20 }, info: { right: 1906, y: 340, em: 20, lh: 38 }, warn: { right: 1812, cy: 676 },
-        // 0.35.5: the tank and the oil as two upright gauges ("pe inaltime") with their icons under them; no tank /
-        // oil text, the range without its unit
-        gauges: { y: 486, h: 140, w: 8, r: 4, iconY: 640, icon: 22, x: [1852, 1888], back: [64, 70, 82, 255] } },
+        // 0.35.5 (the user's Figma 326:60): one value per row, centred on the strip, white 20 px, a grey 16 px label under
+        // it (24 px lower); the oil and the fuel coloured (oilBar's limits; fuel yellow < 20 %, red < 10 %)
+        rows: [{ k: 'ext', y: 288 }, { k: 'rpm', y: 347, label: 'rpm' }, { k: 'oil', y: 428, label: 'oil' },
+            { k: 'cons', y: 497, label: 'avg' }, { k: 'range', y: 566, label: 'km' }, { k: 'tank', y: 635, label: 'fuel' }],
+        rowEm: 20, labelEm: 16, labelDy: 24, label: [0.6, 0.64, 0.7, 1] },
     // the band (with the hairline on its first row) and the map's fade into it: tiny pictures stretched by the cluster
     band: { y: 659, h: 61, color: [3, 4, 8, 235], line: [255, 255, 255, 40] },
     fade: { y: 520, h: 139, a: 0.9 },
@@ -759,8 +761,8 @@ const G_MAP_CP = { name: 'gcp3', safe: { x: 80, y: 100, w: 1121, h: 500 } };
 function gSideView(v) {
     const S = G.side;
     return Object.assign({}, v, {
-        temps: Object.assign({}, v.temps, { ext: Object.assign({}, v.temps.ext, { right: S.ext.right, y: S.ext.y, em: S.ext.em }) }),
-        info: Object.assign({}, v.info, { right: S.info.right, y: S.info.y, em: S.info.em, stack: S.info.lh, gauges: true, noUnit: true }),
+        temps: Object.assign({}, v.temps, { ext: Object.assign({}, v.temps.ext, { right: S.ext.right, y: S.ext.y, em: S.ext.em, off: true }) }),   // on the strip's rows
+        info: Object.assign({}, v.info, { right: S.info.right, y: S.info.y, em: S.info.em, side2: true, oilTank: false }),
         warn: Object.assign({}, v.warn, { right: S.warn.right, cy: S.warn.cy }),
     });
 }

@@ -2,6 +2,18 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: the right strip (preview gSide), from the user's Figma 326:60
+
+- The car's parking brake light sits at the top right (x ~1850..1890, y ~235..262): on when the brake is applied (P,
+  Auto Hold), off when it lets go. "O parte din dreapta neagra, doar cat sa acopere punctul ala, si sa punem acolo ce
+  este acum in dreapta jos": a black strip x 1830..1920 down the panel; the band right of the tower gone; the tower
+  black down to the bottom beside the car's zone ("la viteza coboara pana jos cu negru"; the zone is a cutout).
+- The user's Figma 326:60: one value per row, centred, white 20 px, a grey 16 px label 24 px under it: 4 °C; 1.7 rpm;
+  92° oil; 7.4 l avg; 611 km; 52% fuel (G.side.rows; theme _side). The labels are drawn in the strip's picture (5
+  layers fewer); the oil white / blue / red (oilBar's limits), the range and the fuel white / red (under 100 km, under
+  10 %): 61 layers with CarPlay, a song and both BC cards (68 with a layer per label). Upright tank / oil gauges were
+  tried and dropped by the user. A preview option still (gSide), not the default.
+
 ## 0.35.4 (29.12.2026): the song's corner lighter
 
 - "Nu vreau opaca umbra .. 50%": G.corner at most 0.5 (was 0.75) in the corner.

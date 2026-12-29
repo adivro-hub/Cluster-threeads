@@ -359,6 +359,22 @@ class Theme extends EventEmitter {
         const fr = this._fonts();
         if (!fr) return;
         const K = this.v.info, h = this.fonts.small.px(K.em);
+        if (K.side2) {
+            // 0.35.5 (G's strip): one value per row, centred, a grey label under each; colour layers where it changes
+            const S = L.G.side, hv = this.fonts.small.px(S.rowEm), hl = this.fonts.small.px(S.labelEm);
+            const T = (y, size, color, text) => this.cr.text({ target: 'panel', klass: 'overlay', z: 2, x: S.x, y: y, w: S.w, h: size,
+                font: fr.small, size: size, color: color, align: 'center', max: 16, text: text || '', visible: false });
+            const W = [1, 1, 1, 1], BL = [0.31, 0.64, 1, 1], YE = [1, 0.80, 0.10, 1], RE = [0.93, 0.18, 0.15, 1];
+            const rows = {};
+            S.rows.forEach((R) => {
+                // the oil white / blue / red; the range and the fuel white / red (layers: the car takes 64); labels: in the strip
+                const cols = R.k === 'oil' ? [W, BL, RE] : R.k === 'range' || R.k === 'tank' ? [W, RE] : [W];
+                rows[R.k] = { v: cols.map((c) => T(R.y, hv, c)), label: null, shown: '', lvl: 0 };
+            });
+            this.refs.info = { side: rows };
+            this.bot = { range: null, rpm: null, cons: null, tank: null, soc: null, text: '', parts: null, warn: null };
+            return;
+        }
         const mk = (color) => this.cr.text({ target: 'panel', klass: 'overlay', z: 2, x: K.right - 700, y: K.y, w: 700, h: h,
             font: fr.small, size: h, color: color || K.color, align: 'right', max: 48, text: '', visible: false });
         // 0.8.14: what comes before the range, the range and what follows it in their own layers (right-aligned, side by
@@ -426,6 +442,7 @@ class Theme extends EventEmitter {
         const r = this.refs.info, b = this.bot;
         if (!r) return;
         Object.keys(o).forEach((k) => { b[k] = o[k]; });
+        if (r.side) { this._side(b); return; }   // 0.35.5
         const u = this.u, ru = U.dist(b.range, u), cu = U.cons(b.cons, u), un = { dist: u.dist, cons: u.cons };
         // 0.35.0 (G): the oil temperature ("52°") in the tank's place
         // 0.35.0 (G): the oil temperature ("52°") in the tank's place, coloured by oilBar's limits (cold < 70, hot >= 130)
@@ -439,6 +456,38 @@ class Theme extends EventEmitter {
         const parts = L.bottomParts(ru, b.rpm, cu, OK ? null : b.tank, un, b.soc);
         if (this.v.info.noUnit && parts.mid) parts.mid = parts.mid.replace(/\s*\S+$/, '');   // "611" (0.35.5)
         this._bottomSplit(parts, w);
+    }
+
+    /** 0.35.5 (G's strip, the user's Figma 326:60): the rows' values and their colour layers; labels with their values. */
+    _side(b) {
+        const rows = this.refs.info.side, u = this.u, O = this.v.temps.oil;
+        const ok = (x) => x != null && isFinite(x);
+        const cu = U.cons(b.cons, u), ru = U.dist(b.range, u);
+        const val = {
+            ext: L.fmtTemp(U.temp(b.ext, u), this.v.temps.ext.unit),
+            rpm: ok(b.rpm) ? (Math.round(b.rpm / 100) / 10).toFixed(1) : '',
+            oil: ok(b.oil) ? Math.round(U.temp(b.oil, u)) + '°' : '',
+            cons: ok(b.soc) ? 'E ' + Math.round(b.soc) + '%' : ok(cu) ? (u.cons !== 'l' ? String(Math.round(Math.min(cu, 999))) : L.fmtCons(cu, null)) + ' ' + u.cons : '',
+            range: ok(ru) ? String(Math.round(ru)) : '',
+            tank: ok(b.tank) ? Math.round(b.tank) + '%' : '',
+        };
+        const lvl = {
+            oil: ok(b.oil) ? (b.oil < O.cold ? 1 : b.oil >= O.hot ? 2 : 0) : 0,
+            range: L.rangeWarn(b.range) ? 1 : 0,   // red under 100 km
+            tank: ok(b.tank) && b.tank < 10 ? 1 : 0,
+        };
+        Object.keys(rows).forEach((k) => {
+            const R = rows[k], t = val[k] || '', l = lvl[k] || 0;
+            if (t === R.shown && l === R.lvl) return;
+            R.v.forEach((ref, i) => {
+                const on = !!t && i === Math.min(l, R.v.length - 1), was = !!R.shown && i === Math.min(R.lvl, R.v.length - 1);
+                if (on !== was) this.cr.set(ref, { visible: on });
+                if (on && t !== R.shown) this.cr.setText(ref, t);
+                else if (on && !was) this.cr.setText(ref, t);
+            });
+            if (R.label && (!!t) !== (!!R.shown)) this.cr.set(R.label, { visible: !!t });
+            R.shown = t; R.lvl = l;
+        });
     }
 
     /** 0.35.5 (G's strip): the tank (white; yellow under 20 %, red under 10 %) and the oil (oilBar's colours) upright. */
@@ -480,7 +529,7 @@ class Theme extends EventEmitter {
     _buildTemps() {
         const fr = this._fonts();
         const cr = this.cr, T = this.v.temps, O = T.oil, refs = {};
-        if (fr) {
+        if (fr && !T.ext.off) {   // 0.35.5: G's strip shows it on its rows
             const E = T.ext, h = this.fonts.small.px(E.em);
             refs.ext = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: E.right - E.w, y: E.y, w: E.w, h: h,
                 font: fr.small, size: h, color: E.color, align: 'right', max: 8, text: '', visible: false });
@@ -507,7 +556,8 @@ class Theme extends EventEmitter {
             sh.ext = t;
         }
         // 0.35.0 (G): the oil temperature in the bottom row, in the tank's place
-        if (this.v.info && (this.v.info.oilTank || this.v.info.gauges)) this._bottom({ oil: oil });
+        if (this.v.info && this.v.info.side2) this._bottom({ ext: ext, oil: oil });   // 0.35.5: on the strip's rows
+        else if (this.v.info && (this.v.info.oilTank || this.v.info.gauges)) this._bottom({ oil: oil });
         if (!r.oil) return;
         const b = L.oilBar(oil, this.v.temps.oil), k = b.known ? Math.round(b.frac * 200) + ':' + b.color.join(',') : '';
         if (k !== sh.oil) {
@@ -1366,9 +1416,18 @@ class Theme extends EventEmitter {
         }
         else {
             // 0.35.0: the strip: dark down the panel's right edge, a hairline on its left side (stretched down)
-            const S = G.side, sc = new Canvas(S.w, 4);
-            sc.fillRect(0, 0, S.w, 4, S.color); sc.fillRect(0, 0, 1, 4, S.line);
-            band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: S.x, y: 0, w: S.w, h: 720, iw: S.w, ih: 4, fps: 1, visible: true }); send(band, sc);
+            const S = G.side, full = !!S.rows, sh = full ? 720 : 4, sc = new Canvas(S.w, sh);
+            sc.fillRect(0, 0, S.w, sh, S.color); sc.fillRect(0, 0, 1, sh, S.line);
+            // 0.35.5: the rows' grey labels drawn in the strip's picture (5 layers fewer: the car takes 64)
+            if (full && this.art.drawTextIn) {
+                const lc = '#' + S.label.slice(0, 3).map((c) => ('0' + Math.round(c * 255).toString(16)).slice(-2)).join('');
+                S.rows.forEach((R) => {
+                    if (!R.label) return;
+                    const t = R.k === 'range' ? (this.u && this.u.dist) || R.label : R.label;
+                    this.art.drawTextIn('inter', sc, t, S.w / 2, R.y + S.labelDy + Math.round(S.labelEm * 0.95), S.labelEm, lc, 'center');
+                });
+            }
+            band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: S.x, y: 0, w: S.w, h: 720, iw: S.w, ih: sh, fps: 1, visible: true }); send(band, sc);
         }
         const Tw = G.tower, tc = new Canvas(Tw.w, Tw.h);
         tc.clear([0, 0, 0, 0]);

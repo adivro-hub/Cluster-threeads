@@ -1959,6 +1959,26 @@ test('0.31.3: Thai street and song names in Inter (theme in English): the Thai l
     th.stop();
 });
 
+test('0.35.5: G with the right strip (gSide, the user\'s Figma 326:60): centred rows, labels, oil and fuel coloured, under 64 layers', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g', gSide: true }).build();
+    const S = th.refs.info.side;
+    assert.ok(S && S.oil && S.tank && S.range && S.rpm && S.cons && S.ext, 'the rows');
+    th.setRange(611); th.setTank(52); th.setCons(7.4, null); th.setTemps(4, 52);
+    const shown = (R) => R.v.map((x) => { const l = cr.layers.get(x); return l.opts.visible ? l.text : ''; });
+    assert.deepStrictEqual(shown(S.oil), ['', '52°', ''], 'cold oil: blue');
+    assert.deepStrictEqual(shown(S.tank), ['52%', ''], 'fuel 52 %: white');
+    assert.deepStrictEqual(shown(S.range), ['611', ''], 'the range without its unit');
+    th.setTank(8); th.setTemps(4, 140);
+    assert.deepStrictEqual(shown(S.tank), ['', '8%'], 'fuel under 10 %: red');
+    assert.deepStrictEqual(shown(S.oil), ['', '', '140°'], 'hot oil: red');
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
+    th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
+    th.setCover({ width: 64, height: 64, data: Buffer.alloc(64 * 64 * 4, 128) });
+    th.setBc(1); th.setBc(2); th.setVolume(12); th.setLimit(90);
+    const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
+    assert.ok(layers <= 61, 'layers ' + layers);
+});
+
 test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / tower, the turn module, under 61 layers', () => {
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g' }).build();
     assert.ok(th.g && th.noCard, 'G is built on card None');
