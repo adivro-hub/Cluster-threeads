@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.36.3, CarPlay's car further left (its route clear of the sensor)
+## 0.36.3 (29.12.2026): CarPlay's car further left (its route clear of the sensor)
 
 - The user's photo (Google Maps over CarPlay, G): the car at x ~870 and its route straight up under the cluster's
   sensor at the top middle (x ~740..1180). "Ruta mai in stanga, sa nu fie in senzorul din mijloc sus", "Carplay doar":
