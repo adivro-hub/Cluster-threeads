@@ -59,6 +59,7 @@ const AUDIO_CMD = 'org.genivi.am.commandinterface.CommandControl';
 /** operationColumnStalks: the BC button bit (found with Stalk signals, 08.12.2026) */
 const BC_BIT = 64;
 const BC_NAMES = ['music', 'pressure', 'consumption', 'nothing'];
+const BC_TYRE_MS = 10000;   // 0.36.0: G's tyre card hides after this
 
 /**
  * 0.11.0: the theme starts with the car. app.json "autostart": the platform starts the app by itself, without its
@@ -596,7 +597,7 @@ function engine(ctx) {
         // 0.8.0: the BC button on the stalk (bit 64 of operationColumnStalks) cycles the circle: pressure -> consumption ->
         // hidden. Tyre pressure (TPMS) only for the circle. Both only with the "BC button" setting on: if the
         // black square comes back (as with the 0.3.0 subscriptions), the setting turns them off without a new version.
-        let bcSubs = [], bcPrev = 0;
+        let bcSubs = [], bcPrev = 0, bcHideT = null;
         // 0.8.5: instant consumption in the circle, from the injection counter (L.FuelFlow); km since start for the log
         const flow = new L.FuelFlow();
         let flowKm = 0, flowT = 0, flowLog = 0, flowWarned = false;
@@ -624,10 +625,19 @@ function engine(ctx) {
         function bcPress() {
             // 0.8.19: 4 steps - music (the media card), pressure, consumption, nothing
             // 0.30.0: card "None" (the song always under the speed): 3 steps - nothing, consumption, pressure
-            const seq = theme && theme.noCard ? [0, 2, 1] : [0, 1, 2, 3];
+            // 0.36.0: G: on / off of the tyre card, hidden by itself after BC_TYRE_MS
+            const seq = theme && theme.g ? [0, 1] : theme && theme.noCard ? [0, 2, 1] : [0, 1, 2, 3];
             st.bc = seq[(seq.indexOf(st.bc) + 1) % seq.length]; st.bcN++;
             log.info('BC pressed: ' + BC_NAMES[st.bc]);
             if (theme) theme.setBc(st.bc);
+            if (bcHideT) { clearTimeout(bcHideT); bcHideT = null; }
+            if (theme && theme.g && st.bc === 1) {
+                bcHideT = setTimeout(() => {
+                    bcHideT = null;
+                    if (st.bc !== 1 || !theme || !theme.g) return;
+                    st.bc = 0; theme.setBc(0); render();
+                }, BC_TYRE_MS);
+            }
             render();
         }
         // 0.20.8: the pressure as the car sends it, on the status screen when we can't read it (a car showing psi: all
@@ -742,6 +752,7 @@ function engine(ctx) {
                 theme.setTemps(st.ext, st.oil);
                 theme.setAvgSpeed(st.avgSpeed);
                 theme.setTyres(st.tyres, st.target, st.tyreTemps);
+                if (theme.g && st.bc > 1) st.bc = 0;   // 0.36.0: G has only the tyre card
                 theme.setBc(st.bc);
                 theme.setSide(side.view(Date.now()));
                 theme.setSoc(socSeen());

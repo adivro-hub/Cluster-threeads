@@ -330,6 +330,7 @@ function main() {
             ['g-carplay', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, cover: true }, sg, { speed: 138 })],
             ['g-temp-row', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gTemp: 'row' }, sg, { speed: 138 })],
             ['g-side', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gSide: true, warn: { level: 'yellow', text: 'Usa sofer deschisa', fresh: false, more: 0 } }, sg, { speed: 138 })],
+            ['g-tyres', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, bc: 1, tyres: [[2.4, 2.4, 2.6, 2.1], [2.4, 2.4, 2.6, 2.6], [27, 27, 28, 26]] }, sg, { speed: 138 })],
             ['g-tr-k85', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gCardTR: { k: 0.85, x: 1585, y: 180 } }, sg, { speed: 138 })],
             ['g-m-left', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gM: 'left' }, sg, { speed: 138 })],
             ['g-m-top', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gM: 'top' }, sg, { speed: 138 })],
@@ -371,7 +372,7 @@ function main() {
         if (s.soc != null) th.setSoc(s.soc);
         if (s.range != null) th.setRange(s.range);
         if (s.tank != null) th.setTank(s.tank);
-        if (s.tyres) th.setTyres(s.tyres[0], s.tyres[1]);
+        if (s.tyres) th.setTyres(s.tyres[0], s.tyres[1], s.tyres[2]);
         if (s.avgSpeed != null) th.setAvgSpeed(s.avgSpeed);
         if (s.bc) th.setBc(s.bc);
         if (s.temps) th.setTemps(s.temps[0], s.temps[1]);

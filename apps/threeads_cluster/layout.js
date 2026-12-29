@@ -622,6 +622,14 @@ const G = {
     limit: { x: 1218, y: 541, w: 64, ring: 7, em: 25, em3: 22 },
     // the turn module: left of the tower (14 px), rising from the line (y 500..660), dark, square at the bottom
     card: { x: 830, y: 500, w: 346 },
+    // 0.36.0: the tyre card at a BC press (the user's choice, Figma 334:60: "Masina reala, card negru, valori si
+    // temperaturi", "In stanga"): black, left above the song; the car seen from above on a soft light, the pressure and
+    // the tyre temperature at each corner, a dot by each wheel in its state's color. Positions inside the card.
+    tyre: { card: { x: 56, y: 190, w: 340, h: 340, r: 28 }, top: [12, 14, 19, 240], bottom: [3, 4, 7, 245], line: [255, 255, 255, 30],
+        glow: { cx: 170, cy: 182, rx: 105, ry: 140, a: 0.5, color: [107, 128, 158] }, car: { cx: 170, cy: 182, h: 190 },
+        title: { x: 24, y: 22, w: 292, em: 14 }, cellW: 100, pEm: 38, tEm: 15, tDy: 46,
+        cells: [[20, 96, 'left'], [220, 96, 'right'], [20, 222, 'left'], [220, 222, 'right']],
+        dots: [[114, 122], [226, 122], [114, 238], [226, 238]], dot: 12, grey: [0.6, 0.64, 0.7, 1] },
 };
 /** 0.33.0: B8 "None" (noneView, with units) moved into G's places. */
 function gView(v, temp, phone) {

@@ -1987,7 +1987,7 @@ test('0.35.5: G with the right strip (gSide, the user\'s Figma 326:60): centred 
     th.setTank(8); th.setTemps(4, 140);
     assert.deepStrictEqual(shown(S.tank), ['8%', '', ''], '0.35.7: fuel in the range\'s colour (611 km: white)');
     th.setRange(40); assert.deepStrictEqual(shown(S.tank), ['', '', '8%'], 'the range red: the fuel too');
-    assert.ok(!th.refs.bc, '0.35.5: no BC cards in G');
+    assert.ok(th.refs.bc && !Object.keys(th.refs.bc.t[2]).length, '0.36.0: only the tyre card in G');
     // 0.35.11: a hybrid's battery in the consumption's row: "100%" (the label "E" in the strip's picture)
     th.setSoc(100); assert.deepStrictEqual(shown(S.cons), ['100%'], 'the battery without "E "'); assert.strictEqual(th.gStripBatt, true, 'the strip redrawn with "E"');
     th.setSoc(null); assert.strictEqual(th.gStripBatt, false, 'back to "avg"');
@@ -1995,9 +1995,32 @@ test('0.35.5: G with the right strip (gSide, the user\'s Figma 326:60): centred 
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
     th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
     th.setCover({ width: 64, height: 64, data: Buffer.alloc(64 * 64 * 4, 128) });
-    th.setBc(1); th.setBc(2); th.setVolume(12); th.setLimit(90);
+    th.setBc(1); th.setVolume(12); th.setLimit(90);
     const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
-    assert.ok(layers <= 50, 'layers ' + layers);
+    assert.ok(layers <= 60, 'layers ' + layers + ' (0.36.0: with the tyre card, 14)');
+});
+
+test('0.36.0: G\'s tyre card at a BC press (Figma 334:60): left, pressures and temperatures, the dots by state, the song and the limit kept', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g' }).build();
+    const r = th.refs.bc, vis = (ref) => !!ref && cr.layers.get(ref).opts.visible !== false;
+    assert.ok(r && !r.card, 'built, its picture not sent yet');
+    th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
+    th.setTyres([2.4, 2.4, 2.6, 2.1], [2.4, 2.4, 2.6, 2.6], [27, 27, 28, null]);
+    th.setLimit(90);
+    th.setBc(1);
+    assert.ok(r.card && vis(r.card), 'the card on the first press');
+    const C = cr.layers.get(r.card).opts;
+    assert.ok(C.x < 200 && C.y + C.h <= L.G.song.cover.y, 'left, above the song: ' + C.x + ',' + C.y);
+    const txt = (k) => cr.layers.get(r.t[1][k]).text;
+    assert.deepStrictEqual(['fl', 'fr', 'rl', 'rr'].map(txt), ['2.4', '2.4', '2.6', '2.1']);
+    assert.deepStrictEqual(['flTemp', 'frTemp', 'rlTemp', 'rrTemp'].map(txt), ['27 °C', '27 °C', '28 °C', ''], 'temperatures without the setting');
+    assert.ok(vis(r.t[1].fl) && vis(r.dots[0]), 'the contents shown');
+    assert.ok(th.limitOn !== false, 'the limit not hidden by the card');
+    th.setBc(0);
+    assert.ok(!vis(r.card) && !vis(r.t[1].fl) && !vis(r.dots[3]), 'hidden again');
+    const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
+    assert.ok(layers <= 60, 'layers ' + layers);
+    th.stop();
 });
 
 test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / tower, the turn module, under 61 layers', () => {

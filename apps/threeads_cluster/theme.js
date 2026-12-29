@@ -90,6 +90,38 @@ function carTopPixels(img, w, h) {
     return d;
 }
 
+/**
+ * 0.36.0: G's tyre card (L.G.tyre) as one picture: the black card (top to bottom gradient, round corners, a hairline),
+ * a soft light in the middle and the car seen from above on it, lighter where the car is (screen), so its black paint
+ * and the black around it disappear into the card.
+ */
+function gTyrePixels(T, top) {
+    const C = T.card, W = C.w, H = C.h, d = Buffer.alloc(W * H * 4), Gl = T.glow, K = T.car, A = T.top, B = T.bottom;
+    const ch = K.h, cw = top ? Math.round(ch * top.width / top.height) : 0, cx0 = Math.round(K.cx - cw / 2), cy0 = Math.round(K.cy - ch / 2);
+    const car = top ? J.scaleCrop(top, cw, ch) : null;
+    for (let y = 0; y < H; y++) {
+        const t = y / (H - 1);
+        for (let x = 0; x < W; x++) {
+            const qx = Math.max(Math.abs(x + 0.5 - W / 2) - (W / 2 - C.r), 0), qy = Math.max(Math.abs(y + 0.5 - H / 2) - (H / 2 - C.r), 0);
+            const dist = Math.sqrt(qx * qx + qy * qy) - C.r, cov = Math.min(1, Math.max(0, 0.5 - dist));
+            if (cov <= 0) continue;
+            const line = Math.min(1, Math.max(0, 1 - Math.abs(dist + 1))) * T.line[3] / 255;
+            const ex = (x + 0.5 - Gl.cx) / Gl.rx, ey = (y + 0.5 - Gl.cy) / Gl.ry, e = ex * ex + ey * ey;
+            const gl = e < 1 ? (1 - e) * (1 - e) * Gl.a : 0;
+            const i = (y * W + x) * 4;
+            for (let c = 0; c < 3; c++) {
+                let v = (A[c] + (B[c] - A[c]) * t) / 255;
+                v = v + (1 - v) * gl * Gl.color[c] / 255;
+                if (car && x >= cx0 && x < cx0 + cw && y >= cy0 && y < cy0 + ch) v = 1 - (1 - v) * (1 - car[((y - cy0) * cw + x - cx0) * 4 + c] / 255);
+                v = v + (T.line[c] / 255 - v) * line;
+                d[i + c] = Math.round(Math.min(1, v) * 255);
+            }
+            d[i + 3] = Math.round((A[3] + (B[3] - A[3]) * t) * cov);
+        }
+    }
+    return d;
+}
+
 /** Alpha 0 left of edge(panel y) (panel x), with a 1 px soft step; ox, oy = the image's place on the panel. */
 function cutLeftOf(d, W, H, ox, oy, edge) {
     for (let y = 0; y < H; y++) {
@@ -247,7 +279,8 @@ class Theme extends EventEmitter {
         this._buildTemps();
         this._buildRpmBar();
         this._buildClock(); this._clock();
-        if (!this.g) this._buildBc();   // 0.35.5: G has no BC cards ("scoatem cardurile BC ... le vom gandi in alta parte")
+        // 0.35.5: G has no BC cards ("scoatem cardurile BC ... le vom gandi in alta parte"); 0.36.0: only the tyre card
+        if (this.g) this._buildGTyre(); else this._buildBc();
         this._buildNoPhone();
         this._buildWarn();
         // (0.23.2: the side camera window is built on the first signal, not here: see setSide)
@@ -1391,6 +1424,40 @@ class Theme extends EventEmitter {
     }
 
     /**
+     * 0.36.0: G's tyre card (L.G.tyre), in refs.bc as B8's (screen 1 only, so _applyBc / _bcTexts drive it): the texts and
+     * the wheel dots built here, hidden; the card's picture (~460 KB) on the first press.
+     */
+    _buildGTyre() {
+        const cr = this.cr, fr = this._fonts(), T = L.G.tyre, C = T.card;
+        const r = { t: { 1: {}, 2: {} }, card: null };
+        r.dots = T.dots.map((d) => this._bar(C.x + d[0] - T.dot / 2, C.y + d[1] - T.dot / 2, T.dot, T.dot, 6, [0.6, 0.6, 0.6, 1]));
+        r.parts = { 1: r.dots.slice(), 2: [] };
+        if (fr) {
+            const add = (k, x, y, w, em, font, color, align, text) => {
+                const h = this.fonts[font].px(em);
+                r.t[1][k] = cr.text({ target: 'panel', klass: 'overlay', z: 7, x: C.x + x, y: C.y + y, w: w, h: h, font: fr[font], size: h,
+                    color: color, align: align, max: 32, text: text, visible: false });
+            };
+            add('title', T.title.x, T.title.y, T.title.w, T.title.em, 'small', T.grey, 'left',
+                this.tr('PRESSURE') + '  ' + (this.u.press === 'kpa' ? 'kPa' : this.u.press));
+            ['fl', 'fr', 'rl', 'rr'].forEach((k, i) => {
+                const c = T.cells[i];
+                add(k, c[0], c[1], T.cellW, T.pEm, 'big', [1, 1, 1, 1], c[2], '');
+                add(k + 'Temp', c[0], c[1] + T.tDy, T.cellW, T.tEm, 'small', T.grey, c[2], '');
+            });
+        }
+        this.refs.bc = r;
+        this.bcState = { mode: 0, tyreTemps: [], tyres: [null, null, null, null], target: [null, null, null, null], cons: null, range: null, inst: null, speed: null, shown: {}, ty: '' };
+    }
+
+    _gTyreCard() {
+        const C = L.G.tyre.card;
+        const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: 5, x: C.x, y: C.y, w: C.w, h: C.h, iw: C.w, ih: C.h, fps: 1, visible: false });
+        this.cr.pixels(ref, null, gTyrePixels(L.G.tyre, carTop()));
+        return ref;
+    }
+
+    /**
      * A card's background (rounded rectangle, solid color): an image sent once. C = { x, y, w, h, r, color }.
      * 0.20.0 (Figma 137:4): with a soft shadow (black 70 %, ~30 px, 10 px down) and a 1.5 px dark grey outline, in the
      * same image (no shader): the layer is CARD_PAD larger on each side.
@@ -1409,7 +1476,7 @@ class Theme extends EventEmitter {
         if (!r || !r.card) return;
         this.bcCardBad = false;
         try { this.cr.drop(r.card); } catch (e) { /* gone */ }
-        r.card = (this.round ? this._discImage(5) : this._cardImage(this.v.bc.card, 5));
+        r.card = this.g ? this._gTyreCard() : this.round ? this._discImage(5) : this._cardImage(this.v.bc.card, 5);
         this.cr.set(r.card, { visible: true, opacity: 1 });
         this.log.info('BC card: sent again');
     }
@@ -1634,7 +1701,7 @@ class Theme extends EventEmitter {
             else items(old).forEach((ref) => this._fadeOff(ref));
         }
         if (card && r.card && this.bcCardBad && !this.bcRetryT) this._bcCardAgain();
-        if (card && !r.card) r.card = (this.round ? this._discImage(5) : this.noCard ? this._cardImage(L.NONE.bc.card, 5, true) : this._cardImage(this.v.bc.card, 5));
+        if (card && !r.card) r.card = this.g ? this._gTyreCard() : (this.round ? this._discImage(5) : this.noCard ? this._cardImage(L.NONE.bc.card, 5, true) : this._cardImage(this.v.bc.card, 5));
         if (r.card) {
             if (card && !was) this._fade([r.card], 1, BC_IN_MS, 0);
             else if (!card) this._fadeOff(r.card);
@@ -1719,10 +1786,12 @@ class Theme extends EventEmitter {
             ? { fl: f1(b.tyres[0]), fr: f1(b.tyres[1]), rl: f1(b.tyres[2]), rr: f1(b.tyres[3]) }
             : { cons: cu == null ? '--' : L.fmtCons(cu, null), inst: L.fmtInst(U.inst(b.inst, u)),
                 speed: (b.speed == null ? '--' : Math.round(U.speed(b.speed, u))) + ' ' + u.speed };
-        if (b.mode === 1 && this.tyreTemperature) {
+        // 0.36.0: G's card always has the temperatures (the car's °C unless the setting says °F); empty while unknown
+        const tu = this.g ? this.tyreTemperature || 'C' : this.tyreTemperature;
+        if (b.mode === 1 && tu) {
             ['fl', 'fr', 'rl', 'rr'].forEach((wheel, i) => {
                 const t = b.tyreTemps[i];
-                const c = this.tyreTemperature === 'F' ? (t - 32) * 5 / 9 : t;
+                const c = tu === 'F' ? (t - 32) * 5 / 9 : t;
                 vals[wheel + 'Temp'] = t == null ? '' : Math.round(U.temp(c, u)) + ' °' + u.temp;
             });
         }
@@ -2245,7 +2314,8 @@ class Theme extends EventEmitter {
 
     _limitVis() {
         if (!this.refs.limit) return;
-        const on = !!this.limitN && this.limitT0 != null && !!this.limitLit && !(this.bcState && this.bcState.mode);
+        // 0.36.0: G's tyre card is on the left, the limit stays in the tower
+        const on = !!this.limitN && this.limitT0 != null && !!this.limitLit && !(this.bcState && this.bcState.mode && !this.g);
         if (on !== this.limitOn) { this.limitOn = on; this.cr.set(this.refs.limit, { visible: on }); }
     }
 

@@ -2,6 +2,17 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.36.0, G's tyre card at a BC press
+
+- "Vreau propunere cand apesi bc sa fie afisata presiunea" -> Figma variants A..H; the user chose F with a black card
+  ("Masina reala, card negru, valori si temperaturi", "In stanga"). A BC press in G shows a black card on the left,
+  above the song (L.G.tyre, 340 x 340 at 56,190): the car seen from above (car_top.js) on a soft light, as one
+  picture with the card (screen blend, so the black around the car disappears; sent on the first press, ~460 KB),
+  the pressure (big) and the tyre temperature at each corner, a dot by each wheel in its state's color
+  (L.tyreStates). The temperatures always (the car's °C unless the setting says °F). The song and the speed limit stay.
+- main.js: in G the BC button only toggles the card (no consumption step); it hides by itself after 10 s.
+- Layers: +14 (card, title, 4 + 4 texts, 4 dots); the strip test with everything open: 59 of 64. Preview g-tyres.
+
 ## 0.35.11 (29.12.2026): a hybrid's battery on the strip: "100%" over "E"
 
 - The Thai 330e's photo (G, the strip): the consumption's row showed "E 100%" over "avg". The user: no "avg" under it,
