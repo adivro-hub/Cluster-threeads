@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.35.11: a hybrid's battery on the strip: "100%" over "E"
+
+- The Thai 330e's photo (G, the strip): the consumption's row showed "E 100%" over "avg". The user: no "avg" under it,
+  just "100%" with "E" below. The value without "E "; the strip's picture (its labels) redrawn when the battery comes
+  or goes (theme._gStrip(batt)). Preview g-hybrid.
+
 ## 0.35.10 (29.12.2026): the speed-limit map loaded 20 s after the start
 
 - "Unele elemente par ca se incarca mai greu": at the start main.js required map_limits_data.js (13.4 MB of

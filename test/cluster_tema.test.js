@@ -1988,6 +1988,9 @@ test('0.35.5: G with the right strip (gSide, the user\'s Figma 326:60): centred 
     assert.deepStrictEqual(shown(S.tank), ['8%', '', ''], '0.35.7: fuel in the range\'s colour (611 km: white)');
     th.setRange(40); assert.deepStrictEqual(shown(S.tank), ['', '', '8%'], 'the range red: the fuel too');
     assert.ok(!th.refs.bc, '0.35.5: no BC cards in G');
+    // 0.35.11: a hybrid's battery in the consumption's row: "100%" (the label "E" in the strip's picture)
+    th.setSoc(100); assert.deepStrictEqual(shown(S.cons), ['100%'], 'the battery without "E "'); assert.strictEqual(th.gStripBatt, true, 'the strip redrawn with "E"');
+    th.setSoc(null); assert.strictEqual(th.gStripBatt, false, 'back to "avg"');
     assert.deepStrictEqual(shown(S.oil), ['', '', '140°'], 'hot oil: red');
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
     th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });

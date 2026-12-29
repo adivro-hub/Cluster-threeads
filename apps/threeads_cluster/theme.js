@@ -460,16 +460,38 @@ class Theme extends EventEmitter {
         this._bottomSplit(parts, w);
     }
 
+    /**
+     * 0.35.5: the strip's picture: black, a hairline on its left, the rows' grey labels (drawn in it: 5 layers fewer).
+     * 0.35.11: batt (a hybrid's battery in the consumption's row): "E" under it in place of "avg" (the Thai 330e).
+     */
+    _gStrip(batt) {
+        const G = L.G, S = G.side, Canvas = this.art.Canvas || require('./art').Canvas, full = !!S.rows, sh = full ? 720 : 4;
+        if (!this.gStripRef || this.gStripBatt === batt) return;
+        this.gStripBatt = batt;
+        const sc = new Canvas(S.w, sh);
+        sc.fillRect(0, 0, S.w, sh, S.color); sc.fillRect(0, 0, 1, sh, S.line);
+        if (full && this.art.drawTextIn) {
+            const lc = '#' + S.label.slice(0, 3).map((c) => ('0' + Math.round(c * 255).toString(16)).slice(-2)).join('');
+            S.rows.forEach((R) => {
+                if (!R.label) return;
+                const t = R.k === 'range' ? (this.u && this.u.dist) || R.label : R.k === 'cons' && batt ? 'E' : R.label;
+                this.art.drawTextIn('inter', sc, t, S.w / 2, R.y + S.labelDy + Math.round(S.labelEm * 0.95), S.labelEm, lc, 'center');
+            });
+        }
+        this.cr.pixels(this.gStripRef, null, Buffer.from(sc.d.buffer, sc.d.byteOffset, sc.d.length));
+    }
+
     /** 0.35.5 (G's strip, the user's Figma 326:60): the rows' values and their colour layers; labels with their values. */
     _side(b) {
         const rows = this.refs.info.side, u = this.u, O = this.v.temps.oil;
         const ok = (x) => x != null && isFinite(x);
+        this._gStrip(ok(b.soc));
         const cu = U.cons(b.cons, u), ru = U.dist(b.range, u);
         const val = {
             ext: L.fmtTemp(U.temp(b.ext, u), this.v.temps.ext.unit),
             rpm: ok(b.rpm) ? (Math.round(b.rpm / 100) / 10).toFixed(1) : '',
             oil: ok(b.oil) ? Math.round(U.temp(b.oil, u)) + '°' : '',
-            cons: ok(b.soc) ? 'E ' + Math.round(b.soc) + '%' : ok(cu) ? (u.cons !== 'l' ? String(Math.round(Math.min(cu, 999))) : L.fmtCons(cu, null)) + ' ' + u.cons : '',
+            cons: ok(b.soc) ? Math.round(b.soc) + '%' :   /* 0.35.11: "100%", "E" under it */ ok(cu) ? (u.cons !== 'l' ? String(Math.round(Math.min(cu, 999))) : L.fmtCons(cu, null)) + ' ' + u.cons : '',
             range: ok(ru) ? String(Math.round(ru)) : '',
             tank: ok(b.tank) ? Math.round(b.tank) + '%' : '',
         };
@@ -1421,18 +1443,9 @@ class Theme extends EventEmitter {
         }
         else {
             // 0.35.0: the strip: dark down the panel's right edge, a hairline on its left side (stretched down)
-            const S = G.side, full = !!S.rows, sh = full ? 720 : 4, sc = new Canvas(S.w, sh);
-            sc.fillRect(0, 0, S.w, sh, S.color); sc.fillRect(0, 0, 1, sh, S.line);
-            // 0.35.5: the rows' grey labels drawn in the strip's picture (5 layers fewer: the car takes 64)
-            if (full && this.art.drawTextIn) {
-                const lc = '#' + S.label.slice(0, 3).map((c) => ('0' + Math.round(c * 255).toString(16)).slice(-2)).join('');
-                S.rows.forEach((R) => {
-                    if (!R.label) return;
-                    const t = R.k === 'range' ? (this.u && this.u.dist) || R.label : R.label;
-                    this.art.drawTextIn('inter', sc, t, S.w / 2, R.y + S.labelDy + Math.round(S.labelEm * 0.95), S.labelEm, lc, 'center');
-                });
-            }
-            band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: S.x, y: 0, w: S.w, h: 720, iw: S.w, ih: sh, fps: 1, visible: true }); send(band, sc);
+            const S = G.side, sh = S.rows ? 720 : 4;
+            band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: S.x, y: 0, w: S.w, h: 720, iw: S.w, ih: sh, fps: 1, visible: true });
+            this.gStripRef = band; this._gStrip(false);
         }
         const Tw = G.tower, tc = new Canvas(Tw.w, Tw.h);
         tc.clear([0, 0, 0, 0]);
