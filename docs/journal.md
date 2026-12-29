@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.35.6: the strip's time and temperature under the brake light
+
+- In the car (0.35.5, the car's own gauges behind): the time (y 166) and the temperature (y 200) were cut by the
+  cluster's frame at the panel's top right corner. Both under the brake light (y 235..262): the time at 278, the
+  temperature at 318; the rows from 374 unchanged.
+
 ## 0.35.5 (29.12.2026): G: the right strip by default (the user's Figma 326:60); no BC cards in G
 
 - The car's parking brake light sits at the top right (x ~1850..1890, y ~235..262): on when the brake is applied (P,

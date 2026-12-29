@@ -597,8 +597,9 @@ const G = {
         // 0.35.5 (the user's Figma 326:60): one value per row, centred on the strip, white 20 px, a grey 16 px label under
         // it (24 px lower); the oil and the fuel coloured (oilBar's limits; fuel yellow < 20 %, red < 10 %)
         // (the second pass of 326:60: the time on top, the temperature above the brake light, the rest lower)
-        clock: { y: 166, em: 25 },   // 25 px ("am facut ora putin mai mare")
-        rows: [{ k: 'ext', y: 200 }, { k: 'rpm', y: 374, label: 'rpm' }, { k: 'oil', y: 443, label: 'oil' },
+        // 0.35.6: under the brake light: the cluster's frame cuts the panel's top right corner (the photo: "intra sub zona aia")
+        clock: { y: 278, em: 25 },   // 25 px ("am facut ora putin mai mare")
+        rows: [{ k: 'ext', y: 318 }, { k: 'rpm', y: 374, label: 'rpm' }, { k: 'oil', y: 443, label: 'oil' },
             { k: 'cons', y: 512, label: 'avg' }, { k: 'range', y: 581, label: 'km' }, { k: 'tank', y: 650, label: 'fuel' }],
         rowEm: 20, labelEm: 16, labelDy: 24, label: [0.6, 0.64, 0.7, 1] },
     // the band (with the hairline on its first row) and the map's fade into it: tiny pictures stretched by the cluster
