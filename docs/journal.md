@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.35.0: G's CarPlay card in Android Auto's style, BMW blue; the Android Auto cover at startup
+## 0.35.0 (29.12.2026): G's CarPlay card in Android Auto's style, BMW blue; the Android Auto cover at startup
 
 - "Lipseste pana schimb melodia. Asa era si inainte": at startup Android Auto's metadata (with the cover) comes first
   (the watch's getValue), iDrive's title seconds later; that title counted as a new track (the cover dropped) and the
