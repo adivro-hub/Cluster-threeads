@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.35.6: the strip's time and temperature under the brake light
+## 0.35.6 (29.12.2026): the strip's time and temperature under the brake light
 
 - In the car (0.35.5, the car's own gauges behind): the time (y 166) and the temperature (y 200) were cut by the
   cluster's frame at the panel's top right corner. Both under the brake light (y 235..262): the time at 278, the
