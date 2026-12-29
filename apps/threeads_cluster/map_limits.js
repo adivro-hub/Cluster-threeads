@@ -1,6 +1,6 @@
 'use strict';
 /**
- * map_limits.js - 0.32.0: the speed limit from an offline OpenStreetMap map (map_limits_data.js, made by
+ * map_limits.js - 0.32.0 (0.33.6): the speed limit from an offline OpenStreetMap map (map_limits_data.js, made by
  * scripts/map_limits.py) at the car's position, combined with the limit signs the front camera reads. The car does not
  * give its own limit to apps (x5-termene's journal: TrafficSignDisplayControl, navigation adasng.CCP / MPP not offered).
  * No ctx (tested in test/map_limits.test.js). Node 8.
@@ -15,7 +15,8 @@
  *   - a camera sign is taken if it is a limit (no plate), not far to the side (MAX_SIDE) and not within JUNCTION_MS of the
  *     map changing roads (side roads' signs stand at junctions)
  *   - it holds until the first junction after it (roads' shared nodes, from the map, at least AFTER_SIGN_M past the sign),
- *     a change of road, the limit's end, or at most 500 m (<= 30 in a town) / 1 km (town) / 2 km (outside)
+ *     a new limit in OSM along the road, the limit's end, or at most 500 m (<= 30 in a town) / 1 km (town) / 2 km
+ *     (outside). 0.33.6: a new OSM way alone no longer ends it (OSM cuts a road into ways of 20-100 m)
  *   - on a motorway / expressway a sign under 60 counts only when seen twice (exits, ramps)
  * The position is not kept and never logged or shared: only the limit, its kind and the distance to the road.
  */
@@ -148,20 +149,24 @@ function lineDist(lat, lon, pts) {
 }
 
 class Fusion {
-    constructor() { this.map = null; this.cam = null; this.roadAt = 0; this.pending = null; this.since = 0; }
+    constructor() { this.map = null; this.cam = null; this.roadAt = 0; this.jAt = -1e9; this.pending = null; this.since = 0; }
 
     onMap(r, now, meters) {
-        const road = r ? r.road : null;
-        if (!this.map || road !== this.map.road) {
-            if (this.cam && this.map && road !== this.map.road) this.cam = null;
-            this.roadAt = now;
-        }
+        const road = r ? r.road : null, prev = this.map;
+        // OSM splits a road into many short ways, so a new way alone is no new road: only one reached at a junction
+        // (seen in the last JUNCTION_MS: at 1 position a second a 15 m junction can pass between two) or a different one
+        if (r && r.junction) this.jAt = now;
+        const turned = !prev || !r || r.kind !== prev.kind || r.limit !== prev.limit || now - this.jAt < JUNCTION_MS;
+        if (!prev || (road !== prev.road && turned)) this.roadAt = now;
+        // a different limit in OSM along the way stands for a sign there: it replaces the camera's older sign
+        if (this.cam && prev && r && r.kind === 'map' && prev.limit && r.limit !== prev.limit) this.cam = null;
         this.map = r;
         if (this.cam) {
             this.cam.m += meters || 0;
             const cap = this.cam.urban ? (this.cam.n <= 30 ? CAP_SLOW_M : CAP_TOWN_M) : CAP_OUT_M;
             if (this.cam.m > cap) this.cam = null;
-            else if (r && r.junction && this.cam.m >= AFTER_SIGN_M) this.cam = null;        }
+            else if (r && r.junction && this.cam.m >= AFTER_SIGN_M) this.cam = null;
+        }
     }
 
     onSign(s, now) {
