@@ -2,6 +2,11 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.36.2, no light behind the car on the tyre card
+
+- "De ce este luciul ala la masina?" / "Scoate lumina din spatele masinii": the soft light under the car (from Figma F)
+  off (L.G.tyre.glow.a 0); the car stays as in the photo, only its own reflections lighter than the card.
+
 ## 0.36.1 (29.12.2026): the tyre card centred, even padding
 
 - "Te rog sa ai grija la padding", "Cardul ala nu are nimic centrat. Si nu inteleg ce ai facut cu masina": everything
