@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.36.4, CarPlay's car between the two
+## 0.36.4 (29.12.2026): CarPlay's car between the two
 
 - "Prea mult": the next photo had the car at x ~420, the middle of gcp4: this narrow, CarPlay keeps no room for its
   card on the left and centres the car (with gcp3's 1121 px it was ~230 px right of the middle). gcp5: the same
