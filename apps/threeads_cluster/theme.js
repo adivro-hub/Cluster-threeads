@@ -1438,8 +1438,8 @@ class Theme extends EventEmitter {
                 r.t[1][k] = cr.text({ target: 'panel', klass: 'overlay', z: 7, x: C.x + x, y: C.y + y, w: w, h: h, font: fr[font], size: h,
                     color: color, align: align, max: 32, text: text, visible: false });
             };
-            add('title', T.title.x, T.title.y, T.title.w, T.title.em, 'small', T.grey, 'left',
-                this.tr('PRESSURE') + '  ' + (this.u.press === 'kpa' ? 'kPa' : this.u.press));
+            add('title', T.title.x, T.title.y, T.title.w, T.title.em, 'small', T.grey, T.title.align || 'left',
+                this.tr('PRESSURE') + ' (' + (this.u.press === 'kpa' ? 'kPa' : this.u.press) + ')');
             ['fl', 'fr', 'rl', 'rr'].forEach((k, i) => {
                 const c = T.cells[i];
                 add(k, c[0], c[1], T.cellW, T.pEm, 'big', [1, 1, 1, 1], c[2], '');

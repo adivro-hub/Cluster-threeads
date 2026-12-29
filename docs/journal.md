@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.36.1, the tyre card centred, even padding
+
+- "Te rog sa ai grija la padding", "Cardul ala nu are nimic centrat. Si nu inteleg ce ai facut cu masina": everything
+  on the card's axis: the title centred ("PRESIUNE (bar)"), the car in the middle, the two columns mirrored round it
+  (pressure and temperature centred on each other, each pair at its wheel's height), the dots on the wheels; 24 px from
+  every edge and above the song's cover (340 x 288 at 56,236). Opaque: the map's lines showed through the card and over
+  the car; the light under the car fainter.
+
 ## 0.36.0 (29.12.2026): G's tyre card at a BC press
 
 - "Vreau propunere cand apesi bc sa fie afisata presiunea" -> Figma variants A..H; the user chose F with a black card

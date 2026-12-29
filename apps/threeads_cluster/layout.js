@@ -625,11 +625,15 @@ const G = {
     // 0.36.0: the tyre card at a BC press (the user's choice, Figma 334:60: "Masina reala, card negru, valori si
     // temperaturi", "In stanga"): black, left above the song; the car seen from above on a soft light, the pressure and
     // the tyre temperature at each corner, a dot by each wheel in its state's color. Positions inside the card.
-    tyre: { card: { x: 56, y: 190, w: 340, h: 340, r: 28 }, top: [12, 14, 19, 240], bottom: [3, 4, 7, 245], line: [255, 255, 255, 30],
-        glow: { cx: 170, cy: 182, rx: 105, ry: 140, a: 0.5, color: [107, 128, 158] }, car: { cx: 170, cy: 182, h: 190 },
-        title: { x: 24, y: 22, w: 292, em: 14 }, cellW: 100, pEm: 38, tEm: 15, tDy: 46,
-        cells: [[20, 96, 'left'], [220, 96, 'right'], [20, 222, 'left'], [220, 222, 'right']],
-        dots: [[114, 122], [226, 122], [114, 238], [226, 238]], dot: 12, grey: [0.6, 0.64, 0.7, 1] },
+    // 0.36.1 ("Te rog sa ai grija la padding", "Cardul ala nu are nimic centrat"): everything on the card's axis (x 170):
+    // the title centred, the car in the middle, the two columns mirrored round it (each centred, 100 px wide, 24 px from
+    // the edge), each pressure + temperature pair centred on its wheel's height, the dots on the wheels; 24 px from
+    // every edge and 24 px above the song's cover; opaque (the map no longer shows through), the light under the car fainter
+    tyre: { card: { x: 56, y: 236, w: 340, h: 288, r: 28 }, top: [12, 14, 19, 255], bottom: [4, 5, 8, 255], line: [255, 255, 255, 30],
+        glow: { cx: 170, cy: 164, rx: 95, ry: 135, a: 0.28, color: [107, 128, 158] }, car: { cx: 170, cy: 164, h: 200 },
+        title: { x: 24, y: 21, w: 292, em: 14, align: 'center' }, cellW: 100, pEm: 38, tEm: 15, tDy: 46,
+        cells: [[24, 75, 'center'], [216, 75, 'center'], [24, 191, 'center'], [216, 191, 'center']],
+        dots: [[124, 108], [216, 108], [124, 224], [216, 224]], dot: 12, grey: [0.6, 0.64, 0.7, 1] },
 };
 /** 0.33.0: B8 "None" (noneView, with units) moved into G's places. */
 function gView(v, temp, phone) {
