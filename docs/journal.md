@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.35.7: the strip's fuel in the range's colour
+## 0.35.7 (29.12.2026): the strip's fuel in the range's colour
 
 - "Fuel ramane alb, nu alte culori. Sau aceasi culoare cu km": the fuel row takes the range's level (rangeWarn: white,
   yellow under 100 km, red under 50), no limits of its own.
