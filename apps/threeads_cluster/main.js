@@ -426,6 +426,18 @@ function engine(ctx) {
             if (typeof v === 'object') for (const k of Object.keys(v)) { const r = aaImage(v[k], depth + 1); if (r) return r; }
             return null;
         }
+        /** 0.34.5: the first string under the key k (songName) in Android Auto's metadata, lower case, or ''. */
+        function aaText(v, k, depth) {
+            if (!v || typeof v !== 'object' || depth > 4) return '';
+            if (typeof v[k] === 'string') return v[k].trim().toLowerCase();
+            for (const q of Object.keys(v)) { const r = aaText(v[q], k, depth + 1); if (r) return r; }
+            return '';
+        }
+        /** 0.34.5: Android Auto's cover is for the track shown (by its song name), however late iDrive's title came. */
+        function aaSameSong(m) {
+            const a = media.aaSong, t = String((m && (m.song || m.title)) || '').trim().toLowerCase();
+            return !!(a && t && (t === a || t.indexOf(a) >= 0 || a.indexOf(t) >= 0));
+        }
         function aaCover(v) {
             try {
                 const shape = aaShape(v, 0).slice(0, 600);
@@ -438,6 +450,8 @@ function engine(ctx) {
                 media.aaKey = key;
                 const img = J.decode(buf);
                 media.aaImg = img; media.aaAt = Date.now();
+                // 0.34.5: the song it belongs to (to keep it when iDrive's title comes later than 5 s, at startup)
+                media.aaSong = aaText(v, 'songName', 0);
                 media.img = img; media.logo = null; media.key = 'aa ' + key;
                 if (theme) theme.setCover(img);
                 st.cover = 'Android Auto ' + img.width + 'x' + img.height;
@@ -467,7 +481,7 @@ function engine(ctx) {
             if (media.preset) st.cover = 'radio preset ' + media.preset;
             if (!m || !m.show || media.fails > 5 || media.preset) return;
             // 0.22.13: Android Auto's cover, if it came with this track (its metadata may arrive before the title changes)
-            if (media.aaImg && media.aaAt >= media.trackAt - 5000) {
+            if (media.aaImg && (media.aaAt >= media.trackAt - 5000 || aaSameSong(m))) {
                 if (!media.img) { media.img = media.aaImg; if (theme) theme.setCover(media.aaImg); }
                 st.cover = 'Android Auto ' + media.aaImg.width + 'x' + media.aaImg.height;
                 return;

@@ -2,7 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.34.4: G: Android Auto's card higher again, its car where it is
+## Unreleased: 0.34.5: the Android Auto cover at startup
+
+- "Lipseste pana schimb melodia. Asa era si inainte": at startup Android Auto's metadata (with the cover) comes first
+  (the watch's getValue), iDrive's title seconds later; that title counted as a new track (the cover dropped) and the
+  cover was taken back only if it came at most 5 s before it. Android Auto sends it again only with the next song.
+  Now its songName is kept with it (media.aaSong) and the cover stays for the track whose song is the same.
+
+## 0.34.4 (29.12.2026): G: Android Auto's card higher again, its car where it is
 
 - In the car (0.34.3, Android Auto): "E ok. Doar ca ala de indicatii de la android ... este prea jos acum": the card
   sits at the safe area's top (y 100 put it on the tower), the car in its middle. 'gfull5': safe y 50..650 (was
