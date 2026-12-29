@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.35.10: the speed-limit map loaded 20 s after the start
+
+- "Unele elemente par ca se incarca mai greu": at the start main.js required map_limits_data.js (13.4 MB of
+  JavaScript: 0.1 s on a PC, seconds on the unit's CPU under Node 8) while the theme was being built and the car's
+  values subscribed. mapSync now loads it MAP_DEFER_MS (20 s) after the start (a timer), so the cluster is drawn
+  first; the map's limit comes 20 s later (the camera's signs meanwhile).
+- Still slow by design: the range, the tank and the consumption are polled every 10 s, so the strip's rows can come
+  up to 10 s after the start.
+
 ## 0.35.9 (29.12.2026): the CarPlay card in Google's green
 
 - "Pe CarPlay ... hai sa pastram culorile Google, e acel verde, parca arata mai bine ... nu stiu de ce sta pe creier

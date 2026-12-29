@@ -890,8 +890,17 @@ function engine(ctx) {
             fusion.onMap(r, now, m);
             limitApply(r ? r.kind + (r.dist != null ? ' ' + r.dist + ' m' : '') : 'no road');
         }
+        // 0.35.10: the OSM map (13 MB of JavaScript) is loaded MAP_DEFER_MS after the start, not with it: on the unit its
+        // parsing holds the app up for seconds, and the cluster's pieces came late ("unele elemente se incarca mai greu")
+        const MAP_DEFER_MS = 20000, mapT0 = Date.now();
+        let mapDeferT = null;
         function mapSync() {
-            const want = LIMIT && limitMode() === 'map' && mapLoad();
+            const wantMap = LIMIT && limitMode() === 'map';
+            if (wantMap && !mapLim && Date.now() - mapT0 < MAP_DEFER_MS) {
+                if (!mapDeferT) { mapDeferT = setTimeout(() => { mapDeferT = null; try { mapSync(); } catch (e) { log.warn('limit: ' + e); } }, MAP_DEFER_MS - (Date.now() - mapT0)); if (mapDeferT.unref) mapDeferT.unref(); }
+                return;
+            }
+            const want = wantMap && mapLoad();
             if (want && !mapSubs) {
                 mapSubs = ['Main_Instance_01', 'Main_Instance_02'].map((inst) => Promise.resolve().then(() => ctx.signals.watch(MAP_CONTROL, inst, {
                     currentMapPosition: (v) => { try { onPosition(v); } catch (e) { log.warn('limit: ' + e); } },
