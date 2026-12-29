@@ -2,7 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.34.0: G: the turn card top right in B8's colours; CarPlay's own map layout (gcp)
+## Unreleased: 0.34.1: G: Android Auto's layout 200 px wider to the right (gfull3)
+
+- "La Android ... cardul cu viraje si mai in dreapta putin, astfel incat masina inca un pic mai centrata, 100 px":
+  Android Auto puts its card at the safe area's right edge and centres the car in what is left, so the safe area's
+  right edge 1451 -> 1651 moves the card 200 px right and the car ~100 px. CarPlay's (gcp) unchanged.
+
+## 0.34.0 (29.12.2026): G: the turn card top right in B8's colours; CarPlay's own map layout (gcp)
 
 - "Pune cardul de viraj unde este ... dreptunghiul ala negru ... foloseste coloristica de la tema cealalta": the CarPlay
   turn card is B8's card (GCARD: blue turn part, dark blue arrival, round corners) at the top right (G.cardTR: x 1543,
