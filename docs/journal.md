@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: the right strip (preview gSide), from the user's Figma 326:60
+## 0.35.5 (29.12.2026): G: the right strip by default (the user's Figma 326:60); no BC cards in G
 
 - The car's parking brake light sits at the top right (x ~1850..1890, y ~235..262): on when the brake is applied (P,
   Auto Hold), off when it lets go. "O parte din dreapta neagra, doar cat sa acopere punctul ala, si sa punem acolo ce
@@ -12,13 +12,15 @@ Newest first. No personal data (the repo is becoming public).
   92° oil; 7.4 l avg; 611 km; 52% fuel (G.side.rows; theme _side). The labels are drawn in the strip's picture (5
   layers fewer); the oil white / blue / red (oilBar's limits), the range and the fuel white / red (under 100 km, under
   10 %): 61 layers with CarPlay, a song and both BC cards (68 with a layer per label). Upright tank / oil gauges were
-  tried and dropped by the user. A preview option still (gSide), not the default.
+  tried and dropped by the user.
 - The second pass of 326:60: the time ("11:10", the clock's layer, centred, never hidden by the song) at y 166 on the
   strip's top, the temperature at 200 above the brake light, the rows at 374 / 443 / 512 / 581 / 650. The oil can
   icon left in the frame (on the rpm label) is not used.
 - "Stai, scoatem cardurile BC. Le vom gandi in alta parte": G builds no BC cards (pressure / consumption; the BC
   button does nothing in G): 42 layers (43 with the strip) instead of 61, so the range and the fuel have their
   yellow again (under 100 km / 20 %).
+- "Am facut ora putin mai mare": the time 25 px. "Implicit si publica": the strip is G's default (o.gSide false keeps
+  the band of 0.33-0.35.4 for previews and its test).
 
 ## 0.35.4 (29.12.2026): the song's corner lighter
 

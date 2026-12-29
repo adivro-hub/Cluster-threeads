@@ -139,7 +139,7 @@ class Theme extends EventEmitter {
             if (this.g) { this.gM = o.gM || 'off';   /* 0.35.0: no M stripes (removed in the user's Figma 315:60) */ this.gPhone = o.gPhone || null; this.v = L.gView(this.v, o.gTemp, this.gPhone); this.C = L.gModuleCard(this.gM === 'left' ? -L.G.m.left.shift : 0);   // 0.33.2: the M stripes left of the tower by default ('top' / 'band' / 'off' for previews)
 
                 // 0.34.0: the turn card top right, B8's colours (o.gCard 'module': the 0.33 module left of the tower)
-                this.gSide = !!o.gSide;
+                this.gSide = o.gSide !== false;   // 0.35.5: the right strip by default (o.gSide false: the band of 0.35.4, previews)
                 if (this.gSide) this.v = L.gSideView(this.v);   // 0.35.5: the right strip; the card as below
                 if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = o.gCardBlue === false ? L.gCardAt(T.k, T.x, T.y) : L.gBlueCard(T.x, T.y); }   // 0.35.0: the Android Auto-like blue card
                 this.v = Object.assign({}, this.v, { turn: this.C.turn }); }

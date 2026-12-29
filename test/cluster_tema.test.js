@@ -1982,7 +1982,8 @@ test('0.35.5: G with the right strip (gSide, the user\'s Figma 326:60): centred 
 });
 
 test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / tower, the turn module, under 61 layers', () => {
-    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g' }).build();
+    // 0.35.5: the strip is G's default (its own test); this one keeps the band of 0.33-0.35.4 (gSide false)
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g', gSide: false }).build();
     assert.ok(th.g && th.noCard, 'G is built on card None');
     assert.strictEqual(cr.hosts.get('map') ? cr.hosts.get('map').opts.w : 1920, 1920, 'the map on the whole panel');
     ['fade', 'band', 'tower'].forEach((k) => assert.ok(th.refs.g[k] && cr.layers.get(th.refs.g[k]).opts.visible, k));
