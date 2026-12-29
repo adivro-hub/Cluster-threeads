@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.36.2, the tyre card: no light behind the car, bigger temperatures and title, even padding
+## 0.36.2 (29.12.2026): the tyre card: no light behind the car, bigger temperatures and title, even padding
 
 - "De ce este luciul ala la masina?" / "Scoate lumina din spatele masinii": the soft light under the car (from Figma F)
   off (L.G.tyre.glow.a 0); the car stays as in the photo, only its own reflections lighter than the card.
