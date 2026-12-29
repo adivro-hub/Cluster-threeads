@@ -2,7 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.34.1: G: Android Auto's layout 200 px wider to the right (gfull3)
+## Unreleased: 0.34.2: G: no band left of the tower
+
+- A first 0.34.2 (CarPlay's car further left) was dropped unpublished: after a reconnection CarPlay looked right.
+- The black rectangle at the top right went away when the user raised Android Auto's resolution: it was a corner of the
+  phone's picture left empty (not the car's; the car's red (P) light sits there when the parking brake is on). The
+  right-edge strip for it (preview gSide) stays a preview only.
+- "In stanga vitezei nu mai vreau linia de jos": the band now runs from the tower (with its M stripes, x 1174) to the
+  right edge; left of it the map with the fade down to the panel's bottom (the song's time on the fade).
+
+## 0.34.1 (29.12.2026): G: Android Auto's layout 200 px wider to the right (gfull3)
 
 - "La Android ... cardul cu viraje si mai in dreapta putin, astfel incat masina inca un pic mai centrata, 100 px":
   Android Auto puts its card at the safe area's right edge and centres the car in what is left, so the safe area's
