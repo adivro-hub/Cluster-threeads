@@ -2,10 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.34.3: G: the car 40 px lower with both phones
+## Unreleased: 0.34.3: G: the car 40 px lower with both phones; a bigger speed, limit and band values
 
 - "Coboara-o 40 px la amandoua": with the band gone left of the tower, both map layouts 40 px lower (safe y 100..600):
   Android Auto 'gfull4' (x 80..1651), CarPlay 'gcp3' (x 80..1201). New names, so the phone takes them as new.
+- "Viteza si limita de viteza un pic mai mare ... si fonturile [de pe bara] un pic mai mari": the speed 64 -> 76 px
+  (box x 1271..1435), the limit 56 -> 64 px (x 1205), 16 px inside the tower (was 23; the tower cannot be wider: the
+  car's zone); the tower 6 px taller (y 463); oil line y 483, km/h y 600, rpm line y 636. The band's temperature and BC
+  values 22 -> 26 (y 673; the temperature right at 1540, the values at 1880).
 
 ## 0.34.2 (29.12.2026): G: no band left of the tower; the song with its cover
 

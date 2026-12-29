@@ -577,14 +577,15 @@ const G = {
     band: { y: 659, h: 61, color: [3, 4, 8, 235], line: [255, 255, 255, 40] },
     fade: { y: 520, h: 139, a: 0.9 },
     // the tower: x 1190..1450 (the free zone's width), y 400..660; its outline to the panel's bottom beside the zone
-    tower: { x: 1189, y: 469, w: 262, h: 252, top: 191, r: 18, color: [5, 7, 12, 240], line: [255, 255, 255, 40] },
+    // 0.34.4: 6 px taller (y 463: the bigger speed, "viteza si limita un pic mai mare")
+    tower: { x: 1189, y: 463, w: 262, h: 258, top: 197, r: 18, color: [5, 7, 12, 240], line: [255, 255, 255, 40] },
     // 0.34.3: no band on the left: the time under the title; the cover square left of the three rows ("in stanga lor,
     // cover-ul"); without a cover the rows start at noCoverX
     song: { left: 56, x: 168, noCoverX: 56, right: 56 + 560, w: 448, align: 'left', cover: { x: 56, y: 584, w: 96, r: 10 },
         artist: { y: 588, em: 20, color: [0.6, 0.62, 0.66, 1] },
         title: { y: 612, em: 24, color: [1, 1, 1, 1] }, time: { y: 652, em: 18, color: [0.6, 0.62, 0.66, 1] } },
     vol: { icon: 26, iconW: 28, iconDy: 0, iconGap: 6, gap: 20, textW: 60, color: [1, 1, 1, 1] },
-    limit: { x: 1212, y: 533, w: 56, ring: 6, em: 22, em3: 19 },
+    limit: { x: 1205, y: 526, w: 64, ring: 7, em: 25, em3: 22 },
     // the turn module: left of the tower (14 px), rising from the line (y 500..660), dark, square at the bottom
     card: { x: 830, y: 500, w: 346 },
 };
@@ -599,20 +600,22 @@ function gView(v, temp, phone) {
         slant: null,
         map: gMap(phone),
         gauges: Object.assign({}, v.gauges, {
-            speed: Object.assign({}, sp, { box: { x: 1276, y: 496 + DY, w: 152, h: 64 }, num: { x: 1276, y: 496 + DY, w: 152, h: 64, align: 1 }, color: [1, 1, 1, 1],
-                label: Object.assign({}, sp.label, { x: 1328, y: 564 + DY, w: 100, h: 18 }),
-                idle: Object.assign({}, sp.idle, { x: 1212, y: 506 + DY, w: 216, em: 30 }) }),
-            rpm: Object.assign({}, v.gauges.rpm, { box: { x: 1212, y: 600 + DY, w: 4, h: 4 } }),
+            // 0.34.4: the speed 76 px (was 64), 16 px inside the tower (was 23): x 1205..1435
+            speed: Object.assign({}, sp, { box: { x: 1271, y: 520, w: 164, h: 76 }, num: { x: 1271, y: 520, w: 164, h: 76, align: 1 }, color: [1, 1, 1, 1],
+                label: Object.assign({}, sp.label, { x: 1335, y: 600, w: 100, h: 18 }),
+                idle: Object.assign({}, sp.idle, { x: 1205, y: 532, w: 230, em: 30 }) }),
+            rpm: Object.assign({}, v.gauges.rpm, { box: { x: 1205, y: 636, w: 4, h: 4 } }),
         }),
-        rpmBar: Object.assign({}, v.rpmBar, { x: 1212, y: 600 + DY, w: 216, h: 4, fromRight: false }),
+        rpmBar: Object.assign({}, v.rpmBar, { x: 1205, y: 636, w: 230, h: 4, fromRight: false }),
         // as in B8: the outside temperature and the oil line above the speed, the rpm line under it ("una peste viteza, una sub")
         // 0.33.1 (temp): 'row' the temperature small at the left of the oil line's row; 'band' on the band right of the tower
         temps: temp === 'row' ? { ext: Object.assign({}, v.temps.ext, { right: 1212 + 64, y: 449 + DY, em: 20, color: [0.6, 0.64, 0.7, 1] }), oil: Object.assign({}, v.temps.oil, { x: 1292, y: 459 + DY, w: 136, h: 6 }) }
-            : temp === 'band' ? { ext: Object.assign({}, v.temps.ext, { right: 1560, y: 676, em: 22, color: [0.6, 0.64, 0.7, 1] }), oil: Object.assign({}, v.temps.oil, { x: 1212, y: 459 + DY, w: 216, h: 6 }) }
+            // 0.34.4: the band's values 26 (was 22: "si fonturile ... un pic mai mari")
+            : temp === 'band' ? { ext: Object.assign({}, v.temps.ext, { right: 1540, y: 673, em: 26, color: [0.6, 0.64, 0.7, 1] }), oil: Object.assign({}, v.temps.oil, { x: 1205, y: 483, w: 230, h: 6 }) }
             : /* 'stack' (0.33.0) */ { ext: Object.assign({}, v.temps.ext, { right: 1428, y: 426 + DY, em: 26 }), oil: Object.assign({}, v.temps.oil, { x: 1212, y: 470 + DY, w: 216, h: 6 }) },
         clock: Object.assign({}, v.clock, { right: -10 }),
         warn: Object.assign({}, v.warn, { right: 1864, cy: 630 }),
-        info: Object.assign({}, v.info, { right: 1864, y: 676, em: 22 }),
+        info: Object.assign({}, v.info, { right: 1880, y: 673, em: 26 }),
     });
 }
 /** 0.33.0: the CarPlay turn card as G's module: dark, one-line street, a fine line above the arrival, square bottom. */
