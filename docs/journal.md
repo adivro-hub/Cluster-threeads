@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.35.9: the CarPlay card in Google's green
+
+- "Pe CarPlay ... hai sa pastram culorile Google, e acel verde, parca arata mai bine ... nu stiu de ce sta pe creier
+  acest albastru": gBlueCard's top [17,150,110] (the teal green of Android Auto's own card, darker than in the photos,
+  which the camera brightens), the time left light green; the strip under it near black as before.
+
 ## 0.35.8 (29.12.2026): the speed limit blinks only when you go over it; the cover fills its square
 
 - "Limita de viteza blincane doar daca am viteza mai mare ca limita. Doar 3 secunde": a new sign (camera or map) no
