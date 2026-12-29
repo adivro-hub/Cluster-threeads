@@ -5,9 +5,11 @@ Newest first. No personal data (the repo is becoming public).
 ## Unreleased: 0.35.3: G: a dark corner behind the song
 
 - "Cand e Android, in partea stanga jos sta si Google Maps si se suprapun si griul ala nu prea se vede ... un gradient
-  sa fie usor inchis in coltul ala": layout G.corner, a picture (240 x 75 stretched to 960 x 300 at y 420), darkest
+  sa fie usor inchis in coltul ala": layout G.corner, at first a picture (240 x 75 stretched to 960 x 300 at y 420), darkest
   (0.8) in the bottom left corner, fading out over the last 420 px to the right and the first 170 px up; shown with
   the song only (with the clock's hiding). One layer more (the G test stays under 61).
+- "Parca e prea mare. Si pune culorile alb acolo": the corner 720 x 220 at y 500 (fading over 300 px right, 110 up,
+  0.75); the artist and the time white like the title.
 
 ## Note (29.12.2026): Android Auto centres its card vertically, like the car
 

@@ -587,7 +587,7 @@ const G = {
     cardTR: { k: 1, x: 1363, y: 195 },
     // 0.35.3: a dark corner behind the song (bottom left), over Android Auto's own labels there ("griul ala nu prea se
     // vede"): darkest in the corner, fading out to the right (fadeX px) and up (fadeY px); a small picture stretched (k)
-    corner: { x: 0, y: 420, w: 960, h: 300, k: 4, a: 0.8, fadeX: 420, fadeY: 170, color: [3, 4, 8] },
+    corner: { x: 0, y: 500, w: 720, h: 220, k: 4, a: 0.75, fadeX: 300, fadeY: 110, color: [3, 4, 8] },   // smaller ("parca e prea mare")
     // 0.35.0 (test, preview gSide): no band (only the tower); a dark strip down the panel's right edge, as wide as the
     // car's parking brake slot round it (x ~1850..1890, y ~235..262; "o margine lata in partea dreapta ... lata cat este
     // ala ... cifrele unele sub altele"): the temperature and the BC values one per row under the slot; the warning
@@ -606,8 +606,9 @@ const G = {
     // cover-ul"); without a cover the rows start at noCoverX
     // 0.35.0 (the user's Figma 315:60): the cover 132 px, the rows at x 220
     song: { left: 56, x: 220, noCoverX: 56, right: 56 + 560, w: 500, align: 'left', cover: { x: 56, y: 548, w: 132, r: 10 },
-        artist: { y: 572, em: 20, color: [0.6, 0.62, 0.66, 1] },
-        title: { y: 601, em: 24, color: [1, 1, 1, 1] }, time: { y: 636, em: 18, color: [0.6, 0.62, 0.66, 1] } },
+        // 0.35.3: all white ("pune culorile alb acolo")
+        artist: { y: 572, em: 20, color: [1, 1, 1, 1] },
+        title: { y: 601, em: 24, color: [1, 1, 1, 1] }, time: { y: 636, em: 18, color: [1, 1, 1, 1] } },
     vol: { icon: 26, iconW: 28, iconDy: 0, iconGap: 6, gap: 20, textW: 60, color: [1, 1, 1, 1] },
     limit: { x: 1218, y: 541, w: 64, ring: 7, em: 25, em3: 22 },
     // the turn module: left of the tower (14 px), rising from the line (y 500..660), dark, square at the bottom
