@@ -199,6 +199,58 @@ function engine(ctx) {
                 if (mark) fs.writeFileSync(mark, ver);
             } catch (e) { log.info('electric range: ' + String(e && e.message || e).slice(0, 120)); }
         }
+        /**
+         * 0.35.2 (read only, once per version, 60 s after start): where this unit sends the phones' video. The cluster
+         * map comes from the phone's second display (AVB stream 15, Maps on cluster); Google Maps' satellite view is only
+         * on the main display ("pe ecranul central merge"). To know whether the main display's stream can be taken too,
+         * the sink URLs in aapd and carplay (strings "avb://", "udp://", "tcp://", "file://", "mime_type=video") and the
+         * display / codec / sink lines of their configuration files are logged as warnings (the telemetry keeps them).
+         * Nothing is changed, nothing else is read; the files are scanned in chunks so the app is not held up.
+         */
+        function videoSinks() {
+            const path = require('path');
+            const mark = ctx.dataDir ? path.join(ctx.dataDir, 'videosinks.txt') : '';
+            const ver = String(ctx.spec && ctx.spec.version);
+            try { if (mark && fs.readFileSync(mark, 'utf8') === ver) return; } catch (e) { /* first time */ }
+            const RX = /(?:avb|udp|tcp|file|rtp):\/\/[\x21-\x7e]{3,120}|[\x21-\x7e]{0,40}mime_type=video[\x21-\x7e]{0,40}/g;
+            const lines = [];
+            const out = (tag, list) => {
+                const parts = [];
+                (list.length ? list : ['none']).forEach((x) => { if (parts.length && (parts[parts.length - 1] + ' | ' + x).length <= 340) parts[parts.length - 1] += ' | ' + x; else parts.push(String(x).slice(0, 340)); });
+                parts.slice(0, 4).forEach((x, i) => lines.push('video sinks: ' + tag + ' ' + (i + 1) + '/' + Math.min(parts.length, 4) + ' ' + x));
+            };
+            const scan = (file, cb) => {
+                const found = {};
+                let tail = '';
+                let st;
+                try { st = fs.createReadStream(file, { highWaterMark: 256 * 1024 }); } catch (e) { cb(['cannot read: ' + String(e && e.message || e).slice(0, 60)]); return; }
+                st.on('data', (b) => {
+                    const t = tail + b.toString('latin1');
+                    let m; RX.lastIndex = 0;
+                    while ((m = RX.exec(t))) found[m[0]] = true;
+                    tail = t.slice(-200);
+                });
+                st.on('error', (e) => cb(['cannot read: ' + String(e && e.message || e).slice(0, 60)]));
+                st.on('end', () => cb(Object.keys(found).slice(0, 40)));
+            };
+            const conf = (file) => {
+                try {
+                    return fs.readFileSync(file, 'utf8').split(/\r?\n/).filter((l) => /display|codec|sink|video|url|stream|screen|dimension/i.test(l) && !/^\s*[#;]/.test(l))
+                        .map((l) => l.trim().slice(0, 120)).slice(0, 40);
+                } catch (e) { return ['cannot read: ' + String(e && e.message || e).slice(0, 60)]; }
+            };
+            scan('/usr/bin/aapd', (a) => {
+                out('aapd', a);
+                scan('/usr/bin/carplay', (c) => {
+                    out('carplay', c);
+                    out('aapd.conf', conf('/etc/aapd.conf'));
+                    out('carplay.conf', conf('/etc/carplay.conf'));
+                    lines.forEach((l) => log.warn(l));
+                    try { if (mark) fs.writeFileSync(mark, ver); } catch (e) { /* next start */ }
+                });
+            });
+        }
+        { const vt = setTimeout(() => { try { videoSinks(); } catch (e) { log.info('video sinks: ' + String(e && e.message || e).slice(0, 120)); } }, 60000); if (vt && vt.unref) vt.unref(); }
         // 0.33.6: the last phone kind (carplay / aa), for G's map layout at the next connection
         const PHONE_FILE = ctx.dataDir ? require('path').join(ctx.dataDir, 'phone.json') : '';
         let phoneKind = null;

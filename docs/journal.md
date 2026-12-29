@@ -2,6 +2,18 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.35.2: where the unit sends the phones' video (read only), for a satellite map on the cluster
+
+- The user: Android Auto's satellite view works on the main display, not on the cluster: the cluster map is the phone's
+  second display (Maps on cluster: aapd / carplay send it to AVB stream 15, the render joins it as a receiver),
+  which Google Maps draws in its own style. The main display's stream is not described in Maps on cluster's docs.
+  No video on the cluster (the user: "nu vreau video in cluster"); only the map.
+- main.js videoSinks(): once per version, 60 s after start, read only: the sink URLs in /usr/bin/aapd and
+  /usr/bin/carplay ("avb://", "udp://", "tcp://", "file://", "rtp://", "mime_type=video", scanned in 256 KB chunks)
+  and the display / codec / sink / video lines of /etc/aapd.conf and /etc/carplay.conf, logged as warnings
+  ("video sinks: ..."). From them: whether the main display's H.264 also goes over an AVB stream another receiver
+  can join (then Maps on cluster could show it, cropped to the map), or is decoded inside aapd for the main screen.
+
 ## 0.35.1 (29.12.2026): G: Android Auto's card 40 px higher
 
 - In the car (0.35.0, Android Auto): "Sus cardul de Android. Mai sus": 'gfull6', safe y 10..690 (was 50..650): the
