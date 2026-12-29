@@ -1969,8 +1969,8 @@ test('0.35.5: G with the right strip (gSide, the user\'s Figma 326:60): centred 
     assert.deepStrictEqual(shown(S.tank), ['52%', '', ''], 'fuel 52 %: white');
     assert.deepStrictEqual(shown(S.range), ['611', '', ''], 'the range without its unit');
     th.setTank(8); th.setTemps(4, 140);
-    assert.deepStrictEqual(shown(S.tank), ['', '', '8%'], 'fuel under 10 %: red');
-    th.setTank(15); assert.deepStrictEqual(shown(S.tank), ['', '15%', ''], 'fuel under 20 %: yellow');
+    assert.deepStrictEqual(shown(S.tank), ['8%', '', ''], '0.35.7: fuel in the range\'s colour (611 km: white)');
+    th.setRange(40); assert.deepStrictEqual(shown(S.tank), ['', '', '8%'], 'the range red: the fuel too');
     assert.ok(!th.refs.bc, '0.35.5: no BC cards in G');
     assert.deepStrictEqual(shown(S.oil), ['', '', '140°'], 'hot oil: red');
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });

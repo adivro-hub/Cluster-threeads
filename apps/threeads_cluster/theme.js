@@ -474,7 +474,7 @@ class Theme extends EventEmitter {
         const lvl = {
             oil: ok(b.oil) ? (b.oil < O.cold ? 1 : b.oil >= O.hot ? 2 : 0) : 0,
             range: L.rangeWarn(b.range),   // yellow under 100 km, red under 50
-            tank: ok(b.tank) ? (b.tank < 10 ? 2 : b.tank < 20 ? 1 : 0) : 0,   // yellow under 20 %, red under 10
+            tank: L.rangeWarn(b.range),   // 0.35.7: the range's colour ("fuel ... aceeasi culoare cu km")
         };
         Object.keys(rows).forEach((k) => {
             const R = rows[k], t = val[k] || '', l = lvl[k] || 0;
