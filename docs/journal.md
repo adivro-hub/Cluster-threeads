@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.35.11: a hybrid's battery on the strip: "100%" over "E"
+## 0.35.11 (29.12.2026): a hybrid's battery on the strip: "100%" over "E"
 
 - The Thai 330e's photo (G, the strip): the consumption's row showed "E 100%" over "avg". The user: no "avg" under it,
   just "100%" with "E" below. The value without "E "; the strip's picture (its labels) redrawn when the battery comes
