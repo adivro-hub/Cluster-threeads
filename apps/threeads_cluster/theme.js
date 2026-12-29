@@ -1283,7 +1283,9 @@ class Theme extends EventEmitter {
     _buildG() {
         const cr = this.cr, G = L.G, Canvas = this.art.Canvas || require('./art').Canvas, PANEL_W = 1920;
         const send = (ref, cv) => cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
-        const F = this.gSide ? Object.assign({}, G.fade, { h: 720 - G.fade.y }) : G.fade, fc = new Canvas(4, F.h);   // 0.35.0 (gSide): no band: the fade to the bottom
+        // 0.34.2: the fade down to the panel's bottom: left of the tower there is no band ("in stanga vitezei nu mai vreau
+        // linia de jos"); right of it the band covers it
+        const F = Object.assign({}, G.fade, { h: 720 - G.fade.y }), fc = new Canvas(4, F.h);   // 0.35.0 (gSide): no band: the fade to the bottom
         for (let y = 0; y < F.h; y++) { const a = Math.round(255 * F.a * (y / (F.h - 1)) * (y / (F.h - 1))); fc.fillRect(0, y, 4, 1, [3, 4, 8, a]); }
         const fade = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: F.y, w: PANEL_W, h: F.h, iw: 4, ih: F.h, fps: 1, visible: true });
         send(fade, fc);
@@ -1293,7 +1295,11 @@ class Theme extends EventEmitter {
         // 0.33.2 (gM 'band'): the band's hairline as the three M lines
         if (gm === 'band') Mm.colors.forEach((c, i) => bc.fillRect(0, i * Mm.h, 4, Mm.h, c));
         let band = null;
-        if (!this.gSide) { band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: Bd.y, w: PANEL_W, h: Bd.h, iw: 4, ih: Bd.h, fps: 1, visible: true }); send(band, bc); }
+        if (!this.gSide) {
+            // 0.34.2: the band only from the tower (its M stripes included) to the panel's right edge
+            const bx = L.G.tower.x - (this.gM === 'left' ? L.G.m.left.w * 3 : 0);
+            band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: bx, y: Bd.y, w: PANEL_W - bx, h: Bd.h, iw: 4, ih: Bd.h, fps: 1, visible: true }); send(band, bc);
+        }
         else {
             // 0.35.0: the strip: dark down the panel's right edge, a hairline on its left side (stretched down)
             const S = G.side, sc = new Canvas(S.w, 4);
