@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.36.3, CarPlay's car further left (its route clear of the sensor)
+
+- The user's photo (Google Maps over CarPlay, G): the car at x ~870 and its route straight up under the cluster's
+  sensor at the top middle (x ~740..1180). "Ruta mai in stanga, sa nu fie in senzorul din mijloc sus", "Carplay doar":
+  CarPlay's map layout 40 px further left and 361 px narrower (gcp4: x 40, w 760), so the car ~220 px left (x ~650).
+  Android Auto's (gfull6) unchanged. The phone takes it at its next connection.
+
 ## 0.36.2 (29.12.2026): the tyre card: no light behind the car, bigger temperatures and title, even padding
 
 - "De ce este luciul ala la masina?" / "Scoate lumina din spatele masinii": the soft light under the car (from Figma F)
