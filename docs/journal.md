@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.36.0, G's tyre card at a BC press
+## 0.36.0 (29.12.2026): G's tyre card at a BC press
 
 - "Vreau propunere cand apesi bc sa fie afisata presiunea" -> Figma variants A..H; the user chose F with a black card
   ("Masina reala, card negru, valori si temperaturi", "In stanga"). A BC press in G shows a black card on the left,
