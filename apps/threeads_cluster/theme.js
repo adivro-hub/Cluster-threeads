@@ -928,6 +928,8 @@ class Theme extends EventEmitter {
                     font: fr.small, size: h, color: e.color, align: SG.align || 'right', max: max, text: '', visible: false });
             };
             r.nc = { artist: t('artist', 64), title: t('title', 64), time: t('time', 16) };
+            // 0.34.3: G: the cover square left of the song's rows
+            if (this.g && SG.cover) { const CC = SG.cover; r.gCover = img(CC.x, CC.y, CC.w, CC.w, CC.w, CC.w, 3); }
         }
         // 0.8.21: radio with logo (Figma 92:1149): square logo on top, the station, "90.8 MHz", the blurred background
         const RK = K.radio, LG = RK.logo;
@@ -1096,6 +1098,7 @@ class Theme extends EventEmitter {
             return;
         }
         if (img && r.cover) this.cr.pixels(r.cover, null, M.coverPixels(img, K.cover.w, K.cover.h, K.cover.r, J.scaleCrop, K.card.color));
+        if ((img || logo) && r.gCover) { const CC = this.NS.song.cover; this.cr.pixels(r.gCover, null, M.coverPixels(img || logo, CC.w, CC.w, CC.r, J.scaleCrop, [5, 7, 12])); }
         if (img || logo) {
             const LG = K.radio.logo;
             if (r.logo) this.cr.pixels(r.logo, null, M.coverPixels(logo || img, LG.w, LG.h, LG.r, J.scaleCrop));
@@ -1151,6 +1154,12 @@ class Theme extends EventEmitter {
             const song = s.show && !this.sideShown;
             if (r.nc) {
                 set(r.nc.title, song); set(r.nc.artist, song && !s.radio && !!s.ncArtist); set(r.nc.time, song && !s.radio && !!s.ncTime);
+                if (r.gCover) {
+                    // 0.34.3: G: the cover left of the rows; without one the rows move to the left edge
+                    const SG = this.NS.song, has = song && (cover || logo), tx = has ? SG.x : SG.noCoverX;
+                    set(r.gCover, has);
+                    if (s.gTx !== tx) { s.gTx = tx; [r.nc.title, r.nc.artist, r.nc.time].forEach((x) => this.cr.set(x, { x: tx })); s.ncVolX = null; this._ncVolPos(); }
+                }
             }
             if (this.refs.clock && song !== !!this.clockHidden) { this.clockHidden = song; this.cr.set(this.refs.clock, { visible: !song }); }
             return;
@@ -1187,7 +1196,7 @@ class Theme extends EventEmitter {
         const w = small.width(s.ncTitleT || '', SG.title.em);   // left of the title, on its row
         const nw = Math.ceil(small.width(s.volText || '', SG.title.em));
         // left-aligned song (G): the volume right of the title; right-aligned (None): left of it
-        const x = Math.round(SG.align === 'left' ? SG.x + w + VN.gap : SG.right - w - VN.gap - nw - VN.iconGap - VN.iconW);
+        const x = Math.round(SG.align === 'left' ? (s.gTx != null ? s.gTx : SG.x) + w + VN.gap : SG.right - w - VN.gap - nw - VN.iconGap - VN.iconW);
         if (x === s.ncVolX) return;
         s.ncVolX = x;
         this.cr.set(r.vol, { x: x }); this.cr.set(r.volText, { x: x + VN.iconW + VN.iconGap });

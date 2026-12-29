@@ -1991,6 +1991,11 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     th.setCover({ width: 64, height: 64, data: Buffer.alloc(64 * 64 * 4, 128) });
     assert.ok(!th.refs.media.bg && !th.refs.media.phBg, 'no blurred cover in G');
     th.setBc(1); th.setBc(2); th.setVolume(12); th.setLimit(90);
+    // 0.34.3: the cover square left of the song's rows (the rows at x 168; without a cover at 56)
+    const gc = cr.layers.get(th.refs.media.gCover).opts;
+    assert.ok(gc.visible && gc.x === 56 && gc.w === 96, 'the cover left of the song');
+    assert.strictEqual(cr.layers.get(th.refs.media.nc.title).opts.x, 168, 'the title right of the cover');
+    assert.ok(cr.layers.get(th.refs.media.nc.time).opts.y > cr.layers.get(th.refs.media.nc.title).opts.y, 'the time under the title');
     const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
     assert.ok(layers <= 61, 'layers ' + layers);
     const app = require('../apps/threeads_cluster/app.json');

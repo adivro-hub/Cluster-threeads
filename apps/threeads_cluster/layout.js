@@ -578,8 +578,11 @@ const G = {
     fade: { y: 520, h: 139, a: 0.9 },
     // the tower: x 1190..1450 (the free zone's width), y 400..660; its outline to the panel's bottom beside the zone
     tower: { x: 1189, y: 469, w: 262, h: 252, top: 191, r: 18, color: [5, 7, 12, 240], line: [255, 255, 255, 40] },
-    song: { left: 56, x: 56, right: 56 + 560, w: 560, align: 'left', artist: { y: 586, em: 20, color: [0.6, 0.62, 0.66, 1] },
-        title: { y: 610, em: 24, color: [1, 1, 1, 1] }, time: { y: 676, em: 18, color: [0.6, 0.62, 0.66, 1] } },
+    // 0.34.3: no band on the left: the time under the title; the cover square left of the three rows ("in stanga lor,
+    // cover-ul"); without a cover the rows start at noCoverX
+    song: { left: 56, x: 168, noCoverX: 56, right: 56 + 560, w: 448, align: 'left', cover: { x: 56, y: 584, w: 96, r: 10 },
+        artist: { y: 588, em: 20, color: [0.6, 0.62, 0.66, 1] },
+        title: { y: 612, em: 24, color: [1, 1, 1, 1] }, time: { y: 652, em: 18, color: [0.6, 0.62, 0.66, 1] } },
     vol: { icon: 26, iconW: 28, iconDy: 0, iconGap: 6, gap: 20, textW: 60, color: [1, 1, 1, 1] },
     limit: { x: 1212, y: 533, w: 56, ring: 6, em: 22, em3: 19 },
     // the turn module: left of the tower (14 px), rising from the line (y 500..660), dark, square at the bottom

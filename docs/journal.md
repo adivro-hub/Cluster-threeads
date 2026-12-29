@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.34.2: G: no band left of the tower
+## Unreleased: 0.34.2: G: no band left of the tower; the song with its cover
 
 - A first 0.34.2 (CarPlay's car further left) was dropped unpublished: after a reconnection CarPlay looked right.
 - The black rectangle at the top right went away when the user raised Android Auto's resolution: it was a corner of the
@@ -10,6 +10,9 @@ Newest first. No personal data (the repo is becoming public).
   right-edge strip for it (preview gSide) stays a preview only.
 - "In stanga vitezei nu mai vreau linia de jos": the band now runs from the tower (with its M stripes, x 1174) to the
   right edge; left of it the map with the fade down to the panel's bottom (the song's time on the fade).
+- "Timpul poate sa stea sub denumire ... in stanga lor, cover-ul": the song's three rows (artist, title, time) at x 168,
+  y 588 / 612 / 652, the cover a 96 px square (round 10) at x 56, y 584 (a new layer for G, r.gCover; the cover or the
+  station logo). Without a cover the rows move back to x 56; the volume follows the title.
 
 ## 0.34.1 (29.12.2026): G: Android Auto's layout 200 px wider to the right (gfull3)
 

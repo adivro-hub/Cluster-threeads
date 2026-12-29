@@ -324,7 +324,7 @@ function main() {
             ['b8-none-limit-50', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', limit: 50 }, sg, { speed: 49 })],
             ['b8-none-thai', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'ถนนสุขุมวิท' }, cardStyle: 'none', carplay: true, lang: 'en' }, sg,
                 { media: { show: true, title: 'บอดี้สแลม - ความเชื่อ', song: 'ความเชื่อ', artist: 'บอดี้สแลม', radio: false } })],
-            ['g-carplay', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 138 })],
+            ['g-carplay', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, cover: true }, sg, { speed: 138 })],
             ['g-temp-row', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gTemp: 'row' }, sg, { speed: 138 })],
             ['g-side', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gSide: true, warn: { level: 'yellow', text: 'Usa sofer deschisa', fresh: false, more: 0 } }, sg, { speed: 138 })],
             ['g-tr-k85', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gCardTR: { k: 0.85, x: 1585, y: 180 } }, sg, { speed: 138 })],
@@ -333,7 +333,7 @@ function main() {
             ['g-m-band', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gM: 'band' }, sg, { speed: 138 })],
             ['g-temp-band', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, gTemp: 'band' }, sg, { speed: 138 })],
             ['g-android', Object.assign({ turn: rt, cardStyle: 'g', lang: 'ro' }, sg, { speed: 49 })],
-            ['g-volume', Object.assign({ turn: { kind: 'turn', dir: 'LEFT', dist: '1.5', unit: 'km', road: 'Soseaua Kiseleff' }, cardStyle: 'g', carplay: true, lang: 'ro', volume: 14 }, sg, { speed: 72 })],
+            ['g-volume', Object.assign({ turn: { kind: 'turn', dir: 'LEFT', dist: '1.5', unit: 'km', road: 'Soseaua Kiseleff' }, cardStyle: 'g', carplay: true, lang: 'ro', volume: 14, cover: true }, sg, { speed: 72 })],
             ['b8-none-carplay-lanes', Object.assign({ turn: Object.assign({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 }, lanes: benzi }), cardStyle: 'none', carplay: true, lang: 'ro' }, sg)],
             // 0.30.0 (Figma 255:2 / 255:41): the BC card under the map, the song under the speed
             ['b8-none-consumption', Object.assign({ turn: rt, cardStyle: 'none', bc: 2, inst: { n: 12.7, u: 'l/100' }, cons: [7.4, null], avgSpeed: 58 }, sg)],
