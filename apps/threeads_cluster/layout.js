@@ -694,7 +694,10 @@ const CARD_POS_DEFAULT = { b8: 'left', full: 'middle' };
  * de cardul directie"); the safe area now ends above the module and the tower (G.card / G.tower: y 469..512), so the
  * car, the route's end and the phone's own card (Android Auto) stay on the open map.
  */
-const G_MAP = { name: 'gfull', safe: { x: 80, y: 60, w: 1100, h: 400 } };
+// 0.33.5 (Android Auto in the car: its card at the safe area's right edge, the car centred in what is left of it, at
+// x ~450 y ~350): the safe area to the tower's right edge and lower, so the card sits above the speed and the car
+// ~140 px further right and ~90 px lower ("masina mai jos ... mai in dreapta, aproape de centru")
+const G_MAP = { name: 'gfull2', safe: { x: 80, y: 60, w: 1371, h: 500 } };
 /** The map with the layout of `pos` (left / middle / whole; another, e.g. 0.29.3's right: the default) for `which` (b8 / full). */
 function cardPosMap(which, pos) {
     const P = CARD_POS[which], l = P[pos] || P[CARD_POS_DEFAULT[which]];

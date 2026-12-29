@@ -2,7 +2,17 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.33.4: G's own map layout (gfull): the car above the turn module
+## Unreleased: 0.33.5: G's map layout wider and lower (gfull2)
+
+- In the car (0.33.4, Android Auto, G): the phone's card sits at the safe area's right edge (x ~820..1171, y ~174..340)
+  and the car in the middle of what is left (x ~450, y ~350). The user: the car lower and further right ("100 px, aproape
+  de centru"), the card above the speed or further left. 'gfull2': safe x 80..1451 (the tower's right edge), y
+  60..560: the card above the tower, the car ~140 px right and lower. A new name, so the phone takes it as new.
+- The black square at the top right (x ~1870, y ~250) is the car's own: its parking brake light "(P)" sits there (seen
+  red in a photo with the brake on); off, the car draws a black rectangle. In B8 the right side was black, in G the
+  map shows round it.
+
+## 0.33.4 (29.12.2026): G's own map layout (gfull): the car above the turn module
 
 - In the car (0.33.3, CarPlay, G): "Masina este astupata de cardul directie": the route came down left of the module
   and ended under it. G used the full map's layout ('full', safe 80..1240 x 60..660), whose bottom runs under the

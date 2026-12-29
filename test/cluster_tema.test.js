@@ -1745,7 +1745,7 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
 
 test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the map size, the crop kept for the usual map', () => {
     const ls = L.mapLayouts();
-    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc', 'gfull']);
+    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc', 'gfull2']);
     ls.forEach((l) => {
         assert.ok(/^[a-z0-9][a-z0-9_-]{0,31}$/.test(l.name));
         assert.ok(l.w >= 64 && l.w <= 1920 && l.w % 4 === 0, 'w: 64-1920, a multiple of 4');
@@ -1754,6 +1754,7 @@ test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the m
         assert.ok(sf.w >= 8 && sf.h >= 16 && sf.x >= 0 && sf.y >= 0 && sf.x + sf.w <= l.w && sf.y + sf.h <= l.h, 'safe inside');
         if (/^b8w/.test(l.name)) assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720), 'b8w: left of the stripes');
         else if (l.name === 'b8') assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720) - 100, 'safe left of the M stripes and the round card');
+        else if (/^gfull/.test(l.name)) assert.ok(sf.y + sf.h <= 659, 'G: above the band (its own test: 0.33.0)');
         else assert.ok(sf.x + sf.w <= L.ONE.circles.L.cx - L.ONE.circles.L.r - 40, 'safe left of the circle');
     });
     assert.strictEqual(ls[0].w, L.B8.map.w); assert.strictEqual(ls[0].h, L.B8.map.h);
@@ -1971,7 +1972,7 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     const C = th.C;
     // 0.33.4: G's map layout keeps the car above the turn module and the tower
     const gm = th.v.map.layout;
-    assert.ok(gm.name === 'gfull' && gm.safe.y + gm.safe.h <= 469 && gm.safe.x + gm.safe.w <= 1189, 'the safe area above the module and left of the tower');
+    assert.ok(gm.name === 'gfull2' && gm.safe.y + gm.safe.h <= 560 && gm.safe.x + gm.safe.w === 1451, '0.33.5: the safe area to the tower\'s right edge (the phone\'s card above the speed), ending above the band');
     const tw = cr.layers.get(th.refs.g.tower).opts;
     assert.ok(tw.x === 1189 - 15 && tw.w === 262 + 15, 'the M stripes (3 x 5 px) left of the tower, in its picture');
     assert.strictEqual(C.arrow.x + C.arrow.left, 22, 'the sign 22 px in');
