@@ -2,12 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.36.2, the tyre card: no light behind the car, bigger temperatures and title
+## Unreleased: 0.36.2, the tyre card: no light behind the car, bigger temperatures and title, even padding
 
 - "De ce este luciul ala la masina?" / "Scoate lumina din spatele masinii": the soft light under the car (from Figma F)
   off (L.G.tyre.glow.a 0); the car stays as in the photo, only its own reflections lighter than the card.
 - "Temperatura 20px", "Si titlu": the temperatures and the title 20 px (were 15 and 14); everything 6 px lower, the
-  card 6 px taller (340 x 294 at 56,230), still 24 px from the edges and above the song.
+  card 6 px taller, still 24 px above the song.
+- "Padding cat e stanga dreapta atat si sus si jos", "Presiunea 30px": the pressure 30 px (was 38); the card 48 px
+  narrower (292 x 294 at 56,230), so the values are 24 px from the sides as the title from the top and the car from the
+  bottom (measured in the preview: 24 / 24 / 23 / 24).
 
 ## 0.36.1 (29.12.2026): the tyre card centred, even padding
 

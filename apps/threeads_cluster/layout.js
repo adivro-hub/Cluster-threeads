@@ -630,11 +630,11 @@ const G = {
     // the edge), each pressure + temperature pair centred on its wheel's height, the dots on the wheels; 24 px from
     // every edge and 24 px above the song's cover; opaque (the map no longer shows through); 0.36.2: no light under the car
     // ("Scoate lumina din spatele masinii")
-    tyre: { card: { x: 56, y: 230, w: 340, h: 294, r: 28 }, top: [12, 14, 19, 255], bottom: [4, 5, 8, 255], line: [255, 255, 255, 30],
-        glow: { cx: 170, cy: 164, rx: 95, ry: 135, a: 0, color: [107, 128, 158] }, car: { cx: 170, cy: 170, h: 200 },
-        title: { x: 24, y: 20, w: 292, em: 20, align: 'center' }, cellW: 100, pEm: 38, tEm: 20, tDy: 47,   // 0.36.2: the temperature 20 px and the title ("Temperatura 20px", "Si titlu"): all 6 px lower, the card 6 px taller
-        cells: [[24, 78, 'center'], [216, 78, 'center'], [24, 194, 'center'], [216, 194, 'center']],
-        dots: [[124, 114], [216, 114], [124, 230], [216, 230]], dot: 12, grey: [0.6, 0.64, 0.7, 1] },
+    tyre: { card: { x: 56, y: 230, w: 292, h: 294, r: 28 }, top: [12, 14, 19, 255], bottom: [4, 5, 8, 255], line: [255, 255, 255, 30],
+        glow: { cx: 146, cy: 170, rx: 95, ry: 135, a: 0, color: [107, 128, 158] }, car: { cx: 146, cy: 170, h: 200 },
+        title: { x: 24, y: 20, w: 244, em: 20, align: 'center' }, cellW: 100, pEm: 30, tEm: 20, tDy: 38,   // 0.36.2: the pressure 30 px ("Presiunea 30px"), the temperature 20 px and the title ("Temperatura 20px", "Si titlu"): all 6 px lower, the card 6 px taller
+        cells: [[0, 83, 'center'], [192, 83, 'center'], [0, 199, 'center'], [192, 199, 'center']],
+        dots: [[100, 114], [192, 114], [100, 230], [192, 230]], dot: 12, grey: [0.6, 0.64, 0.7, 1] },
 };
 /** 0.33.0: B8 "None" (noneView, with units) moved into G's places. */
 function gView(v, temp, phone) {
