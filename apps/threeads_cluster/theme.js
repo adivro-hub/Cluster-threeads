@@ -364,6 +364,7 @@ class Theme extends EventEmitter {
         // 0.8.14: what comes before the range, the range and what follows it in their own layers (right-aligned, side by
         // side); the range in three layers (white, yellow, red), only the matching one is visible (no color change on a layer)
         this.refs.info = { text: mk(), mid: [mk(), mk(K.rangeWarn.yellow), mk(K.rangeWarn.red)], post: mk() };
+        if (K.stack) this.refs.info.post2 = mk();   // 0.35.0: one value per row: the tank and the consumption apart
         this.bot = { range: null, rpm: null, cons: null, tank: null, soc: null, text: '', parts: null, warn: null };
     }
 
@@ -378,6 +379,23 @@ class Theme extends EventEmitter {
             const x = Math.round(right) - 700;
             if (t && b[key] !== x) { b[key] = x; this.cr.set(ref, { x: x }); }
         };
+        if (K.stack) {
+            // 0.35.0 (G's strip): one value per row, right-aligned at K.right, from K.y down by K.stack px; empty rows skipped
+            const ps = String(p.post || '').split(/\s{2,}/), rows = [['pre', p.pre], ['mid', p.mid], ['post', ps[0] || ''], ['post2', ps.slice(1).join(' ')]];
+            const oldPs = String(old.post || '').split(/\s{2,}/), olds = { pre: old.pre, mid: old.mid, post: oldPs[0] || '', post2: oldPs.slice(1).join(' ') };
+            let row = 0;
+            rows.forEach((e) => {
+                const k = e[0], t = e[1], y = K.y + row * K.stack;
+                if (t) row++;
+                const refs = k === 'mid' ? r.mid.map((ref, i) => [ref, i === warn ? t : '', i === old.warn ? olds.mid : '', 'yMid' + i]) : [[k === 'pre' ? r.text : r[k], t, olds[k], 'y' + k]];
+                refs.forEach((q) => {
+                    if (q[1] && b[q[3]] !== y) { b[q[3]] = y; this.cr.set(q[0], { y: y }); }
+                    set(q[0], q[1], q[2], K.right, 'x' + q[3]);
+                });
+            });
+            b.parts = { pre: p.pre, mid: p.mid, post: p.post, warn: warn };
+            return;
+        }
         set(r.text, p.pre, old.pre, p.mid ? preR : K.right, 'xPre');
         r.mid.forEach((ref, i) => set(ref, i === warn ? p.mid : '', i === old.warn ? old.mid : '', midR, 'xMid' + i));
         set(r.post, p.post, old.post, K.right, 'xPost');
@@ -1277,12 +1295,10 @@ class Theme extends EventEmitter {
         let band = null;
         if (!this.gSide) { band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: Bd.y, w: PANEL_W, h: Bd.h, iw: 4, ih: Bd.h, fps: 1, visible: true }); send(band, bc); }
         else {
-            // 0.35.0: the box: round on the left, square on the panel's right edge, a hairline round it
-            const S = G.side, sc = new Canvas(S.w, S.h);
-            sc.clear([0, 0, 0, 0]);
-            sc.roundRect(0, 0, S.w + S.r, S.h, S.r, S.color);
-            if (sc.strokeRoundRect) sc.strokeRoundRect(0.5, 0.5, S.w + S.r, S.h - 1, S.r, 1, S.line);
-            band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: S.x, y: S.y, w: S.w, h: S.h, iw: S.w, ih: S.h, fps: 1, visible: true }); send(band, sc);
+            // 0.35.0: the strip: dark down the panel's right edge, a hairline on its left side (stretched down)
+            const S = G.side, sc = new Canvas(S.w, 4);
+            sc.fillRect(0, 0, S.w, 4, S.color); sc.fillRect(0, 0, 1, 4, S.line);
+            band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: S.x, y: 0, w: S.w, h: 720, iw: S.w, ih: 4, fps: 1, visible: true }); send(band, sc);
         }
         const Tw = G.tower, tc = new Canvas(Tw.w, Tw.h);
         tc.clear([0, 0, 0, 0]);
