@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.35.1: G: Android Auto's card 40 px higher
+## 0.35.1 (29.12.2026): G: Android Auto's card 40 px higher
 
 - In the car (0.35.0, Android Auto): "Sus cardul de Android. Mai sus": 'gfull6', safe y 10..690 (was 50..650): the
   card follows the top (40 px up), the car the middle (unchanged).
