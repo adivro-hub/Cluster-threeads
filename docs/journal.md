@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.35.10: the speed-limit map loaded 20 s after the start
+## 0.35.10 (29.12.2026): the speed-limit map loaded 20 s after the start
 
 - "Unele elemente par ca se incarca mai greu": at the start main.js required map_limits_data.js (13.4 MB of
   JavaScript: 0.1 s on a PC, seconds on the unit's CPU under Node 8) while the theme was being built and the car's
