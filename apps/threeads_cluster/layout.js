@@ -777,7 +777,9 @@ const G_MAP = { name: 'gfull6', safe: { x: 80, y: 10, w: 1571, h: 680 } };
 // 0.36.3 (the user's photo 29.12.2026, Google Maps over CarPlay: the car at x ~870, its route straight up under the
 // cluster's sensor at the top middle, x ~740..1180: "Ruta mai in stanga, sa nu fie in senzorul din mijloc sus",
 // "Carplay doar"): 40 px further left and 361 px narrower, the car ~220 px left (x ~650); a new name for the phone
-const G_MAP_CP = { name: 'gcp4', safe: { x: 40, y: 100, w: 760, h: 500 } };
+// 0.36.4 ("Prea mult", the next photo: the car at x ~420 = the middle of gcp4, so this narrow CarPlay keeps no room for
+// its card on the left and centres the car): the same width, 190 px further right, the car at x ~610, left of the sensor
+const G_MAP_CP = { name: 'gcp5', safe: { x: 230, y: 100, w: 760, h: 500 } };
 /** 0.35.0: G with the side column (gSide): the right-hand items moved into it. */
 function gSideView(v) {
     const S = G.side;
