@@ -13,6 +13,12 @@ Newest first. No personal data (the repo is becoming public).
   layers fewer); the oil white / blue / red (oilBar's limits), the range and the fuel white / red (under 100 km, under
   10 %): 61 layers with CarPlay, a song and both BC cards (68 with a layer per label). Upright tank / oil gauges were
   tried and dropped by the user. A preview option still (gSide), not the default.
+- The second pass of 326:60: the time ("11:10", the clock's layer, centred, never hidden by the song) at y 166 on the
+  strip's top, the temperature at 200 above the brake light, the rows at 374 / 443 / 512 / 581 / 650. The oil can
+  icon left in the frame (on the rpm label) is not used.
+- "Stai, scoatem cardurile BC. Le vom gandi in alta parte": G builds no BC cards (pressure / consumption; the BC
+  button does nothing in G): 42 layers (43 with the strip) instead of 61, so the range and the fuel have their
+  yellow again (under 100 km / 20 %).
 
 ## 0.35.4 (29.12.2026): the song's corner lighter
 

@@ -245,7 +245,7 @@ class Theme extends EventEmitter {
         this._buildTemps();
         this._buildRpmBar();
         this._buildClock(); this._clock();
-        this._buildBc();
+        if (!this.g) this._buildBc();   // 0.35.5: G has no BC cards ("scoatem cardurile BC ... le vom gandi in alta parte")
         this._buildNoPhone();
         this._buildWarn();
         // (0.23.2: the side camera window is built on the first signal, not here: see setSide)
@@ -368,7 +368,7 @@ class Theme extends EventEmitter {
             const rows = {};
             S.rows.forEach((R) => {
                 // the oil white / blue / red; the range and the fuel white / red (layers: the car takes 64); labels: in the strip
-                const cols = R.k === 'oil' ? [W, BL, RE] : R.k === 'range' || R.k === 'tank' ? [W, RE] : [W];
+                const cols = R.k === 'oil' ? [W, BL, RE] : R.k === 'range' || R.k === 'tank' ? [W, YE, RE] : [W];   // (no BC cards in G: layers to spare)
                 rows[R.k] = { v: cols.map((c) => T(R.y, hv, c)), label: null, shown: '', lvl: 0 };
             });
             this.refs.info = { side: rows };
@@ -473,8 +473,8 @@ class Theme extends EventEmitter {
         };
         const lvl = {
             oil: ok(b.oil) ? (b.oil < O.cold ? 1 : b.oil >= O.hot ? 2 : 0) : 0,
-            range: L.rangeWarn(b.range) ? 1 : 0,   // red under 100 km
-            tank: ok(b.tank) && b.tank < 10 ? 1 : 0,
+            range: L.rangeWarn(b.range),   // yellow under 100 km, red under 50
+            tank: ok(b.tank) ? (b.tank < 10 ? 2 : b.tank < 20 ? 1 : 0) : 0,   // yellow under 20 %, red under 10
         };
         Object.keys(rows).forEach((k) => {
             const R = rows[k], t = val[k] || '', l = lvl[k] || 0;
@@ -594,14 +594,16 @@ class Theme extends EventEmitter {
         const fr = this._fonts();
         if (!fr) return;
         const K = this.v.clock, h = this.fonts.small.px(K.em);
-        this.refs.clock = this.cr.text({ target: 'panel', klass: 'overlay', z: 2, x: K.right - K.w, y: K.y, w: K.w, h: h,
-            font: fr.small, size: h, color: K.color, align: 'right', max: 32, text: '', visible: true });
+        // 0.35.5 (G's strip): the time alone, centred (K.center)
+        this.refs.clock = this.cr.text({ target: 'panel', klass: 'overlay', z: 2, x: K.center ? K.x : K.right - K.w, y: K.y, w: K.w, h: h,
+            font: fr.small, size: h, color: K.color, align: K.center ? 'center' : 'right', max: 32, text: '', visible: true });
         this.clockShown = '';
     }
 
     _clock() {
         if (!this.refs.clock) return;
-        const t = T.dateRO(this.now(), this.timeFormat);
+        let t = T.dateRO(this.now(), this.timeFormat);
+        if (this.v.clock.timeOnly) { const m = /\d{1,2}:\d{2}(?:\s?[AP]M)?\s*$/i.exec(t); t = m ? m[0].trim() : t; }   // "11:10"
         if (t === this.clockShown) return;
         this.clockShown = t;
         this.cr.setText(this.refs.clock, t);
@@ -1265,7 +1267,7 @@ class Theme extends EventEmitter {
                     if (s.gTx !== tx) { s.gTx = tx; [r.nc.title, r.nc.artist, r.nc.time].forEach((x) => this.cr.set(x, { x: tx })); s.ncVolX = null; this._ncVolPos(); }
                 }
             }
-            if (this.refs.clock && song !== !!this.clockHidden) { this.clockHidden = song; this.cr.set(this.refs.clock, { visible: !song }); }
+            if (this.refs.clock && !this.v.clock.timeOnly && song !== !!this.clockHidden) { this.clockHidden = song; this.cr.set(this.refs.clock, { visible: !song }); }
             if (this.refs.g && this.refs.g.corner && song !== !!this.gCornerOn) { this.gCornerOn = song; this.cr.set(this.refs.g.corner, { visible: song }); }   // 0.35.3
             return;
         }
