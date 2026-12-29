@@ -2,6 +2,11 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.35.1: G: Android Auto's card 40 px higher
+
+- In the car (0.35.0, Android Auto): "Sus cardul de Android. Mai sus": 'gfull6', safe y 10..690 (was 50..650): the
+  card follows the top (40 px up), the car the middle (unchanged).
+
 ## 0.35.0 (29.12.2026): G's CarPlay card in Android Auto's style, BMW blue; the Android Auto cover at startup
 
 - "Lipseste pana schimb melodia. Asa era si inainte": at startup Android Auto's metadata (with the cover) comes first

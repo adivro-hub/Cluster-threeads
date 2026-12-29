@@ -738,7 +738,9 @@ const CARD_POS_DEFAULT = { b8: 'left', full: 'middle' };
 // 0.34.3: both 40 px lower, the band left of the tower gone ("Coboara-o 40 px la amandoua")
 // 0.34.4: Android Auto's card follows the safe area's top (too low with it at 100: "ala de indicatii de la android
 // ... prea jos"), the car its middle: the top 50 px up, the bottom 50 px down, the middle (the car) where it was
-const G_MAP = { name: 'gfull5', safe: { x: 80, y: 50, w: 1571, h: 600 } };
+// 0.35.1: the card 40 px higher again ("Sus cardul de Android. Mai sus"), the car's middle kept: y 10..690
+// (the band is only right of the tower, where the phone puts its card at the top)
+const G_MAP = { name: 'gfull6', safe: { x: 80, y: 10, w: 1571, h: 680 } };
 /*
  * 0.33.6: CarPlay keeps the left of the safe area for its card (ours is drawn instead) and centres the car in the rest:
  * with gfull2 the car at x ~965 (x + w / 2 + ~200). The user: "In CarPlay ... 100, 150 px mai in stanga ... doar in

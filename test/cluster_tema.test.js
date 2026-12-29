@@ -1745,7 +1745,7 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
 
 test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the map size, the crop kept for the usual map', () => {
     const ls = L.mapLayouts();
-    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc', 'gfull5', 'gcp3']);
+    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc', 'gfull6', 'gcp3']);
     ls.forEach((l) => {
         assert.ok(/^[a-z0-9][a-z0-9_-]{0,31}$/.test(l.name));
         assert.ok(l.w >= 64 && l.w <= 1920 && l.w % 4 === 0, 'w: 64-1920, a multiple of 4');
@@ -1975,14 +1975,14 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     const C = thM.C;
     // 0.33.6: CarPlay's own layout (the car ~125 px left), named from the phone kind seen; Android Auto keeps gfull2
     assert.strictEqual(L.gMap('carplay').layout.name, 'gcp3');
-    assert.strictEqual(L.gMap('aa').layout.name, 'gfull5');
+    assert.strictEqual(L.gMap('aa').layout.name, 'gfull6');
     const hosts0 = cr.msgs ? cr.msgs.length : 0;
     assert.ok(th.setGPhone('carplay') && th.v.map.layout.name === 'gcp3' && !th.setGPhone('carplay'), 'setGPhone: once per change');
-    assert.ok(th.setGPhone('aa') && th.v.map.layout.name === 'gfull5', 'back to Android Auto');
+    assert.ok(th.setGPhone('aa') && th.v.map.layout.name === 'gfull6', 'back to Android Auto');
     assert.ok(new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'g', gPhone: 'carplay' }).build().v.map.layout.name === 'gcp3', 'the last phone at build');
     // 0.33.4: G's map layout keeps the car above the turn module and the tower
     const gm = th.v.map.layout;
-    assert.ok(gm.name === 'gfull5' && gm.safe.y + gm.safe.h <= 659 && gm.safe.x + gm.safe.w === 1651, '0.34.1: the safe area 200 px right of the tower (Android Auto\'s card right, the car ~100 px right), ending above the band');
+    assert.ok(gm.name === 'gfull6' && gm.safe.y + gm.safe.h <= 720 && gm.safe.x + gm.safe.w === 1651, '0.34.1: the safe area 200 px right of the tower (Android Auto\'s card right, the car ~100 px right), ending above the band');
     const tw = cr.layers.get(th.refs.g.tower).opts;
     assert.ok(tw.x === 1189 && tw.w === 292, '0.35.0: no M stripes (the tower alone)');
     assert.strictEqual(C.arrow.x + C.arrow.left, 22, 'the sign 22 px in');
