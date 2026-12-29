@@ -12,6 +12,19 @@ Newest first. No personal data (the repo is becoming public).
   y 170, 347 wide): a BMW blue block [28,105,212] 128 high (arrow fit 60, the distance 50, the street 24, left-aligned;
   +28 for a second street line), a near-black strip 52 high with one row (C.eta.row): the time left in light blue,
   then "· 30 km · 15:07"; round 16, no shadow. Google's own design and font are not used (Inter, our colours).
+- (In 0.35.0, from the speed-limits session's branch, commit ce194c9:) the camera's sign is no longer dropped where OSM
+  splits a road:
+- In the car (0.33.3, a county road): HUD 40, the cluster 30; up a ramp to a 70 sign the HUD went to 50, the cluster
+  stayed 30; at the sign both 70, then the cluster went back to 50; later HUD 90 and the cluster 70 for a while. In
+  the OSM data that road has 30 on ~400 m of short one-way pieces (12 ways of 15-85 m) and 50 / 90 elsewhere, no 70.
+- Cause: the fusion ended the camera's sign at every new OSM way, and OSM cuts a road into ways of 20-100 m, so the
+  70 lasted seconds and the map's 50 came back. Now a new way alone keeps it; it ends at the first junction (as
+  before), the limit's end, the caps, or where OSM's own limit changes along the road (a sign in OSM: the 70 -> 90
+  case comes sooner).
+- The "side road" guard (a sign within 4 s of a new road, different from the map, is ignored) now counts a new road only
+  when a junction was seen in the last 4 s or the new way's limit / kind differs: a split mid-road no longer blocks
+  a real sign.
+- Not fixed: where OSM itself is wrong (30 vs the HUD's 40) the map shows OSM until the camera reads a sign.
 
 ## 0.34.4 (29.12.2026): G: Android Auto's card higher again, its car where it is
 

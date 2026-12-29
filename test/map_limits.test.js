@@ -73,6 +73,24 @@ test('fusion: a sign holds until the first junction after it, or 500 m in a town
     assert.strictEqual(f.value().limit, 50);
 });
 
+test('fusion 0.33.6: a sign holds over OSM way splits, a new OSM limit replaces it', () => {
+    const f = new Fusion(), way = (id, limit, more) => Object.assign({ limit, kind: 'map', road: id, urban: false }, more || {});
+    let t = 0;
+    f.onMap(way('a', 50), t, 0);
+    t += 10000; f.onMap(way('b', 50), t, 40);
+    // a sign right after a split mid-road (no junction) is not a side road's sign
+    assert.strictEqual(f.onSign({ n: 70 }, t + 1000), 'taken');
+    for (let i = 0; i < 8; i++) f.onMap(way('w' + i, 50), t + 2000 + i * 1000, 60);
+    assert.deepStrictEqual(f.value(), { limit: 70, src: 'camera' });
+    // OSM changes to 90 further on: the camera's 70 gives way
+    f.onMap(way('x', 90), t + 12000, 60);
+    assert.deepStrictEqual(f.value(), { limit: 90, src: 'map' });
+    // a new road reached at a junction still guards against the side road's signs
+    f.onMap(way('y', 90, { junction: true }), t + 13000, 20);
+    f.onMap(way('z', 50), t + 14000, 20);
+    assert.strictEqual(f.onSign({ n: 30 }, t + 15000), 'at a junction');
+});
+
 test('position: degrees or scaled integers', () => {
     assert.strictEqual(degrees(44.43, 26.1).scale, 1);
     assert.ok(Math.abs(degrees(444300000, 261000000).lat - 44.43) < 1e-6);
