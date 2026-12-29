@@ -140,8 +140,8 @@ class Theme extends EventEmitter {
 
                 // 0.34.0: the turn card top right, B8's colours (o.gCard 'module': the 0.33 module left of the tower)
                 this.gSide = !!o.gSide;
-                if (this.gSide) this.v = L.gSideView(this.v);   // the turn module beside the tower (gModuleCard)
-                else if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = o.gCardBlue === false ? L.gCardAt(T.k, T.x, T.y) : L.gBlueCard(T.x, T.y); }   // 0.35.0: the Android Auto-like blue card
+                if (this.gSide) this.v = L.gSideView(this.v);   // 0.35.5: the right strip; the card as below
+                if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = o.gCardBlue === false ? L.gCardAt(T.k, T.x, T.y) : L.gBlueCard(T.x, T.y); }   // 0.35.0: the Android Auto-like blue card
                 this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
@@ -381,7 +381,7 @@ class Theme extends EventEmitter {
             const x = Math.round(right) - 700;
             if (t && b[key] !== x) { b[key] = x; this.cr.set(ref, { x: x }); }
         };
-        if (K.oilTank && r.oil) {
+        if (K.oilTank && r.oil && !K.stack) {
             // 0.35.0 (G): rpm, range, the oil temperature (its colour layer), the consumption; right-aligned at K.right
             const ot = b.oilText || '', lv = b.oilLvl || 0, oT = old.oilT || '', oL = old.oilL || 0, sepW = wd('   '), gapW = wd('  ');
             let oilR, midR2, preR2;
@@ -397,18 +397,22 @@ class Theme extends EventEmitter {
         if (K.stack) {
             // 0.35.0 (G's strip): one value per row, right-aligned at K.right, from K.y down by K.stack px; empty rows skipped
             const ps = String(p.post || '').split(/\s{2,}/), rows = [['pre', p.pre], ['mid', p.mid], ['post', ps[0] || ''], ['post2', ps.slice(1).join(' ')]];
+            // 0.35.5: with the oil in the tank's place (G), its coloured row before the consumption
+            if (K.oilTank && r.oil) rows.splice(2, 0, ['oil', b.oilText || '']);
             const oldPs = String(old.post || '').split(/\s{2,}/), olds = { pre: old.pre, mid: old.mid, post: oldPs[0] || '', post2: oldPs.slice(1).join(' ') };
             let row = 0;
             rows.forEach((e) => {
                 const k = e[0], t = e[1], y = K.y + row * K.stack;
                 if (t) row++;
-                const refs = k === 'mid' ? r.mid.map((ref, i) => [ref, i === warn ? t : '', i === old.warn ? olds.mid : '', 'yMid' + i]) : [[k === 'pre' ? r.text : r[k], t, olds[k], 'y' + k]];
+                const refs = k === 'mid' ? r.mid.map((ref, i) => [ref, i === warn ? t : '', i === old.warn ? olds.mid : '', 'yMid' + i])
+                    : k === 'oil' ? r.oil.map((ref, i) => [ref, i === (b.oilLvl || 0) ? t : '', i === (old.oilL || 0) ? old.oilT || '' : '', 'yOil' + i])
+                    : [[k === 'pre' ? r.text : r[k], t, olds[k], 'y' + k]];
                 refs.forEach((q) => {
                     if (q[1] && b[q[3]] !== y) { b[q[3]] = y; this.cr.set(q[0], { y: y }); }
                     set(q[0], q[1], q[2], K.right, 'x' + q[3]);
                 });
             });
-            b.parts = { pre: p.pre, mid: p.mid, post: p.post, warn: warn };
+            b.parts = { pre: p.pre, mid: p.mid, post: p.post, warn: warn, oilT: b.oilText || '', oilL: b.oilLvl || 0 };
             return;
         }
         set(r.text, p.pre, old.pre, p.mid ? preR : K.right, 'xPre');
