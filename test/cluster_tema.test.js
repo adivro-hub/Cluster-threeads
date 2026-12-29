@@ -1963,6 +1963,18 @@ test('0.31.3: Thai street and song names in Inter (theme in English): the Thai l
     th.stop();
 });
 
+test('0.35.9: the cover fills G\'s square: its own black bars cut, then cropped centred (no black margins)', () => {
+    const M = require('../apps/threeads_cluster/media'), J = require('../apps/threeads_cluster/jpeg');
+    const W = 100, H = 60, d = Buffer.alloc(W * H * 4);
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = (y * W + x) * 4, ins = y >= 10 && y < 50; d[k] = ins ? 200 : 0; d[k + 1] = ins ? 120 : 0; d[k + 2] = ins ? 60 : 0; d[k + 3] = 255; }
+    const t = M.trimBlack({ width: W, height: H, data: d });
+    assert.ok(t.width === 100 && t.height === 40, 'the bars cut: ' + t.width + 'x' + t.height);
+    const px = M.coverPixels(t, 132, 132, 10, J.scaleCrop, null);
+    [[20, 2], [66, 66], [20, 129], [110, 120]].forEach((p) => assert.ok(px[(p[1] * 132 + p[0]) * 4] > 150, 'not black at ' + p));
+    const dark = { width: 10, height: 10, data: Buffer.alloc(400) };
+    assert.strictEqual(M.trimBlack(dark), dark, 'an all-dark picture stays as it is');
+});
+
 test('0.35.5: G with the right strip (gSide, the user\'s Figma 326:60): centred rows, labels, oil and fuel coloured, under 64 layers', () => {
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g', gSide: true }).build();
     const S = th.refs.info.side;

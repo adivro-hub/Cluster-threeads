@@ -150,6 +150,31 @@ function coverPixels(img, w, h, r, scaleCrop, bg) {
     return px;
 }
 
+/**
+ * 0.35.9: a cover with black bars in the picture itself (letterboxed thumbnails): the box of what is not near black
+ * (each side's rows / columns with under 3 % of their pixels brighter than lum 24 are cut), when it keeps at least half
+ * of each side; else the picture as it is. img = { width, height, data } (RGBA).
+ */
+function trimBlack(img) {
+    const W = img.width, H = img.height, d = img.data;
+    if (!W || !H || !d) return img;
+    const bright = (x, y) => { const i = (y * W + x) * 4; return d[i + 3] > 128 && (d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10 > 24; };
+    const rowOk = (y) => { let n = 0; for (let x = 0; x < W; x += 2) if (bright(x, y)) n++; return n > W / 2 * 0.03; };
+    const colOk = (x) => { let n = 0; for (let y = 0; y < H; y += 2) if (bright(x, y)) n++; return n > H / 2 * 0.03; };
+    let t = 0, b = H - 1, l = 0, r = W - 1;
+    while (t < b && !rowOk(t)) t++;
+    while (b > t && !rowOk(b)) b--;
+    while (l < r && !colOk(l)) l++;
+    while (r > l && !colOk(r)) r--;
+    const w = r - l + 1, h = b - t + 1;
+    if (w === W && h === H) return img;
+    if (w < W / 2 || h < H / 2) return img;
+    const out = Buffer.alloc(w * h * 4);
+    for (let y = 0; y < h; y++) d.copy ? d.copy(out, y * w * 4, ((t + y) * W + l) * 4, ((t + y) * W + l + w) * 4)
+        : out.set(d.subarray(((t + y) * W + l) * 4, ((t + y) * W + l + w) * 4), y * w * 4);
+    return { width: w, height: h, data: out };
+}
+
 function roundCorners(px, w, h, r) {
     if (!r) return px;
     for (let y = 0; y < r; y++) {
@@ -244,4 +269,4 @@ function gradientImg(G) {
     return { width: G.w, height: G.h, data: data };
 }
 
-module.exports = { newFiles, gradientImg, COVERS, metaOf, progressOf, fmtTime, wrap2, volumeOf, newestCover, coverPixels, roundCorners, blurBg };
+module.exports = { newFiles, gradientImg, COVERS, metaOf, progressOf, fmtTime, wrap2, volumeOf, newestCover, coverPixels, roundCorners, blurBg, trimBlack };

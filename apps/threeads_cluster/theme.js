@@ -1206,7 +1206,8 @@ class Theme extends EventEmitter {
             return;
         }
         if (img && r.cover) this.cr.pixels(r.cover, null, M.coverPixels(img, K.cover.w, K.cover.h, K.cover.r, J.scaleCrop, K.card.color));
-        if ((img || logo) && r.gCover) { const CC = this.NS.song.cover; this.cr.pixels(r.gCover, null, M.coverPixels(img || logo, CC.w, CC.w, CC.r, J.scaleCrop, [5, 7, 12])); }
+        // 0.35.9: the cover fills the square (cropped centred, its own black bars cut first; "fara margini negre")
+        if ((img || logo) && r.gCover) { const CC = this.NS.song.cover; this.cr.pixels(r.gCover, null, M.coverPixels(M.trimBlack(img || logo), CC.w, CC.w, CC.r, J.scaleCrop, null)); }
         if (img || logo) {
             const LG = K.radio.logo;
             if (r.logo) this.cr.pixels(r.logo, null, M.coverPixels(logo || img, LG.w, LG.h, LG.r, J.scaleCrop));

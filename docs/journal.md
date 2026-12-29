@@ -2,11 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.35.8: the speed limit blinks only when you go over it
+## Unreleased: 0.35.8: the speed limit blinks only when you go over it; the cover fills its square
 
 - "Limita de viteza blincane doar daca am viteza mai mare ca limita. Doar 3 secunde": a new sign (camera or map) no
   longer blinks; when the shown speed (rounded) goes over the limit it blinks 3 s (1 s period), once per crossing
   (theme._limitOver, from setValues), then stays on. The camera's sign still goes after 10 s, the map's stays.
+- "Coperta vreau sa fie marita automat sa incapa toata in acel patrat. Fara margini negre": G's cover is cropped to fill
+  its square (no letterbox on the background colour), after media.trimBlack cuts black bars in the picture itself
+  (rows / columns with under 3 % of pixels brighter than lum 24, while at least half of each side is kept).
 
 ## 0.35.7 (29.12.2026): the strip's fuel in the range's colour
 
