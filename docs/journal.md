@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.35.3: G: a dark corner behind the song
+## 0.35.3 (29.12.2026): G: a dark corner behind the song
 
 - "Cand e Android, in partea stanga jos sta si Google Maps si se suprapun si griul ala nu prea se vede ... un gradient
   sa fie usor inchis in coltul ala": layout G.corner, at first a picture (240 x 75 stretched to 960 x 300 at y 420), darkest
