@@ -1918,11 +1918,15 @@ test('0.31.2: the camera speed limit: shown with a limit, hidden at its end and 
     th.setBc(1); assert.ok(!vis(), 'the BC card open: hidden');
     th.setBc(0); assert.ok(vis(), 'the BC card closed: back');
     th.setLimit(0); assert.ok(!vis(), 'the end of the limit: hidden');
-    // 0.31.4: a new sign blinks 5 s (1 s period), stays on to 10 s, then goes by itself
+    // 0.35.8: a new sign no longer blinks; it blinks (1 s period) for 3 s only when the speed goes over it; on to 10 s
     th.setLimit(90); const t0 = th.limitT0;
-    th.limitStep(t0 + 200); assert.ok(vis(), 'blink: on');
-    th.limitStep(t0 + 700); assert.ok(!vis(), 'blink: off');
-    th.limitStep(t0 + 6000); assert.ok(vis(), 'after the blink: on');
+    th.limitStep(t0 + 700); assert.ok(vis(), 'a new sign: on, no blink');
+    th.setValues(85, 1500); th.limitStep(t0 + 700); assert.ok(vis(), 'under the limit: no blink');
+    th.setValues(97, 1500);
+    th.limitStep(t0 + 200); assert.ok(vis(), 'over the limit: blink on');
+    th.limitStep(t0 + 700); assert.ok(!vis(), 'blink off');
+    th.limitStep(t0 + 3500); assert.ok(vis(), 'after 3 s: on');
+    th.setValues(97, 1500); th.limitStep(t0 + 4700); assert.ok(vis(), 'still over: no new blink');
     th.limitStep(t0 + 10000); assert.ok(!vis(), 'after 10 s: gone');
     th.limitStep(t0 + 12000); assert.ok(!vis(), 'stays gone');
     const sign = (ts, n, type) => ({ trafficSign: [{ type: type || 'SPEED_LIMIT', value: n, timestampSec: ts, timestamp: ts * 1000 }] });
@@ -1936,12 +1940,12 @@ test('0.31.2: the camera speed limit: shown with a limit, hidden at its end and 
     th.stop();
 });
 
-test('0.32.0: the speed limit from the map + camera is steady: it blinks 5 s, then stays until the next value', () => {
+test('0.32.0: the speed limit from the map + camera is steady: it stays until the next value (0.35.8: no blink when new)', () => {
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none' }).build();
     const vis = () => cr.layers.get(th.refs.limit).opts.visible;
     th.setLimit(50, true); const t0 = th.limitT0;
-    th.limitStep(t0 + 700); assert.ok(!vis(), 'blinks');
-    th.limitStep(t0 + 6000); assert.ok(vis(), 'on after the blink');
+    th.limitStep(t0 + 700); assert.ok(vis(), 'on at once, no blink');
+    th.limitStep(t0 + 6000); assert.ok(vis(), 'on');
     th.limitStep(t0 + 60000); assert.ok(vis(), 'still on after a minute');
     th.setLimit(0, true); assert.ok(!vis(), 'no limit: hidden');
     th.setLimit(90); th.limitStep(th.limitT0 + 10000); assert.ok(!vis(), 'not steady (camera only): gone after 10 s');

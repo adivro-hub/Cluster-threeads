@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.35.8: the speed limit blinks only when you go over it
+
+- "Limita de viteza blincane doar daca am viteza mai mare ca limita. Doar 3 secunde": a new sign (camera or map) no
+  longer blinks; when the shown speed (rounded) goes over the limit it blinks 3 s (1 s period), once per crossing
+  (theme._limitOver, from setValues), then stays on. The camera's sign still goes after 10 s, the map's stays.
+
 ## 0.35.7 (29.12.2026): the strip's fuel in the range's colour
 
 - "Fuel ramane alb, nu alte culori. Sau aceasi culoare cu km": the fuel row takes the range's level (rangeWarn: white,

@@ -36,8 +36,10 @@ const Sg = require('./signs');
 const SIGN = { x: 1468, y: 317, w: 100, h: 100 };
 // 0.31.2: the camera's speed limit left of the speed (other layouts; card "None": L.NONE.limit)
 const LIMIT = { x: 1468, y: 317, w: 100, ring: 10, em: 36, em3: 30 };
-// 0.31.4: a new limit sign blinks this long (1 s period), stays on to LIMIT_MS, then goes away by itself
-const LIMIT_BLINK_MS = 5000, LIMIT_MS = 10000;
+// 0.31.4: a camera sign stays on to LIMIT_MS, then goes away by itself (a map limit stays: steady)
+// 0.35.8: it blinks (1 s period) only when the speed goes over it, for LIMIT_OVER_MS ("blincane doar daca am viteza mai
+// mare ca limita. Doar 3 secunde"); a new sign no longer blinks
+const LIMIT_BLINK_MS = 3000, LIMIT_MS = 10000;
 
 const GRACE_MS = 8000;
 /** At most this many value updates per second (the rest are folded into the last one). */
@@ -2090,6 +2092,7 @@ class Theme extends EventEmitter {
      */
     setValues(speed, rpm) {
         this.pending = { speed: U.speed(speed, this.u), rpm: rpm };
+        this._limitOver(this.pending.speed);   // 0.35.8
         if (this.now() - this.lastSend >= 1000 / MAX_HZ) this._flush();
     }
 
@@ -2187,7 +2190,9 @@ class Theme extends EventEmitter {
             if (!this.refs.limit) this.refs.limit = this.cr.image({ target: 'panel', klass: 'overlay', z: 6, x: P.x, y: P.y, w: P.w, h: P.w, iw: P.w, ih: P.w, fps: 1, visible: false });
             this.cr.pixels(this.refs.limit, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         }
+        if (n !== this.limitN) this.limitOver = false;   // a new limit: compared afresh
         this.limitN = n; this.limitT0 = this.now();
+        this._limitOver(this.speedShown);
         this.limitStep();
         if (this.timers && !this.limitTick) {
             this.limitTick = setInterval(() => { try { this.limitStep(); } catch (e) { this.log.warn('limit: ' + e); } }, 100);
@@ -2198,12 +2203,30 @@ class Theme extends EventEmitter {
     /** One step of the limit's blink (the timer, every 100 ms; tests call it with at). */
     limitStep(at) {
         if (this.limitT0 == null) { this._limitVis(); return; }
-        const e = (at === undefined ? this.now() : at) - this.limitT0;
-        this.limitLit = e >= 0 && (this.limitSteady || e < LIMIT_MS) && (e >= LIMIT_BLINK_MS || (e % 1000) < 500);
+        const t = at === undefined ? this.now() : at, e = t - this.limitT0;
+        const be = this.limitBlinkT0 == null ? null : t - this.limitBlinkT0, blinking = be != null && be >= 0 && be < LIMIT_BLINK_MS;
+        this.limitLit = e >= 0 && (this.limitSteady || e < LIMIT_MS) && (!blinking || (be % 1000) < 500);
         if (e >= LIMIT_MS && !this.limitSteady) { this.limitN = 0; this.limitT0 = null; }
         this._limitVis();
         // steady: the timer is only needed while it blinks
-        if ((this.limitT0 == null || (this.limitSteady && e >= LIMIT_BLINK_MS)) && this.limitTick) { clearInterval(this.limitTick); this.limitTick = null; }
+        if ((this.limitT0 == null || (this.limitSteady && !blinking)) && this.limitTick) { clearInterval(this.limitTick); this.limitTick = null; }
+    }
+
+    /** 0.35.8: the speed (shown units) against the limit: going over it starts LIMIT_BLINK_MS of blinking, once per crossing. */
+    _limitOver(speed) {
+        if (speed == null || !isFinite(speed)) return;
+        this.speedShown = speed;
+        if (!this.limitN || this.limitT0 == null) { this.limitOver = false; return; }
+        const over = Math.round(speed) > this.limitN;
+        if (over === !!this.limitOver) return;
+        this.limitOver = over;
+        if (!over) return;
+        this.limitBlinkT0 = this.now();
+        this.limitStep();
+        if (this.timers && !this.limitTick) {
+            this.limitTick = setInterval(() => { try { this.limitStep(); } catch (e) { this.log.warn('limit: ' + e); } }, 100);
+            if (this.limitTick.unref) this.limitTick.unref();
+        }
     }
 
     _limitVis() {
