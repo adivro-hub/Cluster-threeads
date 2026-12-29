@@ -564,6 +564,9 @@ const NONE = {
 const M_COLORS = [[129, 196, 255, 255], [22, 88, 142, 255], [231, 34, 46, 255]];
 const G = {
     m: { colors: M_COLORS, h: 2, left: { w: 5, gap: 0, shift: 16, slant: 1 } },
+    // 0.34.0: the CarPlay turn card at the top right, over the car's parking brake slot ("Pune cardul de viraj unde
+    // este ... dreptunghiul ala negru"), as B8's card (its blue; GCARD scaled k)
+    cardTR: { k: 1, x: 1543, y: 170 },
     // the band (with the hairline on its first row) and the map's fade into it: tiny pictures stretched by the cluster
     band: { y: 659, h: 61, color: [3, 4, 8, 235], line: [255, 255, 255, 40] },
     fade: { y: 520, h: 139, a: 0.9 },

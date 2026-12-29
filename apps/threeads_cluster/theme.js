@@ -137,7 +137,10 @@ class Theme extends EventEmitter {
             }
             if (o.gCenter) this.C = L.gCardCentered();   // preview only: every row centred on the card's axis
             if (this.g) { this.gM = o.gM || 'left'; this.gPhone = o.gPhone || null; this.v = L.gView(this.v, o.gTemp, this.gPhone); this.C = L.gModuleCard(this.gM === 'left' ? -L.G.m.left.shift : 0);   // 0.33.2: the M stripes left of the tower by default ('top' / 'band' / 'off' for previews)
- this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
+
+                // 0.34.0: the turn card top right, B8's colours (o.gCard 'module': the 0.33 module left of the tower)
+                if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = L.gCardAt(T.k, T.x, T.y); }
+                this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
                 const re = P.rpmX || P.x + this.C.bg.w + 25, rb = this.v.rpmBar;   // the rpm line starts right of the card

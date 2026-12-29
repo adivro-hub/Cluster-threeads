@@ -1967,9 +1967,11 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
     const bg = cr.layers.get(th.refs.turn.bg).opts;
-    assert.ok(bg.visible && bg.x === 814 && bg.y === 512, 'the turn module left of the tower (0.33.2: 148 high, its bottom on the line)');
+    assert.ok(bg.visible && bg.x === 1543 && bg.y === 170, '0.34.0: the turn card top right (over the parking brake slot), B8\'s card');
+    assert.deepStrictEqual(th.C.bg.colors.top.slice(0, 3), [36, 82, 134], 'B8\'s blue');
+    const thM = new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'g', gCard: 'module' }).build();
     // 0.33.2: one inner margin: the sign's column, the fine line and the arrival start 22 px in
-    const C = th.C;
+    const C = thM.C;
     // 0.33.6: CarPlay's own layout (the car ~125 px left), named from the phone kind seen; Android Auto keeps gfull2
     assert.strictEqual(L.gMap('carplay').layout.name, 'gcp');
     assert.strictEqual(L.gMap('aa').layout.name, 'gfull2');

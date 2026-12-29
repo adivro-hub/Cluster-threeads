@@ -2,8 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.33.6: G: CarPlay's own map layout (gcp), the car ~125 px further left
+## Unreleased: 0.34.0: G: the turn card top right in B8's colours; CarPlay's own map layout (gcp)
 
+- "Pune cardul de viraj unde este ... dreptunghiul ala negru ... foloseste coloristica de la tema cealalta": the CarPlay
+  turn card is B8's card (GCARD: blue turn part, dark blue arrival, round corners) at the top right (G.cardTR: x 1543,
+  y 170, 347 wide), over the car's parking brake slot (x ~1850..1890, y ~235..262). The 0.33 module left of the tower
+  stays as the preview option gCard 'module'.
 - In the car (0.33.5, CarPlay, G): the car at x ~965, just above our turn module: CarPlay keeps the safe area's left
   for its card and centres the car in the rest. The user: "100, 150 px mai in stanga ... doar in CarPlay". Android Auto
   does the opposite (its card right, the car left), so one safe area cannot move only one of them.
