@@ -141,7 +141,7 @@ class Theme extends EventEmitter {
                 // 0.34.0: the turn card top right, B8's colours (o.gCard 'module': the 0.33 module left of the tower)
                 this.gSide = !!o.gSide;
                 if (this.gSide) this.v = L.gSideView(this.v);   // the turn module beside the tower (gModuleCard)
-                else if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = L.gCardAt(T.k, T.x, T.y); }
+                else if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = o.gCardBlue === false ? L.gCardAt(T.k, T.x, T.y) : L.gBlueCard(T.x, T.y); }   // 0.35.0: the Android Auto-like blue card
                 this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
@@ -1852,6 +1852,20 @@ class Theme extends EventEmitter {
         this._vis(r.etaSub, !!sub);
         if (!t && !sub) return;
         const label = this.tr('Arrive at '), top = R.y + C.bg.top + (lanes ? C.bg.lanes : 0) + (two ? C.bg.two : 0);
+        if (E.row) {
+            // 0.35.0: one row: the time left (light blue), then "· 30 km · 15:07"
+            const lt = on && full ? full.left || '' : '', rest = on && full ? [full.km, full.eta].filter(Boolean).join('  \u00b7  ') : '';
+            const sub2 = rest ? (lt ? '\u00b7  ' : '') + rest : '';
+            this._vis(r.etaTime, false); this._vis(r.etaTimeS, false);
+            this._vis(r.etaLabel, !!lt); this._vis(r.etaSub, !!sub2);
+            const k2 = ['row', lt, sub2, top].join('|');
+            if (sh.gEta === k2) return;
+            sh.gEta = k2;
+            const lw2 = lt ? Math.round(f.small.width(lt, E.label.em)) + E.gap : 0;
+            this.cr.setText(r.etaLabel, lt); this.cr.set(r.etaLabel, { x: R.x + E.label.x, y: top + E.label.dy });
+            this.cr.setText(r.etaSub, sub2); this.cr.set(r.etaSub, { x: R.x + E.sub.x + lw2, y: top + E.sub.dy });
+            return;
+        }
         const key = [label, t, sub, top].join('|');
         if (sh.gEta === key) return;
         sh.gEta = key; sh.gEtaT = t; sh.gEtaS = sub;

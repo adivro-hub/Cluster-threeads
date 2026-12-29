@@ -2,12 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.34.5: the Android Auto cover at startup
+## Unreleased: 0.35.0: G's CarPlay card in Android Auto's style, BMW blue; the Android Auto cover at startup
 
 - "Lipseste pana schimb melodia. Asa era si inainte": at startup Android Auto's metadata (with the cover) comes first
   (the watch's getValue), iDrive's title seconds later; that title counted as a new track (the cover dropped) and the
   cover was taken back only if it came at most 5 s before it. Android Auto sends it again only with the next song.
   Now its songName is kept with it (media.aaSong) and the cover stays for the track whose song is the same.
+- "Imi place cum arata [cardul Google] ... fa-l in stilul ala, cu albastru BMW": layout gBlueCard (top right, x 1543,
+  y 170, 347 wide): a BMW blue block [28,105,212] 128 high (arrow fit 60, the distance 50, the street 24, left-aligned;
+  +28 for a second street line), a near-black strip 52 high with one row (C.eta.row): the time left in light blue,
+  then "· 30 km · 15:07"; round 16, no shadow. Google's own design and font are not used (Inter, our colours).
 
 ## 0.34.4 (29.12.2026): G: Android Auto's card higher again, its car where it is
 

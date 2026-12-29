@@ -359,6 +359,23 @@ function gCardAt(k, x, y) {
     C.turn = Object.assign(C.turn, { x: x, y: y }); C.bg = Object.assign(C.bg, { x: x, y: y });
     return C;
 }
+/*
+ * 0.35.0: G's CarPlay card in the style of Android Auto's own card (the user: "fa-l in stilul ala, cu albastru BMW"):
+ * a BMW blue block (arrow, the distance large, the street under it, all left-aligned), a near-black strip under it with
+ * one row: the time left in light blue, then "· 30 km · 15:07"; flat, round corners, no centred text.
+ */
+function gBlueCard(x, y) {
+    const C = gCardAt(1, x, y);
+    C.etaCenter = false; C.center = false; C.left = true;
+    C.bg = Object.assign(C.bg, { top: 128, two: 28, eta: 52, r: 16,
+        colors: { top: [28, 105, 212, 255], lanes: [22, 84, 170, 255], eta: [14, 16, 20, 255] } });
+    C.turn = Object.assign(C.turn, { h: 180 });
+    C.arrow = { x: 6, y: 16, w: 96, h: 96, left: 16, fit: 60 };
+    C.texts.dist = Object.assign(C.texts.dist, { x: 104, y: 20, w: 225, em: 50 });
+    C.texts.road = Object.assign(C.texts.road, { x: 105, y: 78, w: 225, em: 24, two: true, lh: 28 });
+    C.eta = { row: true, words: false, gap: 13, label: { x: 22, dy: 13, em: 24, color: [0.56, 0.76, 1, 1] }, sub: { x: 22, dy: 13, em: 24, color: [0.86, 0.88, 0.92, 1] } };
+    return C;
+}
 function roundTurnCard(v) {
     return Object.assign({}, ROUND_TURN, { trip: Object.assign({}, TURN_CARD.trip, v.trip) });
 }
@@ -920,4 +937,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, noneView, G, gView, gMap, gSideView, gModuleCard, GCARD, gTurnCard, gCardAt, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { B8, NONE, noneView, G, gView, gMap, gSideView, gModuleCard, GCARD, gTurnCard, gCardAt, gBlueCard, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
