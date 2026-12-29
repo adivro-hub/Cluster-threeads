@@ -567,10 +567,11 @@ const G = {
     // 0.34.0: the CarPlay turn card at the top right, over the car's parking brake slot ("Pune cardul de viraj unde
     // este ... dreptunghiul ala negru"), as B8's card (its blue; GCARD scaled k)
     cardTR: { k: 1, x: 1543, y: 170 },
-    // 0.35.0 (test, preview gSide): a black column on the right (the car's parking brake slot in it, unseen), the turn
-    // card at its top, the temperature, the BC values and the warning under it; no band (only the tower)
-    side: { x: 1480, edge: 40, color: [3, 4, 8, 255], card: { k: 1, x: 1500, y: 40 },
-        ext: { right: 1847, y: 400, em: 30 }, info: { right: 1847, y: 456, em: 24 }, warn: { right: 1847, cy: 540 } },
+    // 0.35.0 (test, preview gSide): no band (only the tower); its values in a small dark box at the top right, over the
+    // car's parking brake slot (x ~1850..1890, y ~235..262), flush with the panel's edge ("doar cat sa acopere ala si
+    // doar cifrele, asa cum e bara de jos"); the warning bottom right
+    side: { x: 1620, y: 196, w: 300, h: 104, r: 18, color: [3, 4, 8, 235], line: [255, 255, 255, 40],
+        info: { right: 1896, y: 214, em: 21 }, ext: { right: 1896, y: 256, em: 21 }, warn: { right: 1864, cy: 676 } },
     // the band (with the hairline on its first row) and the map's fade into it: tiny pictures stretched by the cluster
     band: { y: 659, h: 61, color: [3, 4, 8, 235], line: [255, 255, 255, 40] },
     fade: { y: 520, h: 139, a: 0.9 },
@@ -718,7 +719,7 @@ const G_MAP_CP = { name: 'gcp', safe: { x: 80, y: 60, w: 1121, h: 500 } };
 function gSideView(v) {
     const S = G.side;
     return Object.assign({}, v, {
-        temps: Object.assign({}, v.temps, { ext: Object.assign({}, v.temps.ext, { right: S.ext.right, y: S.ext.y, em: S.ext.em, color: [1, 1, 1, 1] }) }),
+        temps: Object.assign({}, v.temps, { ext: Object.assign({}, v.temps.ext, { right: S.ext.right, y: S.ext.y, em: S.ext.em }) }),
         info: Object.assign({}, v.info, { right: S.info.right, y: S.info.y, em: S.info.em }),
         warn: Object.assign({}, v.warn, { right: S.warn.right, cy: S.warn.cy }),
     });

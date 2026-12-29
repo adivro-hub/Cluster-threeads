@@ -140,7 +140,7 @@ class Theme extends EventEmitter {
 
                 // 0.34.0: the turn card top right, B8's colours (o.gCard 'module': the 0.33 module left of the tower)
                 this.gSide = !!o.gSide;
-                if (this.gSide) { const T = L.G.side.card; this.C = L.gCardAt(T.k, T.x, T.y); this.v = L.gSideView(this.v); }
+                if (this.gSide) this.v = L.gSideView(this.v);   // the turn module beside the tower (gModuleCard)
                 else if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = L.gCardAt(T.k, T.x, T.y); }
                 this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
@@ -1277,10 +1277,12 @@ class Theme extends EventEmitter {
         let band = null;
         if (!this.gSide) { band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: Bd.y, w: PANEL_W, h: Bd.h, iw: 4, ih: Bd.h, fps: 1, visible: true }); send(band, bc); }
         else {
-            // 0.35.0: the side column: black, a soft left edge (S.edge px), stretched down the panel
-            const S = G.side, sw = PANEL_W - S.x, sc = new Canvas(sw, 4);
-            for (let x = 0; x < sw; x++) { const t = Math.min(1, x / S.edge); sc.fillRect(x, 0, 1, 4, [S.color[0], S.color[1], S.color[2], Math.round(S.color[3] * t * t)]); }
-            band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: S.x, y: 0, w: sw, h: 720, iw: sw, ih: 4, fps: 1, visible: true }); send(band, sc);
+            // 0.35.0: the box: round on the left, square on the panel's right edge, a hairline round it
+            const S = G.side, sc = new Canvas(S.w, S.h);
+            sc.clear([0, 0, 0, 0]);
+            sc.roundRect(0, 0, S.w + S.r, S.h, S.r, S.color);
+            if (sc.strokeRoundRect) sc.strokeRoundRect(0.5, 0.5, S.w + S.r, S.h - 1, S.r, 1, S.line);
+            band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: S.x, y: S.y, w: S.w, h: S.h, iw: S.w, ih: S.h, fps: 1, visible: true }); send(band, sc);
         }
         const Tw = G.tower, tc = new Canvas(Tw.w, Tw.h);
         tc.clear([0, 0, 0, 0]);
