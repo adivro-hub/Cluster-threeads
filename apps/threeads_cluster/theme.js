@@ -429,13 +429,38 @@ class Theme extends EventEmitter {
         const u = this.u, ru = U.dist(b.range, u), cu = U.cons(b.cons, u), un = { dist: u.dist, cons: u.cons };
         // 0.35.0 (G): the oil temperature ("52°") in the tank's place
         // 0.35.0 (G): the oil temperature ("52°") in the tank's place, coloured by oilBar's limits (cold < 70, hot >= 130)
-        const OK = this.v.info.oilTank, OT = this.v.temps.oil, hasO = OK && b.oil != null && isFinite(b.oil);
+        const OK = this.v.info.oilTank || this.v.info.gauges, OT = this.v.temps.oil, hasO = this.v.info.oilTank && !this.v.info.gauges && b.oil != null && isFinite(b.oil);
+        if (this.v.info.gauges) this._gGauges(b);   // 0.35.5: the tank and the oil upright
         b.oilText = hasO ? Math.round(U.temp(b.oil, u)) + '°' : ''; b.oilLvl = hasO ? (b.oil < OT.cold ? 1 : b.oil >= OT.hot ? 2 : 0) : 0;
         const t = L.bottomText(ru, b.rpm, cu, OK ? null : b.tank, un, b.soc) + (OK ? '|' + b.oilText + b.oilLvl : '');
         const w = L.rangeWarn(b.range);
         if (t === b.text && w === b.warn) return;
         b.text = t; b.warn = w;
-        this._bottomSplit(L.bottomParts(ru, b.rpm, cu, OK ? null : b.tank, un, b.soc), w);
+        const parts = L.bottomParts(ru, b.rpm, cu, OK ? null : b.tank, un, b.soc);
+        if (this.v.info.noUnit && parts.mid) parts.mid = parts.mid.replace(/\s*\S+$/, '');   // "611" (0.35.5)
+        this._bottomSplit(parts, w);
+    }
+
+    /** 0.35.5 (G's strip): the tank (white; yellow under 20 %, red under 10 %) and the oil (oilBar's colours) upright. */
+    _gGauges(b) {
+        const R = this.refs.g, GG = L.G.side.gauges;
+        if (!R || !R.tank) return;
+        const Canvas = this.art.Canvas || require('./art').Canvas, sh = this.gGaugeShown || (this.gGaugeShown = {});
+        const draw = (ref, key, frac, col) => {
+            const k = frac == null ? '' : Math.round(frac * GG.h) + ':' + col.join(',');
+            if (k === sh[key]) return;
+            if ((k !== '') !== ((sh[key] || '') !== '')) this.cr.set(ref, { visible: k !== '' });
+            sh[key] = k;
+            if (!k) return;
+            const cv = new Canvas(GG.w, GG.h), fh = Math.round(frac * GG.h);
+            cv.clear([0, 0, 0, 0]); cv.roundRect(0, 0, GG.w, GG.h, GG.r, GG.back);
+            if (fh > 0) cv.roundRect(0, GG.h - fh, GG.w, fh, Math.min(GG.r, fh / 2), col);
+            this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        };
+        const t = b.tank != null && isFinite(b.tank) ? Math.max(0, Math.min(100, b.tank)) : null;
+        draw(R.tank, 'tank', t == null ? null : t / 100, t == null ? [255, 255, 255, 255] : t < 10 ? [237, 46, 38, 255] : t < 20 ? [255, 204, 26, 255] : [255, 255, 255, 255]);
+        const O = this.v.temps.oil, ob = L.oilBar(b.oil, O);
+        draw(R.oil, 'oil', ob.known ? Math.max(0.04, ob.frac) : null, b.oil < O.cold ? [79, 163, 255, 255] : b.oil >= O.hot ? [219, 51, 43, 255] : [255, 255, 255, 255]);
     }
 
     /** 0.23.2: the high-voltage battery's charge (percent, null = none): on the bottom row in the consumption's place. */
@@ -482,7 +507,7 @@ class Theme extends EventEmitter {
             sh.ext = t;
         }
         // 0.35.0 (G): the oil temperature in the bottom row, in the tank's place
-        if (this.v.info && this.v.info.oilTank) this._bottom({ oil: oil });
+        if (this.v.info && (this.v.info.oilTank || this.v.info.gauges)) this._bottom({ oil: oil });
         if (!r.oil) return;
         const b = L.oilBar(oil, this.v.temps.oil), k = b.known ? Math.round(b.frac * 200) + ':' + b.color.join(',') : '';
         if (k !== sh.oil) {
@@ -1359,7 +1384,10 @@ class Theme extends EventEmitter {
             for (let y = 0; y < R0; y++) cp(0, y, 0, R0 + 1);
         }
         // the tower ends at the line: below it only the two side lines (the zone between them is the car's)
-        for (let y = Tw.top; y < Tw.h; y++) for (let x = 1; x < Tw.w - 1; x++) { const i = (y * Tw.w + x) * 4; tc.d[i] = tc.d[i + 1] = tc.d[i + 2] = tc.d[i + 3] = 0; }
+        // 0.35.5 (gSide): black down to the panel's bottom beside the car's zone ("la viteza coboara pana jos cu negru");
+        // the zone itself is a cutout, the car's
+        if (this.gSide) { for (let y = Tw.top - 1; y < Tw.h; y++) for (let x = 0; x < Tw.w; x++) { const i = (y * Tw.w + x) * 4; tc.d[i] = 5; tc.d[i + 1] = 7; tc.d[i + 2] = 12; tc.d[i + 3] = 240; } }
+        else for (let y = Tw.top; y < Tw.h; y++) for (let x = 1; x < Tw.w - 1; x++) { const i = (y * Tw.w + x) * 4; tc.d[i] = tc.d[i + 1] = tc.d[i + 2] = tc.d[i + 3] = 0; }
         // 0.33.2 (gM 'top'): the three M colours along the tower's top, inside its round corners
         if (gm === 'top') {
             const third = Math.floor((Tw.w - 2) / 3);
@@ -1393,6 +1421,23 @@ class Theme extends EventEmitter {
         const corner = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: CO.x, y: CO.y, w: CO.w, h: CO.h, iw: cw, ih: ch, fps: 1, visible: false });
         send(corner, cc);
         this.refs.g = { fade: fade, band: band, tower: tower, corner: corner };
+        if (this.gSide && G.side.gauges) {
+            // 0.35.5: two upright gauges (tank, oil) on the strip, each a picture sent on change; their icons once
+            const GG = G.side.gauges, mk = (x) => cr.image({ target: 'panel', klass: 'overlay', z: 2, x: x, y: GG.y, w: GG.w, h: GG.h, iw: GG.w, ih: GG.h, fps: 1, visible: false });
+            this.refs.g.tank = mk(GG.x[0]); this.refs.g.oil = mk(GG.x[1]);
+            const IW = GG.icon, dx = GG.x[1] - GG.x[0], iw = dx + IW, ic = new Canvas(iw, IW), gr = [153, 163, 179, 255];
+            ic.clear([0, 0, 0, 0]);
+            // under each gauge: a fuel pump (body, window, hose) and an oil can (body, cap, spout, drop)
+            const o1 = 0, o2 = dx;
+            ic.roundRect(o1 + 3, 3, 10, 17, 2, gr); ic.fillRect(o1 + 5, 5, 6, 5, [5, 7, 12, 255]); ic.fillRect(o1 + 1, 19, 14, 2, gr);
+            ic.fillRect(o1 + 14, 6, 2, 9, gr); ic.fillRect(o1 + 16, 6, 3, 2, gr); ic.fillRect(o1 + 17, 8, 2, 8, gr);
+            ic.roundRect(o2 + 1, 9, 12, 8, 2, gr); ic.fillRect(o2 + 4, 6, 5, 3, gr); ic.convex([[o2 + 13, 11], [o2 + 19, 7], [o2 + 19, 9], [o2 + 13, 14]], gr);
+            ic.circle(o2 + 18, 15, 1.6, gr);
+            const ix = GG.x[0] + Math.round(GG.w / 2) - 9;
+            const icons = cr.image({ target: 'panel', klass: 'overlay', z: 2, x: ix, y: GG.iconY, w: iw, h: IW, iw: iw, ih: IW, fps: 1, visible: true });
+            send(icons, ic); this.refs.g.icons = icons;
+            this.gGaugeShown = {};
+        }
     }
 
     _gcardImage(B, lanes, two) {
