@@ -711,14 +711,15 @@ const CARD_POS_DEFAULT = { b8: 'left', full: 'middle' };
 // ~140 px further right and ~90 px lower ("masina mai jos ... mai in dreapta, aproape de centru")
 // 0.34.1: 200 px wider to the right ("La Android ... cardul mai in dreapta ... masina inca un pic mai centrata, 100 px"):
 // the card 200 px right, the car ~100 px right; a new name, so the phone takes it as new
-const G_MAP = { name: 'gfull3', safe: { x: 80, y: 60, w: 1571, h: 500 } };
+// 0.34.3: both 40 px lower, the band left of the tower gone ("Coboara-o 40 px la amandoua")
+const G_MAP = { name: 'gfull4', safe: { x: 80, y: 100, w: 1571, h: 500 } };
 /*
  * 0.33.6: CarPlay keeps the left of the safe area for its card (ours is drawn instead) and centres the car in the rest:
  * with gfull2 the car at x ~965 (x + w / 2 + ~200). The user: "In CarPlay ... 100, 150 px mai in stanga ... doar in
  * CarPlay": its own layout 250 px narrower (the car ~125 px left). The phone takes a layout at its connection, so the
  * app names the one of the phone it saw last (main.js phone.json).
  */
-const G_MAP_CP = { name: 'gcp', safe: { x: 80, y: 60, w: 1121, h: 500 } };
+const G_MAP_CP = { name: 'gcp3', safe: { x: 80, y: 100, w: 1121, h: 500 } };
 /** 0.35.0: G with the side column (gSide): the right-hand items moved into it. */
 function gSideView(v) {
     const S = G.side;

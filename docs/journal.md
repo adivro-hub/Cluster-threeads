@@ -2,7 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.34.2: G: no band left of the tower; the song with its cover
+## Unreleased: 0.34.3: G: the car 40 px lower with both phones
+
+- "Coboara-o 40 px la amandoua": with the band gone left of the tower, both map layouts 40 px lower (safe y 100..600):
+  Android Auto 'gfull4' (x 80..1651), CarPlay 'gcp3' (x 80..1201). New names, so the phone takes them as new.
+
+## 0.34.2 (29.12.2026): G: no band left of the tower; the song with its cover
 
 - A first 0.34.2 (CarPlay's car further left) was dropped unpublished: after a reconnection CarPlay looked right.
 - The black rectangle at the top right went away when the user raised Android Auto's resolution: it was a corner of the
