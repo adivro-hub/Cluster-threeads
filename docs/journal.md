@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.35.8: the speed limit blinks only when you go over it; the cover fills its square
+## 0.35.8 (29.12.2026): the speed limit blinks only when you go over it; the cover fills its square
 
 - "Limita de viteza blincane doar daca am viteza mai mare ca limita. Doar 3 secunde": a new sign (camera or map) no
   longer blinks; when the shown speed (rounded) goes over the limit it blinks 3 s (1 s period), once per crossing
