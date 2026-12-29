@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.36.1, the tyre card centred, even padding
+## 0.36.1 (29.12.2026): the tyre card centred, even padding
 
 - "Te rog sa ai grija la padding", "Cardul ala nu are nimic centrat. Si nu inteleg ce ai facut cu masina": everything
   on the card's axis: the title centred ("PRESIUNE (bar)"), the car in the middle, the two columns mirrored round it
