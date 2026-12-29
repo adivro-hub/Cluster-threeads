@@ -7,6 +7,7 @@ Newest first. No personal data (the repo is becoming public).
 - "Nu vreau opaca umbra .. 50%": G.corner at most 0.5 (was 0.75) in the corner.
 - "Si mai mic. Doar in coltul stanga jos": 600 x 190 at y 530 (round the cover and the song's rows), fading over
   200 px right and 70 up.
+- The user: "320 x 170": the corner 320 x 170 at y 550 (fading over 120 px right, 50 up), 50%.
 
 ## 0.35.3 (29.12.2026): G: a dark corner behind the song
 
