@@ -5,6 +5,8 @@ Newest first. No personal data (the repo is becoming public).
 ## Unreleased: 0.35.4: the song's corner lighter
 
 - "Nu vreau opaca umbra .. 50%": G.corner at most 0.5 (was 0.75) in the corner.
+- "Si mai mic. Doar in coltul stanga jos": 600 x 190 at y 530 (round the cover and the song's rows), fading over
+  200 px right and 70 up.
 
 ## 0.35.3 (29.12.2026): G: a dark corner behind the song
 
