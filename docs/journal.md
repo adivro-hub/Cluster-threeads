@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.35.2: where the unit sends the phones' video (read only), for a satellite map on the cluster
+## 0.35.2 (29.12.2026): where the unit sends the phones' video (read only), for a satellite map on the cluster
 
 - The user: Android Auto's satellite view works on the main display, not on the cluster: the cluster map is the phone's
   second display (Maps on cluster: aapd / carplay send it to AVB stream 15, the render joins it as a receiver),
