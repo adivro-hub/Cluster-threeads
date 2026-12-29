@@ -1983,7 +1983,7 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     const gm = th.v.map.layout;
     assert.ok(gm.name === 'gfull4' && gm.safe.y + gm.safe.h <= 600 && gm.safe.x + gm.safe.w === 1651, '0.34.1: the safe area 200 px right of the tower (Android Auto\'s card right, the car ~100 px right), ending above the band');
     const tw = cr.layers.get(th.refs.g.tower).opts;
-    assert.ok(tw.x === 1189 - 15 && tw.w === 262 + 15, 'the M stripes (3 x 5 px) left of the tower, in its picture');
+    assert.ok(tw.x === 1189 - 15 && tw.w === 292 + 15, 'the M stripes (3 x 5 px) left of the tower, in its picture');
     assert.strictEqual(C.arrow.x + C.arrow.left, 22, 'the sign 22 px in');
     assert.strictEqual(C.bg.sepX, 22, 'the line 22 px in');
     assert.ok(C.eta.label.x === 22 && C.eta.sub.right === C.bg.w - 22, 'the arrival 22 px in on both sides');

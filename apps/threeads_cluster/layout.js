@@ -578,7 +578,8 @@ const G = {
     fade: { y: 520, h: 139, a: 0.9 },
     // the tower: x 1190..1450 (the free zone's width), y 400..660; its outline to the panel's bottom beside the zone
     // 0.34.4: 6 px taller (y 463: the bigger speed, "viteza si limita un pic mai mare")
-    tower: { x: 1189, y: 463, w: 262, h: 258, top: 197, r: 18, color: [5, 7, 12, 240], line: [255, 255, 255, 40] },
+    // 0.34.3: 30 px wider to the right ("pune negru acolo"): the speed away from the limit
+    tower: { x: 1189, y: 463, w: 292, h: 258, top: 197, r: 18, color: [5, 7, 12, 240], line: [255, 255, 255, 40] },
     // 0.34.3: no band on the left: the time under the title; the cover square left of the three rows ("in stanga lor,
     // cover-ul"); without a cover the rows start at noCoverX
     song: { left: 56, x: 168, noCoverX: 56, right: 56 + 560, w: 448, align: 'left', cover: { x: 56, y: 584, w: 96, r: 10 },
@@ -601,17 +602,17 @@ function gView(v, temp, phone) {
         map: gMap(phone),
         gauges: Object.assign({}, v.gauges, {
             // 0.34.4: the speed 76 px (was 64), 16 px inside the tower (was 23): x 1205..1435
-            speed: Object.assign({}, sp, { box: { x: 1271, y: 520, w: 164, h: 76 }, num: { x: 1271, y: 520, w: 164, h: 76, align: 1 }, color: [1, 1, 1, 1],
-                label: Object.assign({}, sp.label, { x: 1335, y: 600, w: 100, h: 18 }),
-                idle: Object.assign({}, sp.idle, { x: 1205, y: 532, w: 230, em: 30 }) }),
+            speed: Object.assign({}, sp, { box: { x: 1301, y: 520, w: 164, h: 76 }, num: { x: 1301, y: 520, w: 164, h: 76, align: 1 }, color: [1, 1, 1, 1],
+                label: Object.assign({}, sp.label, { x: 1365, y: 600, w: 100, h: 18 }),
+                idle: Object.assign({}, sp.idle, { x: 1205, y: 532, w: 260, em: 30 }) }),
             rpm: Object.assign({}, v.gauges.rpm, { box: { x: 1205, y: 636, w: 4, h: 4 } }),
         }),
-        rpmBar: Object.assign({}, v.rpmBar, { x: 1205, y: 636, w: 230, h: 4, fromRight: false }),
+        rpmBar: Object.assign({}, v.rpmBar, { x: 1205, y: 636, w: 260, h: 4, fromRight: false }),
         // as in B8: the outside temperature and the oil line above the speed, the rpm line under it ("una peste viteza, una sub")
         // 0.33.1 (temp): 'row' the temperature small at the left of the oil line's row; 'band' on the band right of the tower
         temps: temp === 'row' ? { ext: Object.assign({}, v.temps.ext, { right: 1212 + 64, y: 449 + DY, em: 20, color: [0.6, 0.64, 0.7, 1] }), oil: Object.assign({}, v.temps.oil, { x: 1292, y: 459 + DY, w: 136, h: 6 }) }
             // 0.34.4: the band's values 26 (was 22: "si fonturile ... un pic mai mari")
-            : temp === 'band' ? { ext: Object.assign({}, v.temps.ext, { right: 1540, y: 673, em: 26, color: [0.6, 0.64, 0.7, 1] }), oil: Object.assign({}, v.temps.oil, { x: 1205, y: 483, w: 230, h: 6 }) }
+            : temp === 'band' ? { ext: Object.assign({}, v.temps.ext, { right: 1570, y: 673, em: 26, color: [0.6, 0.64, 0.7, 1] }), oil: Object.assign({}, v.temps.oil, { x: 1205, y: 483, w: 260, h: 6 }) }
             : /* 'stack' (0.33.0) */ { ext: Object.assign({}, v.temps.ext, { right: 1428, y: 426 + DY, em: 26 }), oil: Object.assign({}, v.temps.oil, { x: 1212, y: 470 + DY, w: 216, h: 6 }) },
         clock: Object.assign({}, v.clock, { right: -10 }),
         warn: Object.assign({}, v.warn, { right: 1864, cy: 630 }),
