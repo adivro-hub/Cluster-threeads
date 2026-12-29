@@ -11,6 +11,8 @@ Newest first. No personal data (the repo is becoming public).
 - "Padding cat e stanga dreapta atat si sus si jos", "Presiunea 30px": the pressure 30 px (was 38); the card 48 px
   narrower (292 x 294 at 56,230), so the values are 24 px from the sides as the title from the top and the car from the
   bottom (measured in the preview: 24 / 24 / 23 / 24).
+- "Mai mult padding": 32 px on every side (308 x 310 at 56,214, measured 32 / 32 / 32 / 32); "Fara bar": the title
+  only "PRESIUNE", no unit.
 
 ## 0.36.1 (29.12.2026): the tyre card centred, even padding
 
