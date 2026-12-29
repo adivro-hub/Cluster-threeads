@@ -1754,7 +1754,7 @@ test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the m
         assert.ok(sf.w >= 8 && sf.h >= 16 && sf.x >= 0 && sf.y >= 0 && sf.x + sf.w <= l.w && sf.y + sf.h <= l.h, 'safe inside');
         if (/^b8w/.test(l.name)) assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720), 'b8w: left of the stripes');
         else if (l.name === 'b8') assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720) - 100, 'safe left of the M stripes and the round card');
-        else if (/^gfull/.test(l.name)) assert.ok(sf.y + sf.h <= 659, 'G: above the band (its own test: 0.33.0)');
+        else if (/^gfull/.test(l.name)) assert.ok(sf.y + sf.h <= 720, 'G: inside the panel (no band left of the tower since 0.34.2)');
         else assert.ok(sf.x + sf.w <= L.ONE.circles.L.cx - L.ONE.circles.L.r - 40, 'safe left of the circle');
     });
     assert.strictEqual(ls[0].w, L.B8.map.w); assert.strictEqual(ls[0].h, L.B8.map.h);
