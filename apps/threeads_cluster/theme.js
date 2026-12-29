@@ -136,7 +136,7 @@ class Theme extends EventEmitter {
                     media: Object.assign({}, M0, { bg: Object.assign({}, B0, { x: B0.x - d, w: B0.w + d, iw: Math.round((B0.w + d) / 2) }) }) });
             }
             if (o.gCenter) this.C = L.gCardCentered();   // preview only: every row centred on the card's axis
-            if (this.g) { this.gM = o.gM || 'left'; this.gPhone = o.gPhone || null; this.v = L.gView(this.v, o.gTemp, this.gPhone); this.C = L.gModuleCard(this.gM === 'left' ? -L.G.m.left.shift : 0);   // 0.33.2: the M stripes left of the tower by default ('top' / 'band' / 'off' for previews)
+            if (this.g) { this.gM = o.gM || 'off';   /* 0.35.0: no M stripes (removed in the user's Figma 315:60) */ this.gPhone = o.gPhone || null; this.v = L.gView(this.v, o.gTemp, this.gPhone); this.C = L.gModuleCard(this.gM === 'left' ? -L.G.m.left.shift : 0);   // 0.33.2: the M stripes left of the tower by default ('top' / 'band' / 'off' for previews)
 
                 // 0.34.0: the turn card top right, B8's colours (o.gCard 'module': the 0.33 module left of the tower)
                 this.gSide = !!o.gSide;

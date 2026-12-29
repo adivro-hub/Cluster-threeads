@@ -1967,7 +1967,7 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
     const bg = cr.layers.get(th.refs.turn.bg).opts;
-    assert.ok(bg.visible && bg.x === 1543 && bg.y === 170, '0.34.0: the turn card top right (over the parking brake slot), B8\'s card');
+    assert.ok(bg.visible && bg.x === 1363 && bg.y === 175, '0.34.0: the turn card top right (over the parking brake slot), B8\'s card');
     assert.deepStrictEqual(th.C.bg.colors.top.slice(0, 3), [28, 105, 212], '0.35.0: BMW blue (the Android Auto-like card)');
     assert.ok(th.C.eta.row && !th.C.etaCenter, 'the arrival on one row, left-aligned');
     const thM = new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'g', gCard: 'module' }).build();
@@ -1984,7 +1984,7 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     const gm = th.v.map.layout;
     assert.ok(gm.name === 'gfull5' && gm.safe.y + gm.safe.h <= 659 && gm.safe.x + gm.safe.w === 1651, '0.34.1: the safe area 200 px right of the tower (Android Auto\'s card right, the car ~100 px right), ending above the band');
     const tw = cr.layers.get(th.refs.g.tower).opts;
-    assert.ok(tw.x === 1189 - 15 && tw.w === 292 + 15, 'the M stripes (3 x 5 px) left of the tower, in its picture');
+    assert.ok(tw.x === 1189 && tw.w === 292, '0.35.0: no M stripes (the tower alone)');
     assert.strictEqual(C.arrow.x + C.arrow.left, 22, 'the sign 22 px in');
     assert.strictEqual(C.bg.sepX, 22, 'the line 22 px in');
     assert.ok(C.eta.label.x === 22 && C.eta.sub.right === C.bg.w - 22, 'the arrival 22 px in on both sides');
@@ -1994,8 +1994,8 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     th.setBc(1); th.setBc(2); th.setVolume(12); th.setLimit(90);
     // 0.34.3: the cover square left of the song's rows (the rows at x 168; without a cover at 56)
     const gc = cr.layers.get(th.refs.media.gCover).opts;
-    assert.ok(gc.visible && gc.x === 56 && gc.w === 96, 'the cover left of the song');
-    assert.strictEqual(cr.layers.get(th.refs.media.nc.title).opts.x, 168, 'the title right of the cover');
+    assert.ok(gc.visible && gc.x === 56 && gc.w === 132, 'the cover left of the song (132 px)');
+    assert.strictEqual(cr.layers.get(th.refs.media.nc.title).opts.x, 220, 'the title right of the cover');
     assert.ok(cr.layers.get(th.refs.media.nc.time).opts.y > cr.layers.get(th.refs.media.nc.title).opts.y, 'the time under the title');
     const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
     assert.ok(layers <= 61, 'layers ' + layers);

@@ -9,9 +9,13 @@ Newest first. No personal data (the repo is becoming public).
   cover was taken back only if it came at most 5 s before it. Android Auto sends it again only with the next song.
   Now its songName is kept with it (media.aaSong) and the cover stays for the track whose song is the same.
 - "Imi place cum arata [cardul Google] ... fa-l in stilul ala, cu albastru BMW": layout gBlueCard (top right, x 1543,
-  y 170, 347 wide): a BMW blue block [28,105,212] 128 high (arrow fit 60, the distance 50, the street 24, left-aligned;
+  y 175 after the Figma edit, 347 wide): a BMW blue block [28,105,212] 128 high (arrow fit 60, the distance 50, the street 24, left-aligned;
   +28 for a second street line), a near-black strip 52 high with one row (C.eta.row): the time left in light blue,
   then "· 30 km · 15:07"; round 16, no shadow. Google's own design and font are not used (Inter, our colours).
+- The user's edits in the editable Figma frame (315:60, "cateva modificari mici"): no M stripes (gM default 'off'; the
+  band from the tower, x 1189), the cover 132 px at (56, 548) with the rows at x 220 (y 572 / 601 / 636), the turn card
+  180 px further left and 5 px lower (x 1363, y 175). Figma: two editable G frames (CarPlay 315:60, Android Auto
+  315:119), every piece a layer, Inter.
 - (In 0.35.0, from the speed-limits session's branch, commit ce194c9:) the camera's sign is no longer dropped where OSM
   splits a road:
 - In the car (0.33.3, a county road): HUD 40, the cluster 30; up a ramp to a 70 sign the HUD went to 50, the cluster

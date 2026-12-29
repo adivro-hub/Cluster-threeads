@@ -583,7 +583,8 @@ const G = {
     m: { colors: M_COLORS, h: 2, left: { w: 5, gap: 0, shift: 16, slant: 1 } },
     // 0.34.0: the CarPlay turn card at the top right, over the car's parking brake slot ("Pune cardul de viraj unde
     // este ... dreptunghiul ala negru"), as B8's card (its blue; GCARD scaled k)
-    cardTR: { k: 1, x: 1543, y: 170 },
+    // 0.35.0 (the user's Figma 315:60): 180 px further left, 5 px lower
+    cardTR: { k: 1, x: 1363, y: 175 },
     // 0.35.0 (test, preview gSide): no band (only the tower); a dark strip down the panel's right edge, as wide as the
     // car's parking brake slot round it (x ~1850..1890, y ~235..262; "o margine lata in partea dreapta ... lata cat este
     // ala ... cifrele unele sub altele"): the temperature and the BC values one per row under the slot; the warning
@@ -599,9 +600,10 @@ const G = {
     tower: { x: 1189, y: 463, w: 292, h: 258, top: 197, r: 18, color: [5, 7, 12, 240], line: [255, 255, 255, 40] },
     // 0.34.3: no band on the left: the time under the title; the cover square left of the three rows ("in stanga lor,
     // cover-ul"); without a cover the rows start at noCoverX
-    song: { left: 56, x: 168, noCoverX: 56, right: 56 + 560, w: 448, align: 'left', cover: { x: 56, y: 584, w: 96, r: 10 },
-        artist: { y: 588, em: 20, color: [0.6, 0.62, 0.66, 1] },
-        title: { y: 612, em: 24, color: [1, 1, 1, 1] }, time: { y: 652, em: 18, color: [0.6, 0.62, 0.66, 1] } },
+    // 0.35.0 (the user's Figma 315:60): the cover 132 px, the rows at x 220
+    song: { left: 56, x: 220, noCoverX: 56, right: 56 + 560, w: 500, align: 'left', cover: { x: 56, y: 548, w: 132, r: 10 },
+        artist: { y: 572, em: 20, color: [0.6, 0.62, 0.66, 1] },
+        title: { y: 601, em: 24, color: [1, 1, 1, 1] }, time: { y: 636, em: 18, color: [0.6, 0.62, 0.66, 1] } },
     vol: { icon: 26, iconW: 28, iconDy: 0, iconGap: 6, gap: 20, textW: 60, color: [1, 1, 1, 1] },
     limit: { x: 1212, y: 526, w: 64, ring: 7, em: 25, em3: 22 },
     // the turn module: left of the tower (14 px), rising from the line (y 500..660), dark, square at the bottom
