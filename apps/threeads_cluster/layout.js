@@ -585,6 +585,9 @@ const G = {
     // este ... dreptunghiul ala negru"), as B8's card (its blue; GCARD scaled k)
     // 0.35.0 (the user's Figma 315:60): 180 px further left, 5 px lower
     cardTR: { k: 1, x: 1363, y: 195 },
+    // 0.35.3: a dark corner behind the song (bottom left), over Android Auto's own labels there ("griul ala nu prea se
+    // vede"): darkest in the corner, fading out to the right (fadeX px) and up (fadeY px); a small picture stretched (k)
+    corner: { x: 0, y: 420, w: 960, h: 300, k: 4, a: 0.8, fadeX: 420, fadeY: 170, color: [3, 4, 8] },
     // 0.35.0 (test, preview gSide): no band (only the tower); a dark strip down the panel's right edge, as wide as the
     // car's parking brake slot round it (x ~1850..1890, y ~235..262; "o margine lata in partea dreapta ... lata cat este
     // ala ... cifrele unele sub altele"): the temperature and the BC values one per row under the slot; the warning

@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.35.3: G: a dark corner behind the song
+
+- "Cand e Android, in partea stanga jos sta si Google Maps si se suprapun si griul ala nu prea se vede ... un gradient
+  sa fie usor inchis in coltul ala": layout G.corner, a picture (240 x 75 stretched to 960 x 300 at y 420), darkest
+  (0.8) in the bottom left corner, fading out over the last 420 px to the right and the first 170 px up; shown with
+  the song only (with the clock's hiding). One layer more (the G test stays under 61).
+
 ## Note (29.12.2026): Android Auto centres its card vertically, like the car
 
 - From the photo with gfull6 (safe y 10..690): the card at y ~215..460 and the car at y ~335, both on the safe area's

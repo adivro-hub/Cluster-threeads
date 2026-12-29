@@ -1187,6 +1187,7 @@ class Theme extends EventEmitter {
                 }
             }
             if (this.refs.clock && song !== !!this.clockHidden) { this.clockHidden = song; this.cr.set(this.refs.clock, { visible: !song }); }
+            if (this.refs.g && this.refs.g.corner && song !== !!this.gCornerOn) { this.gCornerOn = song; this.cr.set(this.refs.g.corner, { visible: song }); }   // 0.35.3
             return;
         }
         const ty = K.card.y + (logo ? K.radio.titleY : K.title.y);
@@ -1377,7 +1378,17 @@ class Theme extends EventEmitter {
         }
         const tower = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: px, y: Tw.y, w: pw, h: Tw.h, iw: pw, ih: Tw.h, fps: 1, visible: true });
         send(tower, pic);
-        this.refs.g = { fade: fade, band: band, tower: tower };
+        // 0.35.3: the song's dark corner (shown with the song)
+        const CO = G.corner, cw = Math.round(CO.w / CO.k), ch = Math.round(CO.h / CO.k), cc = new Canvas(cw, ch);
+        const sm = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
+        for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
+            const px = x * CO.k, py = y * CO.k;
+            const ax = 1 - sm((px - (CO.w - CO.fadeX)) / CO.fadeX), ay = sm(py / CO.fadeY);
+            cc.fillRect(x, y, 1, 1, [CO.color[0], CO.color[1], CO.color[2], Math.round(255 * CO.a * ax * ay)]);
+        }
+        const corner = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: CO.x, y: CO.y, w: CO.w, h: CO.h, iw: cw, ih: ch, fps: 1, visible: false });
+        send(corner, cc);
+        this.refs.g = { fade: fade, band: band, tower: tower, corner: corner };
     }
 
     _gcardImage(B, lanes, two) {
