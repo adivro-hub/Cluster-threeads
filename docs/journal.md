@@ -2,7 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.34.1: G: Android Auto's layout 200 px wider to the right (gfull3)
+## Unreleased: 0.34.2: G: CarPlay's car ~125 px further left and 20 px lower (gcp2)
+
+- "Pe iOS inca 100 de pixeli mai in stanga sau 150 ... si masina poate 20 de pixeli mai jos": CarPlay centres the car
+  at about x + w / 2 + 200 (its card's room on the left); 'gcp2': safe x 30..1001 (was 80..1201), y 80..580 (was
+  60..560). Android Auto's (gfull3) unchanged.
+
+## 0.34.1 (29.12.2026): G: Android Auto's layout 200 px wider to the right (gfull3)
 
 - "La Android ... cardul cu viraje si mai in dreapta putin, astfel incat masina inca un pic mai centrata, 100 px":
   Android Auto puts its card at the safe area's right edge and centres the car in what is left, so the safe area's

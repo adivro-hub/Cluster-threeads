@@ -709,7 +709,9 @@ const G_MAP = { name: 'gfull3', safe: { x: 80, y: 60, w: 1571, h: 500 } };
  * CarPlay": its own layout 250 px narrower (the car ~125 px left). The phone takes a layout at its connection, so the
  * app names the one of the phone it saw last (main.js phone.json).
  */
-const G_MAP_CP = { name: 'gcp', safe: { x: 80, y: 60, w: 1121, h: 500 } };
+// 0.34.2: "pe iOS inca 100 ... 150 px mai in stanga ... si masina 20 px mai jos": the car at x + w / 2 + ~200: x 80 -> 30,
+// w 1121 -> 971 (~125 px left), the whole area 20 px lower
+const G_MAP_CP = { name: 'gcp2', safe: { x: 30, y: 80, w: 971, h: 500 } };
 /** G's map layout for the phone kind ('carplay' / other). */
 function gMap(phone) { return Object.assign({}, ONE.map, { layout: phone === 'carplay' ? G_MAP_CP : G_MAP }); }
 /** The map with the layout of `pos` (left / middle / whole; another, e.g. 0.29.3's right: the default) for `which` (b8 / full). */
