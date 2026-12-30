@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.39.1, no shade at the bottom of the map
+## 0.39.1 (30.12.2026): no shade at the bottom of the map
 
 - "Stai. Jos este o umbra", "Nu o vreau": G's fade to the panel's bottom (y 520..720, 90 %) not made with the strip
   (the default; G.fade.offWithSide): the map clear down to the bottom, one layer less.
