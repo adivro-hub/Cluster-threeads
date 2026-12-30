@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.39.3, the warning grey by day, centred right of the speed
+## 0.39.3 (30.12.2026): the warning grey by day, centred right of the speed
 
 - "Avertizarea gri": on G's day look the warning's text (and "+N") grey [0.36, 0.39, 0.44] (white at night).
 - "Si la mijloc intre viteza si dreapta": with the strip, the triangle, the text and "+N" centred at x 1656, between the
