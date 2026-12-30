@@ -324,14 +324,15 @@ function tileSheet(settings, opts) {
                 else if (o.pics.sub) r.text(fitT(r, tx(o.pics.sub), 16, LW - 36), LX + 18, py + 58, 16, ST.dim, lit());
                 const gx = LX + 18, gy = py + 74, gw = (LW - 36 - (vals.length - 1) * 14) / vals.length, gh = ph - 74 - 18;
                 vals.forEach((v, i) => {
-                    const x = gx + i * (gw + 14), sel = v[0] === now, q = { key: s.key, v: v[0] }, ih = gh - 40;
-                    r.roundRect(x, gy, gw, gh, 12, sel ? withAlpha(ST.accent, 0.22) : ST.track);
-                    r.clip(x + 8, gy + 8, gw - 16, ih - 8);
-                    try { if (o.pics.pic && o.pics.pic[v[0]]) o.pics.pic[v[0]](r, x + 8, gy + 8, gw - 16, ih - 8); } catch (e) { /* the label stays */ }
+                    // the picture alone (the cluster's shape, 1920 x 720), its name under it: no box around
+                    const x = gx + i * (gw + 14), sel = v[0] === now, q = { key: s.key, v: v[0] };
+                    const ih = gw * 720 / 1920, iy = gy + Math.max(0, (gh - ih - 40) / 2);
+                    r.clip(x, iy, gw, ih);
+                    try { if (o.pics.pic && o.pics.pic[v[0]]) o.pics.pic[v[0]](r, x, iy, gw, ih); } catch (e) { /* the label stays */ }
                     r.noclip();
-                    if (sel) r.strokeRoundRect(x, gy, gw, gh, 12, 3, ST.accent);
-                    r.text(name(o.pics, v), x + gw / 2, gy + gh - 14, 20, sel ? ST.text : ST.dim, lit({ font: FB, align: 'center' }));
-                    if (isFocus(q)) ring(x, gy, gw, gh, 12);
+                    r.strokeRoundRect(x, iy, gw, ih, 4, sel ? 3 : 1.5, sel ? ST.accent : withAlpha('#ffffff', 0.14));
+                    r.text(name(o.pics, v), x + gw / 2, iy + ih + 32, 20, sel ? ST.accent : ST.dim, lit({ font: FB, align: 'center' }));
+                    if (isFocus(q)) ring(x, iy, gw, ih, 4);
                     targets.push({ x, y: gy, w: gw, h: gh, act: () => this.pick(q) });
                 });
             }
