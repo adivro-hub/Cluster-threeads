@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.45.0, the settings as tiles
+## 0.45.0 (30.12.2026): the settings as tiles
 
 - Settings open on one page, no scrolling: a tile per setting with its values as buttons (kit sheet.js tileSheet,
   hooked by ctx.settingsTiles in mgu.js wireSettings). Map shows two small pictures (Full / Part) to press.
