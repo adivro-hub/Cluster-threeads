@@ -8,6 +8,8 @@ Newest first. No personal data (the repo is becoming public).
   time, the row's font and size; only the number in its colour (white, yellow under 100, red under 50; on the day
   card's green strip the yellow / red on a chip).
 - "La normal, pune aceeasi culoare": the normal one in the row's own colour (not white).
+- "Pe light.. la fel, fara bg": on the day card the same, no chip (yellow / red on the green strip).
+- "Adauga icon simplu de pompa", "Pe ambele": a small fuel pump before the number, in its colour, day and night.
 
 ## 0.43.0 (30.12.2026): the range at arrival on the turn card
 
