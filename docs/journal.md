@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.43.1, the range at arrival as one more item of the row
+
+- "Dar stai, fa ca restul, sa nu para altceva": not bold and right-aligned any more but "  ·  581" after the arrival
+  time, the row's font and size; only the number in its colour (white, yellow under 100, red under 50; on the day
+  card's green strip the yellow / red on a chip).
+
 ## 0.43.0 (30.12.2026): the range at arrival on the turn card
 
 - "Poti estima autonomia cu care ajung la destinatie?" -> Figma proposals; the user's photo of the card: "Pare ca este

@@ -384,7 +384,8 @@ function gBlueCard(x, y, w, day) {
     // pump and the km left at the destination (the car's range less the way still to go), green from 50 km, yellow
     // under, red when it won't do; one picture redrawn on change. "Doar km. Poti pune galben la sub 100. Rosu la sub 50. Alb
     // normal", "Doar cifra": the number alone ("581"), no pump, no unit; white, yellow under 100, red under 50 (and below 0)
-    C.arrival = { w: 120, h: 30, em: 22, right: 22, low: 100, out: 50,
+    // 0.43.1: an item of the row ("  ·  581"), its font, the number coloured
+    C.arrival = { w: 110, h: 32, right: 22, low: 100, out: 50,
         colors: { ok: [255, 255, 255, 255], low: [255, 204, 26, 255], out: [255, 90, 78, 255] }, chip: null };
     C.turn = Object.assign(C.turn, { h: 180 });
     // 0.37.1: the pin's hole in the card's black ("Punctul ala transparent. Sau negru. A ramas albastru")

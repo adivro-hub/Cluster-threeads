@@ -2075,7 +2075,7 @@ test('0.41.0: G\'s speed card blinks red with the limit when the speed goes over
     th.stop();
 });
 
-test('0.43.0: the range at arrival in G\'s arrival row: the number alone, white / yellow under 100 / red under 50', () => {
+test('0.43.0 / 0.43.1: the range at arrival in G\'s arrival row: "· 581" after the time, white / yellow under 100 / red under 50', () => {
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g', art: realArt }).build();
     th.setAaGuiding(false);
     const r = th.refs.turn, vis = () => cr.layers.get(r.arrival).opts.visible !== false;
@@ -2087,7 +2087,7 @@ test('0.43.0: the range at arrival in G\'s arrival row: the number alone, white 
     th.setRange(60); th.setTurn(turn, { travelS: 600, distM: 30000 }); assert.ok(th.turnShown.arrival.indexOf('30|out') === 0, 'under 50: red');
     th.setRange(12); th.setTurn(turn, { travelS: 600, distM: 30000 }); assert.ok(th.turnShown.arrival.indexOf('-18|out') === 0, 'not enough: -18');
     const O = cr.layers.get(r.arrival).opts, C = th.C;
-    assert.ok(O.x + O.w <= th.v.turn.x + C.bg.w - C.arrival.right + 1, 'right-aligned, 22 px in');
+    assert.ok(O.x > cr.layers.get(r.etaSub).opts.x, '0.43.1: an item of the row, after the arrival time');
     th.setTurn(turn, null); assert.ok(!vis(), 'no destination: hidden');
     th.stop();
 });

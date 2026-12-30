@@ -2262,31 +2262,35 @@ class Theme extends EventEmitter {
      * hidden without either, or when the row's texts (tw px from its left) would reach it.
      */
     _gArrival(full, top, tw) {
-        const r = this.refs.turn, sh = this.turnShown, C = this.C, A = C.arrival, R = this.v.turn, E = C.eta;
+        const r = this.refs.turn, sh = this.turnShown, C = this.C, A = C.arrival, R = this.v.turn, E = C.eta, f = this.fonts.small;
         if (!r.arrival) return;
         const km = full && full.distM != null && this.rangeKm != null ? this.rangeKm - full.distM / 1000 : null;
         if (km == null) { this._vis(r.arrival, false); return; }
-        const n = Math.round(U.dist(km, this.u)), txt = String(n);   // "Doar cifra": the number alone
+        // 0.43.1 ("fa ca restul, sa nu para altceva"): one more item of the row: "  ·  581" after the arrival time, its font
+        // and size, not bold; only the number in its level's colour (on the day card's green strip, the yellow / red ones
+        // on a chip of their colour)
+        const n = Math.round(U.dist(km, this.u)), txt = String(n), dot = '\u00b7  ';
         const lvl = km < A.out ? 'out' : km < A.low ? 'low' : 'ok', col = A.colors[lvl], chip = A.chip && A.chip[lvl];
-        const tw2 = Math.ceil(this.fonts.small.width(txt, A.em)), pad = chip ? 8 : 0, w = Math.min(A.w, pad + tw2 + pad + 2);
-        const x = R.x + C.bg.w - A.right - w, hl = this.fonts.small.px(E.label.em), y = Math.round(top + E.label.dy + (hl - A.h) / 2);
-        const room = x - (R.x + E.label.x + tw) >= 12;
+        const em = E.sub.em, dw = Math.ceil(f.width(dot, em)), nw = Math.ceil(f.width(txt, em)), pad = chip ? 6 : 0;
+        const w = Math.min(A.w, dw + pad + nw + pad + 2), x = R.x + E.label.x + tw + Math.ceil(f.width('  ', em));
+        const hl = f.px(E.label.em), y = Math.round(top + E.label.dy + (hl - A.h) / 2);
+        const room = x + w <= R.x + C.bg.w - A.right;
         this._vis(r.arrival, room);
         if (!room) return;
         const key = [txt, lvl, w].join('|');
         if (sh.arrival !== key) {
             sh.arrival = key;
             const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(A.w, A.h), A2 = this.art.drawTextIn ? this.art : require('./art');
+            const hex = (c) => '#' + c.slice(0, 3).map((v) => ('0' + Math.round(v).toString(16)).slice(-2)).join('');
             cv.clear([0, 0, 0, 0]);
-            const x0 = A.w - w;
-            if (chip) cv.roundRect(x0, 0, w, A.h, 8, chip);
-            const px = x0 + pad;
-            const hex = '#' + col.slice(0, 3).map((c) => ('0' + c.toString(16)).slice(-2)).join('');
-            [0, 0.6].forEach((dx) => A2.drawTextIn('inter', cv, txt, px + dx, Math.round(A.h / 2 + A.em * 0.36), A.em, hex, 'left'));
+            const base = Math.round(A.h / 2 + em * 0.36), sc = E.sub.color.map((v, k) => (k < 3 ? v * 255 : v));
+            A2.drawTextIn('inter', cv, dot, 0, base, em, hex(sc), 'left');
+            if (chip) cv.roundRect(dw, 1, pad + nw + pad + 2, A.h - 2, 7, chip);
+            A2.drawTextIn('inter', cv, txt, dw + pad, base, em, hex(col), 'left');
             this.cr.pixels(r.arrival, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         }
-        const at = (x - (A.w - w)) + ',' + y;
-        if (sh.arrivalAt !== at) { sh.arrivalAt = at; this.cr.set(r.arrival, { x: x - (A.w - w), y: y }); }
+        const at = x + ',' + y;
+        if (sh.arrivalAt !== at) { sh.arrivalAt = at; this.cr.set(r.arrival, { x: x, y: y }); }
     }
 
     _gEta(full, on, lanes, two) {
