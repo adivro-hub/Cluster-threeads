@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.39.4, no distance: "toward" and the street on two lines, centred
+## 0.39.4 (30.12.2026): no distance: "toward" and the street on two lines, centred
 
 - The photo (the phone sent no distance, only "toward Strada Mecanizarii"): "pune toward pe un rand si strada
   mecanizarii pe alt rand, centrate sus jos". On G with no distance and no road number: a leading toward / towards /
