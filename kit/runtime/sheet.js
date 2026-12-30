@@ -233,30 +233,40 @@ function listSheet(settings, title, opts) {
 
 /* ---------------- settings as tiles ---------------- */
 /**
- * The settings on one page, no scrolling: a tile per setting with its values as buttons, a press picks one.
- * opts: { title, version, first (() => the kit's rows: Stop all), more (() => the full settings list, a child sheet),
- *         actions (() => [{ label, run, color }]: the app's own buttons on the left),
- *         tiles: [{ key, label, short: { value: text } (the values' short names), pic: { value: (r, t, x, y, w, h) },
- *                   off: text (shown when the setting is not offered now, "when") }] }
- * A tile with pictures takes a whole column; the knob goes through every value in order, then the buttons on the left.
+ * The settings on one page, no scrolling. Left: the app's name, one setting shown as pictures to press
+ * (opts.pics), the app's buttons and the kit's; right: a tile per setting in two columns, its values as a
+ * segmented control. The knob goes through every value in order (pictures, tiles row by row, buttons).
+ * opts: { heading, version, first (() => the kit's rows: Stop all), more (() => the full settings list, a child sheet),
+ *         actions (() => [{ label, run, color }]), text (s => the text in the app's language, drawn as is),
+ *         font: { name, data } (an app's baked font, fonts.js add), style: { bg, tile, track, accent, text, dim },
+ *         pics: { key, label, sub, pic: { value: (r, x, y, w, h) }, short: { value: text } },
+ *         tiles: [{ key, label, sub, short: { value: text }, off: text (shown when not offered now, "when") }] }
  */
 function tileSheet(settings, opts) {
     const o = opts || {};
     const call = (f) => { try { return (f && f()) || []; } catch (e) { return []; } };
-    const txt = (x) => (typeof x === 'function' ? x() : x);
-    const LX = 40, LW = 290, GX = 360, GW = W - 40 - GX, GAP2 = 16, COLS = 4;
-    const CW = (GW - (COLS - 1) * GAP2) / COLS;
-    const BH = 44, BG = 8;
+    const tx = (x) => { const v = typeof x === 'function' ? x() : x; return o.text ? o.text(v == null ? '' : String(v)) : v; };
+    if (o.font && o.font.data) { try { require('./fonts').add(o.font.name, o.font.data); } catch (e) { /* the kit's font then */ } }
+    const F = o.font ? o.font.name : undefined, FB = o.font ? o.font.name : 'bold';
+    const ST = Object.assign({ bg: '#0a0d12', tile: '#151a22', track: '#0e1218', accent: '#1c69d4', text: '#ffffff', dim: '#8b94a3' }, o.style);
+    const lit = (extra) => Object.assign({ literal: !!o.text, font: F }, extra);
+    const LX = 40, LW = 460, RX = 532, RW = W - 40 - RX, G2 = 16;
     const schemaOf = (k) => settings.schema.find((s) => s.key === k);
     const offered = (s) => (settings.shown ? settings.shown(s) : !s.hidden);
+    const fitT = (r, s, size, w, font) => {
+        if (r.textWidth(s, size, lit({ font })) <= w) return s;
+        while (s.length > 1 && r.textWidth(s + '...', size, lit({ font })) > w) s = s.slice(0, -1);
+        return s + '...';
+    };
     const sh = {
         title: o.title || 'Settings',
         focus: 0, controller: false, child: null, settings: true,
         tiles() { return (o.tiles || []).map((d) => ({ d, s: schemaOf(d.key) })).filter((x) => x.s); },
-        /** every place the knob stops: the values of each tile offered, then the left buttons; -1 is Done */
         stops() {
             const out = [];
-            this.tiles().forEach((x) => { if (offered(x.s)) values(x.s, settings).forEach((v) => out.push({ key: x.s.key, v: v[0] })); });
+            const add = (s) => { if (s && offered(s)) values(s, settings).forEach((v) => out.push({ key: s.key, v: v[0] })); };
+            if (o.pics) add(schemaOf(o.pics.key));
+            this.tiles().forEach((x) => add(x.s));
             call(o.actions).forEach((a, i) => out.push({ act: 'a' + i, a }));
             if (o.more) out.push({ act: 'more' });
             call(o.first).forEach((row, i) => out.push({ act: 'f' + i, row }));
@@ -270,104 +280,110 @@ function tileSheet(settings, opts) {
             if (this.child) {
                 try { return (this.child.draw(r, t) || []).map((q) => Object.assign({}, q, { act: () => this.fromChild(q.act && q.act()) })); } catch (e) { this.child = null; throw e; }
             }
-            r.clear(t.bg);
-            const S = t.sel || t.accent, targets = [];
-            const stops = this.stops();
-            this.focus = Math.max(-1, Math.min(this.focus, stops.length - 1));
+            r.clear(ST.bg);
+            const targets = [], stops = this.stops();
+            this.focus = Math.max(0, Math.min(this.focus, stops.length - 1));
             const cur = this.controller ? stops[this.focus] : null;
             const isFocus = (q) => !!cur && (q.act ? cur.act === q.act : cur.key === q.key && cur.v === q.v);
-            const ring = (x, y, w, h, rad) => r.strokeRoundRect(x - 4, y - 4, w + 8, h + 8, rad + 4, 3, '#ffffff');
-            // left: the app, its version, Done; its own buttons and the kit's at the bottom
-            r.text(fit(r, o.heading || 'Settings', 34, LW, 'bold'), LX, TOP + 52, 34, t.text, { font: 'bold' });
-            if (o.version) r.text('Version ' + o.version, LX, TOP + 88, 22, t.dim);
-            const dw = 150, dy = TOP + 112;
-            pill(r, t, LX, dy, dw, 46, 'Done', this.controller && this.focus === -1);
-            targets.push({ x: LX - 10, y: dy - 6, w: dw + 20, h: 58, act: () => 'close' });
-            const left = [];
-            call(o.actions).forEach((a, i) => left.push({ q: { act: 'a' + i }, label: txt(a.label), color: a.color, run: () => a.run && a.run() }));
-            if (o.more) left.push({ q: { act: 'more' }, label: 'More settings', run: () => { const c = o.more(); if (c) this.child = c; return null; } });
-            call(o.first).forEach((row, i) => left.push({ q: { act: 'f' + i }, label: row.label, sub: txt(row.value), color: row.color,
-                run: () => { const c = row.open && row.open(); if (c) this.child = c; return null; } }));
-            let ly = BOTTOM + (r.extra || 0) - 8 - left.length * 64 + 8;
-            left.forEach((b) => {
+            const ring = (x, y, w, h, rad) => r.strokeRoundRect(x - 3, y - 3, w + 6, h + 6, rad + 3, 3, '#ffffff');
+            const bottom = BOTTOM + (r.extra || 0) - 8, y0 = TOP + 12;
+            const name = (d, v) => (d.short && d.short[v[0]] != null ? tx(d.short[v[0]]) : tx(v[1]));
+            // left: the app, its version
+            const hd = tx(o.heading || 'Settings');
+            r.text(hd, LX, y0 + 30, 30, ST.text, lit({ font: FB }));
+            if (o.version) r.text('v' + o.version, LX + r.textWidth(hd, 30, lit({ font: FB })) + 14, y0 + 30, 20, ST.dim, lit());
+            // the buttons, at the bottom: the app's on a row of their own, then More and the kit's side by side
+            const btn = (x, y, w, h, b) => {
                 const on = isFocus(b.q);
-                pill(r, t, LX, ly, LW, 52, fit(r, b.label, 24, LW - 30, 'bold'), on, { color: b.color });
-                if (on) ring(LX, ly, LW, 52, 26);
-                targets.push({ x: LX, y: ly, w: LW, h: 52, act: () => { this.focusOn(b.q); return b.run(); } });
-                ly += 64;
+                r.roundRect(x, y, w, h, 12, b.color ? withAlpha(b.color, 0.18) : ST.tile);
+                r.text(fitT(r, b.label, 22, w - 24, FB), x + w / 2, y + h / 2 + 8, 22, b.color || ST.text, lit({ font: FB, align: 'center' }));
+                if (on) ring(x, y, w, h, 12);
+                targets.push({ x, y, w, h, act: () => { this.focusOn(b.q); return b.run(); } });
+            };
+            const row1 = call(o.actions).map((a, i) => ({ q: { act: 'a' + i }, label: tx(a.label), color: a.color, run: () => (a.run ? a.run() : null) }));
+            const row2 = [];
+            if (o.more) row2.push({ q: { act: 'more' }, label: tx('More settings'), run: () => { const c = o.more(); if (c) this.child = c; return null; } });
+            call(o.first).forEach((row, i) => row2.push({ q: { act: 'f' + i }, label: tx(row.label), sub: tx(row.value), color: row.color,
+                run: () => { const c = row.open && row.open(); if (c) this.child = c; return null; } }));
+            const BHt = 50;
+            let by = bottom - BHt;
+            [row2, row1].forEach((row) => {
+                if (!row.length) return;
+                const w = (LW - (row.length - 1) * 12) / row.length;
+                row.forEach((b, i) => btn(LX + i * (w + 12), by, w, BHt, b));
+                by -= BHt + 12;
             });
-            const sub = left.find((b) => b.sub && isFocus(b.q));
-            if (sub) r.text(fit(r, sub.sub, 20, LW), LX, TOP + 200, 20, sub.color || t.dim);
-            // right: the tiles, column by column (a tile with pictures fills its column)
-            const y0 = TOP + 14, H = BOTTOM + (r.extra || 0) - 8 - y0, RH = (H - GAP2) / 2;
-            let col = 0, row = 0;
-            this.tiles().forEach((x) => {
-                const tall = !!x.d.pic;
-                if (tall && row) { col++; row = 0; }
-                if (col >= COLS) return;
-                const tx = GX + col * (CW + GAP2), ty = y0 + row * (RH + GAP2), th = tall ? H : RH;
-                if (tall || row) { col++; row = 0; } else row = 1;
+            const subB = row2.find((b) => b.sub && isFocus(b.q));
+            // the pictures' setting, between the name and the buttons
+            if (o.pics && schemaOf(o.pics.key)) {
+                const s = schemaOf(o.pics.key), now = settings.get(s.key), vals = values(s, settings);
+                const py = y0 + 52, ph = by + BHt + 12 - 16 - py;
+                r.roundRect(LX, py, LW, ph, 16, ST.tile);
+                r.text(tx(o.pics.label || s.label), LX + 18, py + 34, 22, ST.text, lit({ font: FB }));
+                if (subB) r.text(fitT(r, subB.sub, 16, LW - 36), LX + 18, py + 58, 16, subB.color || ST.dim, lit());
+                else if (o.pics.sub) r.text(fitT(r, tx(o.pics.sub), 16, LW - 36), LX + 18, py + 58, 16, ST.dim, lit());
+                const gx = LX + 18, gy = py + 74, gw = (LW - 36 - (vals.length - 1) * 14) / vals.length, gh = ph - 74 - 18;
+                vals.forEach((v, i) => {
+                    const x = gx + i * (gw + 14), sel = v[0] === now, q = { key: s.key, v: v[0] }, ih = gh - 40;
+                    r.roundRect(x, gy, gw, gh, 12, sel ? withAlpha(ST.accent, 0.22) : ST.track);
+                    r.clip(x + 8, gy + 8, gw - 16, ih - 8);
+                    try { if (o.pics.pic && o.pics.pic[v[0]]) o.pics.pic[v[0]](r, x + 8, gy + 8, gw - 16, ih - 8); } catch (e) { /* the label stays */ }
+                    r.noclip();
+                    if (sel) r.strokeRoundRect(x, gy, gw, gh, 12, 3, ST.accent);
+                    r.text(name(o.pics, v), x + gw / 2, gy + gh - 14, 20, sel ? ST.text : ST.dim, lit({ font: FB, align: 'center' }));
+                    if (isFocus(q)) ring(x, gy, gw, gh, 12);
+                    targets.push({ x, y: gy, w: gw, h: gh, act: () => this.pick(q) });
+                });
+            }
+            // right: the tiles, two columns, row by row
+            const tl = this.tiles(), rows = Math.max(1, Math.ceil(tl.length / 2));
+            const CW = (RW - G2) / 2, RH = (bottom - y0 - (rows - 1) * G2) / rows;
+            tl.forEach((x, i) => {
+                const cx = RX + (i % 2) * (CW + G2), cy = y0 + Math.floor(i / 2) * (RH + G2);
                 const live = offered(x.s), now = settings.get(x.s.key);
-                r.roundRect(tx, ty, CW, th, 16, withAlpha('#ffffff', 0.05));
-                r.text(fit(r, x.d.label || x.s.label, 24, CW - 32, 'bold'), tx + 16, ty + 36, 24, live ? t.text : t.dim, { font: 'bold' });
-                if (!live) { if (x.d.off) r.text(fit(r, txt(x.d.off), 20, CW - 32), tx + 16, ty + 72, 20, t.dim); return; }
-                const vals = values(x.s, settings);
-                const name = (v) => (x.d.short && x.d.short[v[0]] != null ? txt(x.d.short[v[0]]) : v[1]);
-                if (tall) {
-                    const top = ty + 56, each = (th - 56 - 16) / vals.length;
-                    vals.forEach((v, i) => {
-                        const by = top + i * each, bw = CW - 32, bh = each - 12, ph = bh - 46;
-                        const sel = v[0] === now, q = { key: x.s.key, v: v[0] };
-                        r.roundRect(tx + 16, by, bw, bh, 12, sel ? withAlpha(S, 0.25) : withAlpha('#ffffff', 0.04));
-                        r.clip(tx + 24, by + 8, bw - 16, ph - 4);
-                        try { if (x.d.pic[v[0]]) x.d.pic[v[0]](r, t, tx + 24, by + 8, bw - 16, ph - 4); } catch (e) { /* a picture that fails: its label stays */ }
-                        r.noclip();
-                        if (sel) r.strokeRoundRect(tx + 16, by, bw, bh, 12, 3, S);
-                        r.text(fit(r, name(v), 22, bw - 20, 'bold'), tx + 16 + bw / 2, by + bh - 14, 22, sel ? t.text : t.dim, { align: 'center', font: 'bold' });
-                        if (isFocus(q)) ring(tx + 16, by, bw, bh, 12);
-                        targets.push({ x: tx + 16, y: by, w: bw, h: bh, act: () => this.pick(q) });
-                    });
-                    return;
-                }
-                // the value buttons, at the tile's bottom
-                let by = ty + th - 16 - vals.length * (BH + BG) + BG;
-                vals.forEach((v) => {
-                    const sel = v[0] === now, q = { key: x.s.key, v: v[0] }, bw = CW - 32;
-                    r.roundRect(tx + 16, by, bw, BH, 10, sel ? S : withAlpha('#ffffff', 0.07));
-                    r.text(fit(r, name(v), 22, bw - 20, sel ? 'bold' : undefined), tx + 16 + bw / 2, by + BH / 2 + 8, 22, sel ? '#ffffff' : t.text,
-                        { align: 'center', font: sel ? 'bold' : undefined });
-                    if (isFocus(q)) ring(tx + 16, by, bw, BH, 10);
-                    targets.push({ x: tx + 16, y: by, w: bw, h: BH, act: () => this.pick(q) });
-                    by += BH + BG;
+                r.roundRect(cx, cy, CW, RH, 16, ST.tile);
+                r.text(tx(x.d.label || x.s.label), cx + 18, cy + 32, 22, live ? ST.text : ST.dim, lit({ font: FB }));
+                const sub = live ? x.d.sub : x.d.off;
+                if (sub) r.text(fitT(r, tx(sub), 16, CW - 36), cx + 18, cy + 55, 16, ST.dim, lit());
+                if (!live) return;
+                const vals = values(x.s, settings), th = 44, ty = cy + RH - 14 - th, tw = CW - 36;
+                r.roundRect(cx + 18, ty, tw, th, 10, ST.track);
+                const sw = (tw - 8) / vals.length;
+                vals.forEach((v, k) => {
+                    const sx = cx + 22 + k * sw, sel = v[0] === now, q = { key: x.s.key, v: v[0] };
+                    if (sel) r.roundRect(sx, ty + 4, sw, th - 8, 8, ST.accent);
+                    r.text(fitT(r, name(x.d, v), 19, sw - 12, sel ? FB : F), sx + sw / 2, ty + th / 2 + 7, 19, sel ? '#ffffff' : ST.dim, lit({ font: sel ? FB : F, align: 'center' }));
+                    if (isFocus(q)) ring(sx, ty + 4, sw, th - 8, 8);
+                    targets.push({ x: sx, y: ty, w: sw, h: th, act: () => this.pick(q) });
                 });
             });
             return targets;
         },
         pick(q) {
-            this.focusOn(q);
             if (settings.get(q.key) !== q.v) settings.set(q.key, q.v, 'user');
             // a switch that hides or shows tiles ("when"): the focus stays on this value
             this.focusOn(q);
             return null;
         },
-        top() { if (this.child) return this.child.top ? this.child.top() : false; return this.focus === -1; },
+        /** on the first value: pushed up, the controller goes to the header's tabs */
+        top() { if (this.child) return this.child.top ? this.child.top() : false; return this.focus <= 0; },
         scroll(dy) { if (this.child && this.child.scroll) this.child.scroll(dy); },
         release() { if (this.child && this.child.release) this.child.release(); },
         fromChild(res) { return Promise.resolve(res).then((v) => { if (v === 'close') this.child = null; return null; }); },
         move(d) {
             if (this.child) { this.child.move(d); return; }
             if (!this.controller) {
-                // the first turn: the controller shows up on the first tile's value now
+                // the first turn shows where the controller is: on the first setting's value
                 this.controller = true;
-                const s0 = this.tiles().find((x) => offered(x.s));
-                if (s0) { this.focusOn({ key: s0.s.key, v: settings.get(s0.s.key) }); return; }
+                const s0 = this.stops().find((q) => q.key);
+                if (s0) this.focusOn({ key: s0.key, v: settings.get(s0.key) });
+                return;
             }
-            this.focus = Math.max(-1, Math.min(this.stops().length - 1, this.focus + d));
+            this.focus = Math.max(0, Math.min(this.stops().length - 1, this.focus + d));
         },
         press() {
             if (this.child) return this.fromChild(this.child.press());
             if (!this.controller) { this.move(0); return null; }
-            if (this.focus === -1) return 'close';
             const q = this.stops()[this.focus];
             if (!q) return null;
             if (q.key) return this.pick(q);

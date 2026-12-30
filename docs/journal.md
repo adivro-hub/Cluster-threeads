@@ -9,6 +9,8 @@ Newest first. No personal data (the repo is becoming public).
 - Knob / tilt up-down go through every value in order, a press picks it; Done, Start/Stop theme, More settings
   (the old full list: consumption unit, history, QR log) and Stop all on the left.
 - Card is greyed out with Map: Full ("Only with Map: Part").
+- The look of Figma 362:60 (proposal A): Inter (the app's font, kit fonts.js add), blue accent, segmented controls,
+  texts in the Language setting (Romanian with diacritics; Thai: English). The map's pictures on the left.
 
 ## 0.44.0 (30.12.2026): BC in G: the instant consumption
 

@@ -1153,7 +1153,7 @@ function engine(ctx) {
             if (screen) return;
             screen = c; ui = c.ui;
             // 0.45.0: the settings as tiles (settings_tiles.js), Start / Stop theme beside them
-            c.settingsTiles = SettingsTiles.tiles({ running: () => !!theme, toggle: () => { if (theme) stopTheme(); else startTheme(); } });
+            c.settingsTiles = SettingsTiles.tiles({ lang: () => settings.get('lang'), units: () => settings.get('units'), running: () => !!theme, toggle: () => { if (theme) stopTheme(); else startTheme(); } });
             ui.onClick('BTN_TOGGLE', () => { if (consent() === 'ask') answer('on'); else if (theme) stopTheme(); else startTheme(); });
             ui.onVisible((name, on) => { if (name === 'MAIN' && on) render(); });
             c.loop('MAIN', 1, render);

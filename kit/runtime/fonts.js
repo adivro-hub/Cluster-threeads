@@ -24,6 +24,15 @@ function family(name) {
     return fam;
 }
 
+/** An app's own baked font (the same format as fonts/*.json), drawn by name from now on. */
+function add(name, j) {
+    if (!j || !j.sizes || families[name]) return;
+    families[name] = j.sizes.map((s) => ({
+        size: s.size, ascent: s.ascent, descent: s.descent, atlasW: s.atlasW, atlasH: s.atlasH,
+        glyphs: s.glyphs, _alpha: s.alpha, alpha: null, family: name, cacheKey: j.cacheKey || '',
+    }));
+}
+
 /** Smallest baked size >= requested (downscaling looks better), else largest. */
 function get(name, size, text) {
     // Shared supplemental atlases avoid duplicating glyphs in every numeric size.
@@ -91,4 +100,4 @@ function measure(f, s) {
     return w;
 }
 
-module.exports = { get, has, measure, piece, PIECE_H };
+module.exports = { add, get, has, measure, piece, PIECE_H };
