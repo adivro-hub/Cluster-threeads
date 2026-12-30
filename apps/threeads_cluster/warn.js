@@ -108,4 +108,48 @@ class Warn {
     }
 }
 
-module.exports = { Warn, HOLD_MS, walk, levelOf };
+/*
+ * 0.40.0: our own warnings, from what we read anyway: on this car Check Control never sends its list (the log: "no
+ * basicList after 60 s"), so the cluster's low fuel and ice warnings, hidden under our panel, were never written
+ * ("Mai exista o avertizare - de combustibil ... Nu am vazut-o niciodata. Si una de temperatura").
+ *   - low fuel: the range under FUEL_KM (back over FUEL_KM + 10: no flicker): new for HOLD_MS, then grey while low;
+ *   - ice: the outside temperature down to ICE_C (as the car's snowflake), new for HOLD_MS once; again only after it
+ *     was ICE_C + 1 or more.
+ * list(): [{ level, key, fresh }], key = the English text (the caller translates).
+ */
+const FUEL_KM = 50, ICE_C = 3;
+class Own {
+    constructor(opts) {
+        opts = opts || {};
+        this.now = opts.now || (() => Date.now());
+        this.hold = opts.holdMs || HOLD_MS;
+        this.fuelOn = false; this.fuelAt = 0; this.iceAt = 0; this.iceArmed = true;
+    }
+    range(km) {
+        if (km == null || !isFinite(km)) return;
+        const low = this.fuelOn ? km < FUEL_KM + 10 : km < FUEL_KM;
+        if (low && !this.fuelOn) this.fuelAt = this.now();
+        this.fuelOn = low;
+    }
+    outside(t) {
+        if (t == null || !isFinite(t)) return;
+        if (t <= ICE_C && this.iceArmed) { this.iceArmed = false; this.iceAt = this.now(); } else if (t >= ICE_C + 1) this.iceArmed = true;
+    }
+    list() {
+        const n = this.now(), out = [];
+        if (this.fuelOn) out.push({ level: 'yellow', key: 'Low fuel', fresh: n - this.fuelAt < this.hold });
+        if (this.iceAt && n - this.iceAt < this.hold) out.push({ level: 'yellow', key: 'Risk of ice', fresh: true });
+        return out;
+    }
+}
+/** A warning view (Warn.view(), the doors' row) with our own ones (Own.list(), translated by tr) added. */
+function withOwn(w, own, tr) {
+    if (!own.length) return w;
+    const o = own.slice().sort((a, b) => (b.fresh ? 1 : 0) - (a.fresh ? 1 : 0)).map((x) => ({ level: x.level, text: tr(x.key), fresh: x.fresh, own: true }));
+    if (!w) return Object.assign({}, o[0], { more: o.length - 1 });
+    // a red one or a door stays first; else a new one of ours goes before a seen (grey) one
+    if (w.level !== 'red' && !w.door && !w.fresh && o[0].fresh) return Object.assign({}, o[0], { more: o.length + (w.more || 0) });
+    return Object.assign({}, w, { more: (w.more || 0) + o.length });
+}
+
+module.exports = { Warn, Own, withOwn, HOLD_MS, FUEL_KM, ICE_C, walk, levelOf };

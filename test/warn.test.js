@@ -4,7 +4,7 @@
 const assert = require('assert');
 const path = require('path');
 const Module = require('module');
-const { Warn, HOLD_MS, levelOf } = require('../apps/threeads_cluster/warn');
+const { Warn, Own, withOwn, HOLD_MS, levelOf } = require('../apps/threeads_cluster/warn');
 const { Theme } = require('../apps/threeads_cluster/theme');
 const { FakeCR } = require('../apps/threeads_cluster/fake_cr');
 const L = require('../apps/threeads_cluster/layout');
@@ -274,6 +274,27 @@ test('main.js: data sharing - asked on the screen (Yes, share / No), the answer 
         settings.set('telemetry', 'off');
         assert.strictEqual(e.on(), true);
     } finally { global.setInterval = realSI; }
+});
+
+test('0.40.0: our own warnings: low fuel (new, then grey while low, no flicker) and ice (new once, again after a thaw)', () => {
+    let t = 0;
+    const o = new Own({ now: () => t }), keys = () => o.list().map((x) => x.key + (x.fresh ? '*' : ''));
+    o.range(120); o.outside(8);
+    assert.deepStrictEqual(keys(), []);
+    o.range(49); assert.deepStrictEqual(keys(), ['Low fuel*'], 'under 50 km: new');
+    t += HOLD_MS + 1; assert.deepStrictEqual(keys(), ['Low fuel'], 'then grey');
+    o.range(55); assert.deepStrictEqual(keys(), ['Low fuel'], 'not off at 55 (back over 60 only)');
+    o.range(61); assert.deepStrictEqual(keys(), []);
+    o.outside(3); assert.deepStrictEqual(keys(), ['Risk of ice*'], '3 degrees: the ice warning');
+    t += HOLD_MS + 1; o.outside(2); assert.deepStrictEqual(keys(), [], 'once only');
+    o.outside(4); o.outside(3); assert.deepStrictEqual(keys(), ['Risk of ice*'], 'again after 4 degrees');
+    const tr = (x) => x;
+    assert.strictEqual(withOwn(null, [{ level: 'yellow', key: 'Low fuel', fresh: true }], tr).text, 'Low fuel');
+    const door = { level: 'yellow', text: 'Driver door open', fresh: true, more: 0, door: true };
+    const w = withOwn(door, [{ level: 'yellow', key: 'Low fuel', fresh: true }], tr);
+    assert.ok(w.door && w.more === 1, 'a door stays first, ours counted');
+    const seen = { level: 'yellow', text: 'X', fresh: false, more: 0 };
+    assert.strictEqual(withOwn(seen, [{ level: 'yellow', key: 'Risk of ice', fresh: true }], tr).text, 'Risk of ice', 'a new one of ours before a seen one');
 });
 
 (async () => {

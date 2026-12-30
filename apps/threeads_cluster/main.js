@@ -29,7 +29,7 @@ const L = require('./layout');
 const M = require('./media');
 const J = require('./jpeg');
 const RF = require('./radio_find');
-const { Warn } = require('./warn');
+const { Warn, Own: OwnWarn, withOwn } = require('./warn');
 const SideCam = require('./side');
 const Doors = require('./doors');
 const { Trip } = require('./trip');
@@ -690,7 +690,7 @@ function engine(ctx) {
 
         // 0.9.0: the car's warnings (Check Control) on the theme: our panel covers the BMW message, so we draw it ourselves,
         // discreetly, between the date and the bottom row (Figma 119:2). warn.js picks what is shown; always read (even with the theme off)
-        const ccw = new Warn();
+        const ccw = new Warn(), ownw = new OwnWarn();   // 0.40.0: our own low fuel / ice warnings
         st.ccSeen = null; st.warnTxt = '';
         // 0.16.0: which of the three answered, and why not (seen in the car: "no answer"), on the status screen
         st.cc = { list: false, names: false, fresh: false, err: '', gone: '' };
@@ -726,6 +726,8 @@ function engine(ctx) {
             let w = ccw.view();
             const dt = Doors.textOf(doorsOpen, tr);
             if (dt && !(w && w.level === 'red')) w = { level: 'yellow', text: dt, fresh: true, more: w ? 1 + (w.more || 0) : 0, door: true, cc: w };
+            ownw.range(st.range); ownw.outside(st.ext);
+            w = withOwn(w, ownw.list(), tr);
             if (theme) theme.setDoorText(dt);
             const txt = w ? w.level + (w.fresh ? ' new' : '') + ': ' + w.text + (w.more ? ' +' + w.more : '') : '';
             if (txt !== st.warnTxt) { st.warnTxt = txt; log.info(txt ? 'warning: ' + txt : 'no warnings'); render(); }

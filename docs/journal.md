@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.40.0, our own low fuel and ice warnings
+
+- "Mai exista o avertizare - de combustibil", "Nu am vazut-o niciodata. Si una de temperatura": on this car Check
+  Control never sends its list (every start: "no basicList after 60 s"), so the cluster's own warnings, under our
+  panel, were never written; the open doors come from the doors signal. warn.js Own: low fuel (range under 50 km;
+  off again over 60) new for 15 s, then grey while low; ice (outside 3 °C or less, as the car's snowflake) new for
+  15 s once, again after 4 °C. withOwn(): a red one or a door stays first, a new one of ours before a seen one, the
+  rest as "+N". Texts: "Rezerva de combustibil", "Pericol de polei" (and Thai).
+
 ## 0.39.4 (30.12.2026): no distance: "toward" and the street on two lines, centred
 
 - The photo (the phone sent no distance, only "toward Strada Mecanizarii"): "pune toward pe un rand si strada
