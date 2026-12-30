@@ -25,7 +25,7 @@ const themes = require('./themes');
 const { Display } = require('./display');
 const { HmiText } = require('./hmi-text');
 const { getLanguage } = require('./i18n');
-const { listSheet } = require('./sheet');
+const { listSheet, tileSheet } = require('./sheet');
 const { qrLogSheet } = require('./qrlog');
 const { SafeBoot, settingNamed } = require('./safeboot');
 const { Panic } = require('./panic');
@@ -662,8 +662,13 @@ function wireSettings(ctx) {
             // every app's last row: its log as QR codes (qrlog.js), for an issue sent without SSH
             const qrRow = { label: 'QR log', value: 'The app\'s log as codes to photograph', open: () => qrLogSheet({ file: LOG_FILE, app: SPEC.id, version: SPEC.version }) };
             // (the kit's own rows: Stop all at the top, Settings history before the QR log; ctx.kitFirstRows / kitRows)
-            const sh = listSheet(settings, null, { version: SPEC.version, first: ctx.kitFirstRows,
+            const full = () => listSheet(settings, null, { version: SPEC.version, first: ctx.kitFirstRows,
                 extra: () => settingsRows.concat(ctx.kitRows ? ctx.kitRows() : [], [qrRow]) });
+            // an app's tiles (ctx.settingsTiles: sheet.js tileSheet), the full list under More settings
+            const tiles = ctx.settingsTiles && (typeof ctx.settingsTiles === 'function' ? ctx.settingsTiles() : ctx.settingsTiles);
+            const sh = tiles ? tileSheet(settings, Object.assign({ version: SPEC.version, heading: SPEC.title, first: ctx.kitFirstRows,
+                more: full }, tiles))
+                : full();
             sh.settings = true;
             sh.onClose = () => refresh();
             if (d.openSheet(sh)) return null;

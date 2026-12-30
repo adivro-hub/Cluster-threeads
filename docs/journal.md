@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.45.0, the settings as tiles
+
+- Settings open on one page, no scrolling: a tile per setting with its values as buttons (kit sheet.js tileSheet,
+  hooked by ctx.settingsTiles in mgu.js wireSettings). Map shows two small pictures (Full / Part) to press.
+- Knob / tilt up-down go through every value in order, a press picks it; Done, Start/Stop theme, More settings
+  (the old full list: consumption unit, history, QR log) and Stop all on the left.
+- Card is greyed out with Map: Full ("Only with Map: Part").
+
 ## 0.44.0 (30.12.2026): BC in G: the instant consumption
 
 - "La o alta apasare de BC, as vrea sa inlocuiesc consumul mediu cu instant": G's BC steps: the average on the strip
