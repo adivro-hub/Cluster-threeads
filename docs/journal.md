@@ -6,6 +6,7 @@ Newest first. No personal data (the repo is becoming public).
 
 - The day look in the car (photo): "Bara cu 49 min, 57 16:51 pune pe verde google": the strip [17, 150, 110] (0.35.9's
   card green), all its text white ("In light. Text alb"). Night unchanged.
+- "Si sageata verde?": the day card's signs (the turn's and the next turn's) the same green.
 
 ## 0.39.1 (30.12.2026): no shade at the bottom of the map
 

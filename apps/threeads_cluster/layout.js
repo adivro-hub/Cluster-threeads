@@ -402,7 +402,8 @@ function gBlueCard(x, y, w, day) {
         C.bg.sep = [0, 0, 0, 30]; C.bg.outline = [0, 0, 0, 40]; C.bg.etaSep = false;
         C.texts.dist = Object.assign({}, C.texts.dist, { color: [0, 0, 0, 1] });
         C.texts.road = Object.assign({}, C.texts.road, { color: [0, 0, 0, 1] });
-        C.arrow = Object.assign({}, C.arrow, { color: [0, 0, 0, 255], hole: [255, 255, 255, 255] });
+        // 0.39.2: the signs in the strip's Google green ("Si sageata verde?"), the small one of the next turn too
+        C.arrow = Object.assign({}, C.arrow, { color: [17, 150, 110, 255], hole: [255, 255, 255, 255] });
         C.next = Object.assign({}, C.next, { gapColor: '#6b7078', color: [0, 0, 0, 0.85] });
         C.day = true;
     }
