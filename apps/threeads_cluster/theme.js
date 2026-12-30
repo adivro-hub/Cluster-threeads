@@ -160,6 +160,7 @@ class Theme extends EventEmitter {
         this.noCard = (o.cardStyle === 'none' || o.cardStyle === 'g') && o.sharpMap !== 'off';
         // 0.33.0: layout G ("2027 (test)"): card "None" with its pieces moved (layout.js G, gView), the map on the whole panel
         this.g = this.noCard && o.cardStyle === 'g';
+        this.noneBare = o.noneBare;
         this.NS = this.g ? L.G : L.NONE;
         this.dayLook = o.cardDay === 'day';
         if (this.g && o.cardDay === 'day') {
@@ -1039,7 +1040,9 @@ class Theme extends EventEmitter {
     }
 
     _cardSync() {
-        const phone = !!this.noCard && !!this.aaGuides;
+        // 0.42.0: B8 "None" with nothing on the map, CarPlay too (the user: "Unul din ele sa fie fara nimic, doar cu
+        // cover-ul in dreapta si muzica acolo"): no turn card, no arrival; G keeps its card
+        const phone = !!this.noCard && (!!this.aaGuides || (!this.g && this.noneBare !== false));   // (noneBare false: the card of 0.30-0.41, tests)
         const c = !!this.userCardOff || phone, e = !!this.userEtaOff || phone;
         if (c === !!this.cardOff && e === !!this.etaOff) return;
         this.cardOff = c; this.etaOff = e;

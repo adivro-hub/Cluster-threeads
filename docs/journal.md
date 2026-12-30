@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.42.0, Part map "None": nothing on the map
+
+- The photo (Map: Part, Card: Round): "Scoate ala negru cu melodia si directia ... Unul din ele sa fie fara nimic, doar
+  cu cover-ul in dreapta si muzica acolo", "nu mai vreau indicatiile in Apple CarPlay": Card "None" (B8) now has no
+  turn card and no arrival with CarPlay either (as with Android Auto, which draws its own); the cover on the right
+  and the song under the speed as before. G keeps its card.
+
 ## 0.41.1 (30.12.2026): the red only on the card, the tower fully black
 
 - In the car: "s-a colorat si partea de jos ... Nu vreau partea de jos in rosu ... unde e confortul, linia aia toata,

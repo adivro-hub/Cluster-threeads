@@ -1825,7 +1825,7 @@ test('0.29.0: B8 card "None": no card or arrival row of ours, the map layout b8w
     // 0.30.1: CarPlay draws no card on the cluster: without Android Auto guiding ours shows, with it again not
     th.setAaGuiding(false);
     const txt = () => [...cr.layers.values()].filter((l) => l.kind === 'text' && l.opts.visible !== false && l.text).map((l) => l.text);
-    assert.ok(txt().some((x) => /300/.test(x)), 'our card with CarPlay: ' + txt());
+    assert.ok(!txt().some((x) => /300/.test(x)), '0.42.0: nothing with CarPlay either: ' + txt());
     th.setCardOff(true);
     assert.ok(!txt().some((x) => /300/.test(x)), 'the setting "Turn card: off" still wins');
     th.setCardOff(false); th.setAaGuiding(true);
@@ -1843,7 +1843,7 @@ test('0.29.0: B8 card "None": no card or arrival row of ours, the map layout b8w
     assert.ok(p.opts.x >= L.slantX(L.B8, p.opts.y), 'the BC texts right of the map edge');
     assert.ok(!shown2.some((l) => /, \d{2}\.\d{2}\.\d{4}/.test(l.text)), 'the date makes room for the song');
     th.stop();
-    const off = new FakeCR(); new RoundTheme(off, { now: () => 0, timers: false, cardStyle: 'none', sharpMap: 'off' }).build();
+    const off = new FakeCR(); new RoundTheme(off, { now: () => 0, timers: false, cardStyle: 'none', noneBare: false, sharpMap: 'off' }).build();
     assert.strictEqual(off.hosts.get('map').opts.layout, undefined, 'without the sharp map our card stays (classic)');
 });
 
@@ -1867,7 +1867,7 @@ test('0.29.3: setting "Phone card position": the safe area (and so the layout) p
 });
 
 test('0.30.4: B8 "None" with CarPlay, a route, the song and both BC cards stays under 64 layers (70 in 0.30.3: refused in the car)', () => {
-    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none' }).build();
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none', noneBare: false }).build();
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei', then: { kind: 'turn', dir: 'LEFT', gap: 120 } });
     th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
@@ -1880,7 +1880,7 @@ test('0.30.4: B8 "None" with CarPlay, a route, the song and both BC cards stays 
 
 test('0.30.7: the centred CarPlay card keeps the arrival time right of "Arrive at" when the time changes (0.30.6 in the car: over it)', () => {
     let now = Date.UTC(2026, 11, 28, 11, 0);
-    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => now, timers: false, cardStyle: 'none' }).build();
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => now, timers: false, cardStyle: 'none', noneBare: false }).build();
     th.setAaGuiding(false);
     const turn = { kind: 'turn', dir: 'LEFT', dist: '10', unit: 'm', road: 'Exit the parking lot' };
     const check = (what) => {
@@ -1900,7 +1900,7 @@ test('0.31.0: the new turn arrows draw every kind (pixels, never empty but NONE)
     [[1, 0, 0], [1, -45, 0], [1, 90, 0], [1, -135, 0], [1, 25, 0], [3, 0, -1], [3, 0, 1], [2, 90, 1], [2, 999, 1], [2, -90, -1], [4, 0, 0], [5, 0, 0]]
         .forEach((e) => assert.ok(lit({ mode: e[0], angle: e[1], side: e[2] }) > 150, 'arrow ' + e.join(',')));
     assert.strictEqual(lit({ mode: 0, angle: 0, side: 0 }), 0);
-    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => Date.UTC(2026, 11, 28, 11, 0), timers: false, cardStyle: 'none' }).build();
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => Date.UTC(2026, 11, 28, 11, 0), timers: false, cardStyle: 'none', noneBare: false }).build();
     th.setAaGuiding(false);
     const etaY = () => cr.layers.get(th.refs.turn.etaLabel).opts.y;
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura' }, { travelS: 2100, distM: 30000 });
@@ -1913,7 +1913,7 @@ test('0.31.0: the new turn arrows draw every kind (pixels, never empty but NONE)
 });
 
 test('0.31.2: the camera speed limit: shown with a limit, hidden at its end and under an open BC card, B8 None + CarPlay under 61 layers', () => {
-    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none' }).build();
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none', noneBare: false }).build();
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' });
     th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
@@ -1945,7 +1945,7 @@ test('0.31.2: the camera speed limit: shown with a limit, hidden at its end and 
 });
 
 test('0.32.0: the speed limit from the map + camera is steady: it stays until the next value (0.35.8: no blink when new)', () => {
-    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none' }).build();
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none', noneBare: false }).build();
     const vis = () => cr.layers.get(th.refs.limit).opts.visible;
     th.setLimit(50, true); const t0 = th.limitT0;
     th.limitStep(t0 + 700); assert.ok(vis(), 'on at once, no blink');
@@ -1957,7 +1957,7 @@ test('0.32.0: the speed limit from the map + camera is steady: it stays until th
 });
 
 test('0.31.3: Thai street and song names in Inter (theme in English): the Thai letters come from Noto (0.26.6-0.31.2 dropped them)', () => {
-    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none', lang: 'en' }).build();
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'none', noneBare: false, lang: 'en' }).build();
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: '\u0e16\u0e19\u0e19\u0e2a\u0e38\u0e02\u0e38\u0e21\u0e27\u0e34\u0e17' });
     const road = cr.layers.get(th.refs.turn.texts.road).text || '';
