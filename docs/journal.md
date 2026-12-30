@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.38.0, the turn card for the phone's day map (setting), without the day / night probe
+## 0.38.0 (30.12.2026): the turn card for the phone's day map (setting), without the day / night probe
 
 - "Nu, modul il pun eu din setarile carplay": the phone's own day / night choice never reaches the car, so no signal
   can tell it; the probe below (0.37.2, never published) taken out again. A setting instead, "Turn card colours
