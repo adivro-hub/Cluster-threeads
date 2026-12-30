@@ -161,6 +161,14 @@ class Theme extends EventEmitter {
         // 0.33.0: layout G ("2027 (test)"): card "None" with its pieces moved (layout.js G, gView), the map on the whole panel
         this.g = this.noCard && o.cardStyle === 'g';
         this.NS = this.g ? L.G : L.NONE;
+        if (this.g && o.cardDay === 'day') {
+            // 0.39.0: the day look: the song (artist, title, time) and the volume black on the phone's light map
+            // ("Textul la melodie, nu e negru")
+            const SG = L.G.song, B = [0, 0, 0, 1];
+            this.NS = Object.assign({}, L.G, { song: Object.assign({}, SG, { artist: Object.assign({}, SG.artist, { color: B }),
+                title: Object.assign({}, SG.title, { color: B }), time: Object.assign({}, SG.time, { color: B }) }),
+                vol: Object.assign({}, L.G.vol, { color: B }) });
+        }
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
             this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
             // preview only (o.slantX): the slanted edge further left, a bigger right part

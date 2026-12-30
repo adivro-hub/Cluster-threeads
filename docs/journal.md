@@ -10,6 +10,8 @@ Newest first. No personal data (the repo is becoming public).
   Consumption unit, Language, Data sharing. The other 11 "hidden": their saved values kept (a Thai 330e's "E %", km/l).
 - main.js: once (_mapTypeV), a car that had chosen 2027 in the card setting (cardStyle g) gets Map Full; cardStyleOf()
   gives the theme 'g' with Full, else the card.
+- The day look's first photo ("Textul la melodie, nu e negru"): with Card colours Day the song (artist, title, time)
+  and the volume black on the light map (theme NS.song / NS.vol). Preview g-day-song.
 
 ## 0.38.1 (30.12.2026): no dark corner behind the song
 
