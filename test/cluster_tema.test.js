@@ -2035,7 +2035,7 @@ test('0.38.0: G\'s day card (setting "Turn card colours"): white, black texts an
     assert.deepStrictEqual(day.C.bg.colors.top.slice(0, 3), [255, 255, 255], 'day: white');
     assert.deepStrictEqual(day.C.bg.colors.eta.slice(0, 3), [17, 150, 110], '0.39.2: the arrival strip Google green');
     assert.deepStrictEqual([day.C.texts.dist.color, day.C.texts.road.color], [[0, 0, 0, 1], [0, 0, 0, 1]]);
-    assert.deepStrictEqual(day.C.arrow.color, [17, 150, 110, 255], '0.39.2: the signs green');
+    assert.deepStrictEqual(day.C.arrow.color, [0, 0, 0, 255], 'the signs black (0.39.2: not green)');
     assert.deepStrictEqual(day.C.eta.sub.color, [1, 1, 1, 1], 'the km and the arrival time white on it');
     assert.deepStrictEqual(night.C.bg.colors.eta.slice(0, 3), [5, 7, 12], 'night: the strip black');
     night.stop(); day.stop();
