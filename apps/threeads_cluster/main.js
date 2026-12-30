@@ -76,11 +76,12 @@ function engine(ctx) {
         // setting (Full = layout 2027, Part = B8 with its card); 8 settings shown, the rest hidden with their values.
         // Once: a car that had chosen 2027 in the card setting gets Full.
         if (settings.set && settings.get('_mapTypeV') !== 1) {
-            if (settings.get('cardStyle') === 'g') { settings.set('mapType', 'full', 'app'); settings.set('cardStyle', 'round', 'app'); }
+            if (settings.get('cardStyle') === 'g') { settings.set('mapType', 'full', 'app'); settings.set('cardStyle', 'card', 'app'); }
             settings.set('_mapTypeV', 1, 'app');
         }
         /** The theme's card style: 'g' with the full map, else the part map's card (a stray 'g' read as the default). */
-        const cardStyleOf = () => (settings.get('mapType') === 'full' ? 'g' : settings.get('cardStyle') === 'g' ? 'round' : settings.get('cardStyle'));
+        // 0.42.0: Part's card is G's turn card ('card') or nothing ('none'); round / classic are gone (aliases to 'card')
+        const cardStyleOf = () => (settings.get('mapType') === 'full' ? 'g' : settings.get('cardStyle') === 'none' ? 'none' : 'card');
         // 0.13.0: data sharing, only with the driver's OK (setting "Data sharing"; telemetry.js). Every log line also goes to
         // telemetry, which keeps the lines before a warning / error (never the ones about media or the destination)
         const consent = () => settings.get('telemetry') || 'ask';

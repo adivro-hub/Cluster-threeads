@@ -1740,8 +1740,12 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
     const cl = new Theme(new FakeCR(), { now: () => 0 }).build();
     assert.ok(!cl.refs.turn.disc, 'classic: no disc');
     const st = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'cardStyle')[0];
-    assert.strictEqual(st.default, 'round'); assert.deepStrictEqual(st.options.map((o) => o[0]), ['round', 'classic', 'none']);   // 0.39.0: 2027 is "Map: Full"
+    assert.strictEqual(st.default, 'card'); assert.deepStrictEqual(st.options.map((o) => o[0]), ['card', 'none']);   // 0.42.0: the full map's card or nothing
+    assert.deepStrictEqual(st.aliases, { round: 'card', classic: 'card' }, 'a saved round / classic becomes the card');
     assert.deepStrictEqual(st.when, { mapType: 'part' }, 'the card only with the part map');
+    const pc = new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'card' }).build();
+    assert.ok(pc.noCard && !pc.g && pc.partCard && pc.C.codes && pc.C.next, 'Part + card: B8 None with G\'s turn card');
+    pc.setAaGuiding(false); assert.ok(!pc.cardOff, 'shown with CarPlay'); pc.stop();
     const all = require('../apps/threeads_cluster/app.json').settings, shown = all.filter((x) => !x.hidden).map((x) => x.key);
     assert.deepStrictEqual(shown, ['mapType', 'cardDay', 'cardStyle', 'speedLimit', 'units', 'cons', 'lang', 'telemetry'], '0.39.0: 8 settings shown');
     assert.ok(/cardStyleOf\(\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')), 'main.js passes it');

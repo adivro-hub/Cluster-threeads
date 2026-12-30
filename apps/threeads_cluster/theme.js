@@ -155,12 +155,14 @@ class Theme extends EventEmitter {
         this.v = U.labels(L.B8, this.u);
         this.C = L.turnCard(this.v);
         // 0.27.0: the round card (setting "Turn and music card", B8 only): the turn and the song in one disc
-        this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' || o.cardStyle === 'g' ? 'classic' : 'round';
+        this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' || o.cardStyle === 'g' || o.cardStyle === 'card' ? 'classic' : 'round';
         // 0.29.0: "None": no turn card of ours (the phone's own on the sharp map, further right); the song on the right
-        this.noCard = (o.cardStyle === 'none' || o.cardStyle === 'g') && o.sharpMap !== 'off';
+        // 0.42.0: 'card' (Map Part): B8 "None" with G's turn card on the map ("Foloseste indicatiile asa cum sunt in harta full")
+        this.noCard = (o.cardStyle === 'none' || o.cardStyle === 'g' || o.cardStyle === 'card') && o.sharpMap !== 'off';
+        this.partCard = this.noCard && o.cardStyle === 'card';
         // 0.33.0: layout G ("2027 (test)"): card "None" with its pieces moved (layout.js G, gView), the map on the whole panel
         this.g = this.noCard && o.cardStyle === 'g';
-        this.noneBare = o.noneBare;
+        this.noneBare = this.partCard ? false : o.noneBare;
         this.NS = this.g ? L.G : L.NONE;
         this.dayLook = o.cardDay === 'day';
         if (this.g && o.cardDay === 'day') {
@@ -173,6 +175,7 @@ class Theme extends EventEmitter {
         }
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
             this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
+            if (this.partCard) { const T = L.GCARD.turn; this.C = L.gBlueCard(T.x, T.y, L.G.cardTR.w, o.cardDay === 'day'); this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.slantX): the slanted edge further left, a bigger right part
             if (o.slantX) {
                 const d = this.v.slant.x - o.slantX, M0 = this.v.media, B0 = M0.bg;   // the map narrower, the cover wider by d

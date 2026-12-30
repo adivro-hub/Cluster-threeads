@@ -188,25 +188,18 @@
           "day",
           "Day (white, for the phone's day map)"
         ]
-      ],
-      "when": {
-        "mapType": "full"
-      }
+      ]
     },
     {
       "key": "cardStyle",
       "label": "Card",
       "type": "choice",
-      "default": "round",
+      "default": "card",
       "markDefault": true,
       "options": [
         [
-          "round",
-          "Round: the turn and the song in one circle"
-        ],
-        [
-          "classic",
-          "Classic: the turn on the map, the song on the right"
+          "card",
+          "Turn card: as on the full map (the turn, the road number, the next turn)"
         ],
         [
           "none",
@@ -215,6 +208,10 @@
       ],
       "when": {
         "mapType": "part"
+      },
+      "aliases": {
+        "round": "card",
+        "classic": "card"
       }
     },
     {

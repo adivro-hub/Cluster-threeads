@@ -2,12 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.42.0, Part map "None": nothing on the map
+## Unreleased: 0.42.0, Part map: the full map's turn card, or nothing
 
 - The photo (Map: Part, Card: Round): "Scoate ala negru cu melodia si directia ... Unul din ele sa fie fara nimic, doar
   cu cover-ul in dreapta si muzica acolo", "nu mai vreau indicatiile in Apple CarPlay": Card "None" (B8) now has no
   turn card and no arrival with CarPlay either (as with Android Auto, which draws its own); the cover on the right
   and the song under the speed as before. G keeps its card.
+- "Foloseste indicatiile asa cum sunt in harta full": Part's Card is now "Turn card" (cardStyle 'card': B8 None with
+  G's black card, the road numbers and the next turn, on the map at 70,229, 427 wide; Day / Night as Full: "Card
+  colours" shown with both maps) or "None"; round and classic gone (aliases: a saved one becomes the card).
 
 ## 0.41.1 (30.12.2026): the red only on the card, the tower fully black
 
