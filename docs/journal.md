@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.43.0, the range at arrival on the turn card
+## 0.43.0 (30.12.2026): the range at arrival on the turn card
 
 - "Poti estima autonomia cu care ajung la destinatie?" -> Figma proposals; the user's photo of the card: "Pare ca este
   loc pentru o sageata si niste cifre"; "Doar km. Poti pune galben la sub 100. Rosu la sub 50. Alb normal", "Doar
