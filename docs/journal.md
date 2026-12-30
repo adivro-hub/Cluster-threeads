@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.43.2, the range at arrival no longer comes and goes
+## 0.43.2 (30.12.2026): the range at arrival no longer comes and goes
 
 - "A aparut si a disparut", "Nu m-am deplasat", "Aparut cateva secunde. Acum nu mai apare" (the photo: "46 min · 29 km
   · 23:49"): the number and its pump were 12 px short of the card's right padding, so a minute's change hid them.
