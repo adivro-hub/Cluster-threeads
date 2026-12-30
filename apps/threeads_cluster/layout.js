@@ -373,7 +373,13 @@ function gBlueCard(x, y, w) {
         // apart from the light blue night map
         // 0.36.6: black like the speed tower (Figma 337:60 C: "Cu negru sa incercam"), a fine line above the arrival and
         // round it, as the tower's
-        colors: { top: [5, 7, 12, 245], lanes: [17, 21, 28, 245], eta: [5, 7, 12, 245] }, sep: [255, 255, 255, 30], sepX: 22, outline: [255, 255, 255, 40] });
+        colors: { top: [5, 7, 12, 245], lanes: [5, 7, 12, 245], eta: [5, 7, 12, 245] }, sep: [255, 255, 255, 30], sepX: 22, outline: [255, 255, 255, 40],
+        lanes: 52 });   // 0.37.0: the next-turn row's height (C.next)
+    // 0.37.0 (Figma 340:60): the road number as a badge in the street (codes), the turn after on a row of its own (next):
+    // a small arrow, the distance to it, its street (with its badge); 24 px in, all centred on the row
+    // mid / mid2: the texts' middle in the card (the distance and one street line; a second line: that much lower), for the arrow
+    C.codes = { h: 28, em: 20, padX: 7, gap: 8, r: 5, w: 130, mid: 68.5, mid2: 11.5 };
+    C.next = { x: 22, arrow: 30, em: 20, gap: 12, gapColor: '#9aa6b8', color: [0.85, 0.87, 0.91, 1] };
     C.turn = Object.assign(C.turn, { h: 180 });
     C.arrow = { x: 6, y: 16, w: 96, h: 96, left: 16, fit: 60 };
     C.texts.dist = Object.assign(C.texts.dist, { x: 104, y: 20, w: 225, em: 50 });
@@ -385,6 +391,23 @@ function gBlueCard(x, y, w) {
     }
     C.eta = { row: true, words: false, gap: 13, label: { x: 22, dy: 13, em: 24, color: [0.56, 0.64, 0.75, 1] }, sub: { x: 22, dy: 13, em: 24, color: [0.86, 0.88, 0.92, 1] } };
     return C;
+}
+/*
+ * 0.37.0: a Romanian road number in a street's text (CarPlay puts it there: "toward DJ401 Bulevardul 1 Mai"): the
+ * motorways (A) and European roads (E) green, the national roads (DN) red, the county / local ones (DJ, DC) blue, as
+ * on the road's own signs (the user's choice of Figma 338:60 / 340:60). { code, kind, before, after, color } or null.
+ */
+// (a space allowed only after the two-letter ones: "DN 1", not "Strada A 2")
+const ROAD_CODE = /(^|[\s(\/,])((DN|DJ|DC) ?(\d{1,4}[A-Z]?)|(A|E)(\d{1,4}[A-Z]?))(?=$|[\s),.\/;:-])/;
+const ROAD_CODE_COLORS = { A: [0, 132, 61, 255], E: [0, 132, 61, 255], DN: [200, 16, 46, 255], DJ: [0, 87, 184, 255], DC: [0, 87, 184, 255] };
+function roadCode(s) {
+    s = String(s || '');
+    const m = ROAD_CODE.exec(s);
+    if (!m) return null;
+    const at = m.index + m[1].length;
+    const kind = m[3] || m[5], code = kind + (m[4] || m[6]);
+    return { code: code, kind: kind, color: ROAD_CODE_COLORS[kind],
+        before: s.slice(0, at).replace(/[\s,\/(\u00b7-]+$/, '').trim(), after: s.slice(at + m[2].length).replace(/^[\s,.\/:;)-]+/, '').trim() };
 }
 function roundTurnCard(v) {
     return Object.assign({}, ROUND_TURN, { trip: Object.assign({}, TURN_CARD.trip, v.trip) });
@@ -988,4 +1011,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { B8, NONE, noneView, G, gView, gMap, gSideView, gModuleCard, GCARD, gTurnCard, gCardAt, gBlueCard, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { roadCode, ROAD_CODE_COLORS, B8, NONE, noneView, G, gView, gMap, gSideView, gModuleCard, GCARD, gTurnCard, gCardAt, gBlueCard, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };

@@ -2,7 +2,24 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.36.6, the turn card black and wider, from the tower's left edge
+## Unreleased: 0.37.0, the road numbers as badges and the next turn on the turn card (with 0.36.6)
+
+- The user's photos (CarPlay's own card: "toward [401] Bulevardul 1 Mai", the next turn under it): "Am vazut ca primim
+  si codul drumurilor", "Vreau simulare. Hai sa gandim si virajul urmator. Uite cum face carplay", Figma 338:60 (badge
+  styles) and 340:60 (the simulation, "Ai grija la padding si centrarea icon-urilor"), "Arata ok.. hai sa vad in masina".
+- L.roadCode: a Romanian road number in the street's text (CarPlay puts it there; the road data shapes in the shared
+  log: description text NUM / NUM+): A and E green, DN red, DJ / DC blue, as on the road signs; a space only after the
+  two-letter ones ("DN 1", not "Strada A 2"). On G's card a badge (a picture, redrawn when the code changes): with words
+  before it "toward [DJ401]" on the first line and the rest on the second, else the badge first and the street after it.
+- The next turn on its own row (nav.js nextOf: the second event however far, not only within THEN_M as "then"): a small
+  arrow, the distance between them (when the distances to the destination give it), the street's badge (one picture)
+  and the street (a text); 22 px in, centred on the row; fine lines above it and above the arrival.
+- The big arrow centred on the distance and the street (one line or two) by its sign's white part (C.codes.mid).
+- One background picture for every shape of the card (one / two street lines, with / without the next row), redrawn
+  when the shape changes: G's turn card +3 layers (badge, next row, its street), the strip test with everything 61 of 64.
+- Previews g-next1..4.
+
+## 0.36.6 (in 0.37.0): the turn card black and wider, from the tower's left edge
 
 - The navy looked bright blue on the cluster (the photo). "Da-mi ceva ce exista deja in fundal", "Si poate fa-l mai
   lat": Figma 337:60 (427 px wide: the map's blocks, the map's light areas, the tower's black); "Cu negru sa

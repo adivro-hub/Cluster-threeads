@@ -323,6 +323,19 @@ function thenOf(a, b) {
     return gap <= THEN_M ? Object.assign({}, b, { gap: shown ? gap : null }) : null;
 }
 
+/**
+ * 0.37.0: the turn after a, however far, for G's next-turn row (as CarPlay's own card: "Hai sa gandim si virajul
+ * urmator. Uite cum face carplay"): { ...b, gap: metres or null }, or null (none, a "follow", the same turn twice).
+ */
+function nextOf(a, b) {
+    if (!a || !b || b.kind === 'follow') return null;
+    const same = [a.kind, a.dir, a.geom, a.exit, a.road].join('|') === [b.kind, b.dir, b.geom, b.exit, b.road].join('|');
+    let gap = null;
+    if (a.dtd !== null && b.dtd !== null && a.dtd - b.dtd > 0) gap = a.dtd - b.dtd;
+    if (same && gap === null) return null;
+    return Object.assign({}, b, { gap: gap });
+}
+
 /** One short log line for a manoeuvre, without the street (its length only). */
 function describe(m) {
     if (!m) return 'none';
@@ -437,7 +450,8 @@ function Tracker() {
             const r = decodeEvents(reply);
             if (!r.ok) { lastErr = r.error; return r; }
             lastErr = null; lastDataAt = now;
-            turn = r.events[0] ? Object.assign({}, r.events[0], { then: staleThen(r.uids) ? null : thenOf(r.events[0], r.events[1]) }) : null; turnAt = now;
+            const stale = staleThen(r.uids);
+            turn = r.events[0] ? Object.assign({}, r.events[0], { then: stale ? null : thenOf(r.events[0], r.events[1]), next: stale ? null : nextOf(r.events[0], r.events[1]) }) : null; turnAt = now;
             seen(turn, now);
             return r;
         },
@@ -680,4 +694,4 @@ function start(ctx, log, opts) {
     };
 }
 
-module.exports = { start, shapeOf, roadShape, probe, mono, Tracker, decodeEvent, decodeEvents, decodeLanes, decodeDart, thenOf, staleThen, straightOn, metres, describe, routingOf, STALE_MS, GIVE_WAY_MS, THEN_M };
+module.exports = { start, shapeOf, roadShape, probe, mono, Tracker, decodeEvent, decodeEvents, decodeLanes, decodeDart, thenOf, nextOf, staleThen, straightOn, metres, describe, routingOf, STALE_MS, GIVE_WAY_MS, THEN_M };

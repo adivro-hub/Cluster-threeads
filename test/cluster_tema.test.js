@@ -1997,7 +1997,7 @@ test('0.35.5: G with the right strip (gSide, the user\'s Figma 326:60): centred 
     th.setCover({ width: 64, height: 64, data: Buffer.alloc(64 * 64 * 4, 128) });
     th.setBc(1); th.setVolume(12); th.setLimit(90);
     const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
-    assert.ok(layers <= 60, 'layers ' + layers + ' (0.36.0: with the tyre card, 14)');
+    assert.ok(layers <= 61, 'layers ' + layers + ' (0.36.0: with the tyre card, 14; 0.37.0: the road badge and the next-turn row, 3)');
 });
 
 test('0.36.0: G\'s tyre card at a BC press (Figma 334:60): left, pressures and temperatures, the dots by state, the song and the limit kept', () => {
@@ -2019,7 +2019,42 @@ test('0.36.0: G\'s tyre card at a BC press (Figma 334:60): left, pressures and t
     th.setBc(0);
     assert.ok(!vis(r.card) && !vis(r.t[1].fl) && !vis(r.dots[3]), 'hidden again');
     const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
-    assert.ok(layers <= 60, 'layers ' + layers);
+    assert.ok(layers <= 61, 'layers ' + layers);
+    th.stop();
+});
+
+test('0.37.0: road numbers (L.roadCode): the code, its colour, the words before and after; none in a plain street', () => {
+    const c = L.roadCode('toward DJ401 Bulevardul 1 Mai');
+    assert.deepStrictEqual([c.code, c.kind, c.before, c.after], ['DJ401', 'DJ', 'toward', 'Bulevardul 1 Mai']);
+    assert.deepStrictEqual(c.color.slice(0, 3), [0, 87, 184], 'DJ blue');
+    assert.deepStrictEqual(L.roadCode('A1 spre Pitesti').color.slice(0, 3), [0, 132, 61], 'A green');
+    assert.deepStrictEqual(L.roadCode('DN 1 Soseaua').code, 'DN1', 'DN with a space');
+    assert.deepStrictEqual(L.roadCode('DN7 Gaesti').color.slice(0, 3), [200, 16, 46], 'DN red');
+    assert.strictEqual(L.roadCode('Ieșirea 12 · DN7 Găești').before, 'Ieșirea 12', 'the dot before it dropped');
+    ['Calea Victoriei', 'Strada A 2', 'Iesirea 2 - Soseaua Berceni', 'Exit 3', ''].forEach((s) => assert.strictEqual(L.roadCode(s), null, s));
+});
+
+test('0.37.0: G\'s turn card: the road badge in the street, the next turn on its own row, one background picture', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g', art: realArt }).build();
+    th.setAaGuiding(false);
+    const r = th.refs.turn, vis = (ref) => !!ref && cr.layers.get(ref).opts.visible !== false, O = (ref) => cr.layers.get(ref).opts;
+    th.setTurn({ kind: 'turn', dir: 'STRAIGHT_ON', dist: '800', unit: 'm', road: 'toward DJ401 Bulevardul 1 Mai',
+        next: { kind: 'turn', dir: 'RIGHT', road: 'DJ401 Bulevardul 1 Mai', gap: 0 } }, { travelS: 480, distM: 2900 });
+    assert.strictEqual(cr.layers.get(r.texts.road).text, 'toward', 'the words before the code on the first line');
+    assert.strictEqual(cr.layers.get(r.road2).text, 'Bulevardul 1 Mai', 'the rest on the second');
+    assert.ok(vis(r.code) && O(r.code).x > O(r.texts.road).x, 'the badge after "toward"');
+    assert.ok(vis(r.next) && vis(r.nextRoad) && cr.layers.get(r.nextRoad).text === 'Bulevardul 1 Mai', 'the next turn, its street without the code (in its badge)');
+    const bgH = r.bgH;
+    assert.ok(vis(r.bg) && O(r.bg).h === bgH && !r.bg2 && !r.bgL, 'one picture for every shape');
+    const eta2 = O(r.etaLabel).y;
+    th.setTurn({ kind: 'turn', dir: 'LEFT', dist: '150', unit: 'm', road: 'Strada Toporasi' }, { travelS: 60, distM: 200 });
+    assert.ok(!vis(r.code) && !vis(r.next) && !vis(r.nextRoad), 'no code, no next turn: none of them');
+    assert.strictEqual(cr.layers.get(r.texts.road).text, 'Strada Toporasi');
+    assert.strictEqual(O(r.texts.road).x, th.v.turn.x + th.C.texts.road.x, 'the street back in its place');
+    assert.strictEqual(O(r.etaLabel).y, eta2 - th.C.bg.two - th.C.bg.lanes, 'the arrival up by the second line and the row');
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '2.5', unit: 'km', road: 'A1 spre Pitesti' }, { travelS: 60, distM: 200 });
+    assert.ok(vis(r.code) && O(r.code).x === th.v.turn.x + th.C.texts.road.x, 'nothing before the code: the badge first');
+    assert.ok(O(r.texts.road).x > O(r.code).x, 'the street after it');
     th.stop();
 });
 

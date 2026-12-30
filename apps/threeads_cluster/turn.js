@@ -251,9 +251,7 @@ function cardView(m, dest, now, width, roadW, etaFormat) {
     const d = dest || { travelS: null, distM: null };
     // distance: only digits and units (its big font has only those, art.js DIST_CHARS)
     const dist = m.dist ? ascii(m.dist).replace(/[^0-9.,]/g, '') + ' ' + m.unit : '';
-    let road = clean(m.road || '');
-    if (m.kind === 'roundabout' && m.exit) road = thai(I.tr(lang, 'Exit ')) + m.exit + (road ? ' - ' + road : '');
-    if (m.kind === 'destination') road = road || thai(m.flag === false ? I.tr(lang, 'Stop') + (m.stop ? ' ' + m.stop : '') : I.tr(lang, 'Destination'));
+    const road = roadText(m);
     // 0.8.35: in the car (09.12.2026) finalDestinationInfo gave 0 m with 9 min left (after a recalculation): 0 with more
     // than a minute to go is not believable. Then the manoeuvre's distance to destination, then (when the manoeuvre is
     // the destination itself) its own distance; otherwise nothing, not "0 m"
@@ -270,7 +268,16 @@ function cardView(m, dest, now, width, roadW, etaFormat) {
         lanes: lanesOf(m.lanes),
         // the turn after, when it comes close (nav.js thenOf); gap: the metres between them, only when known exactly
         then: m.then ? { arrow: arrowOf(m.then), gap: m.then.gap != null ? fmtKm(m.then.gap) : '' } : null,
+        // 0.37.0: the turn after it, however far (G's next-turn row): its arrow, the distance between them, its street
+        next: m.next ? { arrow: arrowOf(m.next), gap: m.next.gap != null ? fmtKm(m.next.gap) : '', road: roadText(m.next) } : null,
     };
+}
+/** A manoeuvre's street as the card shows it: a roundabout's exit, the destination / a stop when it has none. */
+function roadText(m) {
+    let road = clean(m.road || '');
+    if (m.kind === 'roundabout' && m.exit) road = thai(I.tr(lang, 'Exit ')) + m.exit + (road ? ' - ' + road : '');
+    if (m.kind === 'destination') road = road || thai(m.flag === false ? I.tr(lang, 'Stop') + (m.stop ? ' ' + m.stop : '') : I.tr(lang, 'Destination'));
+    return road;
 }
 
 module.exports = { MODE, LANE_DIRS, LANES_MAX, laneWindow, lanesOf, arrowOf, clockRO, dateRO, bucharestOffset, setCarClock, setUnits, setLang, destinationOf, fmtLeft, fmtKm, ascii, clean, thai, fit, cardView };

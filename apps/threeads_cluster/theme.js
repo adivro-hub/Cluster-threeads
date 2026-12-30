@@ -1584,11 +1584,12 @@ class Theme extends EventEmitter {
         }
     }
 
-    _gcardImage(B, lanes, two) {
+    _gcardImage(B, lanes, two, into) {
         // 0.31.0: two = the street on two lines: the turn part B.two taller (the arrival block lower)
+        // 0.37.0: into = { ref, h }: drawn into that layer (h tall, transparent under the card), not a new one
         if (two) B = Object.assign({}, B, { top: B.top + B.two });
-        const P = 0, h = B.top + (lanes ? B.lanes : 0) + B.eta, W = B.w + 2 * P, H = h + 2 * P;
-        const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: 1, x: B.x - P, y: B.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
+        const P = 0, h = B.top + (lanes ? B.lanes : 0) + B.eta, W = B.w + 2 * P, H = into ? into.h : h + 2 * P;
+        const ref = into ? into.ref : this.cr.image({ target: 'panel', klass: 'overlay', z: 1, x: B.x - P, y: B.y - P, w: W, h: H, iw: W, ih: H, fps: 1, visible: false });
         const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(W, H), K = B.colors;
         cv.clear([0, 0, 0, 0]);
         if (B.none) { this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length)); return ref; }   // preview: no background
@@ -1611,8 +1612,9 @@ class Theme extends EventEmitter {
         cv.roundRect(P, P, B.w, mid, B.r, lanes ? K.lanes : K.top);
         cv.roundRect(P, P + mid - B.r, B.w, B.r, 0, lanes ? K.lanes : K.top);
         if (lanes) { cv.roundRect(P, P, B.w, B.top, B.r, K.top); cv.roundRect(P, P + B.top - B.r, B.w, B.r, 0, K.top); }
-        // 0.36.6: the black card: a fine line above the arrival and an outline, like the tower's
-        if (B.sep) { const sx = B.sepX != null ? B.sepX : 24; cv.fillRect(P + sx, P + mid, B.w - sx * 2, 1, B.sep); }
+        // 0.36.6: the black card: a fine line above the arrival and an outline, like the tower's; 0.37.0: and above the
+        // next-turn row
+        if (B.sep) { const sx = B.sepX != null ? B.sepX : 24; cv.fillRect(P + sx, P + mid, B.w - sx * 2, 1, B.sep); if (lanes) cv.fillRect(P + sx, P + B.top, B.w - sx * 2, 1, B.sep); }
         if (B.outline && cv.strokeRoundRect) cv.strokeRoundRect(P + 0.5, P + 0.5, B.w - 1, h - 1, B.r, 1, B.outline);
         this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         return ref;
@@ -1821,7 +1823,13 @@ class Theme extends EventEmitter {
         refs.font_big = fr.big; refs.font_small = fr.small;
         const RD = this.round;
         if (RD) { refs.disc = this._discImage(0); refs.discOn = false; }
-        if (C.bg) {
+        if (C.bg && C.next) {
+            // 0.37.0: G: one picture, as tall as the tallest card (two street lines and the next-turn row), redrawn when
+            // the card's shape changes (_gBg): 2 layers fewer than one picture per shape
+            const B = C.bg, H = B.top + B.two + B.lanes + B.eta;
+            refs.bg = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: B.x, y: B.y, w: B.w, h: H, iw: B.w, ih: H, fps: 1, visible: false });
+            refs.bgH = H; refs.bgL = null; refs.bg2 = null;
+        } else if (C.bg) {
             refs.bg = this._gcardImage(C.bg, false); refs.bgL = C.noStrip ? null : this._gcardImage(C.bg, true);
             refs.bg2 = null;   // 0.31.0: the street on two lines; 0.36.6: made the first time it is wanted (pixel memory)
         }
@@ -1871,6 +1879,15 @@ class Theme extends EventEmitter {
             refs.trip = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: P.x, y: P.y, w: P.w, h: h,
                 font: refs['font_' + P.font], size: h, color: P.color, align: 'left', max: 48, text: '', visible: false });
         }
+        // 0.37.0: G: the road number's badge (a picture redrawn when the code changes) and the next-turn row (a picture:
+        // the small arrow, the distance and the next street's badge; the street a text after it)
+        if (C.codes) refs.code = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: R.x, y: R.y, w: C.codes.w, h: C.codes.h, iw: C.codes.w, ih: C.codes.h, fps: 1, visible: false });
+        if (C.next) {
+            const N = C.next, nw = C.bg.w - 2 * N.x, nh = C.bg.lanes, hr = fonts.small.px(N.em);
+            refs.next = cr.image({ target: 'panel', klass: 'overlay', z: 2, x: R.x + N.x, y: R.y, w: nw, h: nh, iw: nw, ih: nh, fps: 1, visible: false });
+            refs.nextRoad = cr.text({ target: 'panel', klass: 'overlay', z: 2, x: R.x + N.x, y: R.y, w: nw, h: hr,
+                font: refs.font_small, size: hr, color: N.color, align: 'left', max: 48, text: '', visible: false });
+        }
         // the row below the card: background, lanes, "then" + small arrow + distance
         // 0.30.6: C.noStrip (the CarPlay card, the user: "Then si benzile le putem elimina?"): none of it, 6 layers less
         const St = C.strip, Th = St.then, y = R.y + St.y, small = fonts.small;
@@ -1896,7 +1913,7 @@ class Theme extends EventEmitter {
         this.refs.turn = refs;
         this.turnShown = { visible: false, arrow: '', texts: {}, strip: '', lanes: '', thenArrow: '', gap: '', vis: {} };
         // all start hidden
-        [refs.arrow, refs.strip, refs.lanes, refs.thenText, refs.thenArrow, refs.thenGap, refs.road2]
+        [refs.arrow, refs.strip, refs.lanes, refs.thenText, refs.thenArrow, refs.thenGap, refs.road2, refs.code, refs.next, refs.nextRoad]
             .concat(Object.keys(refs.texts).map((k) => refs.texts[k])).filter((ref) => ref).forEach((ref) => { this.turnShown.vis[ref] = false; });
     }
 
@@ -1989,7 +2006,9 @@ class Theme extends EventEmitter {
         const RD = this.round, music = !!(RD && this.media && this.media.on);
         const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), RD || C.texts.road.two ? 0 : C.texts.road.w, this.timeFormat);
         const card = full && !this.cardOff && !this._roundBlocked() ? full : null, tripVis = !!full && !this.etaOff;
-        if (card && C.texts.road.two) {
+        const code = card && C.codes && C.texts.road.two ? this._codeOf(card.road) : null;
+        if (code) this._codeRoad(card, code);
+        else if (card && C.texts.road.two) {
             const two = M.wrap2(card.road || '', C.texts.road.w, (s) => small.width(s, C.texts.road.em));
             card.road = two[0]; card.road2 = two[1];
         }
@@ -2005,8 +2024,17 @@ class Theme extends EventEmitter {
         this._vis(r.trip, tripVis && !C.eta);
         const lanesOn = !C.noStrip && !!(card && ((card.lanes && card.lanes.n) || card.then));
         const two = !!(C.bg && C.bg.two && card && card.road2);   // 0.31.0: the street on two lines: the taller picture
+        const nx = !!(C.next && card && card.next);   // 0.37.0: the next-turn row
+        if (r.bgH) {
+            const k = (two ? 't' : '') + (nx ? 'n' : '');
+            if (vis && sh.bgShape !== k) { sh.bgShape = k; this._gcardImage(C.bg, nx, two, { ref: r.bg, h: r.bgH }); }
+            this._vis(r.bg, vis);
+        } else {
         if (vis && two && !r.bg2) r.bg2 = this._gcardImage(C.bg, false, true);
-        this._vis(r.bg, vis && !lanesOn && !two); this._vis(r.bgL, vis && lanesOn); this._vis(r.bg2, vis && two);   // 0.30.3: the CarPlay card, with / without lanes
+        this._vis(r.bg, vis && !lanesOn && !two); this._vis(r.bgL, vis && lanesOn); this._vis(r.bg2, vis && two);
+        }
+        if (C.codes) this._codeShow(vis ? code : null, card);
+        if (C.next) this._gNext(vis && nx ? card.next : null, two);   // 0.30.3: the CarPlay card, with / without lanes
         this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
         this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card
         this._strip(card);
@@ -2019,7 +2047,7 @@ class Theme extends EventEmitter {
         }
         if (this.round && was !== vis) this._mediaVis(true);   // 0.27.0: the song moves up / down, the disc
         this._discVis();
-        if (C.eta) this._gEta(full, tripVis && vis, lanesOn, two);
+        if (C.eta) this._gEta(full, tripVis && vis, lanesOn || nx, two);
         if (C.texts.road.two && card) {
             // 0.30.3: the street on one line: the arrow, the distance and the street centred up / down in the turn part
             // 0.30.5: with no background behind it (bg.noTop) all of it goes a whole line down, to sit on the arrival block
@@ -2046,6 +2074,11 @@ class Theme extends EventEmitter {
             if (C.arrowImg) {
                 const d = TI.draw(this.art.Canvas || require('./art').Canvas, a, C.arrow.w, C.arrow.fit ? { left: C.arrow.left, box: C.arrow.fit } : null);
                 this.cr.pixels(r.arrow, null, Buffer.from(d.buffer, d.byteOffset, d.length));
+                if (C.codes) {   // 0.37.0: where the sign's white part is, up / down (its middle), to centre it on the texts
+                    let y0 = -1, y1 = -1;
+                    for (let y = 0; y < C.arrow.w; y++) for (let x = 0; x < C.arrow.w; x++) if (d[(y * C.arrow.w + x) * 4 + 3] > 128) { if (y0 < 0) y0 = y; y1 = y; break; }
+                    sh.arrowMid = y0 < 0 ? C.arrow.w / 2 : (y0 + y1 + 1) / 2;
+                }
             } else this.cr.uniform(r.arrow, 'u_arrow', [a.mode, a.angle, a.side, 0]);
         }
         Object.keys(r.texts).forEach((k) => {
@@ -2053,6 +2086,12 @@ class Theme extends EventEmitter {
             sh.texts[k] = card[k];
             this.cr.setText(r.texts[k], card[k]);
         });
+        if (C.codes && C.codes.mid) {
+            // 0.37.0: the sign's middle on the texts' middle (the distance and the street, one line or two: "centrarea
+            // icon-urilor"), whatever the sign's shape
+            const mid = C.codes.mid + (card.road2 ? C.codes.mid2 : 0), ady = Math.round(mid - C.arrow.y - (sh.arrowMid || C.arrow.w / 2));
+            if (sh.arrowDy !== ady) { sh.arrowDy = ady; this.cr.set(r.arrow, { y: this.v.turn.y + C.arrow.y + ady }); }
+        }
         this._center(card);
         if (this.C.center || this.C.etaCenter) this._gCenter(card, lanesOn);
         return card;
@@ -2077,6 +2116,90 @@ class Theme extends EventEmitter {
 
     /** 0.30.3: the CarPlay card's arrival block: "Ajungi la" (regular) + the time (bold: drawn twice, 1 px apart),
      *  then the time and km left; under the lanes row when there is one. */
+    /** 0.37.0: the road number in a street (L.roadCode) when its badge can be drawn, else null. */
+    _codeOf(s) {
+        const A = this.art.drawTextIn ? this.art : null;
+        return A && this.art.Canvas ? L.roadCode(s) : null;
+    }
+    _codeW(code) { const K = this.C.codes; return Math.min(K.w, Math.ceil(this.fonts.small.width(code, K.em)) + 2 * K.padX + 2); }
+    /** The badge (K.h high, bw wide) on cv at x, y: the code's colour, a white edge, the code in white (bold: drawn twice). */
+    _codeDraw(cv, x, y, code, bw) {
+        const K = this.C.codes;
+        cv.roundRect(x, y, bw, K.h, K.r, code.color);
+        if (cv.strokeRoundRect) cv.strokeRoundRect(x + 0.75, y + 0.75, bw - 1.5, K.h - 1.5, K.r, 1.5, [255, 255, 255, 230]);
+        [0, 0.6].forEach((dx) => this.art.drawTextIn('inter', cv, code.code, x + bw / 2 + dx, Math.round(y + K.h / 2 + K.em * 0.36), K.em, '#ffffff', 'center'));
+    }
+    /**
+     * 0.37.0: the street with its road number (Figma 340:60): the words before the code on the first line and the badge
+     * after them, the rest on the second ("spre [DJ401] / Bulevardul 1 Mai"); with nothing before it the badge first and
+     * the street after it on the same line (wrapping to the second).
+     */
+    _codeRoad(card, code) {
+        const C = this.C, K = C.codes, wf = (s) => this.fonts.small.width(s, C.texts.road.em), W = C.texts.road.w, bw = this._codeW(code.code);
+        if (code.before) {
+            card.road = T.fit(code.before, W - bw - K.gap, wf); card.road2 = code.after ? T.fit(code.after, W, wf) : '';
+            card.codeX = Math.ceil(wf(card.road)) + K.gap; card.roadDx = 0;
+        } else {
+            const two = M.wrap2(code.after, W - bw - K.gap, wf);
+            card.road = two[0]; card.road2 = two[1]; card.codeX = 0; card.roadDx = bw + K.gap;
+        }
+        card.code = code; card.codeW = bw;
+    }
+    /** The badge layer: drawn when the code changes, placed on the first street line; the street moved right after it. */
+    _codeShow(code, card) {
+        const r = this.refs.turn, sh = this.turnShown, C = this.C, K = C.codes, R = this.v.turn;
+        const dx = card && card.roadDx ? card.roadDx : 0;
+        if (sh.roadDx !== dx) { sh.roadDx = dx; this.cr.set(r.texts.road, { x: R.x + C.texts.road.x + dx }); }
+        this._vis(r.code, !!code);
+        if (!code) return;
+        if (sh.code !== code.code) {
+            sh.code = code.code;
+            const Canvas = this.art.Canvas, cv = new Canvas(K.w, K.h);
+            cv.clear([0, 0, 0, 0]);
+            this._codeDraw(cv, 0, 0, code, card.codeW);
+            this.cr.pixels(r.code, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        }
+        const hr = this.fonts.small.px(C.texts.road.em), x = R.x + C.texts.road.x + card.codeX, y = R.y + C.texts.road.y + (sh.gDy || 0) + Math.round((hr - K.h) / 2);
+        const at = x + ',' + y;
+        if (sh.codeAt !== at) { sh.codeAt = at; this.cr.set(r.code, { x: x, y: y }); }
+    }
+    /** 0.37.0: the next-turn row: its small arrow, the distance and the street's badge in one picture, the street after it. */
+    _gNext(nx, two) {
+        const r = this.refs.turn, sh = this.turnShown, C = this.C, N = C.next, R = this.v.turn;
+        this._vis(r.next, !!nx);
+        if (!nx) { this._vis(r.nextRoad, false); return; }
+        const code = this._codeOf(nx.road), y0 = R.y + C.bg.top + (two ? C.bg.two : 0), a = nx.arrow;
+        const key = [a.mode, a.angle, a.side, nx.gap, code ? code.code : '', y0].join('|');
+        const nw = C.bg.w - 2 * N.x, nh = C.bg.lanes, small = this.fonts.small;
+        let x = N.arrow + N.gap;
+        if (nx.gap) x += Math.ceil(small.width(nx.gap, N.em)) + N.gap;
+        const bw = code ? this._codeW(code.code) : 0;
+        if (sh.next !== key) {
+            sh.next = key;
+            const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(nw, nh);
+            cv.clear([0, 0, 0, 0]);
+            const ar = TI.draw(Canvas, a, N.arrow, { left: 8, box: 80 }), ay = Math.round((nh - N.arrow) / 2);
+            for (let yy = 0; yy < N.arrow; yy++) for (let xx = 0; xx < N.arrow; xx++) {
+                const i = (yy * N.arrow + xx) * 4, o = ((ay + yy) * nw + xx) * 4;
+                cv.d[o] = ar[i]; cv.d[o + 1] = ar[i + 1]; cv.d[o + 2] = ar[i + 2]; cv.d[o + 3] = ar[i + 3];
+            }
+            const A = this.art.drawTextIn ? this.art : require('./art');
+            if (nx.gap) A.drawTextIn('inter', cv, nx.gap, N.arrow + N.gap, Math.round(nh / 2 + N.em * 0.36), N.em, N.gapColor, 'left');
+            if (code) this._codeDraw(cv, x, Math.round((nh - C.codes.h) / 2), code, bw);
+            this.cr.pixels(r.next, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+            this.cr.set(r.next, { y: y0 });
+        }
+        const road = code ? [code.before, code.after].filter(Boolean).join(' ') : nx.road || '';
+        const tx = x + (code ? bw + C.codes.gap : 0), hr = small.px(N.em), tw = nw - tx;
+        const txt = T.fit(road, tw, (s) => small.width(s, N.em)), at = [tx, y0, txt].join('|');
+        this._vis(r.nextRoad, !!txt);
+        if (txt && sh.nextAt !== at) {
+            sh.nextAt = at;
+            this.cr.set(r.nextRoad, { x: R.x + N.x + tx, y: y0 + Math.round((nh - hr) / 2) });
+            this.cr.setText(r.nextRoad, txt);
+        }
+    }
+
     _gEta(full, on, lanes, two) {
         const r = this.refs.turn, C = this.C, E = C.eta, R = this.v.turn, sh = this.turnShown, f = this.fonts;
         const t = on && full ? full.eta || '' : '';
