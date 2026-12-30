@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.44.0, BC in G: the instant consumption
+## 0.44.0 (30.12.2026): BC in G: the instant consumption
 
 - "La o alta apasare de BC, as vrea sa inlocuiesc consumul mediu cu instant": G's BC steps: the average on the strip
   -> the tyre card (hidden by itself after 10 s, back to the average) -> the instant consumption in the strip's row
