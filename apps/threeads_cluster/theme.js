@@ -175,7 +175,7 @@ class Theme extends EventEmitter {
                 // 0.34.0: the turn card top right, B8's colours (o.gCard 'module': the 0.33 module left of the tower)
                 this.gSide = o.gSide !== false;   // 0.35.5: the right strip by default (o.gSide false: the band of 0.35.4, previews)
                 if (this.gSide) this.v = L.gSideView(this.v);   // 0.35.5: the right strip; the card as below
-                if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = o.gCardBlue === false ? L.gCardAt(T.k, T.x, T.y) : L.gBlueCard(T.x, T.y, T.w); }   // 0.35.0: the Android Auto-like blue card
+                if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = o.gCardBlue === false ? L.gCardAt(T.k, T.x, T.y) : L.gBlueCard(T.x, T.y, T.w, o.cardDay === 'day'); }   // 0.35.0: the Android Auto-like blue card
                 this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
@@ -1614,7 +1614,7 @@ class Theme extends EventEmitter {
         if (lanes) { cv.roundRect(P, P, B.w, B.top, B.r, K.top); cv.roundRect(P, P + B.top - B.r, B.w, B.r, 0, K.top); }
         // 0.36.6: the black card: a fine line above the arrival and an outline, like the tower's; 0.37.0: and above the
         // next-turn row
-        if (B.sep) { const sx = B.sepX != null ? B.sepX : 24; cv.fillRect(P + sx, P + mid, B.w - sx * 2, 1, B.sep); if (lanes) cv.fillRect(P + sx, P + B.top, B.w - sx * 2, 1, B.sep); }
+        if (B.sep) { const sx = B.sepX != null ? B.sepX : 24; if (B.etaSep !== false) cv.fillRect(P + sx, P + mid, B.w - sx * 2, 1, B.sep); if (lanes) cv.fillRect(P + sx, P + B.top, B.w - sx * 2, 1, B.sep); }
         if (B.outline && cv.strokeRoundRect) cv.strokeRoundRect(P + 0.5, P + 0.5, B.w - 1, h - 1, B.r, 1, B.outline);
         this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         return ref;
@@ -2072,7 +2072,7 @@ class Theme extends EventEmitter {
         if (ak !== sh.arrow) {
             sh.arrow = ak;
             if (C.arrowImg) {
-                const d = TI.draw(this.art.Canvas || require('./art').Canvas, a, C.arrow.w, C.arrow.fit ? { left: C.arrow.left, box: C.arrow.fit, hole: C.arrow.hole } : null);
+                const d = TI.draw(this.art.Canvas || require('./art').Canvas, a, C.arrow.w, C.arrow.fit ? { left: C.arrow.left, box: C.arrow.fit, hole: C.arrow.hole, color: C.arrow.color } : null);
                 this.cr.pixels(r.arrow, null, Buffer.from(d.buffer, d.byteOffset, d.length));
                 if (C.codes) {   // 0.37.0: where the sign's white part is, up / down (its middle), to centre it on the texts
                     let y0 = -1, y1 = -1;
@@ -2178,7 +2178,7 @@ class Theme extends EventEmitter {
             sh.next = key;
             const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(nw, nh);
             cv.clear([0, 0, 0, 0]);
-            const ar = TI.draw(Canvas, a, N.arrow, { left: 8, box: 80, hole: C.arrow.hole }), ay = Math.round((nh - N.arrow) / 2);
+            const ar = TI.draw(Canvas, a, N.arrow, { left: 8, box: 80, hole: C.arrow.hole, color: C.arrow.color }), ay = Math.round((nh - N.arrow) / 2);
             for (let yy = 0; yy < N.arrow; yy++) for (let xx = 0; xx < N.arrow; xx++) {
                 const i = (yy * N.arrow + xx) * 4, o = ((ay + yy) * nw + xx) * 4;
                 cv.d[o] = ar[i]; cv.d[o + 1] = ar[i + 1]; cv.d[o + 2] = ar[i + 2]; cv.d[o + 3] = ar[i + 3];

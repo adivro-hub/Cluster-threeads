@@ -252,63 +252,6 @@ function engine(ctx) {
             });
         }
         { const vt = setTimeout(() => { try { videoSinks(); } catch (e) { log.info('video sinks: ' + String(e && e.message || e).slice(0, 120)); } }, 60000); if (vt && vt.unref) vt.unref(); }
-        /*
-         * 0.37.2: day / night ("Noi stim cand harta este night/day?", "Da, culorile"): the car tells the phone when to
-         * switch its map; we read no such signal yet. Read-only, once per version, 90 s after the start: the names in the
-         * unit's SOME/IP catalog (/etc/oap/someip/someip-interfaces.json, what the installer builds the app's interfaces
-         * from) that speak of day / night, dimming, twilight, the light sensor or the headlights, each with the interface
-         * it is in, logged as warnings (the telemetry keeps them). Nothing is subscribed, nothing changed.
-         */
-        function dayNightNames() {
-            const path = require('path');
-            const mark = ctx.dataDir ? path.join(ctx.dataDir, 'daynight.txt') : '';
-            const ver = String(ctx.spec && ctx.spec.version);
-            try { if (mark && fs.readFileSync(mark, 'utf8') === ver) return; } catch (e) { /* first time */ }
-            const RX = /"(de\.bmw\.[A-Za-z0-9_.]{3,90})"|"([A-Za-z0-9_]*(?:[Nn]ight|[Dd]ay[A-Z_]|[Dd]aylight|[Dd]imm|[Tt]wilight|[Dd]usk|[Ll]ightSensor|[Ll]ightsensor|[Bb]rightness|[Ii]llumin|[Hh]eadlight|[Ll]owBeam|[Dd]rivingLight)[A-Za-z0-9_]*)"/g;
-            const found = {};
-            let iface = '?', tail = '', st;
-            const done = (err) => {
-                const list = Object.keys(found).slice(0, 80), parts = [];
-                (list.length ? list : [err || 'none']).forEach((x) => { if (parts.length && (parts[parts.length - 1] + ' | ' + x).length <= 340) parts[parts.length - 1] += ' | ' + x; else parts.push(String(x).slice(0, 340)); });
-                parts.slice(0, 6).forEach((x, i) => log.warn('day/night names ' + (i + 1) + '/' + Math.min(parts.length, 6) + ': ' + x));
-                try { if (mark) fs.writeFileSync(mark, ver); } catch (e) { /* next start */ }
-            };
-            try { st = fs.createReadStream('/etc/oap/someip/someip-interfaces.json', { highWaterMark: 256 * 1024 }); } catch (e) { done('cannot read: ' + String(e && e.message || e).slice(0, 60)); return; }
-            st.on('data', (b) => {
-                const t = tail + b.toString('latin1');
-                let m; RX.lastIndex = 0;
-                while ((m = RX.exec(t))) { if (m[1]) iface = m[1].replace(/^de\.bmw\./, ''); else found[iface + '.' + m[2]] = true; }
-                tail = t.slice(-120);
-            });
-            st.on('error', (e) => done('cannot read: ' + String(e && e.message || e).slice(0, 60)));
-            st.on('end', () => nightStrings('/usr/bin/carplay', 'carplay', () => nightStrings('/usr/bin/aapd', 'aapd', () => done())));
-        }
-        /*
-         * 0.37.2: CarPlay's map has a day and a night look ("Carplay are varianta de zi/noapte, pentru harta. Asta ma
-         * intereseaza"): the car tells the phone which. The strings in the phone daemons that speak of night / day mode
-         * (with the text around them: the interface or setting they read it from), logged with the catalog's names.
-         */
-        function nightStrings(file, tag, cb) {
-            const RX = /[\x20-\x7e]{0,48}(?:[Nn]ight[Mm]ode|NIGHT_MODE|night_mode|[Dd]ay[Nn]ight|DAY_NIGHT|day_night|[Nn]ightMode|isNight|appearance[Mm]ode|[Dd]arkMode|dark_mode)[\x20-\x7e]{0,48}/g;
-            const seen = {};
-            let tail = '', st;
-            const end = () => {
-                const list = Object.keys(seen).slice(0, 30), parts = [];
-                (list.length ? list : ['none']).forEach((x) => { if (parts.length && (parts[parts.length - 1] + ' | ' + x).length <= 340) parts[parts.length - 1] += ' | ' + x; else parts.push(String(x).slice(0, 340)); });
-                parts.slice(0, 4).forEach((x, i) => log.warn('day/night ' + tag + ' ' + (i + 1) + '/' + Math.min(parts.length, 4) + ': ' + x));
-                cb();
-            };
-            try { st = fs.createReadStream(file, { highWaterMark: 256 * 1024 }); } catch (e) { seen['cannot read: ' + String(e && e.message || e).slice(0, 60)] = true; end(); return; }
-            st.on('data', (b) => {
-                const t = tail + b.toString('latin1');
-                let m; RX.lastIndex = 0;
-                while ((m = RX.exec(t))) seen[m[0].trim()] = true;
-                tail = t.slice(-120);
-            });
-            st.on('error', (e) => { seen['cannot read: ' + String(e && e.message || e).slice(0, 60)] = true; end(); });
-            st.on('end', end);
-        }
-        { const dt = setTimeout(() => { try { dayNightNames(); } catch (e) { log.info('day/night names: ' + String(e && e.message || e).slice(0, 120)); } }, 90000); if (dt && dt.unref) dt.unref(); }
         // 0.33.6: the last phone kind (carplay / aa), for G's map layout at the next connection
         const PHONE_FILE = ctx.dataDir ? require('path').join(ctx.dataDir, 'phone.json') : '';
         let phoneKind = null;
@@ -802,7 +745,7 @@ function engine(ctx) {
                 // 0.24.0: setting "Layout": B8 (default) or the two circles (circles.js)
                 // 0.31.3: B8 only (the setting "Layout" is gone; circles.js / one.js stay, unused)
                 const Cls = Theme;
-                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapStyle: mapStyleOf(), cardStyle: settings.get('cardStyle'), sharpMap: settings.get('sharpMap'), gPhone: lastPhone() }).build();
+                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapStyle: mapStyleOf(), cardStyle: settings.get('cardStyle'), cardDay: settings.get('cardDay'), sharpMap: settings.get('sharpMap'), gPhone: lastPhone() }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -881,7 +824,7 @@ function engine(ctx) {
         if (ctx.onPanic) ctx.onPanic((on) => { hudPanic = on; if (on) { stopTheme(); if (hud) hud.hide(); } });
 
         // units or language changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => String(settings.get('cardStyle')) + '|' + String(settings.get('sharpMap')) + '|' + mapStyleOf() + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
+        const themeKey = () => String(settings.get('cardStyle')) + '|' + String(settings.get('cardDay')) + '|' + String(settings.get('sharpMap')) + '|' + mapStyleOf() + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
         let lastKey = themeKey();
         let lastLimitMode = null;   // 0.32.0: set once limitMode exists (below)
         settings.onChange(() => {

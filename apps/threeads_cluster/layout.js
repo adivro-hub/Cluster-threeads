@@ -364,7 +364,7 @@ function gCardAt(k, x, y) {
  * a BMW blue block (arrow, the distance large, the street under it, all left-aligned), a near-black strip under it with
  * one row: the time left in light blue, then "· 30 km · 15:07"; flat, round corners, no centred text.
  */
-function gBlueCard(x, y, w) {
+function gBlueCard(x, y, w, day) {
     const C = gCardAt(1, x, y);
     C.etaCenter = false; C.center = false; C.left = true;
     C.bg = Object.assign(C.bg, { top: 128, two: 28, eta: 52, r: 16,
@@ -391,6 +391,18 @@ function gBlueCard(x, y, w) {
         C.texts.dist.w += d; C.texts.road.w += d;
     }
     C.eta = { row: true, words: false, gap: 13, label: { x: 22, dy: 13, em: 24, color: [0.56, 0.64, 0.75, 1] }, sub: { x: 22, dy: 13, em: 24, color: [0.86, 0.88, 0.92, 1] } };
+    if (day) {
+        // 0.38.0 (Figma 341:60 D, "Hai sa incercam cu alb si text negru. Dunga cu arrival time etc, pe negru", "Pe tot
+        // randul"): for the phone's day map (setting "Turn card colours"): white, the texts and the signs black, the
+        // next turn's distance a lighter black; the arrival row stays the night card's black strip, the whole width
+        C.bg.colors = { top: [255, 255, 255, 250], lanes: [255, 255, 255, 250], eta: [5, 7, 12, 245] };
+        C.bg.sep = [0, 0, 0, 30]; C.bg.outline = [0, 0, 0, 40]; C.bg.etaSep = false;
+        C.texts.dist = Object.assign({}, C.texts.dist, { color: [0, 0, 0, 1] });
+        C.texts.road = Object.assign({}, C.texts.road, { color: [0, 0, 0, 1] });
+        C.arrow = Object.assign({}, C.arrow, { color: [0, 0, 0, 255], hole: [255, 255, 255, 255] });
+        C.next = Object.assign({}, C.next, { gapColor: '#6b7078', color: [0, 0, 0, 0.85] });
+        C.day = true;
+    }
     return C;
 }
 /*

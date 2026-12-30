@@ -149,18 +149,20 @@ function geometry(a, fit) {
 /** The sign as RGBA pixels, size x size (the theme's Canvas). */
 function draw(Canvas, a, size, fit) {
     const k = size / 96, cv = new Canvas(size, size), G = geometry(a, fit), K = (p) => [p[0] * k, p[1] * k];
+    // 0.38.0: fit.color: the sign in another colour (black on G's day card), the ghost of it at 30 %
+    const WH = fit && fit.color ? fit.color : WHITE, GH = fit && fit.color ? [WH[0], WH[1], WH[2], 77] : GHOST;
     cv.clear([0, 0, 0, 0]);
-    if (G.ring) cv.arc(G.ring.c[0] * k, G.ring.c[1] * k, (G.ring.r - W / 2) * k, (G.ring.r + W / 2) * k, 0, 360, GHOST);
-    G.ghost.forEach((p) => cv.stroke(p.map(K), W * k, GHOST));
-    G.line.forEach((p) => cv.stroke(p.map(K), W * k, WHITE));
-    if (G.head) { const t = G.head.map(K); cv.convex(t, WHITE); cv.stroke(t.concat([t[0]]), 5 * k, WHITE); }
+    if (G.ring) cv.arc(G.ring.c[0] * k, G.ring.c[1] * k, (G.ring.r - W / 2) * k, (G.ring.r + W / 2) * k, 0, 360, GH);
+    G.ghost.forEach((p) => cv.stroke(p.map(K), W * k, GH));
+    G.line.forEach((p) => cv.stroke(p.map(K), W * k, WH));
+    if (G.head) { const t = G.head.map(K); cv.convex(t, WH); cv.stroke(t.concat([t[0]]), 5 * k, WH); }
     if (G.pin) {
         // a map pin: a disc and a point under it, a dark hole
-        cv.fill(G.pin.pts.map(K), WHITE);
-        cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.r * k, WHITE);
+        cv.fill(G.pin.pts.map(K), WH);
+        cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.r * k, WH);
         cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.hole * k, fit && fit.hole ? fit.hole : HOLE);   // 0.37.1: the card's own colour
     }
-    if (G.dot) cv.circle(G.dot.c[0] * k, G.dot.c[1] * k, G.dot.r * k, WHITE);
+    if (G.dot) cv.circle(G.dot.c[0] * k, G.dot.c[1] * k, G.dot.r * k, WH);
     return cv.d;
 }
 

@@ -2,7 +2,17 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.37.2, looking for the car's day / night signal (read-only)
+## Unreleased: 0.38.0, the turn card for the phone's day map (setting), without the day / night probe
+
+- "Nu, modul il pun eu din setarile carplay": the phone's own day / night choice never reaches the car, so no signal
+  can tell it; the probe below (0.37.2, never published) taken out again. A setting instead, "Turn card colours
+  (layout 2027)": Night (black, as before) / Day.
+- Day (Figma 341:60 D: "Hai sa incercam cu alb si text negru. Dunga cu arrival time etc, pe negru", "Pe tot randul"):
+  the card white, the distance, the street and the signs black (turn_icons draw(): fit.color, the ghost at 30 %), the
+  pin's hole white, the next turn's distance a lighter black; the arrival row the night card's black strip, the whole
+  width, no line above it. Previews g-day1..3.
+
+## 0.37.2 (never published): looking for the car's day / night signal (read-only)
 
 - "Noi stim cand harta este night/day?" (no: the phone switches its map when the car tells it; we read nothing of
   it), "Da, culorile": to change the cards' colours with it, first the signal. main.js dayNightNames(): once per

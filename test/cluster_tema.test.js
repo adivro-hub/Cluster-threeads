@@ -2024,6 +2024,19 @@ test('0.36.0: G\'s tyre card at a BC press (Figma 334:60): left, pressures and t
     th.stop();
 });
 
+test('0.38.0: G\'s day card (setting "Turn card colours"): white, black texts and signs, the arrival on the black strip', () => {
+    const night = new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'g' }).build();
+    const day = new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'g', cardDay: 'day' }).build();
+    assert.deepStrictEqual(night.C.bg.colors.top.slice(0, 3), [5, 7, 12], 'night: black as before');
+    assert.ok(!night.C.day && !night.C.arrow.color, 'night: white signs');
+    assert.deepStrictEqual(day.C.bg.colors.top.slice(0, 3), [255, 255, 255], 'day: white');
+    assert.deepStrictEqual(day.C.bg.colors.eta.slice(0, 3), [5, 7, 12], 'the arrival strip black');
+    assert.deepStrictEqual([day.C.texts.dist.color, day.C.texts.road.color], [[0, 0, 0, 1], [0, 0, 0, 1]]);
+    assert.deepStrictEqual(day.C.arrow.color, [0, 0, 0, 255]);
+    assert.deepStrictEqual(day.C.eta.label.color, night.C.eta.label.color, 'the arrival row as at night');
+    night.stop(); day.stop();
+});
+
 test('0.37.1: the km left never under the way to the turn (destination info 0 with a minute left: "300 m Home", "0 m")', () => {
     const km = (m, d) => T.cardView(m, d, 0).km;
     assert.strictEqual(km({ kind: 'destination', dist: '300', unit: 'm', road: 'Home', dtd: 0 }, { travelS: 60, distM: 0 }), '300 m');
