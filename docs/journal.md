@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.36.5, the turn card navy
+## 0.36.5 (30.12.2026): the turn card navy
 
 - "Ok, nu imi place verdele din cardul de directie. Propune niste variante de albastru din harta Apple": six blues in
   Figma (336:60: Apple's systemBlue light and dark, Apple Maps' route blue, deep blue, navy, night blue) on a map like
