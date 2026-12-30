@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.37.1, the km left never under the way to the turn, the pin's hole black
+## 0.37.1 (30.12.2026): the km left never under the way to the turn, the pin's hole black
 
 - The user's photo ("De unde iei distanta de jos"): "300 m Home" over "1 min · 0 m · 14:50". The km left come from the
   phone's destination info (finalDestinationInfo); it said 0 with a minute to go, and sure() lets a small one through
