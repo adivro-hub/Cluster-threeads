@@ -175,7 +175,7 @@ class Theme extends EventEmitter {
                 // 0.34.0: the turn card top right, B8's colours (o.gCard 'module': the 0.33 module left of the tower)
                 this.gSide = o.gSide !== false;   // 0.35.5: the right strip by default (o.gSide false: the band of 0.35.4, previews)
                 if (this.gSide) this.v = L.gSideView(this.v);   // 0.35.5: the right strip; the card as below
-                if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = o.gCardBlue === false ? L.gCardAt(T.k, T.x, T.y) : L.gBlueCard(T.x, T.y); }   // 0.35.0: the Android Auto-like blue card
+                if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = o.gCardBlue === false ? L.gCardAt(T.k, T.x, T.y) : L.gBlueCard(T.x, T.y, T.w); }   // 0.35.0: the Android Auto-like blue card
                 this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
@@ -1611,6 +1611,9 @@ class Theme extends EventEmitter {
         cv.roundRect(P, P, B.w, mid, B.r, lanes ? K.lanes : K.top);
         cv.roundRect(P, P + mid - B.r, B.w, B.r, 0, lanes ? K.lanes : K.top);
         if (lanes) { cv.roundRect(P, P, B.w, B.top, B.r, K.top); cv.roundRect(P, P + B.top - B.r, B.w, B.r, 0, K.top); }
+        // 0.36.6: the black card: a fine line above the arrival and an outline, like the tower's
+        if (B.sep) { const sx = B.sepX != null ? B.sepX : 24; cv.fillRect(P + sx, P + mid, B.w - sx * 2, 1, B.sep); }
+        if (B.outline && cv.strokeRoundRect) cv.strokeRoundRect(P + 0.5, P + 0.5, B.w - 1, h - 1, B.r, 1, B.outline);
         this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         return ref;
     }
@@ -1820,7 +1823,7 @@ class Theme extends EventEmitter {
         if (RD) { refs.disc = this._discImage(0); refs.discOn = false; }
         if (C.bg) {
             refs.bg = this._gcardImage(C.bg, false); refs.bgL = C.noStrip ? null : this._gcardImage(C.bg, true);
-            refs.bg2 = C.bg.two ? this._gcardImage(C.bg, false, true) : null;   // 0.31.0: the street on two lines
+            refs.bg2 = null;   // 0.31.0: the street on two lines; 0.36.6: made the first time it is wanted (pixel memory)
         }
         const A = C.arrow;
         if (C.arrowImg) {
@@ -2002,6 +2005,7 @@ class Theme extends EventEmitter {
         this._vis(r.trip, tripVis && !C.eta);
         const lanesOn = !C.noStrip && !!(card && ((card.lanes && card.lanes.n) || card.then));
         const two = !!(C.bg && C.bg.two && card && card.road2);   // 0.31.0: the street on two lines: the taller picture
+        if (vis && two && !r.bg2) r.bg2 = this._gcardImage(C.bg, false, true);
         this._vis(r.bg, vis && !lanesOn && !two); this._vis(r.bgL, vis && lanesOn); this._vis(r.bg2, vis && two);   // 0.30.3: the CarPlay card, with / without lanes
         this._vis(this.refs.shade, vis);   // 0.8.15: shade only under the card
         this.cardVis = !!vis; this._noPhoneVis();   // 0.8.17: the no-CarPlay text does not sit under the card

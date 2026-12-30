@@ -364,19 +364,26 @@ function gCardAt(k, x, y) {
  * a BMW blue block (arrow, the distance large, the street under it, all left-aligned), a near-black strip under it with
  * one row: the time left in light blue, then "· 30 km · 15:07"; flat, round corners, no centred text.
  */
-function gBlueCard(x, y) {
+function gBlueCard(x, y, w) {
     const C = gCardAt(1, x, y);
     C.etaCenter = false; C.center = false; C.left = true;
     C.bg = Object.assign(C.bg, { top: 128, two: 28, eta: 52, r: 16,
         // 0.35.9: Google's green ("hai sa pastram culorile Google, e acel verde"), the hue of Android Auto's own card
         // 0.36.5: navy (Figma 336:60, variant 5: "nu imi place verdele ... variante de albastru din harta Apple", "5"),
         // apart from the light blue night map
-        colors: { top: [11, 59, 140, 255], lanes: [8, 44, 106, 255], eta: [14, 16, 20, 255] } });
+        // 0.36.6: black like the speed tower (Figma 337:60 C: "Cu negru sa incercam"), a fine line above the arrival and
+        // round it, as the tower's
+        colors: { top: [5, 7, 12, 245], lanes: [17, 21, 28, 245], eta: [5, 7, 12, 245] }, sep: [255, 255, 255, 30], sepX: 22, outline: [255, 255, 255, 40] });
     C.turn = Object.assign(C.turn, { h: 180 });
     C.arrow = { x: 6, y: 16, w: 96, h: 96, left: 16, fit: 60 };
     C.texts.dist = Object.assign(C.texts.dist, { x: 104, y: 20, w: 225, em: 50 });
     C.texts.road = Object.assign(C.texts.road, { x: 105, y: 78, w: 225, em: 24, two: true, lh: 28 });
-    C.eta = { row: true, words: false, gap: 13, label: { x: 22, dy: 13, em: 24, color: [0.5, 0.65, 0.93, 1] }, sub: { x: 22, dy: 13, em: 24, color: [0.86, 0.88, 0.92, 1] } };
+    if (w && w > C.bg.w) {   // 0.36.6: wider: the turn part and the texts by as much
+        const d = w - C.bg.w;
+        C.bg.w = w; C.turn = Object.assign(C.turn, { w: w });
+        C.texts.dist.w += d; C.texts.road.w += d;
+    }
+    C.eta = { row: true, words: false, gap: 13, label: { x: 22, dy: 13, em: 24, color: [0.56, 0.64, 0.75, 1] }, sub: { x: 22, dy: 13, em: 24, color: [0.86, 0.88, 0.92, 1] } };
     return C;
 }
 function roundTurnCard(v) {
@@ -587,7 +594,10 @@ const G = {
     // 0.34.0: the CarPlay turn card at the top right, over the car's parking brake slot ("Pune cardul de viraj unde
     // este ... dreptunghiul ala negru"), as B8's card (its blue; GCARD scaled k)
     // 0.35.0 (the user's Figma 315:60): 180 px further left, 5 px lower
-    cardTR: { k: 1, x: 1363, y: 195 },
+    // 0.36.6: from the tower's left edge (x 1189) to 40 px before the strip (x 1790), the same height ("sa inceapa de
+    // unde incepe cardul de viteza ... il depaseste in dreapta, la aceeasi inaltime"); black like the tower ("Cu negru");
+    // 427 wide ("Dar nu atat de lat": 601 was to x 1790), Figma 337:60's width: x 1189..1616, 135 px past the tower
+    cardTR: { k: 1, x: 1189, y: 195, w: 427 },
     // 0.35.3: a dark corner behind the song (bottom left), over Android Auto's own labels there ("griul ala nu prea se
     // vede"): darkest in the corner, fading out to the right (fadeX px) and up (fadeY px); a small picture stretched (k)
     corner: { x: 0, y: 550, w: 320, h: 170, k: 4, a: 0.5, fadeX: 120, fadeY: 50, color: [3, 4, 8] },   // smaller ("parca e prea mare")

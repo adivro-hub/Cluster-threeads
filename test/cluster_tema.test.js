@@ -1901,7 +1901,7 @@ test('0.31.0: the new turn arrows draw every kind (pixels, never empty but NONE)
     const etaY = () => cr.layers.get(th.refs.turn.etaLabel).opts.y;
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura' }, { travelS: 2100, distM: 30000 });
     const y1 = etaY();
-    assert.ok(cr.layers.get(th.refs.turn.bg).opts.visible && !cr.layers.get(th.refs.turn.bg2).opts.visible, 'one line: the short card');
+    assert.ok(cr.layers.get(th.refs.turn.bg).opts.visible && !(th.refs.turn.bg2 && cr.layers.get(th.refs.turn.bg2).opts.visible), 'one line: the short card (0.36.6: the tall one not made yet)');
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Bulevardul Avram Iancu Centura Bucuresti' }, { travelS: 2100, distM: 30000 });
     assert.strictEqual(etaY(), y1 + th.C.bg.two, 'two lines: the arrival block lower');
     assert.ok(!cr.layers.get(th.refs.turn.bg).opts.visible && cr.layers.get(th.refs.turn.bg2).opts.visible, 'two lines: the tall card');
@@ -2032,8 +2032,9 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
     const bg = cr.layers.get(th.refs.turn.bg).opts;
-    assert.ok(bg.visible && bg.x === 1363 && bg.y === 195, '0.34.0: the turn card top right (over the parking brake slot), B8\'s card');
-    assert.deepStrictEqual(th.C.bg.colors.top.slice(0, 3), [11, 59, 140], '0.36.5: navy (Figma 336:60, variant 5)');
+    assert.ok(bg.visible && bg.x === L.G.tower.x && bg.y === 195 && bg.w === 427, '0.36.6: the turn card from the tower\'s left edge, 427 wide, the same height');
+    assert.deepStrictEqual(th.C.bg.colors.top.slice(0, 3), [5, 7, 12], '0.36.6: black like the tower');
+    assert.ok(th.C.texts.dist.w === 225 + 80 && th.C.texts.road.w === 225 + 80, 'the texts wider by as much');
     assert.ok(th.C.eta.row && !th.C.etaCenter, 'the arrival on one row, left-aligned');
     const thM = new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'g', gCard: 'module' }).build();
     // 0.33.2: one inner margin: the sign's column, the fine line and the arrival start 22 px in

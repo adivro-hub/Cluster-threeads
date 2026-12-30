@@ -2,6 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.36.6, the turn card black and wider, from the tower's left edge
+
+- The navy looked bright blue on the cluster (the photo). "Da-mi ceva ce exista deja in fundal", "Si poate fa-l mai
+  lat": Figma 337:60 (427 px wide: the map's blocks, the map's light areas, the tower's black); "Cu negru sa
+  incercam ... sa inceapa de unde incepe cardul de viteza ... il depaseste in dreapta, la aceeasi inaltime", "Dar nu
+  atat de lat": the card at x 1189 (the tower's left edge), y 195, 427 wide (to x 1616), black like the tower
+  ([5, 7, 12]) with its outline and a fine line above the arrival; the time left grey-blue; the distance and the
+  street 80 px wider.
+- The tall picture (the street on two lines) made the first time it is wanted, not at the start (pixel memory).
+
 ## 0.36.5 (30.12.2026): the turn card navy
 
 - "Ok, nu imi place verdele din cardul de directie. Propune niste variante de albastru din harta Apple": six blues in
