@@ -2,6 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.46.0, the settings page by what the settings do
+
+- The user (0.45.0): "nu trebuie sa fie toate egale, unele sunt legate de design". The page is now grouped
+  (settings_sheet.js, the kit's ctx.settingsSheet hook; the kit's tile sheet of 0.45.0 is gone):
+  - left, "On the cluster": the three layouts as pictures, one choice (Full map, Part + turn card, Part + song: Map and
+    Card together); under them Card colours as a night and a day card, greyed with Part + song (no card there);
+  - right: On the road (speed limit, units with what they mean), App (language, data sharing), a row each, the
+    values as wide as their names; the buttons under them (Start / Stop theme, More settings, Stop all).
+- The knob goes through it in that order; Stop all's "press again" shows in the left panel's free corner.
+
 ## 0.45.0 (30.12.2026): the settings as tiles
 
 - Settings open on one page, no scrolling: a tile per setting with its values as buttons (kit sheet.js tileSheet,

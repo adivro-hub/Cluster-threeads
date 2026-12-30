@@ -37,8 +37,8 @@ const { Telemetry } = require('./telemetry');
 const I = require('./i18n');
 const Sg = require('./signs');
 const Hud = require('./hud');
-const MapLayouts = require('./cluster_map_layouts.js');
-const SettingsTiles = require('./settings_tiles');   // 0.28.0: Maps on cluster's map layouts (MPL-2.0, its README)
+const MapLayouts = require('./cluster_map_layouts.js');   // 0.28.0: Maps on cluster's map layouts (MPL-2.0, its README)
+const SettingsSheet = require('./settings_sheet');
 const CarPic = require('./car');
 
 const W = 1600, H = 560;
@@ -1152,8 +1152,8 @@ function engine(ctx) {
         function attach(c) {
             if (screen) return;
             screen = c; ui = c.ui;
-            // 0.45.0: the settings as tiles (settings_tiles.js), Start / Stop theme beside them
-            c.settingsTiles = SettingsTiles.tiles({ lang: () => settings.get('lang'), units: () => settings.get('units'), running: () => !!theme, toggle: () => { if (theme) stopTheme(); else startTheme(); } });
+            // 0.46.0: the settings page (settings_sheet.js), Start / Stop theme on it
+            c.settingsSheet = (k) => SettingsSheet.settingsSheet(k, { running: () => !!theme, toggle: () => { if (theme) stopTheme(); else startTheme(); } });
             ui.onClick('BTN_TOGGLE', () => { if (consent() === 'ask') answer('on'); else if (theme) stopTheme(); else startTheme(); });
             ui.onVisible((name, on) => { if (name === 'MAIN' && on) render(); });
             c.loop('MAIN', 1, render);

@@ -25,7 +25,7 @@ const themes = require('./themes');
 const { Display } = require('./display');
 const { HmiText } = require('./hmi-text');
 const { getLanguage } = require('./i18n');
-const { listSheet, tileSheet } = require('./sheet');
+const { listSheet } = require('./sheet');
 const { qrLogSheet } = require('./qrlog');
 const { SafeBoot, settingNamed } = require('./safeboot');
 const { Panic } = require('./panic');
@@ -664,11 +664,12 @@ function wireSettings(ctx) {
             // (the kit's own rows: Stop all at the top, Settings history before the QR log; ctx.kitFirstRows / kitRows)
             const full = () => listSheet(settings, null, { version: SPEC.version, first: ctx.kitFirstRows,
                 extra: () => settingsRows.concat(ctx.kitRows ? ctx.kitRows() : [], [qrRow]) });
-            // an app's tiles (ctx.settingsTiles: sheet.js tileSheet), the full list under More settings
-            const tiles = ctx.settingsTiles && (typeof ctx.settingsTiles === 'function' ? ctx.settingsTiles() : ctx.settingsTiles);
-            const sh = tiles ? tileSheet(settings, Object.assign({ version: SPEC.version, heading: SPEC.title, first: ctx.kitFirstRows,
-                more: full }, tiles))
-                : full();
+            // an app's own settings page (ctx.settingsSheet(k) -> a sheet, sheet.js API), the full list one press away
+            let sh = null;
+            if (typeof ctx.settingsSheet === 'function') {
+                try { sh = ctx.settingsSheet({ settings, version: SPEC.version, first: ctx.kitFirstRows, more: full, fonts: require('./fonts') }); } catch (e) { log.warn('settings page: ' + e); sh = null; }
+            }
+            if (!sh) sh = full();
             sh.settings = true;
             sh.onClose = () => refresh();
             if (d.openSheet(sh)) return null;
