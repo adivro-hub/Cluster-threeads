@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.39.0, fewer settings: the map type first
+## 0.39.0 (30.12.2026): fewer settings: the map type first
 
 - "Fa ordine in setari - harta are 2 stiluri - full si part", "Sunt foarte multe.. nu mai vreau" (the user chose: 8
   shown). New "Map": Full (the map on the whole screen, layout 2027) / Part (the map between the gauges, B8); "Card
