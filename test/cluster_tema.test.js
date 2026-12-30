@@ -1111,7 +1111,8 @@ test('0.8.35: remaining distance 0 m with minutes left is not shown (seen in the
     assert.strictEqual(km(Object.assign({ dtd: 4200 }, dest), { travelS: 540, distM: 0 }), '4.2 km', 'distanceToDestination of the maneuver');
     assert.strictEqual(km({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm' }, { travelS: 540, distM: 0 }), '', 'no other source: empty, not 0 m');
     assert.strictEqual(km({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm' }, { travelS: 1560, distM: 8000 }), '8.0 km', 'normal');
-    assert.strictEqual(km(dest, { travelS: 30, distM: 0 }), '0 m', 'on arrival 0 stays');
+    assert.strictEqual(km(Object.assign({}, dest, { dist: '0', unit: 'm' }), { travelS: 30, distM: 0 }), '0 m', 'on arrival 0 stays');
+    assert.strictEqual(km(dest, { travelS: 30, distM: 0 }), '1.3 km', '0.37.1: never under the way to the destination itself');
 });
 test('0.8.36: without READY (engine off) the map window closes immediately', () => {
     const cr = new FakeCR(), th = new Theme(cr, { now: () => 0 }).build();
