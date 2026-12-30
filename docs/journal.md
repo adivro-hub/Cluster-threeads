@@ -9,7 +9,7 @@ Newest first. No personal data (the repo is becoming public).
   card's green strip the yellow / red on a chip).
 - "La normal, pune aceeasi culoare": the normal one in the row's own colour (not white).
 - "Pe light.. la fel, fara bg": on the day card the same, no chip (yellow / red on the green strip).
-- "Adauga icon simplu de pompa", "Pe ambele": a small fuel pump before the number, in its colour, day and night.
+- "Adauga icon simplu de pompa", "Pe ambele", "Dupa", "pune un spatiu": a small fuel pump after the number, a space between, in its colour, day and night.
 
 ## 0.43.0 (30.12.2026): the range at arrival on the turn card
 

@@ -2275,7 +2275,7 @@ class Theme extends EventEmitter {
         const col = lvl === 'ok' ? E.sub.color.map((v, k) => (k < 3 ? v * 255 : 255)) : A.colors[lvl];
         const em = E.sub.em, dw = Math.ceil(f.width(dot, em)), nw = Math.ceil(f.width(txt, em)), pad = chip ? 6 : 0;
         // ("Adauga icon simplu de pompa", "Pe ambele": a small fuel pump before the number, in its colour)
-        const PW = A.pump || 0, PG = PW ? 5 : 0;
+        const PW = A.pump || 0, PG = PW ? Math.ceil(f.width(' ', em)) + 3 : 0;   // a space between the number and the pump ("pune un spatiu")
         const w = Math.min(A.w, dw + pad + PW + PG + nw + pad + 2), x = R.x + E.label.x + tw + Math.ceil(f.width('  ', em));
         const hl = f.px(E.label.em), y = Math.round(top + E.label.dy + (hl - A.h) / 2);
         const room = x + w <= R.x + C.bg.w - A.right;
@@ -2291,13 +2291,13 @@ class Theme extends EventEmitter {
             A2.drawTextIn('inter', cv, dot, 0, base, em, hex(sc), 'left');
             if (chip) cv.roundRect(dw, 1, pad + PW + PG + nw + pad + 2, A.h - 2, 7, chip);
             if (PW) {
-                // the pump: the body, its window cut out, the nozzle's hose; as tall as the digits
-                const px = dw + pad, ph = Math.round(em * 0.75), k = ph / 18, py = base - ph, c4 = col.length === 4 ? col : col.concat([255]);
+                // the pump: the body, its window cut out, the nozzle's hose; as tall as the digits; after the number ("Dupa")
+                const px = dw + pad + nw + PG, ph = Math.round(em * 0.75), k = ph / 18, py = base - ph, c4 = col.length === 4 ? col : col.concat([255]);
                 cv.roundRect(px, py, 10 * k, ph, 1.6 * k, c4);
                 for (let yy = Math.round(py + 2.4 * k); yy < Math.round(py + 7.2 * k); yy++) for (let xx = Math.round(px + 2.2 * k); xx < Math.round(px + 7.8 * k); xx++) { const o = (yy * A.w + xx) * 4 + 3; cv.d[o] = 0; }
                 if (cv.stroke) cv.stroke([[10, 5.6], [12.6, 8.2], [12.6, 13], [14.2, 14.6], [15.8, 13], [15.8, 5], [13.4, 2.6]].map((q) => [px + q[0] * k, py + q[1] * k]), 1.7 * k, c4);
             }
-            A2.drawTextIn('inter', cv, txt, dw + pad + PW + PG, base, em, hex(col), 'left');
+            A2.drawTextIn('inter', cv, txt, dw + pad, base, em, hex(col), 'left');
             this.cr.pixels(r.arrival, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         }
         const at = x + ',' + y;
