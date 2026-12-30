@@ -2,6 +2,11 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.39.2, the day card's arrival strip in Google's green
+
+- The day look in the car (photo): "Bara cu 49 min, 57 16:51 pune pe verde google": the strip [17, 150, 110] (0.35.9's
+  card green), all its text white ("In light. Text alb"). Night unchanged.
+
 ## 0.39.1 (30.12.2026): no shade at the bottom of the map
 
 - "Stai. Jos este o umbra", "Nu o vreau": G's fade to the panel's bottom (y 520..720, 90 %) not made with the strip

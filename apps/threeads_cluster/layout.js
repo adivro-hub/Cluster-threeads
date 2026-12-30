@@ -395,7 +395,10 @@ function gBlueCard(x, y, w, day) {
         // 0.38.0 (Figma 341:60 D, "Hai sa incercam cu alb si text negru. Dunga cu arrival time etc, pe negru", "Pe tot
         // randul"): for the phone's day map (setting "Turn card colours"): white, the texts and the signs black, the
         // next turn's distance a lighter black; the arrival row stays the night card's black strip, the whole width
-        C.bg.colors = { top: [255, 255, 255, 250], lanes: [255, 255, 255, 250], eta: [5, 7, 12, 245] };
+        // 0.39.2: the arrival strip in Google's green, as 0.35.9's card ("Bara cu 49 min, 57 16:51 pune pe verde google"),
+        // all its text white ("In light. Text alb")
+        C.bg.colors = { top: [255, 255, 255, 250], lanes: [255, 255, 255, 250], eta: [17, 150, 110, 255] };
+        C.eta = Object.assign({}, C.eta, { label: Object.assign({}, C.eta.label, { color: [1, 1, 1, 1] }), sub: Object.assign({}, C.eta.sub, { color: [1, 1, 1, 1] }) });
         C.bg.sep = [0, 0, 0, 30]; C.bg.outline = [0, 0, 0, 40]; C.bg.etaSep = false;
         C.texts.dist = Object.assign({}, C.texts.dist, { color: [0, 0, 0, 1] });
         C.texts.road = Object.assign({}, C.texts.road, { color: [0, 0, 0, 1] });
