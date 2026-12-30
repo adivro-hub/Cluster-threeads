@@ -269,6 +269,7 @@ function cardView(m, dest, now, width, roadW, etaFormat) {
         eta: d.travelS !== null ? clockRO(now + d.travelS * 1000, etaFormat) : '',
         left: fmtLeft(d.travelS),
         km: fmtKm(distM),
+        distM: distM == null ? null : distM,   // 0.43.0: for the range at arrival
         lanes: lanesOf(m.lanes),
         // the turn after, when it comes close (nav.js thenOf); gap: the metres between them, only when known exactly
         then: m.then ? { arrow: arrowOf(m.then), gap: m.then.gap != null ? fmtKm(m.then.gap) : '' } : null,

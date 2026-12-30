@@ -380,6 +380,12 @@ function gBlueCard(x, y, w, day) {
     // mid / mid2: the texts' middle in the card (the distance and one street line; a second line: that much lower), for the arrow
     C.codes = { h: 28, em: 20, padX: 7, gap: 8, r: 5, w: 130, mid: 68.5, mid2: 11.5 };
     C.next = { x: 22, arrow: 30, em: 20, gap: 12, gapColor: '#9aa6b8', color: [0.85, 0.87, 0.91, 1] };
+    // 0.43.0: the range at arrival, right in the arrival row ("Pare ca este loc pentru o sageata si niste cifre"): a fuel
+    // pump and the km left at the destination (the car's range less the way still to go), green from 50 km, yellow
+    // under, red when it won't do; one picture redrawn on change. "Doar km. Poti pune galben la sub 100. Rosu la sub 50. Alb
+    // normal", "Doar cifra": the number alone ("581"), no pump, no unit; white, yellow under 100, red under 50 (and below 0)
+    C.arrival = { w: 120, h: 30, em: 22, right: 22, low: 100, out: 50,
+        colors: { ok: [255, 255, 255, 255], low: [255, 204, 26, 255], out: [255, 90, 78, 255] }, chip: null };
     C.turn = Object.assign(C.turn, { h: 180 });
     // 0.37.1: the pin's hole in the card's black ("Punctul ala transparent. Sau negru. A ramas albastru")
     C.arrow = { x: 6, y: 16, w: 96, h: 96, left: 16, fit: 60, hole: [5, 7, 12, 255] };
@@ -405,6 +411,8 @@ function gBlueCard(x, y, w, day) {
         // (0.39.2: green tried, "Nu, pe negru sageata": black)
         C.arrow = Object.assign({}, C.arrow, { color: [0, 0, 0, 255], hole: [255, 255, 255, 255] });
         C.next = Object.assign({}, C.next, { gapColor: '#6b7078', color: [0, 0, 0, 0.85] });
+        // on the green strip: white, the low / out ones white on a chip of their colour
+        C.arrival = Object.assign({}, C.arrival, { colors: { ok: [255, 255, 255, 255], low: [255, 255, 255, 255], out: [255, 255, 255, 255] }, chip: { low: [176, 120, 0, 255], out: [200, 16, 46, 255] } });
         C.day = true;
     }
     return C;

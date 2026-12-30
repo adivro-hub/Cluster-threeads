@@ -2,6 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.43.0, the range at arrival on the turn card
+
+- "Poti estima autonomia cu care ajung la destinatie?" -> Figma proposals; the user's photo of the card: "Pare ca este
+  loc pentru o sageata si niste cifre"; "Doar km. Poti pune galben la sub 100. Rosu la sub 50. Alb normal", "Doar
+  cifra". G's card (Full, and Part's turn card): right in the arrival row, the car's range less the way still to go
+  (turn.cardView distM), the number alone: white, yellow under 100 km, red under 50 (and below 0, "-18"); on the day
+  card's green strip white, the yellow / red ones on a chip of their colour. One picture (C.arrival, +1 layer), redrawn
+  when the number or its colour changes; hidden without a range or a destination, or when the row's texts would reach
+  it. Previews g-arr-*.
+
 ## 0.42.1 (30.12.2026): how long a route waits for its first turn (log only)
 
 - Twice on 30.12.2026 the turn card came "singur, dupa un timp" at a route's start (the event list is asked every

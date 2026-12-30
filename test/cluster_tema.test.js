@@ -2075,6 +2075,23 @@ test('0.41.0: G\'s speed card blinks red with the limit when the speed goes over
     th.stop();
 });
 
+test('0.43.0: the range at arrival in G\'s arrival row: the number alone, white / yellow under 100 / red under 50', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g', art: realArt }).build();
+    th.setAaGuiding(false);
+    const r = th.refs.turn, vis = () => cr.layers.get(r.arrival).opts.visible !== false;
+    const turn = { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' };
+    th.setTurn(turn, { travelS: 600, distM: 30000 }); assert.ok(!vis(), 'no range yet: hidden');
+    th.setRange(611); th.setTurn(turn, { travelS: 600, distM: 30000 });
+    assert.ok(vis() && th.turnShown.arrival.indexOf('581|ok') === 0, '611 - 30 = 581, white: ' + th.turnShown.arrival);
+    th.setRange(110); th.setTurn(turn, { travelS: 600, distM: 30000 }); assert.ok(th.turnShown.arrival.indexOf('80|low') === 0, 'under 100: yellow');
+    th.setRange(60); th.setTurn(turn, { travelS: 600, distM: 30000 }); assert.ok(th.turnShown.arrival.indexOf('30|out') === 0, 'under 50: red');
+    th.setRange(12); th.setTurn(turn, { travelS: 600, distM: 30000 }); assert.ok(th.turnShown.arrival.indexOf('-18|out') === 0, 'not enough: -18');
+    const O = cr.layers.get(r.arrival).opts, C = th.C;
+    assert.ok(O.x + O.w <= th.v.turn.x + C.bg.w - C.arrival.right + 1, 'right-aligned, 22 px in');
+    th.setTurn(turn, null); assert.ok(!vis(), 'no destination: hidden');
+    th.stop();
+});
+
 test('0.37.1: the km left never under the way to the turn (destination info 0 with a minute left: "300 m Home", "0 m")', () => {
     const km = (m, d) => T.cardView(m, d, 0).km;
     assert.strictEqual(km({ kind: 'destination', dist: '300', unit: 'm', road: 'Home', dtd: 0 }, { travelS: 60, distM: 0 }), '300 m');

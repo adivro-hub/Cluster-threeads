@@ -590,6 +590,7 @@ class Theme extends EventEmitter {
 
     /** Remaining range (km, null = unknown). Sends only on change. */
     setRange(km) {
+        this.rangeKm = km == null || !isFinite(km) ? null : km;   // 0.43.0: for the range at arrival
         this._bottom({ range: km == null ? null : km });
         if (this.bcState) { this.bcState.range = km == null ? null : km; this._bcTexts(); }
     }
@@ -1919,6 +1920,7 @@ class Theme extends EventEmitter {
         }
         // 0.37.0: G: the road number's badge (a picture redrawn when the code changes) and the next-turn row (a picture:
         // the small arrow, the distance and the next street's badge; the street a text after it)
+        if (C.arrival) refs.arrival = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: R.x, y: R.y, w: C.arrival.w, h: C.arrival.h, iw: C.arrival.w, ih: C.arrival.h, fps: 1, visible: false });   // 0.43.0
         if (C.codes) refs.code = cr.image({ target: 'panel', klass: 'overlay', z: 3, x: R.x, y: R.y, w: C.codes.w, h: C.codes.h, iw: C.codes.w, ih: C.codes.h, fps: 1, visible: false });
         if (C.next) {
             const N = C.next, nw = C.bg.w - 2 * N.x, nh = C.bg.lanes, hr = fonts.small.px(N.em);
@@ -1951,7 +1953,7 @@ class Theme extends EventEmitter {
         this.refs.turn = refs;
         this.turnShown = { visible: false, arrow: '', texts: {}, strip: '', lanes: '', thenArrow: '', gap: '', vis: {} };
         // all start hidden
-        [refs.arrow, refs.strip, refs.lanes, refs.thenText, refs.thenArrow, refs.thenGap, refs.road2, refs.code, refs.next, refs.nextRoad]
+        [refs.arrow, refs.strip, refs.lanes, refs.thenText, refs.thenArrow, refs.thenGap, refs.road2, refs.code, refs.next, refs.nextRoad, refs.arrival]
             .concat(Object.keys(refs.texts).map((k) => refs.texts[k])).filter((ref) => ref).forEach((ref) => { this.turnShown.vis[ref] = false; });
     }
 
@@ -2255,6 +2257,38 @@ class Theme extends EventEmitter {
         }
     }
 
+    /**
+     * 0.43.0: the range at arrival (C.arrival): the car's range less the way still to go, right in the arrival row;
+     * hidden without either, or when the row's texts (tw px from its left) would reach it.
+     */
+    _gArrival(full, top, tw) {
+        const r = this.refs.turn, sh = this.turnShown, C = this.C, A = C.arrival, R = this.v.turn, E = C.eta;
+        if (!r.arrival) return;
+        const km = full && full.distM != null && this.rangeKm != null ? this.rangeKm - full.distM / 1000 : null;
+        if (km == null) { this._vis(r.arrival, false); return; }
+        const n = Math.round(U.dist(km, this.u)), txt = String(n);   // "Doar cifra": the number alone
+        const lvl = km < A.out ? 'out' : km < A.low ? 'low' : 'ok', col = A.colors[lvl], chip = A.chip && A.chip[lvl];
+        const tw2 = Math.ceil(this.fonts.small.width(txt, A.em)), pad = chip ? 8 : 0, w = Math.min(A.w, pad + tw2 + pad + 2);
+        const x = R.x + C.bg.w - A.right - w, hl = this.fonts.small.px(E.label.em), y = Math.round(top + E.label.dy + (hl - A.h) / 2);
+        const room = x - (R.x + E.label.x + tw) >= 12;
+        this._vis(r.arrival, room);
+        if (!room) return;
+        const key = [txt, lvl, w].join('|');
+        if (sh.arrival !== key) {
+            sh.arrival = key;
+            const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(A.w, A.h), A2 = this.art.drawTextIn ? this.art : require('./art');
+            cv.clear([0, 0, 0, 0]);
+            const x0 = A.w - w;
+            if (chip) cv.roundRect(x0, 0, w, A.h, 8, chip);
+            const px = x0 + pad;
+            const hex = '#' + col.slice(0, 3).map((c) => ('0' + c.toString(16)).slice(-2)).join('');
+            [0, 0.6].forEach((dx) => A2.drawTextIn('inter', cv, txt, px + dx, Math.round(A.h / 2 + A.em * 0.36), A.em, hex, 'left'));
+            this.cr.pixels(r.arrival, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        }
+        const at = (x - (A.w - w)) + ',' + y;
+        if (sh.arrivalAt !== at) { sh.arrivalAt = at; this.cr.set(r.arrival, { x: x - (A.w - w), y: y }); }
+    }
+
     _gEta(full, on, lanes, two) {
         const r = this.refs.turn, C = this.C, E = C.eta, R = this.v.turn, sh = this.turnShown, f = this.fonts;
         const t = on && full ? full.eta || '' : '';
@@ -2263,12 +2297,13 @@ class Theme extends EventEmitter {
         const sub = !(on && full) ? '' : E.words ? (full.left ? this.tr('in ') + full.left + (full.km ? this.tr(' and ') + full.km : '') : full.km || '')
             : ['left', 'km'].map((k) => full[k]).filter(Boolean).join('  \u00b7  ');
         this._vis(r.etaSub, !!sub);
-        if (!t && !sub) return;
+        if (!t && !sub) { if (r.arrival) this._vis(r.arrival, false); return; }
         const label = this.tr('Arrive at '), top = R.y + C.bg.top + (lanes ? C.bg.lanes : 0) + (two ? C.bg.two : 0);
         if (E.row) {
             // 0.35.0: one row: the time left (light blue), then "· 30 km · 15:07"
             const lt = on && full ? full.left || '' : '', rest = on && full ? [full.km, full.eta].filter(Boolean).join('  \u00b7  ') : '';
             const sub2 = rest ? (lt ? '\u00b7  ' : '') + rest : '';
+            if (C.arrival) this._gArrival(on && full ? full : null, top, (lt ? Math.round(f.small.width(lt, E.label.em)) + E.gap : 0) + Math.ceil(f.small.width(sub2, E.sub.em)));
             this._vis(r.etaTime, false); this._vis(r.etaTimeS, false);
             this._vis(r.etaLabel, !!lt); this._vis(r.etaSub, !!sub2);
             const k2 = ['row', lt, sub2, top].join('|');
