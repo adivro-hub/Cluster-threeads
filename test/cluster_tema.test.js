@@ -2132,7 +2132,7 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
     assert.ok(layers <= 61, 'layers ' + layers);
     const app = require('../apps/threeads_cluster/app.json');
-    assert.ok(app.settings.find((x) => x.key === 'cardStyle').options.some((o) => o[0] === 'g'), 'the setting offers it');
+    assert.ok(app.settings.find((x) => x.key === 'mapType').options.some((o) => o[0] === 'full'), 'the setting offers it (0.39.0: Map Full)');
     th.stop();
 });
 
