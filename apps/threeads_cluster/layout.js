@@ -381,7 +381,8 @@ function gBlueCard(x, y, w) {
     C.codes = { h: 28, em: 20, padX: 7, gap: 8, r: 5, w: 130, mid: 68.5, mid2: 11.5 };
     C.next = { x: 22, arrow: 30, em: 20, gap: 12, gapColor: '#9aa6b8', color: [0.85, 0.87, 0.91, 1] };
     C.turn = Object.assign(C.turn, { h: 180 });
-    C.arrow = { x: 6, y: 16, w: 96, h: 96, left: 16, fit: 60 };
+    // 0.37.1: the pin's hole in the card's black ("Punctul ala transparent. Sau negru. A ramas albastru")
+    C.arrow = { x: 6, y: 16, w: 96, h: 96, left: 16, fit: 60, hole: [5, 7, 12, 255] };
     C.texts.dist = Object.assign(C.texts.dist, { x: 104, y: 20, w: 225, em: 50 });
     C.texts.road = Object.assign(C.texts.road, { x: 105, y: 78, w: 225, em: 24, two: true, lh: 28 });
     if (w && w > C.bg.w) {   // 0.36.6: wider: the turn part and the texts by as much

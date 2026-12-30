@@ -158,7 +158,7 @@ function draw(Canvas, a, size, fit) {
         // a map pin: a disc and a point under it, a dark hole
         cv.fill(G.pin.pts.map(K), WHITE);
         cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.r * k, WHITE);
-        cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.hole * k, HOLE);
+        cv.circle(G.pin.c[0] * k, G.pin.c[1] * k, G.pin.hole * k, fit && fit.hole ? fit.hole : HOLE);   // 0.37.1: the card's own colour
     }
     if (G.dot) cv.circle(G.dot.c[0] * k, G.dot.c[1] * k, G.dot.r * k, WHITE);
     return cv.d;

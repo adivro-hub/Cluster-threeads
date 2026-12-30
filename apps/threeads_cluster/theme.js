@@ -2072,7 +2072,7 @@ class Theme extends EventEmitter {
         if (ak !== sh.arrow) {
             sh.arrow = ak;
             if (C.arrowImg) {
-                const d = TI.draw(this.art.Canvas || require('./art').Canvas, a, C.arrow.w, C.arrow.fit ? { left: C.arrow.left, box: C.arrow.fit } : null);
+                const d = TI.draw(this.art.Canvas || require('./art').Canvas, a, C.arrow.w, C.arrow.fit ? { left: C.arrow.left, box: C.arrow.fit, hole: C.arrow.hole } : null);
                 this.cr.pixels(r.arrow, null, Buffer.from(d.buffer, d.byteOffset, d.length));
                 if (C.codes) {   // 0.37.0: where the sign's white part is, up / down (its middle), to centre it on the texts
                     let y0 = -1, y1 = -1;
@@ -2178,7 +2178,7 @@ class Theme extends EventEmitter {
             sh.next = key;
             const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(nw, nh);
             cv.clear([0, 0, 0, 0]);
-            const ar = TI.draw(Canvas, a, N.arrow, { left: 8, box: 80 }), ay = Math.round((nh - N.arrow) / 2);
+            const ar = TI.draw(Canvas, a, N.arrow, { left: 8, box: 80, hole: C.arrow.hole }), ay = Math.round((nh - N.arrow) / 2);
             for (let yy = 0; yy < N.arrow; yy++) for (let xx = 0; xx < N.arrow; xx++) {
                 const i = (yy * N.arrow + xx) * 4, o = ((ay + yy) * nw + xx) * 4;
                 cv.d[o] = ar[i]; cv.d[o + 1] = ar[i + 1]; cv.d[o + 2] = ar[i + 2]; cv.d[o + 3] = ar[i + 3];
