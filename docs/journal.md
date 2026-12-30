@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.39.0, fewer settings: the map type first
+
+- "Fa ordine in setari - harta are 2 stiluri - full si part", "Sunt foarte multe.. nu mai vreau" (the user chose: 8
+  shown). New "Map": Full (the map on the whole screen, layout 2027) / Part (the map between the gauges, B8); "Card
+  colours" only with Full ("when"), "Card" (round / classic / none) only with Part; then Speed limit, Units,
+  Consumption unit, Language, Data sharing. The other 11 "hidden": their saved values kept (a Thai 330e's "E %", km/l).
+- main.js: once (_mapTypeV), a car that had chosen 2027 in the card setting (cardStyle g) gets Map Full; cardStyleOf()
+  gives the theme 'g' with Full, else the card.
+
 ## 0.38.1 (30.12.2026): no dark corner behind the song
 
 - "Eliminam umbra aceea din colt stanga jos, am uitat": G.corner.off, its picture not made (one layer less).

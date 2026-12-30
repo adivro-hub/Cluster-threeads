@@ -2,7 +2,7 @@
   "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render) with the Maps on cluster map (CarPlay or Android Auto): B8, the map on the left 2/3 with the turn card, ETA and lanes, a slanted edge with M stripes, speed, rpm and range on the right; or two circles over a full-width map. Map style (BMW, custom) needs a Cluster renderer with host_look (adivro-hub/idrive-apps).",
-  "version": "0.38.1",
+  "version": "0.39.0",
   "vendor": "custom",
   "maxDiskUsage": 33554432,
   "loggingId": "OATC",
@@ -159,42 +159,43 @@
   ],
   "settings": [
     {
-      "key": "autostart",
-      "label": "Start with the car",
+      "key": "mapType",
+      "label": "Map",
       "type": "choice",
-      "default": "on",
-      "markDefault": true,
+      "default": "part",
       "options": [
         [
-          "on",
-          "On: the theme starts by itself"
+          "full",
+          "Full: the map on the whole screen (2027)"
         ],
         [
-          "off",
-          "Off: press Start theme"
+          "part",
+          "Part: the map between the gauges (B8)"
         ]
       ]
     },
     {
-      "key": "sharpMap",
-      "label": "Sharp map (5 GHz)",
+      "key": "cardDay",
+      "label": "Card colours",
       "type": "choice",
-      "default": "on",
-      "markDefault": true,
+      "default": "night",
       "options": [
         [
-          "on",
-          "On: the phone draws the map at its real size (Android Auto over 5 GHz Wi-Fi; from the next phone connection)"
+          "night",
+          "Night (black)"
         ],
         [
-          "off",
-          "Off: the usual map, stretched"
+          "day",
+          "Day (white, for the phone's day map)"
         ]
-      ]
+      ],
+      "when": {
+        "mapType": "full"
+      }
     },
     {
       "key": "cardStyle",
-      "label": "Turn and music card (B8)",
+      "label": "Card",
       "type": "choice",
       "default": "round",
       "markDefault": true,
@@ -210,110 +211,30 @@
         [
           "none",
           "None: the phone's own turn card on the sharp map (5 GHz); on the right the song under the speed, the BC card under the map"
-        ],
-        [
-          "g",
-          "2027 (test): the map on the whole screen, the speed in a tower above COMFORT / P, the turn and the song on the line at the bottom (5 GHz)"
         ]
-      ]
+      ],
+      "when": {
+        "mapType": "part"
+      }
     },
     {
-      "key": "mapStyle",
-      "label": "Map style",
+      "key": "speedLimit",
+      "label": "Speed limit",
       "type": "choice",
-      "default": "original",
-      "options": [
-        [
-          "original",
-          "Original (as the phone sends it)"
-        ],
-        [
-          "bmw",
-          "BMW (dark, the route kept; needs cluster-render with host_look)"
-        ],
-        [
-          "bmwColor",
-          "BMW, more colour"
-        ],
-        [
-          "bmwLight",
-          "BMW, light (brightness 100, colour 30)"
-        ]
-      ]
-    },
-    {
-      "key": "mapwin",
-      "label": "Map window",
-      "type": "choice",
-      "default": "phone",
+      "default": "map",
       "markDefault": true,
       "options": [
         [
-          "phone",
-          "With a phone (CarPlay, or Android Auto guiding)"
+          "map",
+          "Camera + map: the signs, else the OpenStreetMap limit"
         ],
         [
-          "phoneoff",
-          "With a phone, engine off too"
+          "camera",
+          "Camera: each sign for 10 s"
         ],
-        [
-          "always",
-          "Always (when the car is ready)"
-        ]
-      ]
-    },
-    {
-      "key": "etaFormat",
-      "label": "Time format",
-      "type": "choice",
-      "default": "24h",
-      "markDefault": true,
-      "options": [
-        [
-          "24h",
-          "24-hour (14:35)"
-        ],
-        [
-          "12h",
-          "12-hour (2:35 PM)"
-        ]
-      ]
-    },
-    {
-      "key": "bc",
-      "label": "BC button",
-      "type": "choice",
-      "default": "on",
-      "markDefault": true,
-      "options": [
-        [
-          "on",
-          "Cycle: music, pressure, consumption, hidden"
-        ],
-        [
-          "off",
-          "Off (does not read the stalk or the pressure)"
-        ]
-      ]
-    },
-    {
-      "key": "hud",
-      "label": "HUD turn info",
-      "type": "choice",
-      "default": "off",
-      "markDefault": true,
-      "options": [
         [
           "off",
           "Off"
-        ],
-        [
-          "route",
-          "While a route runs"
-        ],
-        [
-          "near",
-          "Only turns under 1 km (and lanes)"
         ]
       ]
     },
@@ -335,84 +256,6 @@
         [
           "us",
           "US: mph, miles, °F, mpg, psi"
-        ]
-      ]
-    },
-    {
-      "key": "pressure",
-      "label": "Tyre pressure unit",
-      "type": "choice",
-      "default": "auto",
-      "markDefault": true,
-      "options": [
-        [
-          "auto",
-          "As the units above"
-        ],
-        [
-          "bar",
-          "bar"
-        ],
-        [
-          "psi",
-          "psi"
-        ],
-        [
-          "kpa",
-          "kPa"
-        ]
-      ]
-    },
-    {
-      "key": "cardDay",
-      "label": "Turn card colours (layout 2027)",
-      "type": "choice",
-      "default": "night",
-      "options": [
-        [
-          "night",
-          "Night (black)"
-        ],
-        [
-          "day",
-          "Day (white, for the phone's day map)"
-        ]
-      ]
-    },
-    {
-      "key": "tyreTemperature",
-      "label": "Tyre temperatures",
-      "type": "choice",
-      "default": "off",
-      "options": [
-        [
-          "off",
-          "Off"
-        ],
-        [
-          "C",
-          "Car reports °C"
-        ],
-        [
-          "F",
-          "Car reports °F"
-        ]
-      ]
-    },
-    {
-      "key": "hvSoc",
-      "label": "Hybrid battery",
-      "type": "choice",
-      "default": "off",
-      "markDefault": true,
-      "options": [
-        [
-          "off",
-          "Off"
-        ],
-        [
-          "on",
-          "E % in place of the consumption (needs eDrive)"
         ]
       ]
     },
@@ -440,6 +283,253 @@
           "mpg"
         ]
       ]
+    },
+    {
+      "key": "lang",
+      "label": "Language / Limba",
+      "type": "choice",
+      "default": "en",
+      "markDefault": true,
+      "options": [
+        [
+          "en",
+          "English"
+        ],
+        [
+          "ro",
+          "Romana"
+        ],
+        [
+          "th",
+          "Thai (cluster only)"
+        ]
+      ]
+    },
+    {
+      "key": "telemetry",
+      "label": "Data sharing",
+      "type": "choice",
+      "default": "ask",
+      "options": [
+        [
+          "ask",
+          "Ask me"
+        ],
+        [
+          "on",
+          "On: VIN, traffic signs, theme problems"
+        ],
+        [
+          "off",
+          "Off"
+        ]
+      ]
+    },
+    {
+      "key": "autostart",
+      "label": "Start with the car",
+      "type": "choice",
+      "default": "on",
+      "markDefault": true,
+      "options": [
+        [
+          "on",
+          "On: the theme starts by itself"
+        ],
+        [
+          "off",
+          "Off: press Start theme"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "sharpMap",
+      "label": "Sharp map (5 GHz)",
+      "type": "choice",
+      "default": "on",
+      "markDefault": true,
+      "options": [
+        [
+          "on",
+          "On: the phone draws the map at its real size (Android Auto over 5 GHz Wi-Fi; from the next phone connection)"
+        ],
+        [
+          "off",
+          "Off: the usual map, stretched"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "mapStyle",
+      "label": "Map style",
+      "type": "choice",
+      "default": "original",
+      "options": [
+        [
+          "original",
+          "Original (as the phone sends it)"
+        ],
+        [
+          "bmw",
+          "BMW (dark, the route kept; needs cluster-render with host_look)"
+        ],
+        [
+          "bmwColor",
+          "BMW, more colour"
+        ],
+        [
+          "bmwLight",
+          "BMW, light (brightness 100, colour 30)"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "mapwin",
+      "label": "Map window",
+      "type": "choice",
+      "default": "phone",
+      "markDefault": true,
+      "options": [
+        [
+          "phone",
+          "With a phone (CarPlay, or Android Auto guiding)"
+        ],
+        [
+          "phoneoff",
+          "With a phone, engine off too"
+        ],
+        [
+          "always",
+          "Always (when the car is ready)"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "etaFormat",
+      "label": "Time format",
+      "type": "choice",
+      "default": "24h",
+      "markDefault": true,
+      "options": [
+        [
+          "24h",
+          "24-hour (14:35)"
+        ],
+        [
+          "12h",
+          "12-hour (2:35 PM)"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "bc",
+      "label": "BC button",
+      "type": "choice",
+      "default": "on",
+      "markDefault": true,
+      "options": [
+        [
+          "on",
+          "Cycle: music, pressure, consumption, hidden"
+        ],
+        [
+          "off",
+          "Off (does not read the stalk or the pressure)"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "hud",
+      "label": "HUD turn info",
+      "type": "choice",
+      "default": "off",
+      "markDefault": true,
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "route",
+          "While a route runs"
+        ],
+        [
+          "near",
+          "Only turns under 1 km (and lanes)"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "pressure",
+      "label": "Tyre pressure unit",
+      "type": "choice",
+      "default": "auto",
+      "markDefault": true,
+      "options": [
+        [
+          "auto",
+          "As the units above"
+        ],
+        [
+          "bar",
+          "bar"
+        ],
+        [
+          "psi",
+          "psi"
+        ],
+        [
+          "kpa",
+          "kPa"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "tyreTemperature",
+      "label": "Tyre temperatures",
+      "type": "choice",
+      "default": "off",
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "C",
+          "Car reports °C"
+        ],
+        [
+          "F",
+          "Car reports °F"
+        ]
+      ],
+      "hidden": true
+    },
+    {
+      "key": "hvSoc",
+      "label": "Hybrid battery",
+      "type": "choice",
+      "default": "off",
+      "markDefault": true,
+      "options": [
+        [
+          "off",
+          "Off"
+        ],
+        [
+          "on",
+          "E % in place of the consumption (needs eDrive)"
+        ]
+      ],
+      "hidden": true
     },
     {
       "key": "tank",
@@ -492,69 +582,8 @@
           "83",
           "83 l"
         ]
-      ]
-    },
-    {
-      "key": "speedLimit",
-      "label": "Speed limit",
-      "type": "choice",
-      "default": "map",
-      "markDefault": true,
-      "options": [
-        [
-          "map",
-          "Camera + map: the signs, else the OpenStreetMap limit"
-        ],
-        [
-          "camera",
-          "Camera: each sign for 10 s"
-        ],
-        [
-          "off",
-          "Off"
-        ]
-      ]
-    },
-    {
-      "key": "lang",
-      "label": "Language / Limba",
-      "type": "choice",
-      "default": "en",
-      "markDefault": true,
-      "options": [
-        [
-          "en",
-          "English"
-        ],
-        [
-          "ro",
-          "Romana"
-        ],
-        [
-          "th",
-          "Thai (cluster only)"
-        ]
-      ]
-    },
-    {
-      "key": "telemetry",
-      "label": "Data sharing",
-      "type": "choice",
-      "default": "ask",
-      "options": [
-        [
-          "ask",
-          "Ask me"
-        ],
-        [
-          "on",
-          "On: VIN, traffic signs, theme problems"
-        ],
-        [
-          "off",
-          "Off"
-        ]
-      ]
+      ],
+      "hidden": true
     }
   ]
 }

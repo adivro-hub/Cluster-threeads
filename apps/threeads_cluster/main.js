@@ -72,6 +72,15 @@ const autoOn = (settings) => settings.get('autostart') !== 'off';
 
 function engine(ctx) {
         const raw = ctx.log, settings = ctx.settings;
+        // 0.39.0 ("Fa ordine in setari - harta are 2 stiluri - full si part", "Sunt foarte multe"): the map type is its own
+        // setting (Full = layout 2027, Part = B8 with its card); 8 settings shown, the rest hidden with their values.
+        // Once: a car that had chosen 2027 in the card setting gets Full.
+        if (settings.set && settings.get('_mapTypeV') !== 1) {
+            if (settings.get('cardStyle') === 'g') { settings.set('mapType', 'full', 'app'); settings.set('cardStyle', 'round', 'app'); }
+            settings.set('_mapTypeV', 1, 'app');
+        }
+        /** The theme's card style: 'g' with the full map, else the part map's card (a stray 'g' read as the default). */
+        const cardStyleOf = () => (settings.get('mapType') === 'full' ? 'g' : settings.get('cardStyle') === 'g' ? 'round' : settings.get('cardStyle'));
         // 0.13.0: data sharing, only with the driver's OK (setting "Data sharing"; telemetry.js). Every log line also goes to
         // telemetry, which keeps the lines before a warning / error (never the ones about media or the destination)
         const consent = () => settings.get('telemetry') || 'ask';
@@ -745,7 +754,7 @@ function engine(ctx) {
                 // 0.24.0: setting "Layout": B8 (default) or the two circles (circles.js)
                 // 0.31.3: B8 only (the setting "Layout" is gone; circles.js / one.js stay, unused)
                 const Cls = Theme;
-                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapStyle: mapStyleOf(), cardStyle: settings.get('cardStyle'), cardDay: settings.get('cardDay'), sharpMap: settings.get('sharpMap'), gPhone: lastPhone() }).build();
+                theme = new Cls(cr, { log: log, units: settings.get('units') || 'metric', pressure: settings.get('pressure'), tyreTemperature: settings.get('tyreTemperature'), cons: settings.get('cons'), lang: lang(), car: carPic(), mapStyle: mapStyleOf(), cardStyle: cardStyleOf(), cardDay: settings.get('cardDay'), sharpMap: settings.get('sharpMap'), gPhone: lastPhone() }).build();
                 theme.setCons(st.consAvg);
                 theme.setRange(st.range == null ? null : st.range);
                 theme.setTank(st.tank);
@@ -824,7 +833,7 @@ function engine(ctx) {
         if (ctx.onPanic) ctx.onPanic((on) => { hudPanic = on; if (on) { stopTheme(); if (hud) hud.hide(); } });
 
         // units or language changed in settings: theme rebuilt (only if it is on)
-        const themeKey = () => String(settings.get('cardStyle')) + '|' + String(settings.get('cardDay')) + '|' + String(settings.get('sharpMap')) + '|' + mapStyleOf() + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
+        const themeKey = () => String(cardStyleOf()) + '|' + String(settings.get('cardDay')) + '|' + String(settings.get('sharpMap')) + '|' + mapStyleOf() + '|' + String(settings.get('units')) + '|' + String(settings.get('pressure')) + '|' + String(settings.get('tyreTemperature')) + '|' + String(settings.get('cons')) + '|' + lang();
         let lastKey = themeKey();
         let lastLimitMode = null;   // 0.32.0: set once limitMode exists (below)
         settings.onChange(() => {

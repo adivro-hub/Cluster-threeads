@@ -1740,8 +1740,11 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
     const cl = new Theme(new FakeCR(), { now: () => 0 }).build();
     assert.ok(!cl.refs.turn.disc, 'classic: no disc');
     const st = require('../apps/threeads_cluster/app.json').settings.filter((x) => x.key === 'cardStyle')[0];
-    assert.strictEqual(st.default, 'round'); assert.deepStrictEqual(st.options.map((o) => o[0]), ['round', 'classic', 'none', 'g']);   // 0.33.0: + G (2027 test)
-    assert.ok(/settings\.get\('cardStyle'\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')), 'main.js passes it');
+    assert.strictEqual(st.default, 'round'); assert.deepStrictEqual(st.options.map((o) => o[0]), ['round', 'classic', 'none']);   // 0.39.0: 2027 is "Map: Full"
+    assert.deepStrictEqual(st.when, { mapType: 'part' }, 'the card only with the part map');
+    const all = require('../apps/threeads_cluster/app.json').settings, shown = all.filter((x) => !x.hidden).map((x) => x.key);
+    assert.deepStrictEqual(shown, ['mapType', 'cardDay', 'cardStyle', 'speedLimit', 'units', 'cons', 'lang', 'telemetry'], '0.39.0: 8 settings shown');
+    assert.ok(/cardStyleOf\(\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')), 'main.js passes it');
 });
 
 test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the map size, the crop kept for the usual map', () => {
