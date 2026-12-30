@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.37.2, looking for the car's day / night signal (read-only)
+
+- "Noi stim cand harta este night/day?" (no: the phone switches its map when the car tells it; we read nothing of
+  it), "Da, culorile": to change the cards' colours with it, first the signal. main.js dayNightNames(): once per
+  version, 90 s after the start, the names in the unit's SOME/IP catalog (/etc/oap/someip/someip-interfaces.json)
+  about day / night, dimming, twilight, the light sensor or the headlights, with their interface, logged as warnings
+  (the telemetry keeps them). Nothing subscribed, nothing shown. Next: subscribe to the right one (app.json
+  "signals"), sunrise / sunset as the fallback.
+
 ## 0.37.1 (30.12.2026): the km left never under the way to the turn, the pin's hole black
 
 - The user's photo ("De unde iei distanta de jos"): "300 m Home" over "1 min · 0 m · 14:50". The km left come from the

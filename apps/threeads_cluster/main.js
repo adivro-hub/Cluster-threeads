@@ -252,6 +252,38 @@ function engine(ctx) {
             });
         }
         { const vt = setTimeout(() => { try { videoSinks(); } catch (e) { log.info('video sinks: ' + String(e && e.message || e).slice(0, 120)); } }, 60000); if (vt && vt.unref) vt.unref(); }
+        /*
+         * 0.37.2: day / night ("Noi stim cand harta este night/day?", "Da, culorile"): the car tells the phone when to
+         * switch its map; we read no such signal yet. Read-only, once per version, 90 s after the start: the names in the
+         * unit's SOME/IP catalog (/etc/oap/someip/someip-interfaces.json, what the installer builds the app's interfaces
+         * from) that speak of day / night, dimming, twilight, the light sensor or the headlights, each with the interface
+         * it is in, logged as warnings (the telemetry keeps them). Nothing is subscribed, nothing changed.
+         */
+        function dayNightNames() {
+            const path = require('path');
+            const mark = ctx.dataDir ? path.join(ctx.dataDir, 'daynight.txt') : '';
+            const ver = String(ctx.spec && ctx.spec.version);
+            try { if (mark && fs.readFileSync(mark, 'utf8') === ver) return; } catch (e) { /* first time */ }
+            const RX = /"(de\.bmw\.[A-Za-z0-9_.]{3,90})"|"([A-Za-z0-9_]*(?:[Nn]ight|[Dd]ay[A-Z_]|[Dd]aylight|[Dd]imm|[Tt]wilight|[Dd]usk|[Ll]ightSensor|[Ll]ightsensor|[Bb]rightness|[Ii]llumin|[Hh]eadlight|[Ll]owBeam|[Dd]rivingLight)[A-Za-z0-9_]*)"/g;
+            const found = {};
+            let iface = '?', tail = '', st;
+            const done = (err) => {
+                const list = Object.keys(found).slice(0, 80), parts = [];
+                (list.length ? list : [err || 'none']).forEach((x) => { if (parts.length && (parts[parts.length - 1] + ' | ' + x).length <= 340) parts[parts.length - 1] += ' | ' + x; else parts.push(String(x).slice(0, 340)); });
+                parts.slice(0, 6).forEach((x, i) => log.warn('day/night names ' + (i + 1) + '/' + Math.min(parts.length, 6) + ': ' + x));
+                try { if (mark) fs.writeFileSync(mark, ver); } catch (e) { /* next start */ }
+            };
+            try { st = fs.createReadStream('/etc/oap/someip/someip-interfaces.json', { highWaterMark: 256 * 1024 }); } catch (e) { done('cannot read: ' + String(e && e.message || e).slice(0, 60)); return; }
+            st.on('data', (b) => {
+                const t = tail + b.toString('latin1');
+                let m; RX.lastIndex = 0;
+                while ((m = RX.exec(t))) { if (m[1]) iface = m[1].replace(/^de\.bmw\./, ''); else found[iface + '.' + m[2]] = true; }
+                tail = t.slice(-120);
+            });
+            st.on('error', (e) => done('cannot read: ' + String(e && e.message || e).slice(0, 60)));
+            st.on('end', () => done());
+        }
+        { const dt = setTimeout(() => { try { dayNightNames(); } catch (e) { log.info('day/night names: ' + String(e && e.message || e).slice(0, 120)); } }, 90000); if (dt && dt.unref) dt.unref(); }
         // 0.33.6: the last phone kind (carplay / aa), for G's map layout at the next connection
         const PHONE_FILE = ctx.dataDir ? require('path').join(ctx.dataDir, 'phone.json') : '';
         let phoneKind = null;
