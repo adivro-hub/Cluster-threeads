@@ -1503,8 +1503,12 @@ class Theme extends EventEmitter {
         // linia de jos"); right of it the band covers it
         const F = Object.assign({}, G.fade, { h: 720 - G.fade.y }), fc = new Canvas(4, F.h);   // 0.35.0 (gSide): no band: the fade to the bottom
         for (let y = 0; y < F.h; y++) { const a = Math.round(255 * F.a * (y / (F.h - 1)) * (y / (F.h - 1))); fc.fillRect(0, y, 4, 1, [3, 4, 8, a]); }
-        const fade = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: F.y, w: PANEL_W, h: F.h, iw: 4, ih: F.h, fps: 1, visible: true });
-        send(fade, fc);
+        // 0.39.1: none with the strip ("Jos este o umbra ... Nu o vreau"): the band's own fade only (gSide false)
+        let fade = null;
+        if (!(this.gSide && G.fade.offWithSide)) {
+            fade = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: 0, y: F.y, w: PANEL_W, h: F.h, iw: 4, ih: F.h, fps: 1, visible: true });
+            send(fade, fc);
+        }
         const Bd = G.band, bc = new Canvas(4, Bd.h);
         bc.fillRect(0, 0, 4, Bd.h, Bd.color); bc.fillRect(0, 0, 4, 1, Bd.line);
         const Mm = G.m, gm = this.gM;

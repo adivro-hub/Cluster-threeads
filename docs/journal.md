@@ -2,6 +2,11 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.39.1, no shade at the bottom of the map
+
+- "Stai. Jos este o umbra", "Nu o vreau": G's fade to the panel's bottom (y 520..720, 90 %) not made with the strip
+  (the default; G.fade.offWithSide): the map clear down to the bottom, one layer less.
+
 ## 0.39.0 (30.12.2026): fewer settings: the map type first
 
 - "Fa ordine in setari - harta are 2 stiluri - full si part", "Sunt foarte multe.. nu mai vreau" (the user chose: 8

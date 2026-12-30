@@ -654,7 +654,7 @@ const G = {
         rowEm: 20, labelEm: 16, labelDy: 24, label: [0.6, 0.64, 0.7, 1] },
     // the band (with the hairline on its first row) and the map's fade into it: tiny pictures stretched by the cluster
     band: { y: 659, h: 61, color: [3, 4, 8, 235], line: [255, 255, 255, 40] },
-    fade: { y: 520, h: 139, a: 0.9 },
+    fade: { y: 520, h: 139, a: 0.9, offWithSide: true },   // 0.39.1: not with the strip ("Jos este o umbra ... Nu o vreau")
     // the tower: x 1190..1450 (the free zone's width), y 400..660; its outline to the panel's bottom beside the zone
     // 0.34.4: 6 px taller (y 463: the bigger speed, "viteza si limita un pic mai mare")
     // 0.34.3: 30 px wider to the right ("pune negru acolo"): the speed away from the limit
