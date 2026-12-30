@@ -813,6 +813,19 @@ function engine(ctx) {
                 const v = directions.view('route');
                 const card = theme.setTurn(v.show, dest);
                 st.card = v.show ? nav.describe(v.show).replace(/ <\d+ chars>/, '') : v.mismatch ? 'two phones: no arrow' : directions.routing() ? 'route without turns (Waze?)' : 'no route';
+                // 0.42.1: how long a route goes without a turn to show (the user: the card came "singur, dupa un timp"):
+                // over 5 s, once per route, a warning (the telemetry keeps it) with what we had meanwhile
+                const rt = directions.routing(), tn = Date.now();
+                if (!rt) st.firstTurn = null;
+                else if (!st.firstTurn) st.firstTurn = { t0: tn, done: !!v.show, what: {} };
+                else if (!st.firstTurn.done) {
+                    if (!v.show) st.firstTurn.what[st.card] = (st.firstTurn.what[st.card] || 0) + 1;
+                    else {
+                        st.firstTurn.done = true;
+                        const s0 = Math.round((tn - st.firstTurn.t0) / 1000);
+                        if (s0 > 5) log.warn('first turn after ' + s0 + ' s of route (' + Object.keys(st.firstTurn.what).map((k) => k + ' x' + st.firstTurn.what[k]).join('; ').slice(0, 200) + '), speed ' + (st.speed == null ? '-' : Math.round(st.speed)));
+                    }
+                }
                 if (card && card.eta) st.card += ' | arrival ' + card.eta + ', ' + card.left + (card.km ? ', ' + card.km : '');
             }, 250);
             log.info('theme started');

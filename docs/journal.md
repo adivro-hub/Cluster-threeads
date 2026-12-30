@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.42.1, how long a route waits for its first turn (log only)
+
+- Twice on 30.12.2026 the turn card came "singur, dupa un timp" at a route's start (the event list is asked every
+  second while a route runs). main.js: once per route, when the first turn comes more than 5 s after the route began,
+  a warning: the seconds, what the card line said meanwhile (e.g. "route without turns" xN) and the speed. Nothing
+  shown changes.
+
 ## 0.42.0 (30.12.2026): Part map: the full map's turn card, or nothing
 
 - The photo (Map: Part, Card: Round): "Scoate ala negru cu melodia si directia ... Unul din ele sa fie fara nimic, doar
