@@ -78,7 +78,8 @@ const RO = {
     'Settings': 'Setări', 'More settings': 'Mai multe setări', 'Stop all': 'Stop tot', 'Stop theme': 'Oprește tema', 'Start theme': 'Pornește tema',
     'Stops every app\'s work on the car': 'Oprește lucrul tuturor aplicațiilor', 'Press again to stop every app': 'Apasă din nou ca să oprești tot',
     'Map': 'Hartă', 'On the whole screen or between the gauges': 'Pe tot ecranul sau între ceasuri', 'Full': 'Full', 'Part': 'Part',
-    'Card colours': 'Culori card', 'CarPlay only: as the phone\'s map': 'Doar CarPlay: ca harta din telefon', 'Night': 'Noapte', 'Day': 'Zi',
+    'Card colours': 'Culori card', 'Google Maps in CarPlay (the only map with two modes now)': 'Google Maps în CarPlay (singura hartă cu 2 moduri acum)',
+    'Set the mode in Google Maps first, then the same here': 'Alege întâi modul în Google Maps, apoi la fel aici', 'Night': 'Noapte', 'Day': 'Zi',
     'Card': 'Card', 'The right side of the map': 'Partea dreaptă a hărții', 'Only with Map: Part': 'Doar cu Hartă: Part', 'Turn card': 'Card viraj', 'Song': 'Melodie',
     'Speed limit': 'Limită de viteză', 'Signs and map': 'Semne și hartă', 'Camera + map': 'Cameră + hartă', 'Camera': 'Cameră', 'Off': 'Oprit',
     'Units': 'Unități', 'Metric': 'Metric', 'UK': 'UK', 'US': 'US',
@@ -97,7 +98,7 @@ function tiles(o) {
         actions: () => [{ label: o.running() ? 'Stop theme' : 'Start theme', run: () => { o.toggle(); return null; } }],
         pics: { key: 'mapType', label: 'Map', sub: 'On the whole screen or between the gauges', short: { full: 'Full', part: 'Part' }, pic: { full, part } },
         tiles: [
-            { key: 'cardDay', label: 'Card colours', sub: 'CarPlay only: as the phone\'s map', short: { night: 'Night', day: 'Day' } },
+            { key: 'cardDay', label: 'Card colours', sub: ['Google Maps in CarPlay (the only map with two modes now)', 'Set the mode in Google Maps first, then the same here'], short: { night: 'Night', day: 'Day' } },
             { key: 'cardStyle', label: 'Card', sub: 'The right side of the map', short: { card: 'Turn card', none: 'Song' }, off: 'Only with Map: Part' },
             { key: 'speedLimit', label: 'Speed limit', sub: 'Signs and map', short: { map: 'Camera + map', camera: 'Camera', off: 'Off' } },
             { key: 'units', label: 'Units', sub: () => units[o.units()] || '', short: { metric: 'Metric', uk: 'UK', us: 'US' } },

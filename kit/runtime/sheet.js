@@ -345,9 +345,11 @@ function tileSheet(settings, opts) {
                 r.roundRect(cx, cy, CW, RH, 16, ST.tile);
                 r.text(tx(x.d.label || x.s.label), cx + 18, cy + 32, 22, live ? ST.text : ST.dim, lit({ font: FB }));
                 const sub = live ? x.d.sub : x.d.off;
-                if (sub) r.text(fitT(r, tx(sub), 16, CW - 36), cx + 18, cy + 55, 16, ST.dim, lit());
+                // (a sub of several lines: [line, ...], each its own text)
+                const subs = sub == null ? [] : Array.isArray(sub) ? sub : [sub];
+                subs.forEach((l, k) => r.text(fitT(r, tx(l), subs.length > 1 ? 15 : 16, CW - 36), cx + 18, cy + 55 + k * 19, subs.length > 1 ? 15 : 16, ST.dim, lit()));
                 if (!live) return;
-                const vals = values(x.s, settings), th = 44, ty = cy + RH - 14 - th, tw = CW - 36;
+                const vals = values(x.s, settings), th = subs.length > 1 ? 40 : 44, ty = cy + RH - 14 - th, tw = CW - 36;
                 r.roundRect(cx + 18, ty, tw, th, 10, ST.track);
                 const sw = (tw - 8) / vals.length;
                 vals.forEach((v, k) => {
