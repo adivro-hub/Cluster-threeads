@@ -10,6 +10,9 @@ Newest first. No personal data (the repo is becoming public).
   about day / night, dimming, twilight, the light sensor or the headlights, with their interface, logged as warnings
   (the telemetry keeps them). Nothing subscribed, nothing shown. Next: subscribe to the right one (app.json
   "signals"), sunrise / sunset as the fallback.
+- "Carplay are varianta de zi/noapte, pentru harta. Asta ma intereseaza": also the strings in /usr/bin/carplay and
+  /usr/bin/aapd about night / day mode, with the text around them (where the daemons read it from). Then a version that
+  subscribes and logs each change, to test with the map on day and on night.
 
 ## 0.37.1 (30.12.2026): the km left never under the way to the turn, the pin's hole black
 

@@ -281,7 +281,32 @@ function engine(ctx) {
                 tail = t.slice(-120);
             });
             st.on('error', (e) => done('cannot read: ' + String(e && e.message || e).slice(0, 60)));
-            st.on('end', () => done());
+            st.on('end', () => nightStrings('/usr/bin/carplay', 'carplay', () => nightStrings('/usr/bin/aapd', 'aapd', () => done())));
+        }
+        /*
+         * 0.37.2: CarPlay's map has a day and a night look ("Carplay are varianta de zi/noapte, pentru harta. Asta ma
+         * intereseaza"): the car tells the phone which. The strings in the phone daemons that speak of night / day mode
+         * (with the text around them: the interface or setting they read it from), logged with the catalog's names.
+         */
+        function nightStrings(file, tag, cb) {
+            const RX = /[\x20-\x7e]{0,48}(?:[Nn]ight[Mm]ode|NIGHT_MODE|night_mode|[Dd]ay[Nn]ight|DAY_NIGHT|day_night|[Nn]ightMode|isNight|appearance[Mm]ode|[Dd]arkMode|dark_mode)[\x20-\x7e]{0,48}/g;
+            const seen = {};
+            let tail = '', st;
+            const end = () => {
+                const list = Object.keys(seen).slice(0, 30), parts = [];
+                (list.length ? list : ['none']).forEach((x) => { if (parts.length && (parts[parts.length - 1] + ' | ' + x).length <= 340) parts[parts.length - 1] += ' | ' + x; else parts.push(String(x).slice(0, 340)); });
+                parts.slice(0, 4).forEach((x, i) => log.warn('day/night ' + tag + ' ' + (i + 1) + '/' + Math.min(parts.length, 4) + ': ' + x));
+                cb();
+            };
+            try { st = fs.createReadStream(file, { highWaterMark: 256 * 1024 }); } catch (e) { seen['cannot read: ' + String(e && e.message || e).slice(0, 60)] = true; end(); return; }
+            st.on('data', (b) => {
+                const t = tail + b.toString('latin1');
+                let m; RX.lastIndex = 0;
+                while ((m = RX.exec(t))) seen[m[0].trim()] = true;
+                tail = t.slice(-120);
+            });
+            st.on('error', (e) => { seen['cannot read: ' + String(e && e.message || e).slice(0, 60)] = true; end(); });
+            st.on('end', end);
         }
         { const dt = setTimeout(() => { try { dayNightNames(); } catch (e) { log.info('day/night names: ' + String(e && e.message || e).slice(0, 120)); } }, 90000); if (dt && dt.unref) dt.unref(); }
         // 0.33.6: the last phone kind (carplay / aa), for G's map layout at the next connection
