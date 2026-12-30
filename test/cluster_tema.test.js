@@ -1997,8 +1997,13 @@ test('0.35.5: G with the right strip (gSide, the user\'s Figma 326:60): centred 
     th.setRange(40); assert.deepStrictEqual(shown(S.tank), ['', '', '8%'], 'the range red: the fuel too');
     assert.ok(th.refs.bc && !Object.keys(th.refs.bc.t[2]).length, '0.36.0: only the tyre card in G');
     // 0.35.11: a hybrid's battery in the consumption's row: "100%" (the label "E" in the strip's picture)
-    th.setSoc(100); assert.deepStrictEqual(shown(S.cons), ['100%'], 'the battery without "E "'); assert.strictEqual(th.gStripBatt, true, 'the strip redrawn with "E"');
-    th.setSoc(null); assert.strictEqual(th.gStripBatt, false, 'back to "avg"');
+    th.setSoc(100); assert.deepStrictEqual(shown(S.cons), ['100%'], 'the battery without "E "'); assert.strictEqual(th.gStripBatt, 'batt', 'the strip redrawn with "E"');
+    th.setSoc(null); assert.strictEqual(th.gStripBatt, '', 'back to "avg"');
+    // 0.44.0: BC step 2 in G: the instant consumption in the row, "inst" under it; back to the average
+    th.setInstCons({ n: 12.4, u: 'l/100' }); th.setConsInst(true);
+    assert.deepStrictEqual(shown(S.cons), ['12.4 l'], 'instant'); assert.strictEqual(th.gStripBatt, 'inst');
+    th.setInstCons({ n: 1.3, u: 'l/h' }); assert.deepStrictEqual(shown(S.cons), ['1.3 l/h'], 'standing: l/h');
+    th.setConsInst(false); assert.deepStrictEqual(shown(S.cons), ['7.4 l'], 'the average again'); assert.strictEqual(th.gStripBatt, '');
     assert.deepStrictEqual(shown(S.oil), ['', '', '140°'], 'hot oil: red');
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
     th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });

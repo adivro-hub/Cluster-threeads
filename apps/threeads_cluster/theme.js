@@ -510,7 +510,7 @@ class Theme extends EventEmitter {
      * 0.35.5: the strip's picture: black, a hairline on its left, the rows' grey labels (drawn in it: 5 layers fewer).
      * 0.35.11: batt (a hybrid's battery in the consumption's row): "E" under it in place of "avg" (the Thai 330e).
      */
-    _gStrip(batt) {
+    _gStrip(batt) {   // batt: '' (avg), 'batt' (a hybrid's E, also true), 'inst' (0.44.0)
         const G = L.G, S = G.side, Canvas = this.art.Canvas || require('./art').Canvas, full = !!S.rows, sh = full ? 720 : 4;
         if (!this.gStripRef || this.gStripBatt === batt) return;
         this.gStripBatt = batt;
@@ -520,7 +520,7 @@ class Theme extends EventEmitter {
             const lc = '#' + S.label.slice(0, 3).map((c) => ('0' + Math.round(c * 255).toString(16)).slice(-2)).join('');
             S.rows.forEach((R) => {
                 if (!R.label) return;
-                const t = R.k === 'range' ? (this.u && this.u.dist) || R.label : R.k === 'cons' && batt ? 'E' : R.label;
+                const t = R.k === 'range' ? (this.u && this.u.dist) || R.label : R.k === 'cons' && batt === 'inst' ? 'inst' : R.k === 'cons' && batt ? 'E' : R.label;
                 this.art.drawTextIn('inter', sc, t, S.w / 2, R.y + S.labelDy + Math.round(S.labelEm * 0.95), S.labelEm, lc, 'center');
             });
         }
@@ -531,13 +531,14 @@ class Theme extends EventEmitter {
     _side(b) {
         const rows = this.refs.info.side, u = this.u, O = this.v.temps.oil;
         const ok = (x) => x != null && isFinite(x);
-        this._gStrip(ok(b.soc));
-        const cu = U.cons(b.cons, u), ru = U.dist(b.range, u);
+        const inst = !!this.consInst && !ok(b.soc);   // 0.44.0: the instant one, "inst" under it
+        this._gStrip(ok(b.soc) ? 'batt' : inst ? 'inst' : '');
+        const cu = U.cons(b.cons, u), ru = U.dist(b.range, u), ci = inst ? U.inst(this.instCons, u) : null;
         const val = {
             ext: L.fmtTemp(U.temp(b.ext, u), this.v.temps.ext.unit),
             rpm: ok(b.rpm) ? (Math.round(b.rpm / 100) / 10).toFixed(1) : '',
             oil: ok(b.oil) ? Math.round(U.temp(b.oil, u)) + '°' : '',
-            cons: ok(b.soc) ? Math.round(b.soc) + '%' :   /* 0.35.11: "100%", "E" under it */ ok(cu) ? (u.cons !== 'l' ? String(Math.round(Math.min(cu, 999))) : L.fmtCons(cu, null)) + ' ' + u.cons : '',
+            cons: ok(b.soc) ? Math.round(b.soc) + '%' :   /* 0.35.11: "100%", "E" under it */ inst ? (ci ? L.fmtInst(ci) + (ci.u === 'l/h' || ci.u === 'gal/h' ? '' : ' ' + u.cons) : '--') : ok(cu) ? (u.cons !== 'l' ? String(Math.round(Math.min(cu, 999))) : L.fmtCons(cu, null)) + ' ' + u.cons : '',
             range: ok(ru) ? String(Math.round(ru)) : '',
             tank: ok(b.tank) ? Math.round(b.tank) + '%' : '',
         };
@@ -1816,7 +1817,19 @@ class Theme extends EventEmitter {
     }
 
     /** Instant consumption (L.instCons: { n, u } or null), replacing the range in the circle (0.8.5). */
-    setInstCons(c) { if (this.bcState) { this.bcState.inst = c; this._bcTexts(); } }
+    setInstCons(c) {
+        this.instCons = c || null;
+        if (this.bcState) { this.bcState.inst = c; this._bcTexts(); }
+        if (this.consInst) this._bottom({});   // 0.44.0: G's strip shows it
+    }
+
+    /** 0.44.0: G's strip: the instant consumption in place of the average (BC button, step 2) or not. */
+    setConsInst(on) {
+        on = !!on;
+        if (on === !!this.consInst) return;
+        this.consInst = on;
+        this._bottom({});
+    }
 
     /** Average speed from the trip computer (km/h, null = unknown). */
     setAvgSpeed(kmh) { if (this.bcState) { this.bcState.speed = kmh; this._bcTexts(); } }

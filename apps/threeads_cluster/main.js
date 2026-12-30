@@ -636,10 +636,12 @@ function engine(ctx) {
             // 0.8.19: 4 steps - music (the media card), pressure, consumption, nothing
             // 0.30.0: card "None" (the song always under the speed): 3 steps - nothing, consumption, pressure
             // 0.36.0: G: on / off of the tyre card, hidden by itself after BC_TYRE_MS
-            const seq = theme && theme.g ? [0, 1] : theme && theme.noCard ? [0, 2, 1] : [0, 1, 2, 3];
+            // 0.44.0: G: average consumption -> the tyre card -> instant consumption on the strip -> average ("La o alta
+            // apasare de BC, as vrea sa inlocuiesc consumul mediu cu instant")
+            const seq = theme && theme.g ? [0, 1, 2] : theme && theme.noCard ? [0, 2, 1] : [0, 1, 2, 3];
             st.bc = seq[(seq.indexOf(st.bc) + 1) % seq.length]; st.bcN++;
-            log.info('BC pressed: ' + BC_NAMES[st.bc]);
-            if (theme) theme.setBc(st.bc);
+            log.info('BC pressed: ' + (theme && theme.g && st.bc === 2 ? 'instant consumption' : BC_NAMES[st.bc]));
+            if (theme) bcApply();
             if (bcHideT) { clearTimeout(bcHideT); bcHideT = null; }
             if (theme && theme.g && st.bc === 1) {
                 bcHideT = setTimeout(() => {
@@ -649,6 +651,12 @@ function engine(ctx) {
                 }, BC_TYRE_MS);
             }
             render();
+        }
+        /** The BC state on the theme; G's step 2 is no card but the instant consumption in the strip's row. */
+        function bcApply() {
+            const gi = !!theme.g && st.bc === 2;
+            theme.setBc(gi ? 0 : st.bc);
+            if (theme.setConsInst) theme.setConsInst(gi);
         }
         // 0.20.8: the pressure as the car sends it, on the status screen when we can't read it (a car showing psi: all
         // four "--", the user 11.12.2026): the 4 values, or the keys when the expected ones are missing
@@ -681,7 +689,7 @@ function engine(ctx) {
             } else if (!bcOn() && bcSubs.length) {
                 bcSubs.splice(0).forEach((p) => p.then((r) => r && r.shutdown && r.shutdown()).catch(() => {}));
                 st.bc = 0; bcPrev = 0;
-                if (theme) theme.setBc(0);
+                if (theme) bcApply();
             }
         }
 
@@ -764,8 +772,8 @@ function engine(ctx) {
                 theme.setTemps(st.ext, st.oil);
                 theme.setAvgSpeed(st.avgSpeed);
                 theme.setTyres(st.tyres, st.target, st.tyreTemps);
-                if (theme.g && st.bc > 1) st.bc = 0;   // 0.36.0: G has only the tyre card
-                theme.setBc(st.bc);
+                if (theme.g && st.bc > 2) st.bc = 0;   // 0.36.0: G: the tyre card; 0.44.0: and the instant consumption
+                bcApply();
                 theme.setSide(side.view(Date.now()));
                 theme.setSoc(socSeen());
                 phoneSync();

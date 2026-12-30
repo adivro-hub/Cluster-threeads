@@ -358,6 +358,8 @@ function main() {
             ['g-arr-day-out', Object.assign({ cardDay: 'day', range: 12, turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai' }, cardStyle: 'g', carplay: true, lang: 'ro' }, sg)],
             ['g-arr-photo', Object.assign({ range: 324, turn: { kind: 'turn', dir: 'STRAIGHT_ON', dist: '0', unit: 'm', road: 'toward Strada Mecanizarii', next: { kind: 'turn', dir: 'RIGHT', road: 'Str. Plopilor' } }, dest: { travelS: 2760, distM: 29000 }, cardStyle: 'g', carplay: true, lang: 'ro' }, sg, { speed: 0 })],
             ['g-arr-long', Object.assign({ range: 324, turn: { kind: 'turn', dir: 'STRAIGHT_ON', dist: '0', unit: 'm', road: 'toward Strada Mecanizarii', next: { kind: 'turn', dir: 'LEFT', road: 'Strada Mecanizarii' } }, dest: { travelS: 9540, distM: 217000 }, cardStyle: 'g', carplay: true, lang: 'ro' }, sg, { speed: 0 })],
+            ['g-inst', Object.assign({ inst: { n: 12.4, u: 'l/100' }, turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai' }, cardStyle: 'g', carplay: true, lang: 'ro' }, sg)],
+            ['g-inst-stop', Object.assign({ inst: { n: 1.3, u: 'l/h' }, turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai' }, cardStyle: 'g', carplay: true, lang: 'ro' }, sg)],
             ['g-day3', Object.assign({ cardDay: 'day', turn: { kind: 'destination', dist: '300', unit: 'm', road: 'Home', flag: true }, cardStyle: 'g', carplay: true, lang: 'ro' }, sg, { speed: 20 })],
             ['g-next4', Object.assign({ turn: { kind: 'turn', dir: 'LEFT', dist: '150', unit: 'm', road: 'Strada Toporași' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 50 }, sg, { speed: 40 })],
             ['g-tyres', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 130, bc: 1, tyres: [[2.4, 2.4, 2.6, 2.1], [2.4, 2.4, 2.6, 2.6], [27, 27, 28, 26]] }, sg, { speed: 138 })],
@@ -418,6 +420,7 @@ function main() {
             th.setCover({ width: W, height: W, data: d });
         }
         if (s.volume !== undefined) th.setVolume(s.volume);   // 0.22.10
+        if (s.inst) { th.setInstCons(s.inst); th.setConsInst(true); }   // 0.44.0
         if (s.limit !== undefined) { th.setLimit(s.limit); th.limitStep(th.limitT0 + (s.blink ? 200 : 6000)); }   // 0.31.2; 0.31.4: past the blink; 0.41.0: s.blink, in it
         if (s.progress) th.setProgress(s.progress);
         if (s.drive) th.setDrive(s.drive);

@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.44.0, BC in G: the instant consumption
+
+- "La o alta apasare de BC, as vrea sa inlocuiesc consumul mediu cu instant": G's BC steps: the average on the strip
+  -> the tyre card (hidden by itself after 10 s, back to the average) -> the instant consumption in the strip's row
+  ("12.4 l", standing "1.3 l/h"; "inst" under it, the strip's picture redrawn) -> the average. main.js bcApply(): G's
+  step 2 is no card but theme.setConsInst(true). The instant one is L.FuelFlow's (the injection counter), as B8's.
+
 ## 0.43.2 (30.12.2026): the range at arrival no longer comes and goes
 
 - "A aparut si a disparut", "Nu m-am deplasat", "Aparut cateva secunde. Acum nu mai apare" (the photo: "46 min · 29 km
