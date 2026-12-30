@@ -2029,7 +2029,11 @@ class Theme extends EventEmitter {
         const full = off ? null : T.cardView(m, dest, this.now(), (s) => small.width(s, C.texts.road.em), RD || C.texts.road.two ? 0 : C.texts.road.w, this.timeFormat);
         const card = full && !this.cardOff && !this._roundBlocked() ? full : null, tripVis = !!full && !this.etaOff;
         const code = card && C.codes && C.texts.road.two ? this._codeOf(card.road) : null;
+        // 0.39.4: no distance, "toward Strada Mecanizarii": "toward" on the first line, the street on the second
+        // ("pune toward pe un rand si strada pe alt rand, centrate sus jos")
+        const pre = card && C.codes && !card.dist && !code ? /^(toward|towards|onto|spre|catre|către|pe)\s+(\S.*)$/i.exec(card.road || '') : null;
         if (code) this._codeRoad(card, code);
+        else if (pre) { card.road = pre[1]; card.road2 = T.fit(pre[2], C.texts.road.w, (s) => small.width(s, C.texts.road.em)); }
         else if (card && C.texts.road.two) {
             const two = M.wrap2(card.road || '', C.texts.road.w, (s) => small.width(s, C.texts.road.em));
             card.road = two[0]; card.road2 = two[1];
@@ -2047,6 +2051,18 @@ class Theme extends EventEmitter {
         const lanesOn = !C.noStrip && !!(card && ((card.lanes && card.lanes.n) || card.then));
         const two = !!(C.bg && C.bg.two && card && card.road2);   // 0.31.0: the street on two lines: the taller picture
         const nx = !!(C.next && card && card.next);   // 0.37.0: the next-turn row
+        if (C.codes && card) {
+            // 0.39.4: no distance: the street's line(s) centred up / down in the turn part (else in their place)
+            const t = C.texts.road, hr = small.px(t.em), n2 = !!card.road2;
+            card.roadTop = !card.dist ? Math.round((C.bg.top + (two ? C.bg.two : 0) - ((n2 ? t.lh : 0) + hr)) / 2) : null;
+            card.roadMid = card.roadTop != null ? card.roadTop + ((n2 ? t.lh : 0) + hr) / 2 : null;
+            const ry = card.roadTop != null ? card.roadTop : t.y + (sh.gDy || 0);
+            if (sh.roadY !== ry) {
+                sh.roadY = ry;
+                this.cr.set(r.texts.road, { y: this.v.turn.y + ry });
+                if (r.road2) this.cr.set(r.road2, { y: this.v.turn.y + ry + t.lh });
+            }
+        }
         if (r.bgH) {
             const k = (two ? 't' : '') + (nx ? 'n' : '');
             if (vis && sh.bgShape !== k) { sh.bgShape = k; this._gcardImage(C.bg, nx, two, { ref: r.bg, h: r.bgH }); }
@@ -2078,7 +2094,7 @@ class Theme extends EventEmitter {
             if (sh.gDy !== dy) {
                 sh.gDy = dy;
                 this.cr.set(r.arrow, { y: R.y + C.arrow.y + dy });
-                ['dist', 'road'].forEach((k) => this.cr.set(r.texts[k], { y: R.y + C.texts[k].y + dy }));
+                (C.codes ? ['dist'] : ['dist', 'road']).forEach((k) => this.cr.set(r.texts[k], { y: R.y + C.texts[k].y + dy }));   // (G: the street by sh.roadY)
             }
         }
         if (C.texts.road.two) {
@@ -2111,7 +2127,7 @@ class Theme extends EventEmitter {
         if (C.codes && C.codes.mid) {
             // 0.37.0: the sign's middle on the texts' middle (the distance and the street, one line or two: "centrarea
             // icon-urilor"), whatever the sign's shape
-            const mid = C.codes.mid + (card.road2 ? C.codes.mid2 : 0), ady = Math.round(mid - C.arrow.y - (sh.arrowMid || C.arrow.w / 2));
+            const mid = card.roadMid != null ? card.roadMid : C.codes.mid + (card.road2 ? C.codes.mid2 : 0), ady = Math.round(mid - C.arrow.y - (sh.arrowMid || C.arrow.w / 2));
             if (sh.arrowDy !== ady) { sh.arrowDy = ady; this.cr.set(r.arrow, { y: this.v.turn.y + C.arrow.y + ady }); }
         }
         this._center(card);
@@ -2181,7 +2197,8 @@ class Theme extends EventEmitter {
             this._codeDraw(cv, 0, 0, code, card.codeW);
             this.cr.pixels(r.code, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         }
-        const hr = this.fonts.small.px(C.texts.road.em), x = R.x + C.texts.road.x + card.codeX, y = R.y + C.texts.road.y + (sh.gDy || 0) + Math.round((hr - K.h) / 2);
+        const hr = this.fonts.small.px(C.texts.road.em), x = R.x + C.texts.road.x + card.codeX;
+        const y = R.y + (card.roadTop != null ? card.roadTop : C.texts.road.y + (sh.gDy || 0)) + Math.round((hr - K.h) / 2);
         const at = x + ',' + y;
         if (sh.codeAt !== at) { sh.codeAt = at; this.cr.set(r.code, { x: x, y: y }); }
     }

@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.39.4, no distance: "toward" and the street on two lines, centred
+
+- The photo (the phone sent no distance, only "toward Strada Mecanizarii"): "pune toward pe un rand si strada
+  mecanizarii pe alt rand, centrate sus jos". On G with no distance and no road number: a leading toward / towards /
+  onto / spre / catre / pe on the first line, the street on the second; with no distance the street's lines (one or
+  two) are centred up / down in the turn part (sh.roadY), the arrow on their middle. With a distance as before.
+  Previews g-nodist, g-day-nodist.
+
 ## 0.39.3 (30.12.2026): the warning grey by day, centred right of the speed
 
 - "Avertizarea gri": on G's day look the warning's text (and "+N") grey [0.36, 0.39, 0.44] (white at night).

@@ -2041,6 +2041,21 @@ test('0.38.0: G\'s day card (setting "Turn card colours"): white, black texts an
     night.stop(); day.stop();
 });
 
+test('0.39.4: G with no distance: "toward" on one line, the street on the next, both centred in the turn part', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g', art: realArt }).build();
+    th.setAaGuiding(false);
+    const r = th.refs.turn, O = (ref) => cr.layers.get(ref).opts, C = th.C;
+    th.setTurn({ kind: 'turn', dir: 'STRAIGHT_ON', dist: '', unit: 'm', road: 'toward Strada Mecanizarii' }, { travelS: 2940, distM: 57000 });
+    assert.strictEqual(cr.layers.get(r.texts.road).text, 'toward');
+    assert.strictEqual(cr.layers.get(r.road2).text, 'Strada Mecanizarii');
+    const top = O(r.texts.road).y - th.v.turn.y, bottom = O(r.road2).y - th.v.turn.y + O(r.road2).h, part = C.bg.top + C.bg.two;
+    assert.ok(Math.abs(top - (part - bottom)) <= 1, 'centred: ' + top + ' above, ' + (part - bottom) + ' below');
+    th.setTurn({ kind: 'turn', dir: 'STRAIGHT_ON', dist: '300', unit: 'm', road: 'toward Strada Mecanizarii' }, { travelS: 2940, distM: 57000 });
+    assert.strictEqual(cr.layers.get(r.texts.road).text, 'toward Strada Mecanizarii', 'with a distance: one line as before');
+    assert.strictEqual(O(r.texts.road).y, th.v.turn.y + C.texts.road.y, 'in its place');
+    th.stop();
+});
+
 test('0.37.1: the km left never under the way to the turn (destination info 0 with a minute left: "300 m Home", "0 m")', () => {
     const km = (m, d) => T.cardView(m, d, 0).km;
     assert.strictEqual(km({ kind: 'destination', dist: '300', unit: 'm', road: 'Home', dtd: 0 }, { travelS: 60, distM: 0 }), '300 m');
