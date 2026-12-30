@@ -161,6 +161,7 @@ class Theme extends EventEmitter {
         // 0.33.0: layout G ("2027 (test)"): card "None" with its pieces moved (layout.js G, gView), the map on the whole panel
         this.g = this.noCard && o.cardStyle === 'g';
         this.NS = this.g ? L.G : L.NONE;
+        this.dayLook = o.cardDay === 'day';
         if (this.g && o.cardDay === 'day') {
             // 0.39.0: the day look: the song (artist, title, time) and the volume black on the phone's light map
             // ("Textul la melodie, nu e negru")
@@ -705,7 +706,9 @@ class Theme extends EventEmitter {
         });
         const txt = (color, hh, em) => cr.text({ target: 'panel', klass: 'overlay', z: 2, x: x0, y: Math.round(K.cy - hh / 2), w: K.maxW, h: hh,
             font: fr.small, size: hh, color: color, align: 'left', max: 48, text: '', visible: false });
-        r.white = txt(K.white, h); r.dim = txt(K.dim, h); r.more = txt(K.dim, hm);
+        // 0.39.3: grey on G's day look ("Avertizarea gri"): the white of the night reads badly on the light map
+        const grey = [0.36, 0.39, 0.44, 1], day = this.g && this.dayLook;
+        r.white = txt(day ? grey : K.white, h); r.dim = txt(day ? grey : K.dim, h); r.more = txt(day ? grey : K.dim, hm);
         this.refs.warn = r;
         this.warnShown = { key: '' };
     }
@@ -727,11 +730,15 @@ class Theme extends EventEmitter {
             const more = w.more ? '+' + w.more : '', wm = more ? f.width(more, K.moreEm) : 0;
             const room = K.maxW - K.tri.w - K.gap - (more ? K.gap + wm : 0);
             const text = T.fit(T.clean(this.tr(w.text)), room, (x) => f.width(x, K.em));
-            const wt = f.width(text, K.em), tx = K.right - (more ? wm + K.gap : 0) - wt;
+            const wt = f.width(text, K.em);
+            // 0.39.3: K.center: the triangle, the text and "+N" centred on it ("la mijloc intre viteza si dreapta")
+            const all = K.tri.w + K.gap + wt + (more ? K.gap + wm : 0);
+            const right = K.center ? Math.round(K.center + all / 2) : K.right;
+            const tx = right - (more ? wm + K.gap : 0) - wt;
             const tone = w.level === 'red' || w.fresh ? 'white' : 'dim', tri = w.level === 'red' ? 'red' : 'yellow';
             this.cr.setText(r[tone], text); this.cr.set(r[tone], { x: Math.round(tx) });
             this.cr.set(r[tri], { x: Math.round(tx - K.gap - K.tri.w) });
-            if (more) { this.cr.setText(r.more, more); this.cr.set(r.more, { x: Math.round(K.right - wm) }); }
+            if (more) { this.cr.setText(r.more, more); this.cr.set(r.more, { x: Math.round(right - wm) }); }
             now[tone] = true; now[tri] = true; now.more = !!more;
         }
         ['red', 'yellow', 'white', 'dim', 'more'].forEach((k) => vis(k, !!now[k]));

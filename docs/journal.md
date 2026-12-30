@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.39.3, the warning grey by day, centred right of the speed
+
+- "Avertizarea gri": on G's day look the warning's text (and "+N") grey [0.36, 0.39, 0.44] (white at night).
+- "Si la mijloc intre viteza si dreapta": with the strip, the triangle, the text and "+N" centred at x 1656, between the
+  tower (to 1481) and the strip (from 1830), at most 310 px wide (warn.center / maxW).
+
 ## 0.39.2 (30.12.2026): the day card's arrival strip in Google's green
 
 - The day look in the car (photo): "Bara cu 49 min, 57 16:51 pune pe verde google": the strip [17, 150, 110] (0.35.9's

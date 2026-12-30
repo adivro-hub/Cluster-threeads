@@ -647,7 +647,7 @@ const G = {
     // ala ... cifrele unele sub altele"): the temperature and the BC values one per row under the slot; the warning
     // bottom right, left of the strip
     side: { x: 1830, w: 90, color: [0, 0, 0, 255], line: [255, 255, 255, 40],
-        ext: { right: 1906, y: 296, em: 20 }, info: { right: 1906, y: 340, em: 20, lh: 38 }, warn: { right: 1812, cy: 676 },
+        ext: { right: 1906, y: 296, em: 20 }, info: { right: 1906, y: 340, em: 20, lh: 38 }, warn: { right: 1812, cy: 676, center: 1656, maxW: 310 },   // 0.39.3: centred between the tower (1481) and the strip (1830)
         // 0.35.5 (the user's Figma 326:60): one value per row, centred on the strip, white 20 px, a grey 16 px label under
         // it (24 px lower); the oil and the fuel coloured (oilBar's limits; fuel yellow < 20 %, red < 10 %)
         // (the second pass of 326:60: the time on top, the temperature above the brake light, the rest lower)
@@ -839,7 +839,7 @@ function gSideView(v) {
     return Object.assign({}, v, {
         temps: Object.assign({}, v.temps, { ext: Object.assign({}, v.temps.ext, { right: S.ext.right, y: S.ext.y, em: S.ext.em, off: true }) }),   // on the strip's rows
         info: Object.assign({}, v.info, { right: S.info.right, y: S.info.y, em: S.info.em, side2: true, oilTank: false }),
-        warn: Object.assign({}, v.warn, { right: S.warn.right, cy: S.warn.cy }),
+        warn: Object.assign({}, v.warn, { right: S.warn.right, cy: S.warn.cy, center: S.warn.center, maxW: S.warn.maxW }),
         // 0.35.5: the time alone, centred on the strip's top, white like the rows
         clock: Object.assign({}, v.clock, { center: true, x: S.x, w: S.w, y: S.clock.y, em: S.clock.em || S.rowEm, color: [1, 1, 1, 1], timeOnly: true }),
     });
