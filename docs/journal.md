@@ -7,6 +7,7 @@ Newest first. No personal data (the repo is becoming public).
 - "Dar stai, fa ca restul, sa nu para altceva": not bold and right-aligned any more but "  ·  581" after the arrival
   time, the row's font and size; only the number in its colour (white, yellow under 100, red under 50; on the day
   card's green strip the yellow / red on a chip).
+- "La normal, pune aceeasi culoare": the normal one in the row's own colour (not white).
 
 ## 0.43.0 (30.12.2026): the range at arrival on the turn card
 

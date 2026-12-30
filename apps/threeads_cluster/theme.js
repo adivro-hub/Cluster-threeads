@@ -2270,7 +2270,9 @@ class Theme extends EventEmitter {
         // and size, not bold; only the number in its level's colour (on the day card's green strip, the yellow / red ones
         // on a chip of their colour)
         const n = Math.round(U.dist(km, this.u)), txt = String(n), dot = '\u00b7  ';
-        const lvl = km < A.out ? 'out' : km < A.low ? 'low' : 'ok', col = A.colors[lvl], chip = A.chip && A.chip[lvl];
+        // ("La normal, pune aceeasi culoare": normal, the row's own colour)
+        const lvl = km < A.out ? 'out' : km < A.low ? 'low' : 'ok', chip = A.chip && A.chip[lvl];
+        const col = lvl === 'ok' ? E.sub.color.map((v, k) => (k < 3 ? v * 255 : 255)) : A.colors[lvl];
         const em = E.sub.em, dw = Math.ceil(f.width(dot, em)), nw = Math.ceil(f.width(txt, em)), pad = chip ? 6 : 0;
         const w = Math.min(A.w, dw + pad + nw + pad + 2), x = R.x + E.label.x + tw + Math.ceil(f.width('  ', em));
         const hl = f.px(E.label.em), y = Math.round(top + E.label.dy + (hl - A.h) / 2);
