@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.43.2, the range at arrival no longer comes and goes
+
+- "A aparut si a disparut", "Nu m-am deplasat", "Aparut cateva secunde. Acum nu mai apare" (the photo: "46 min · 29 km
+  · 23:49"): the number and its pump were 12 px short of the card's right padding, so a minute's change hid them.
+  The card 455 wide (was 427; Part's card too); when even that is short, the number without its pump, hidden only
+  when the number alone doesn't fit.
+
 ## 0.43.1 (30.12.2026): the range at arrival as one more item of the row
 
 - "Dar stai, fa ca restul, sa nu para altceva": not bold and right-aligned any more but "  ·  581" after the arrival

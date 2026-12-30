@@ -2088,6 +2088,12 @@ test('0.43.0 / 0.43.1: the range at arrival in G\'s arrival row: "· 581" after 
     th.setRange(12); th.setTurn(turn, { travelS: 600, distM: 30000 }); assert.ok(th.turnShown.arrival.indexOf('-18|out') === 0, 'not enough: -18');
     const O = cr.layers.get(r.arrival).opts, C = th.C;
     assert.ok(O.x > cr.layers.get(r.etaSub).opts.x, '0.43.1: an item of the row, after the arrival time');
+    // 0.43.2: the photo's row ("46 min · 29 km · 23:49") with a next turn: still shown (it was 12 px short)
+    th.setRange(324);
+    th.setTurn({ kind: 'turn', dir: 'STRAIGHT_ON', dist: '0', unit: 'm', road: 'toward Strada Mecanizarii', next: { kind: 'turn', dir: 'RIGHT', road: 'Str. Plopilor' } }, { travelS: 2760, distM: 29000 });
+    assert.ok(vis() && th.turnShown.arrival.indexOf('295|ok') === 0, 'the photo\'s case: ' + th.turnShown.arrival);
+    th.setTurn({ kind: 'turn', dir: 'STRAIGHT_ON', dist: '0', unit: 'm', road: 'x' }, { travelS: 3540, distM: 217000 });
+    assert.ok(vis(), 'a long row (59 min · 217 km): shown, ' + th.turnShown.arrival);
     th.setTurn(turn, null); assert.ok(!vis(), 'no destination: hidden');
     th.stop();
 });
@@ -2143,9 +2149,9 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
     const bg = cr.layers.get(th.refs.turn.bg).opts;
-    assert.ok(bg.visible && bg.x === L.G.tower.x && bg.y === 195 && bg.w === 427, '0.36.6: the turn card from the tower\'s left edge, 427 wide, the same height');
+    assert.ok(bg.visible && bg.x === L.G.tower.x && bg.y === 195 && bg.w === 455, '0.36.6: the turn card from the tower\'s left edge, the same height; 0.43.2: 455 wide');
     assert.deepStrictEqual(th.C.bg.colors.top.slice(0, 3), [5, 7, 12], '0.36.6: black like the tower');
-    assert.ok(th.C.texts.dist.w === 225 + 80 && th.C.texts.road.w === 225 + 80, 'the texts wider by as much');
+    assert.ok(th.C.texts.dist.w === 225 + 108 && th.C.texts.road.w === 225 + 108, 'the texts wider by as much');
     assert.ok(th.C.eta.row && !th.C.etaCenter, 'the arrival on one row, left-aligned');
     const thM = new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'g', gCard: 'module' }).build();
     // 0.33.2: one inner margin: the sign's column, the fine line and the arrival start 22 px in

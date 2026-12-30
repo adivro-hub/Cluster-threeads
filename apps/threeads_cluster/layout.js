@@ -645,7 +645,8 @@ const G = {
     // 0.36.6: from the tower's left edge (x 1189) to 40 px before the strip (x 1790), the same height ("sa inceapa de
     // unde incepe cardul de viteza ... il depaseste in dreapta, la aceeasi inaltime"); black like the tower ("Cu negru");
     // 427 wide ("Dar nu atat de lat": 601 was to x 1790), Figma 337:60's width: x 1189..1616, 135 px past the tower
-    cardTR: { k: 1, x: 1189, y: 195, w: 427 },
+    // 0.43.2: 455 (was 427): room for the range at arrival after "46 min · 29 km · 23:49" (it came and went: 12 px short)
+    cardTR: { k: 1, x: 1189, y: 195, w: 455 },
     // 0.35.3: a dark corner behind the song (bottom left), over Android Auto's own labels there ("griul ala nu prea se
     // vede"): darkest in the corner, fading out to the right (fadeX px) and up (fadeY px); a small picture stretched (k)
     // 0.38.1: off ("Eliminam umbra aceea din colt stanga jos, am uitat"); kept for the layout's previews

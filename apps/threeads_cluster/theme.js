@@ -2275,13 +2275,16 @@ class Theme extends EventEmitter {
         const col = lvl === 'ok' ? E.sub.color.map((v, k) => (k < 3 ? v * 255 : 255)) : A.colors[lvl];
         const em = E.sub.em, dw = Math.ceil(f.width(dot, em)), nw = Math.ceil(f.width(txt, em)), pad = chip ? 6 : 0;
         // ("Adauga icon simplu de pompa", "Pe ambele": a small fuel pump before the number, in its colour)
-        const PW = A.pump || 0, PG = PW ? Math.ceil(f.width(' ', em)) + 3 : 0;   // a space between the number and the pump ("pune un spatiu")
-        const w = Math.min(A.w, dw + pad + PW + PG + nw + pad + 2), x = R.x + E.label.x + tw + Math.ceil(f.width('  ', em));
+        const x = R.x + E.label.x + tw + Math.ceil(f.width('  ', em)), edge = R.x + C.bg.w - A.right;
+        // 0.43.2: the pump only when it fits too (a long row: the number alone), the number only when it fits
+        let PW = A.pump || 0, PG = PW ? Math.ceil(f.width(' ', em)) + 3 : 0;   // a space between the number and the pump ("pune un spatiu")
+        if (x + dw + pad + PW + PG + nw + pad + 2 > edge) { PW = 0; PG = 0; }
+        const w = Math.min(A.w, dw + pad + PW + PG + nw + pad + 2);
         const hl = f.px(E.label.em), y = Math.round(top + E.label.dy + (hl - A.h) / 2);
-        const room = x + w <= R.x + C.bg.w - A.right;
+        const room = x + w <= edge;
         this._vis(r.arrival, room);
         if (!room) return;
-        const key = [txt, lvl, w].join('|');
+        const key = [txt, lvl, w, PW].join('|');
         if (sh.arrival !== key) {
             sh.arrival = key;
             const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(A.w, A.h), A2 = this.art.drawTextIn ? this.art : require('./art');
