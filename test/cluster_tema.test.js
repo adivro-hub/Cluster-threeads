@@ -2060,7 +2060,7 @@ test('0.41.0: G\'s speed card blinks red with the limit when the speed goes over
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g' }).build();
     const red = th.refs.g.towerRed, vis = () => cr.layers.get(red).opts.visible !== false;
     const O = cr.layers.get(red).opts, T = L.G.tower;
-    assert.ok(O.x === T.x && O.y === T.y && O.w === T.w && O.h === T.h && !vis(), 'over the tower, hidden');
+    assert.ok(O.x === T.x && O.y === T.y && O.w === T.w && O.h === T.top - 1 && !vis(), 'over the card only (0.41.1: not its foot beside COMFORT), hidden');
     th.setLimit(50); const t0 = th.limitT0;
     th.setValues(45, 1500); th.limitStep(t0 + 200); assert.ok(!vis(), 'under the limit: black');
     th.setValues(60, 1500); th.limitStep(t0 + 200); assert.ok(vis(), 'over: red');

@@ -1549,7 +1549,8 @@ class Theme extends EventEmitter {
         // the tower ends at the line: below it only the two side lines (the zone between them is the car's)
         // 0.35.5 (gSide): black down to the panel's bottom beside the car's zone ("la viteza coboara pana jos cu negru");
         // the zone itself is a cutout, the car's
-        if (this.gSide) { for (let y = Tw.top - 1; y < Tw.h; y++) for (let x = 0; x < Tw.w; x++) { const i = (y * Tw.w + x) * 4; tc.d[i] = 5; tc.d[i + 1] = 7; tc.d[i + 2] = 12; tc.d[i + 3] = 240; } }
+        // 0.41.1: fully black, opaque, as the strip ("E negru complet acolo?": it was #05070C at 94 %)
+        if (this.gSide) { const K = Tw.color; for (let y = Tw.top - 1; y < Tw.h; y++) for (let x = 0; x < Tw.w; x++) { const i = (y * Tw.w + x) * 4; tc.d[i] = K[0]; tc.d[i + 1] = K[1]; tc.d[i + 2] = K[2]; tc.d[i + 3] = K[3]; } }
         else for (let y = Tw.top; y < Tw.h; y++) for (let x = 1; x < Tw.w - 1; x++) { const i = (y * Tw.w + x) * 4; tc.d[i] = tc.d[i + 1] = tc.d[i + 2] = tc.d[i + 3] = 0; }
         // 0.33.2 (gM 'top'): the three M colours along the tower's top, inside its round corners
         if (gm === 'top') {
@@ -1576,9 +1577,11 @@ class Theme extends EventEmitter {
         // 0.41.0: the tower in red, over it while the speed is over the limit ("cand viteza e depasita ... acel card sa
         // palpaie totul in rosu, cateva secunde"): the same shape (outline, the foot down to the bottom), shown with the
         // sign's blink (limitStep)
-        const rc = new Canvas(Tw.w, Tw.h), RED = G.tower.red;
-        for (let i = 0; i < tc.d.length; i += 4) if (tc.d[i + 3]) { rc.d[i] = RED[0]; rc.d[i + 1] = RED[1]; rc.d[i + 2] = RED[2]; rc.d[i + 3] = tc.d[i + 3]; }
-        const towerRed = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: Tw.x, y: Tw.y, w: Tw.w, h: Tw.h, iw: Tw.w, ih: Tw.h, fps: 1, visible: false });
+        const RED = G.tower.red;
+        // 0.41.1: only the card itself, not its foot down beside COMFORT / P ("Nu vreau partea de jos in rosu")
+        const RH = Tw.top - 1, rc = new Canvas(Tw.w, RH);
+        for (let i = 0; i < RH * Tw.w * 4; i += 4) if (tc.d[i + 3]) { rc.d[i] = RED[0]; rc.d[i + 1] = RED[1]; rc.d[i + 2] = RED[2]; rc.d[i + 3] = tc.d[i + 3]; }
+        const towerRed = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: Tw.x, y: Tw.y, w: Tw.w, h: RH, iw: Tw.w, ih: RH, fps: 1, visible: false });
         send(towerRed, rc);
         // 0.35.3: the song's dark corner (shown with the song); 0.38.1: none when the layout has none (G.corner.off)
         let corner = null;
