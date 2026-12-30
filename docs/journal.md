@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.38.1, no dark corner behind the song
+## 0.38.1 (30.12.2026): no dark corner behind the song
 
 - "Eliminam umbra aceea din colt stanga jos, am uitat": G.corner.off, its picture not made (one layer less).
 
