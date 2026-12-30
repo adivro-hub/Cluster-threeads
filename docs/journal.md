@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.37.0, the road numbers as badges and the next turn on the turn card (with 0.36.6)
+## 0.37.0 (30.12.2026): the road numbers as badges and the next turn on the turn card (with 0.36.6)
 
 - The user's photos (CarPlay's own card: "toward [401] Bulevardul 1 Mai", the next turn under it): "Am vazut ca primim
   si codul drumurilor", "Vreau simulare. Hai sa gandim si virajul urmator. Uite cum face carplay", Figma 338:60 (badge
