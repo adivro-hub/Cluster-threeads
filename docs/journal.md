@@ -2,6 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.36.5, the turn card navy
+
+- "Ok, nu imi place verdele din cardul de directie. Propune niste variante de albastru din harta Apple": six blues in
+  Figma (336:60: Apple's systemBlue light and dark, Apple Maps' route blue, deep blue, navy, night blue) on a map like
+  the user's photo; the user chose 5, navy: the turn part #0B3B8C, the lanes #082C6A, the time left #7FA6EE; the
+  arrival row stays dark. It stands apart from the light blue night map.
+
 ## 0.36.4 (29.12.2026): CarPlay's car between the two
 
 - "Prea mult": the next photo had the car at x ~420, the middle of gcp4: this narrow, CarPlay keeps no room for its

@@ -2033,7 +2033,7 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Centura Bucuresti' }, { travelS: 600, distM: 5000 });
     const bg = cr.layers.get(th.refs.turn.bg).opts;
     assert.ok(bg.visible && bg.x === 1363 && bg.y === 195, '0.34.0: the turn card top right (over the parking brake slot), B8\'s card');
-    assert.deepStrictEqual(th.C.bg.colors.top.slice(0, 3), [17, 150, 110], '0.35.9: Google\'s green (the Android Auto-like card)');
+    assert.deepStrictEqual(th.C.bg.colors.top.slice(0, 3), [11, 59, 140], '0.36.5: navy (Figma 336:60, variant 5)');
     assert.ok(th.C.eta.row && !th.C.etaCenter, 'the arrival on one row, left-aligned');
     const thM = new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'g', gCard: 'module' }).build();
     // 0.33.2: one inner margin: the sign's column, the fine line and the arrival start 22 px in

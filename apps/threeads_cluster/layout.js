@@ -369,12 +369,14 @@ function gBlueCard(x, y) {
     C.etaCenter = false; C.center = false; C.left = true;
     C.bg = Object.assign(C.bg, { top: 128, two: 28, eta: 52, r: 16,
         // 0.35.9: Google's green ("hai sa pastram culorile Google, e acel verde"), the hue of Android Auto's own card
-        colors: { top: [17, 150, 110, 255], lanes: [13, 120, 88, 255], eta: [14, 16, 20, 255] } });
+        // 0.36.5: navy (Figma 336:60, variant 5: "nu imi place verdele ... variante de albastru din harta Apple", "5"),
+        // apart from the light blue night map
+        colors: { top: [11, 59, 140, 255], lanes: [8, 44, 106, 255], eta: [14, 16, 20, 255] } });
     C.turn = Object.assign(C.turn, { h: 180 });
     C.arrow = { x: 6, y: 16, w: 96, h: 96, left: 16, fit: 60 };
     C.texts.dist = Object.assign(C.texts.dist, { x: 104, y: 20, w: 225, em: 50 });
     C.texts.road = Object.assign(C.texts.road, { x: 105, y: 78, w: 225, em: 24, two: true, lh: 28 });
-    C.eta = { row: true, words: false, gap: 13, label: { x: 22, dy: 13, em: 24, color: [0.45, 0.88, 0.63, 1] }, sub: { x: 22, dy: 13, em: 24, color: [0.86, 0.88, 0.92, 1] } };
+    C.eta = { row: true, words: false, gap: 13, label: { x: 22, dy: 13, em: 24, color: [0.5, 0.65, 0.93, 1] }, sub: { x: 22, dy: 13, em: 24, color: [0.86, 0.88, 0.92, 1] } };
     return C;
 }
 function roundTurnCard(v) {
