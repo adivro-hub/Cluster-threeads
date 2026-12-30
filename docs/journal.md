@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.41.0, the speed card blinks red over the limit
+## 0.41.0 (30.12.2026): the speed card blinks red over the limit
 
 - "Cand viteza e depasita, poate facem cumva ca acel card sa palpaie totul in rosu.. cateva secunde": G's tower in red
   ([214, 32, 28], the same shape, one picture sent once, over the black one) shown with the limit sign's blink: 1 s
