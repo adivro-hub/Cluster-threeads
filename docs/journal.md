@@ -2,6 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.37.1, the km left never under the way to the turn
+
+- The user's photo ("De unde iei distanta de jos"): "300 m Home" over "1 min · 0 m · 14:50". The km left come from the
+  phone's destination info (finalDestinationInfo); it said 0 with a minute to go, and sure() lets a small one through
+  under 60 s. Now never less than the way to the card's own turn (turn.cardView: toTurn, metres / km / mi / ft / yd).
+
 ## 0.37.0 (30.12.2026): the road numbers as badges and the next turn on the turn card (with 0.36.6)
 
 - The user's photos (CarPlay's own card: "toward [401] Bulevardul 1 Mai", the next turn under it): "Am vazut ca primim

@@ -2023,6 +2023,13 @@ test('0.36.0: G\'s tyre card at a BC press (Figma 334:60): left, pressures and t
     th.stop();
 });
 
+test('0.37.1: the km left never under the way to the turn (destination info 0 with a minute left: "300 m Home", "0 m")', () => {
+    const km = (m, d) => T.cardView(m, d, 0).km;
+    assert.strictEqual(km({ kind: 'destination', dist: '300', unit: 'm', road: 'Home', dtd: 0 }, { travelS: 60, distM: 0 }), '300 m');
+    assert.strictEqual(km({ kind: 'turn', dir: 'RIGHT', dist: '1.2', unit: 'km', road: 'x' }, { travelS: 480, distM: 800 }), '1.2 km');
+    assert.strictEqual(km({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'x' }, { travelS: 480, distM: 2900 }), '2.9 km', 'a sound one kept');
+});
+
 test('0.37.0: road numbers (L.roadCode): the code, its colour, the words before and after; none in a plain street', () => {
     const c = L.roadCode('toward DJ401 Bulevardul 1 Mai');
     assert.deepStrictEqual([c.code, c.kind, c.before, c.after], ['DJ401', 'DJ', 'toward', 'Bulevardul 1 Mai']);

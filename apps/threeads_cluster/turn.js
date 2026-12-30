@@ -256,8 +256,12 @@ function cardView(m, dest, now, width, roadW, etaFormat) {
     // than a minute to go is not believable. Then the manoeuvre's distance to destination, then (when the manoeuvre is
     // the destination itself) its own distance; otherwise nothing, not "0 m"
     const sure = (x) => typeof x === 'number' && x >= 0 && !(x < 50 && d.travelS > 60);
-    const own = m.kind === 'destination' && m.dist ? Number(String(m.dist).replace(',', '.')) * ({ km: 1000, m: 1 }[m.unit] || NaN) : null;
-    const distM = [d.distM, m.dtd, own].filter(sure)[0];
+    const toTurn = m.dist ? Number(String(m.dist).replace(',', '.')) * ({ km: 1000, m: 1, mi: 1609.344, ft: 0.3048, yd: 0.9144 }[m.unit] || NaN) : null;
+    const own = m.kind === 'destination' ? toTurn : null;
+    let distM = [d.distM, m.dtd, own].filter(sure)[0];
+    // 0.37.1: never less than the way to the turn itself (the user's photo: "300 m Home" over "1 min · 0 m": the
+    // destination info said 0 with a minute left, under the 60 s that sure() lets through)
+    if (distM != null && toTurn > 0 && distM < toTurn) distM = toTurn;
     return {
         arrow: arrowOf(m),
         dist: dist,
