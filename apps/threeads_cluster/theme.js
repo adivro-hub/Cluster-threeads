@@ -1554,7 +1554,9 @@ class Theme extends EventEmitter {
         }
         const tower = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: px, y: Tw.y, w: pw, h: Tw.h, iw: pw, ih: Tw.h, fps: 1, visible: true });
         send(tower, pic);
-        // 0.35.3: the song's dark corner (shown with the song)
+        // 0.35.3: the song's dark corner (shown with the song); 0.38.1: none when the layout has none (G.corner.off)
+        let corner = null;
+        if (!G.corner.off) {
         const CO = G.corner, cw = Math.round(CO.w / CO.k), ch = Math.round(CO.h / CO.k), cc = new Canvas(cw, ch);
         const sm = (t) => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u); };
         for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
@@ -1562,8 +1564,9 @@ class Theme extends EventEmitter {
             const ax = 1 - sm((px - (CO.w - CO.fadeX)) / CO.fadeX), ay = sm(py / CO.fadeY);
             cc.fillRect(x, y, 1, 1, [CO.color[0], CO.color[1], CO.color[2], Math.round(255 * CO.a * ax * ay)]);
         }
-        const corner = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: CO.x, y: CO.y, w: CO.w, h: CO.h, iw: cw, ih: ch, fps: 1, visible: false });
+        corner = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: CO.x, y: CO.y, w: CO.w, h: CO.h, iw: cw, ih: ch, fps: 1, visible: false });
         send(corner, cc);
+        }
         this.refs.g = { fade: fade, band: band, tower: tower, corner: corner };
         if (this.gSide && G.side.gauges) {
             // 0.35.5: two upright gauges (tank, oil) on the strip, each a picture sent on change; their icons once
