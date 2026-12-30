@@ -2,11 +2,13 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.41.1, the red only on the card, the tower fully black
+## 0.41.1 (30.12.2026): the red only on the card, the tower fully black
 
 - In the car: "s-a colorat si partea de jos ... Nu vreau partea de jos in rosu ... unde e confortul, linia aia toata,
   aia ramane la fel": the red picture only down to the card's bottom line (Tw.top - 1), its foot beside COMFORT / P
   stays black. "E negru complet acolo?": no, #05070C at 94 %; now pure black, opaque, as the strip ([0, 0, 0, 255]).
+- The dot that came with the red: as in the first versions, drawn over the car's COMFORT / P zone (660..720) the car
+  shows it; 0.41.0's red went down over it, 0.41.1's stops at y 659.
 
 ## 0.41.0 (30.12.2026): the speed card blinks red over the limit
 
