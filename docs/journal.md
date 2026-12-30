@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.42.0, Part map: the full map's turn card, or nothing
+## 0.42.0 (30.12.2026): Part map: the full map's turn card, or nothing
 
 - The photo (Map: Part, Card: Round): "Scoate ala negru cu melodia si directia ... Unul din ele sa fie fara nimic, doar
   cu cover-ul in dreapta si muzica acolo", "nu mai vreau indicatiile in Apple CarPlay": Card "None" (B8) now has no
