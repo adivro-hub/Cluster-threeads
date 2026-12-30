@@ -2056,6 +2056,21 @@ test('0.39.4: G with no distance: "toward" on one line, the street on the next, 
     th.stop();
 });
 
+test('0.41.0: G\'s speed card blinks red with the limit when the speed goes over it, then is black again', () => {
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g' }).build();
+    const red = th.refs.g.towerRed, vis = () => cr.layers.get(red).opts.visible !== false;
+    const O = cr.layers.get(red).opts, T = L.G.tower;
+    assert.ok(O.x === T.x && O.y === T.y && O.w === T.w && O.h === T.h && !vis(), 'over the tower, hidden');
+    th.setLimit(50); const t0 = th.limitT0;
+    th.setValues(45, 1500); th.limitStep(t0 + 200); assert.ok(!vis(), 'under the limit: black');
+    th.setValues(60, 1500); th.limitStep(t0 + 200); assert.ok(vis(), 'over: red');
+    th.limitStep(t0 + 700); assert.ok(!vis(), 'blinks off');
+    th.limitStep(t0 + 1200); assert.ok(vis(), 'on again');
+    th.limitStep(t0 + 3500); assert.ok(!vis(), 'after 3 s: black, though still over');
+    th.setLimit(0); assert.ok(!vis(), 'no limit: black');
+    th.stop();
+});
+
 test('0.37.1: the km left never under the way to the turn (destination info 0 with a minute left: "300 m Home", "0 m")', () => {
     const km = (m, d) => T.cardView(m, d, 0).km;
     assert.strictEqual(km({ kind: 'destination', dist: '300', unit: 'm', road: 'Home', dtd: 0 }, { travelS: 60, distM: 0 }), '300 m');

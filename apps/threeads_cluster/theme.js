@@ -1573,6 +1573,13 @@ class Theme extends EventEmitter {
         }
         const tower = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: px, y: Tw.y, w: pw, h: Tw.h, iw: pw, ih: Tw.h, fps: 1, visible: true });
         send(tower, pic);
+        // 0.41.0: the tower in red, over it while the speed is over the limit ("cand viteza e depasita ... acel card sa
+        // palpaie totul in rosu, cateva secunde"): the same shape (outline, the foot down to the bottom), shown with the
+        // sign's blink (limitStep)
+        const rc = new Canvas(Tw.w, Tw.h), RED = G.tower.red;
+        for (let i = 0; i < tc.d.length; i += 4) if (tc.d[i + 3]) { rc.d[i] = RED[0]; rc.d[i + 1] = RED[1]; rc.d[i + 2] = RED[2]; rc.d[i + 3] = tc.d[i + 3]; }
+        const towerRed = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: Tw.x, y: Tw.y, w: Tw.w, h: Tw.h, iw: Tw.w, ih: Tw.h, fps: 1, visible: false });
+        send(towerRed, rc);
         // 0.35.3: the song's dark corner (shown with the song); 0.38.1: none when the layout has none (G.corner.off)
         let corner = null;
         if (!G.corner.off) {
@@ -1586,7 +1593,7 @@ class Theme extends EventEmitter {
         corner = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: CO.x, y: CO.y, w: CO.w, h: CO.h, iw: cw, ih: ch, fps: 1, visible: false });
         send(corner, cc);
         }
-        this.refs.g = { fade: fade, band: band, tower: tower, corner: corner };
+        this.refs.g = { fade: fade, band: band, tower: tower, towerRed: towerRed, corner: corner };
         if (this.gSide && G.side.gauges) {
             // 0.35.5: two upright gauges (tank, oil) on the strip, each a picture sent on change; their icons once
             const GG = G.side.gauges, mk = (x) => cr.image({ target: 'panel', klass: 'overlay', z: 2, x: x, y: GG.y, w: GG.w, h: GG.h, iw: GG.w, ih: GG.h, fps: 1, visible: false });
@@ -2451,14 +2458,23 @@ class Theme extends EventEmitter {
 
     /** One step of the limit's blink (the timer, every 100 ms; tests call it with at). */
     limitStep(at) {
-        if (this.limitT0 == null) { this._limitVis(); return; }
+        if (this.limitT0 == null) { this._limitVis(); this._towerRed(false); return; }
         const t = at === undefined ? this.now() : at, e = t - this.limitT0;
         const be = this.limitBlinkT0 == null ? null : t - this.limitBlinkT0, blinking = be != null && be >= 0 && be < LIMIT_BLINK_MS;
+        this._towerRed(blinking && (be % 1000) < 500);   // 0.41.0: the speed's card red with the sign's blink
         this.limitLit = e >= 0 && (this.limitSteady || e < LIMIT_MS) && (!blinking || (be % 1000) < 500);
         if (e >= LIMIT_MS && !this.limitSteady) { this.limitN = 0; this.limitT0 = null; }
         this._limitVis();
         // steady: the timer is only needed while it blinks
         if ((this.limitT0 == null || (this.limitSteady && !blinking)) && this.limitTick) { clearInterval(this.limitTick); this.limitTick = null; }
+    }
+
+    /** 0.41.0: G's speed card red (over the limit) or not; only on change. */
+    _towerRed(on) {
+        const ref = this.refs.g && this.refs.g.towerRed;
+        if (!ref || !!this.towerRedOn === on) return;
+        this.towerRedOn = on;
+        this.cr.set(ref, { visible: on });
     }
 
     /** 0.35.8: the speed (shown units) against the limit: going over it starts LIMIT_BLINK_MS of blinking, once per crossing. */
