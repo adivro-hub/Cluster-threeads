@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.40.0, our own low fuel and ice warnings
+## 0.40.0 (30.12.2026): our own low fuel and ice warnings
 
 - "Mai exista o avertizare - de combustibil", "Nu am vazut-o niciodata. Si una de temperatura": on this car Check
   Control never sends its list (every start: "no basicList after 60 s"), so the cluster's own warnings, under our
