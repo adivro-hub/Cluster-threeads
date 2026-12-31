@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.47.0, over the limit: the card red, the speed blinking
+## 0.47.0 (31.12.2026): over the limit: the card red, the speed blinking
 
 - The user: "N-as vrea sa mai palpaie tot ala, este static, dar sa palpaie viteza si sa se coloreze toata cu rosu, cu
   textul ... negru, unde e alb acum. Si sa faca 5 secunde de 2 ori pe secunda." G, on crossing the limit: the speed's
