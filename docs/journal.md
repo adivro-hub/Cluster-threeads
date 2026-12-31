@@ -2,12 +2,12 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.46.1, the settings open again
+## 0.46.1 (31.12.2026): the settings open again
 
 - A driver (0.45): "the settings menu didn't show up anymore". Cause: the settings page draws in Inter, and the kit
   took the font from the app's inter.js module, which the theme's own drawing (art.js prep) had already changed once
   the theme ran (base64 moved to alpha0, alpha null): the page threw on its first frame. The emulator test drew it
-  without the theme, so it passed. fonts.add now takes either form and leaves the module alone (kit test).
+  without the theme, so it passed. In the car (0.46.0, photo 31.12): Settings lit, the page black. fonts.add now takes either form and leaves the module alone (kit test).
 - Whatever fails on the app's settings page from now on: the kit's list in its place and a warning in the log
   (telemetry incidents), so the settings always open.
 
