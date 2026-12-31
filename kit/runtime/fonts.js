@@ -27,10 +27,17 @@ function family(name) {
 /** An app's own baked font (the same format as fonts/*.json), drawn by name from now on. */
 function add(name, j) {
     if (!j || !j.sizes || families[name]) return;
-    families[name] = j.sizes.map((s) => ({
-        size: s.size, ascent: s.ascent, descent: s.descent, atlasW: s.atlasW, atlasH: s.atlasH,
-        glyphs: s.glyphs, _alpha: s.alpha, alpha: null, family: name, cacheKey: j.cacheKey || '',
-    }));
+    // (the app's module may be shared with its own drawing code, which can have moved the base64 text to alpha0
+    // and put the inflated pixels, or null, in alpha: either form is taken, the module is not changed)
+    const list = [];
+    j.sizes.forEach((s) => {
+        const b64 = typeof s.alpha === 'string' ? s.alpha : typeof s.alpha0 === 'string' ? s.alpha0 : null;
+        const raw = b64 === null && s.alpha && s.alpha.length ? s.alpha : null;
+        if (b64 === null && !raw) return;
+        list.push({ size: s.size, ascent: s.ascent, descent: s.descent, atlasW: s.atlasW, atlasH: s.atlasH,
+            glyphs: s.glyphs, _alpha: b64, alpha: raw, family: name, cacheKey: j.cacheKey || '' });
+    });
+    if (list.length) families[name] = list;
 }
 
 /** Smallest baked size >= requested (downscaling looks better), else largest. */

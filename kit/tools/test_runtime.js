@@ -11,6 +11,7 @@ const fs = require('fs');
 const net = require('net');
 const os = require('os');
 const path = require('path');
+const zlib = require('zlib');
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mgu-rt-'));
 process.env.MGU_RENDERD_SOCKET = path.join(dir, 'render.sock');
@@ -449,6 +450,20 @@ function signalsWithFakeNative() {
     Module._load = function (request) { return request === 'someip' ? fake : load.apply(this, arguments); };
     try { return { sig: require(file), log }; } finally { Module._load = load; }
 }
+
+test('fonts.add: an app font its own code already changed (alpha moved to alpha0, alpha null) still draws', async () => {
+    const fonts = require(path.join(__dirname, '..', 'runtime', 'fonts.js'));
+    const label = fonts.get('label', 20, 'A');
+    const b64 = zlib.deflateSync(Buffer.from(label.alpha)).toString('base64');
+    const one = { size: label.size, ascent: label.ascent, descent: label.descent, atlasW: label.atlasW, atlasH: label.atlasH, glyphs: label.glyphs };
+    fonts.add('t_alpha0', { sizes: [Object.assign({ alpha0: b64, alpha: null }, one)] });
+    fonts.add('t_raw', { sizes: [Object.assign({ alpha: Buffer.from(label.alpha) }, one)] });
+    const { Recorder } = require(path.join(__dirname, '..', 'runtime', 'record.js'));
+    ['t_alpha0', 't_raw'].forEach((name) => {
+        assert.ok(fonts.get(name, 20, 'A').alpha.length > 0, name);
+        new Recorder(100, 40).text('Ab', 4, 30, 20, '#ffffff', { literal: true, font: name });
+    });
+});
 
 test('signals: a method call goes ahead of the watch() set-ups waiting', async () => {
     const { sig, log } = signalsWithFakeNative();

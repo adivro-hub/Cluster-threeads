@@ -669,7 +669,21 @@ function wireSettings(ctx) {
             if (typeof ctx.settingsSheet === 'function') {
                 try { sh = ctx.settingsSheet({ settings, version: SPEC.version, first: ctx.kitFirstRows, more: full, fonts: require('./fonts') }); } catch (e) { log.warn('settings page: ' + e); sh = null; }
             }
-            if (!sh) sh = full();
+            if (sh) {
+                // a page of the app's that fails to draw: the kit's list in its place, so the settings always open
+                const own = sh, draw = own.draw.bind(own);
+                own.draw = (r, t) => {
+                    try { return draw(r, t); } catch (e) {
+                        log.warn('settings page failed, the list instead: ' + (e && e.message || e));
+                        const l = full(); l.settings = true; l.onClose = own.onClose;
+                        if (d.sheet === own) d.sheet = l;
+                        // (what the page drew before it failed goes)
+                        const extra = r.extra;
+                        if (r.reset) { r.reset(); r.extra = extra; }
+                        return l.draw(r, t);
+                    }
+                };
+            } else sh = full();
             sh.settings = true;
             sh.onClose = () => refresh();
             if (d.openSheet(sh)) return null;
