@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.47.0, over the limit: the card red, the speed blinking
+
+- The user: "N-as vrea sa mai palpaie tot ala, este static, dar sa palpaie viteza si sa se coloreze toata cu rosu, cu
+  textul ... negru, unde e alb acum. Si sa faca 5 secunde de 2 ori pe secunda." G, on crossing the limit: the speed's
+  card red and still for 5 s (RED_MS), the speed digits and km/h black on it, the digits blinking twice a second
+  (RED_BLINK_MS 500), the sign on (it no longer blinks in G). Then as before; once per crossing as before.
+- The other layouts keep the sign's blink (3 s, once a second). Preview g-red (on) and g-red-off (the blink off).
+
 ## 0.46.1 (31.12.2026): the settings open again
 
 - A driver (0.45): "the settings menu didn't show up anymore". Cause: the settings page draws in Inter, and the kit

@@ -40,6 +40,10 @@ const LIMIT = { x: 1468, y: 317, w: 100, ring: 10, em: 36, em3: 30 };
 // 0.35.8: it blinks (1 s period) only when the speed goes over it, for LIMIT_OVER_MS ("blincane doar daca am viteza mai
 // mare ca limita. Doar 3 secunde"); a new sign no longer blinks
 const LIMIT_BLINK_MS = 3000, LIMIT_MS = 10000;
+// 0.47.0: G, over the limit: the speed's card red, still, for RED_MS; the speed in black on it blinks twice a second
+// (RED_BLINK_MS a period); the sign stays on ("N-as vrea sa mai palpaie tot ala ... sa palpaie viteza ... 5 secunde de
+// 2 ori pe secunda")
+const RED_MS = 5000, RED_BLINK_MS = 500;
 
 const GRACE_MS = 8000;
 /** At most this many value updates per second (the rest are folded into the last one). */
@@ -2533,15 +2537,34 @@ class Theme extends EventEmitter {
 
     /** One step of the limit's blink (the timer, every 100 ms; tests call it with at). */
     limitStep(at) {
-        if (this.limitT0 == null) { this._limitVis(); this._towerRed(false); return; }
+        if (this.limitT0 == null) { this._limitVis(); this._towerRed(false); this._speedAlert(null); return; }
         const t = at === undefined ? this.now() : at, e = t - this.limitT0;
-        const be = this.limitBlinkT0 == null ? null : t - this.limitBlinkT0, blinking = be != null && be >= 0 && be < LIMIT_BLINK_MS;
-        this._towerRed(blinking && (be % 1000) < 500);   // 0.41.0: the speed's card red with the sign's blink
-        this.limitLit = e >= 0 && (this.limitSteady || e < LIMIT_MS) && (!blinking || (be % 1000) < 500);
+        // (G: the red card with the speed blinking, RED_MS; the other layouts: the sign blinks, LIMIT_BLINK_MS)
+        const red = !!(this.refs.g && this.refs.g.towerRed);
+        const be = this.limitBlinkT0 == null ? null : t - this.limitBlinkT0, blinking = be != null && be >= 0 && be < (red ? RED_MS : LIMIT_BLINK_MS);
+        this._towerRed(blinking);
+        this._speedAlert(red && blinking ? ((be % RED_BLINK_MS) < RED_BLINK_MS / 2 ? 'on' : 'off') : null);
+        this.limitLit = e >= 0 && (this.limitSteady || e < LIMIT_MS) && (red || !blinking || (be % 1000) < 500);
         if (e >= LIMIT_MS && !this.limitSteady) { this.limitN = 0; this.limitT0 = null; }
         this._limitVis();
         // steady: the timer is only needed while it blinks
         if ((this.limitT0 == null || (this.limitSteady && !blinking)) && this.limitTick) { clearInterval(this.limitTick); this.limitTick = null; }
+    }
+
+    /** 0.47.0: the speed on the red card: 'on' black, 'off' hidden (its blink), null as always (white, shown). */
+    _speedAlert(state) {
+        if ((this.speedAlertOn || null) === state) return;
+        const was = this.speedAlertOn || null;
+        this.speedAlertOn = state;
+        const r = this.refs.speed, g = this.v.gauges && this.v.gauges.speed;
+        if (!r || !g) return;
+        const black = state !== null;
+        if ((was !== null) !== black) {
+            if (r.num) this.cr.uniform(r.num, 'u_color', black ? [0, 0, 0, 1] : g.num.color || [1, 1, 1, 1]);
+            // the unit in black too, sent again (a small image)
+            (g.label ? [g.label] : []).forEach((lb, i) => { if (r.labels[i]) this.cr.pixels(r.labels[i], null, this.art.label(lb.text, lb.w, lb.h, black ? '#000000' : lb.color, lb.align)); });
+        }
+        if (r.num) this.cr.set(r.num, { visible: state !== 'off' });
     }
 
     /** 0.41.0: G's speed card red (over the limit) or not; only on change. */

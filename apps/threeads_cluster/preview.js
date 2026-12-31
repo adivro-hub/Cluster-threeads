@@ -348,6 +348,7 @@ function main() {
             ['g-w-day-ice', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 50, cardDay: 'day', warn: { level: 'yellow', text: 'Pericol de polei', fresh: true, more: 0 } }, sg, { speed: 48 })],
             ['g-w-day-door', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 50, cardDay: 'day', warn: { level: 'yellow', text: 'Usa sofer deschisa', fresh: true, more: 1 } }, sg, { speed: 48 })],
             ['g-red', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 50, blink: true }, sg, { speed: 74 })],
+            ['g-red-off', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 50, blink: 300 }, sg, { speed: 74 })],   // 0.47.0: the speed's blink off
             ['g-red-day', Object.assign({ cardDay: 'day', turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai' }, cardStyle: 'g', carplay: true, lang: 'ro', limit: 50, blink: true }, sg, { speed: 74 })],
             ['part-card', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai', next: { kind: 'turn', dir: 'LEFT', road: 'Strada Miorita', gap: 1200 } }, cardStyle: 'card', carplay: true, lang: 'ro' }, sg)],
             ['part-card-day', Object.assign({ cardDay: 'day', turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai', next: { kind: 'turn', dir: 'LEFT', road: 'Strada Miorita', gap: 1200 } }, cardStyle: 'card', carplay: true, lang: 'ro' }, sg)],
@@ -421,7 +422,7 @@ function main() {
         }
         if (s.volume !== undefined) th.setVolume(s.volume);   // 0.22.10
         if (s.inst) { th.setInstCons(s.inst); th.setConsInst(true); }   // 0.44.0
-        if (s.limit !== undefined) { th.setLimit(s.limit); th.limitStep(th.limitT0 + (s.blink ? 200 : 6000)); }   // 0.31.2; 0.31.4: past the blink; 0.41.0: s.blink, in it
+        if (s.limit !== undefined) { th.setLimit(s.limit); th.limitStep(th.limitT0 + (s.blink ? (typeof s.blink === 'number' ? s.blink : 200) : 6000)); }   // 0.31.2; 0.31.4: past the blink; 0.41.0: s.blink, in it
         if (s.progress) th.setProgress(s.progress);
         if (s.drive) th.setDrive(s.drive);
         if (s.trip) th.setTrip(s.trip);

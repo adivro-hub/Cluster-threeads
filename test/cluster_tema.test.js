@@ -2065,18 +2065,23 @@ test('0.39.4: G with no distance: "toward" on one line, the street on the next, 
     th.stop();
 });
 
-test('0.41.0: G\'s speed card blinks red with the limit when the speed goes over it, then is black again', () => {
+test('0.47.0: over the limit G\'s speed card is red, still, for 5 s; the speed on it black, blinking twice a second; the sign on', () => {
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g' }).build();
     const red = th.refs.g.towerRed, vis = () => cr.layers.get(red).opts.visible !== false;
+    const num = th.refs.speed.num, numVis = () => cr.layers.get(num).opts.visible !== false, numCol = () => cr.layers.get(num).uniforms.u_color.join(',');
+    const sign = () => !!th.limitLit;
     const O = cr.layers.get(red).opts, T = L.G.tower;
     assert.ok(O.x === T.x && O.y === T.y && O.w === T.w && O.h === T.top - 1 && !vis(), 'over the card only (0.41.1: not its foot beside COMFORT), hidden');
     th.setLimit(50); const t0 = th.limitT0;
-    th.setValues(45, 1500); th.limitStep(t0 + 200); assert.ok(!vis(), 'under the limit: black');
-    th.setValues(60, 1500); th.limitStep(t0 + 200); assert.ok(vis(), 'over: red');
-    th.limitStep(t0 + 700); assert.ok(!vis(), 'blinks off');
-    th.limitStep(t0 + 1200); assert.ok(vis(), 'on again');
-    th.limitStep(t0 + 3500); assert.ok(!vis(), 'after 3 s: black, though still over');
-    th.setLimit(0); assert.ok(!vis(), 'no limit: black');
+    th.setValues(45, 1500); th.limitStep(t0 + 200); assert.ok(!vis() && numVis(), 'under the limit: black card, the speed shown');
+    const white = numCol();
+    th.setValues(60, 1500); th.limitStep(t0 + 200);
+    assert.ok(vis() && numVis() && numCol() === '0,0,0,1' && sign(), 'over: red, the speed black, the sign on');
+    th.limitStep(t0 + 300); assert.ok(vis() && !numVis() && sign(), 'the speed blinks off, the card stays red, the sign on');
+    th.limitStep(t0 + 550); assert.ok(vis() && numVis(), 'on again half a second after it came on');
+    th.limitStep(t0 + 4900); assert.ok(vis(), 'still red near 5 s');
+    th.limitStep(t0 + 5300); assert.ok(!vis() && numVis() && numCol() === white && sign(), 'after 5 s: black, the speed white again, though still over');
+    th.setLimit(0); assert.ok(!vis() && numVis() && numCol() === white, 'no limit: as always');
     th.stop();
 });
 
