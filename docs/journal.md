@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.46.0, the settings page by what the settings do
+## 0.46.0 (31.12.2026): the settings page by what the settings do
 
 - The user (0.45.0): "nu trebuie sa fie toate egale, unele sunt legate de design". The page is now grouped
   (settings_sheet.js, the kit's ctx.settingsSheet hook; the kit's tile sheet of 0.45.0 is gone):
