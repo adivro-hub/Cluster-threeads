@@ -874,7 +874,8 @@ const GC_PART_Y = 284 + 50;   // NONE.limit: y 284, 100 high
 const GC_SPEED = { h: 104, firstX: 1609 };
 const GC_LIMIT_X = GC_SPEED.firstX - 35 - 100;
 const GC_PART_D = GC_LIMIT_X - 35 - 1092;
-const GC_PART = { cx: 1092 + GC_PART_D / 2, cy: GC_PART_Y, d: GC_PART_D };
+// 0.49.2: 40 px further left ("40 px mai in stanga", of three renders): the stripes through its right half, 75 px to the limit
+const GC_PART = { cx: 1092 + GC_PART_D / 2 - 40, cy: GC_PART_Y, d: GC_PART_D };
 const GC = {
     part: GC_PART,
     speed: GC_SPEED,
