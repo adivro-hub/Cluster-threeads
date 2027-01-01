@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## 0.49.1 (01.01.2027): Part's circle: the limit on its rim, the street bigger, the car really further left; no "Circle"
+## 0.49.1 (01.01.2027): Part's circle smaller on the speed's line, 35 px to the limit, the car further left; no "Circle"
 
 - The map "Circle" is gone ("Nu imi place, nu o vreau"): its layout, settings picture and code; a saved 'circle' reads
   as Part (alias).
