@@ -31,7 +31,6 @@ const RO = {
     'km/l average': 'km/l mediu',
     'then': 'apoi',
     'Arrive at ': 'Ajungi la ',
-    'at arrival': 'la sosire',   // 0.49.0: Circle's band, the range at arrival
     'in ': 'in ',          // 0.31.0: "in 35 min si 30 km" under the arrival time
     ' and ': ' si ',
     'Exit ': 'Iesirea ',

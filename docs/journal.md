@@ -2,6 +2,16 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.49.1, Part's circle: the limit on its rim, the street bigger, the car really further left; no "Circle"
+
+- The map "Circle" is gone ("Nu imi place, nu o vreau"): its layout, settings picture and code; a saved 'circle' reads
+  as Part (alias).
+- The car: CarPlay keeps the safe area's left for its card and puts the car in the rest, so 0.49.0's b8pc1 (wider to
+  the left) moved it right ("Am impresia ca ai dat-o mai in dreapta"): b8pc2 is narrower from the right (x 200..800).
+- The speed limit was under the circle's right edge ("limita de viteza e bagata undeva"): now on the circle's rim, top
+  right, over its ring, clear of the speed's digits (GC.limit). The street 27 px (was 22: "Strada Plopilor poate fi
+  putin mai mare"). Preview part-card-limit.
+
 ## 0.49.0 (01.01.2027): the turn in a circle: Part on the M stripes, and a new map "Circle"
 
 - Part + turn card: the turn card is now a circle centred on the M stripes halfway down ("Indicatiile le vreau ca cerc

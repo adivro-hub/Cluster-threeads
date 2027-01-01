@@ -14,14 +14,14 @@ function scaler(x, y, w, h) {
 }
 
 /** the phone's map at night: dark ground, blocks, streets, the route and the car */
-function map(r, P, x0, x1, carX) {
+function map(r, P, x0, x1) {
     r.fillRect(P.x(x0), P.y(0), P.s(x1 - x0), P.s(720), '#1f2833');
     [[120, 80, 260, 150], [520, 40, 220, 170], [900, 300, 240, 190], [260, 420, 300, 200], [1300, 60, 260, 120], [1560, 380, 260, 220]]
         .forEach((b) => { if (b[0] < x1) r.fillRect(P.x(b[0]), P.y(b[1]), P.s(Math.min(b[2], x1 - b[0])), P.s(b[3]), '#2a3441'); });
     const st = '#4a5566';
     [[x0, 260, x1, 170], [x0, 640, x1, 520]].forEach((l) => r.line(P.x(l[0]), P.y(l[1]), P.x(l[2]), P.y(l[3]), Math.max(1.5, P.s(14)), st));
     [420, 820, 1240, 1660].forEach((v) => { if (v < x1) r.line(P.x(v), P.y(0), P.x(v + 60), P.y(720), Math.max(1.5, P.s(12)), st); });
-    const cx = carX || x0 + (x1 - x0) * 0.5;
+    const cx = x0 + (x1 - x0) * 0.5;
     r.polyline([[P.x(cx), P.y(720)], [P.x(cx - 10), P.y(520)], [P.x(cx + 180), P.y(470)], [P.x(cx + 200), P.y(0)]], Math.max(3, P.s(30)), '#3f8cff');
     r.circle(P.x(cx - 8), P.y(570), Math.max(3, P.s(26)), '#ffffff');
 }
@@ -53,19 +53,6 @@ function turnCircle(r, P, cx, cy, d) {
     bars(r, P, cx - 120, cy + 40, [[60, '#1c69d4']]);
     bars(r, P, cx - 50, cy + 40, [[170, '#c8ccd2']]);
     bars(r, P, cx - 80, cy + 100, [[160, '#6b7078']]);
-}
-
-/** 0.49.0: Circle: the map on the whole screen, the circle on the left, one band at the bottom */
-function circle(r, bx, by, bw, bh) {
-    const P = scaler(bx, by, bw, bh);
-    map(r, P, 0, 1920, 1350);   // the car right of the camera
-    turnCircle(r, P, 370, 324, 410);
-    r.fillRect(P.x(0), P.y(659), P.s(1920), P.s(61), '#05070b');
-    r.roundRect(P.x(60), P.y(670), P.s(40), P.s(40), P.s(6), '#8a3fd1');
-    bars(r, P, 120, 680, [[260, '#ffffff']]);
-    r.text('74', P.x(1150), P.y(708), Math.round(P.s(60)), '#ffffff', { literal: true, font: 'inter', align: 'right' });
-    r.fillRect(P.x(1172), P.y(659), P.s(296), P.s(61), '#11141a');
-    bars(r, P, 1520, 680, [[300, '#c8ccd2']]);
 }
 
 /** Full ("2027"): the map on the whole screen, the turn card and the speed on the right, the song bottom left */
@@ -123,7 +110,7 @@ function cardPic(r, x, y, w, h, day) {
 const RO = {
     'Settings': 'Setări', 'More settings': 'Mai multe setări', 'Stop all': 'Stop tot', 'Stop theme': 'Oprește tema', 'Start theme': 'Pornește tema',
     'Stops every app\'s work on the car': 'Oprește lucrul tuturor aplicațiilor', 'Press again to stop every app': 'Apasă din nou ca să oprești tot',
-    'On the cluster': 'Pe bord', 'Full map': 'Hartă full', 'Circle': 'Cerc', 'Part + circle': 'Part + cerc', 'Part + song': 'Part + melodie',
+    'On the cluster': 'Pe bord', 'Full map': 'Hartă full', 'Part + circle': 'Part + cerc', 'Part + song': 'Part + melodie',
     'Card colours': 'Culori card', 'Night': 'Noapte', 'Day': 'Zi',
     'Google Maps in CarPlay (the only map with two modes now)': 'Google Maps în CarPlay (singura hartă cu 2 moduri acum)',
     'Set the mode in Google Maps first, then the same here': 'Alege întâi modul în Google Maps, apoi la fel aici',
@@ -136,7 +123,6 @@ const RO = {
 const ST = { bg: '#0a0d12', panel: '#131820', track: '#0b0f15', accent: '#1c69d4', text: '#ffffff', dim: '#8b94a3', faint: '#4a525e', line: '#222935' };
 const LAYOUTS = [
     { id: 'full', label: 'Full map', map: 'full', card: null },
-    { id: 'circle', label: 'Circle', map: 'circle', card: null },   // 0.49.0
     { id: 'pcard', label: 'Part + circle', map: 'part', card: 'card' },
     { id: 'psong', label: 'Part + song', map: 'part', card: 'none' },
 ];
@@ -159,7 +145,7 @@ function settingsSheet(k, o) {
         return s + '...';
     };
     const opts = (key) => { const s = settings.schema.find((x) => x.key === key); return s ? (s.options || []).map((v) => v[0]) : []; };
-    const layoutNow = () => (settings.get('mapType') === 'full' ? 'full' : settings.get('mapType') === 'circle' ? 'circle' : settings.get('cardStyle') === 'none' ? 'psong' : 'pcard');
+    const layoutNow = () => (settings.get('mapType') === 'full' ? 'full' : settings.get('cardStyle') === 'none' ? 'psong' : 'pcard');
     const hasCard = () => layoutNow() !== 'psong';
     const SEGS = [
         { key: 'speedLimit', label: 'Speed limit', names: { map: 'Camera + map', camera: 'Camera', off: 'Off' } },
@@ -204,7 +190,7 @@ function settingsSheet(k, o) {
             LAYOUTS.forEach((l, i) => {
                 const x = LX + 24 + i * (pw + 16), sel = l.id === now;
                 r.clip(x, py, pw, ph);
-                try { if (l.id === 'full') full(r, x, py, pw, ph); else if (l.id === 'circle') circle(r, x, py, pw, ph); else part(r, x, py, pw, ph, l.id === 'pcard'); } catch (e) { /* the label stays */ }
+                try { if (l.id === 'full') full(r, x, py, pw, ph); else part(r, x, py, pw, ph, l.id === 'pcard'); } catch (e) { /* the label stays */ }
                 r.noclip();
                 r.strokeRoundRect(x, py, pw, ph, 6, sel ? 3 : 1, sel ? ST.accent : ST.line);
                 r.text(tx(l.label), x + pw / 2, py + ph + 32, 20, sel ? ST.text : ST.dim, T('center'));
@@ -301,4 +287,4 @@ function settingsSheet(k, o) {
     return sh;
 }
 
-module.exports = { settingsSheet, full, circle, part, cardPic, RO, LAYOUTS };
+module.exports = { settingsSheet, full, part, cardPic, RO, LAYOUTS };

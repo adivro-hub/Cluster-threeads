@@ -1753,7 +1753,7 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
 
 test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the map size, the crop kept for the usual map', () => {
     const ls = L.mapLayouts();
-    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc', 'gfull6', 'gcp5', 'gcc1', 'b8pc1']);
+    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc', 'gfull6', 'gcp5', 'b8pc2']);
     ls.forEach((l) => {
         assert.ok(/^[a-z0-9][a-z0-9_-]{0,31}$/.test(l.name));
         assert.ok(l.w >= 64 && l.w <= 1920 && l.w % 4 === 0, 'w: 64-1920, a multiple of 4');
@@ -1763,8 +1763,7 @@ test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the m
         if (/^b8w/.test(l.name)) assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720), 'b8w: left of the stripes');
         else if (l.name === 'b8') assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720) - 100, 'safe left of the M stripes and the round card');
         else if (/^gfull/.test(l.name)) assert.ok(sf.y + sf.h <= 720, 'G: inside the panel (no band left of the tower since 0.34.2)');
-        else if (l.name === 'gcc1') assert.ok(sf.x >= L.GC.circle.x + L.GC.circle.d && sf.x + sf.w / 2 > L.CAMERA[2], '0.49.0 Circle: right of the circle, the car right of the camera');
-        else if (l.name === 'b8pc1') assert.ok(sf.x + sf.w <= L.GC.part.cx - L.GC.part.d / 2 && sf.x + sf.w / 2 < 540, '0.49.0 Part: left of the circle on the stripes, the car further left');
+        else if (l.name === 'b8pc2') assert.ok(sf.x + sf.w <= L.GC.part.cx - L.GC.part.d / 2 && sf.x + sf.w < 820, '0.49.1 Part: left of the circle, narrower from the right than b8wl (the car further left)');
         else assert.ok(sf.x + sf.w <= L.ONE.circles.L.cx - L.ONE.circles.L.r - 40, 'safe left of the circle');
     });
     assert.strictEqual(ls[0].w, L.B8.map.w); assert.strictEqual(ls[0].h, L.B8.map.h);
@@ -2206,47 +2205,19 @@ test('0.33.0: layout G (2027 test): the full map, no M edge, the band / fade / t
     th.stop();
 });
 
-test('0.49.0: Circle (theme "gc"): the turn in a circle on the left, the band with the km left and the range at arrival, under 64 layers', () => {
-    const realArt = require('../apps/threeads_cluster/art');
-    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'gc', art: realArt, lang: 'ro' }).build();
-    assert.ok(th.g && th.gCircle && th.circle && !th.gSide && !th.refs.g.tower, 'G without the strip and the tower');
-    assert.strictEqual(L.gMap('carplay', true).layout.name, 'gcc1');
-    th.setAaGuiding(false); th.setCardOff(false);
-    th.setRange(611);
-    const turn = { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'DJ401 Bulevardul 1 Mai', next: { kind: 'turn', dir: 'LEFT', road: 'Strada Miorita', gap: 1200 } };
-    th.setTurn(turn, { travelS: 2100, distM: 30000 });
-    const r = th.refs.turn, vis = (ref) => cr.layers.get(ref).opts.visible !== false;
-    assert.ok(vis(r.bg) && vis(r.arrow) && vis(r.dist[0]) && vis(r.dist[1]) && vis(r.road) && vis(r.code) && vis(r.next) && vis(r.eta), 'the circle shown');
-    const bg = cr.layers.get(r.bg).opts, C = L.GC.circle, cx = bg.x + bg.w / 2, cy = bg.y + bg.h / 2;
-    assert.ok(Math.abs(cx - 370) <= 1 && Math.abs(cy - 324) <= 1, 'centred between the left edge and the camera, above the band: ' + cx + ',' + cy);
-    assert.ok(C.y + C.d <= 652 && L.hoodY(C.x + C.d / 2) < C.y, 'in the visible area');
-    assert.strictEqual(cr.layers.get(r.dist[0]).text, '300 m');
-    assert.ok(/30 km/.test(cr.layers.get(r.trip).text) && /581 km la sosire/.test(cr.layers.get(r.trip).text), 'the band: ' + cr.layers.get(r.trip).text);
-    assert.ok(!/30 km/.test(cr.layers.get(r.eta).text), 'the circle\'s last row: the time and the time left only');
-    // Android Auto draws its own card: ours goes
-    th.setCardOff(true); th.setTurn(turn, { travelS: 2100, distM: 30000 });
-    assert.ok(!vis(r.bg) && !vis(r.arrow) && !vis(r.next), 'hidden with Android Auto');
-    th.setCardOff(false); th.setTurn(turn, { travelS: 2100, distM: 30000 });
-    th.setBc(1); assert.ok(!vis(r.bg), 'the tyre card in its place: hidden');
-    th.setBc(0); assert.ok(vis(r.bg), 'back');
-    th.setMedia({ show: true, title: 'Drive', song: 'Drive', artist: 'Incubus', radio: false });
-    th.setCover({ width: 64, height: 64, data: Buffer.alloc(64 * 64 * 4, 128) });
-    assert.ok(!vis(th.refs.media.nc.artist) && vis(th.refs.media.nc.title), 'the song on one row');
-    const layers = Array.from(cr.layers.values()).filter((l) => l.kind !== 'asset' && l.kind !== 'font').length;
-    assert.ok(layers <= 60, 'layers ' + layers);
-    th.stop();
-});
-
 test('0.49.0: Part + turn card: the circle centred on the M stripes halfway down, the car\'s map further left; day white', () => {
     const realArt = require('../apps/threeads_cluster/art');
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'card', cardDay: 'day', art: realArt }).build();
     assert.ok(th.circle && !th.gCircle && th.partCard);
-    assert.strictEqual(th.v.map.layout.name, 'b8pc1');
+    assert.strictEqual(th.v.map.layout.name, 'b8pc2');
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' });
     const r = th.refs.turn, bg = cr.layers.get(r.bg).opts, cx = bg.x + bg.w / 2, cy = bg.y + bg.h / 2;
     assert.ok(Math.abs(cx - L.slantX(L.B8, 360)) <= 8 && Math.abs(cy - 360) <= 1, 'on the stripes: ' + cx + ' vs ' + L.slantX(L.B8, 360));
-    assert.ok(!r.trip, 'no band text in Part');
+    // 0.49.1: the limit on the circle's rim (top right), not under its edge
+    th.setLimit(50);
+    const lo = cr.layers.get(th.refs.limit).opts, lc = [lo.x + lo.w / 2, lo.y + lo.h / 2], dc = Math.hypot(lc[0] - cx, lc[1] - cy);
+    assert.ok(Math.abs(dc - L.GC.part.d / 2) <= 4 && lc[0] > cx && lc[1] < cy, 'the limit on the rim, top right: ' + lc + ' at ' + Math.round(dc));
     const px = cr.layers.get(r.bg).pixels, w = bg.iw, mid = ((bg.ih >> 1) * w + (w >> 1)) * 4;
     assert.ok(px && px[mid] > 240 && px[mid + 1] > 240, 'day: white');
     th.stop();

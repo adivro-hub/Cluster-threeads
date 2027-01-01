@@ -856,55 +856,35 @@ function gSideView(v) {
     });
 }
 /*
- * 0.49.0: layout "Circle" (the user's Figma "BMW iX · B3", 01.01.2027): G's map on the whole panel, no tower, no right
- * strip; the turn in a round badge on the left (centred between the panel's left edge and the camera, above the band:
- * "Centreaza cercul"), black at night, white by day (setting "Card colours"); everything on one band at the bottom,
- * round the car's COMFORT / P hole: the song far left, the km left and the range at arrival, the limit and the speed
- * (bold, no "km/h") left of the hole, the values right of it ("Un singur rand jos, nimic pe 2").
+ * 0.49.0: Part + turn card: the turn in a circle centred on the M stripes halfway down ("Indicatiile le vreau ca cerc pe
+ * jumatatea liniilor M"), black at night, white by day (setting "Card colours"); everything centred on its axis, each
+ * row narrower towards the circle's bottom. (The map "Circle" of 0.49.0, with this circle on the left, is gone in 0.49.1:
+ * "Nu imi place, nu o vreau".)
  */
+const GC_PART = { cx: Math.round(1378 - Math.tan(18 * Math.PI / 180) * 360 + 5), cy: 360, d: 400 };   // the stripes' x at y 360 (B8.slant)
 const GC = {
-    circle: { x: 165, y: 119, d: 410,
+    part: GC_PART,
+    circle: {
         night: { fill: [12, 16, 24, 240], ring: [255, 255, 255, 46], text: [1, 1, 1, 1], dim: [0.62, 0.66, 0.72, 1], line: [255, 255, 255, 36] },
         day: { fill: [255, 255, 255, 250], ring: [0, 0, 0, 40], text: [0.04, 0.05, 0.06, 1], dim: [0.29, 0.32, 0.36, 1], line: [0, 0, 0, 40] } },
-    // 0.49.0: Part + turn card: the same circle centred on the M stripes halfway down the panel ("Indicatiile le vreau
-    // ca cerc pe jumatatea liniilor M"): the stripes' x at y 360 (B8.slant: x 1378 at the top, 18 degrees)
-    part: { cx: Math.round(1378 - Math.tan(18 * Math.PI / 180) * 360 + 5), cy: 360, d: 400 },
-    // positions inside the circle (y: the top of each text layer), everything centred on its axis; each row narrower
-    // towards the circle's bottom ("Jos ai 4 cifre in rand, nu respecta proportiile")
-    arrow: { y: 58, w: 88 },
-    dist: { y: 148, em: 64 },
-    road: { y: 234, em: 22, w: 300 },
+    // positions inside the circle (y: the top of each text layer)
+    arrow: { y: 54, w: 88 },
+    dist: { y: 142, em: 64 },
+    // 0.49.1: the street bigger ("Strada Plopilor poate fi putin mai mare")
+    road: { y: 226, em: 27, w: 310 },
     line: { y: 280, w: 180 },
     next: { y: 292, h: 32, em: 18, arrow: 26, w: 280 },
     eta: { y: 330, em: 20, w: 220 },
-    // the band (G.band) across the whole panel; the car's hole is a cutout (v.free)
-    trip: { right: 944, y: 676, em: 21 },
-    limit: { x: 986, y: 665, w: 46, ring: 5, em: 19, em3: 16 },
-    song: { left: 60, x: 112, noCoverX: 60, right: 560, w: 440, align: 'left', oneRow: true, cover: { x: 60, y: 668, w: 40, r: 6 },
-        artist: { y: 676, em: 20, color: [1, 1, 1, 1] }, title: { y: 676, em: 21, color: [1, 1, 1, 1] }, time: { y: 676, em: 18, color: [1, 1, 1, 1] } },
+    // 0.49.1: the speed limit on the circle's rim, top right, over its ring (it was under the circle's right edge: "limita
+    // de viteza e bagata undeva"), clear of the speed's digits
+    limit: { x: Math.round(GC_PART.cx + 200 * Math.cos(Math.PI / 4) - 46), y: Math.round(GC_PART.cy - 200 * Math.sin(Math.PI / 4) - 46), w: 92, ring: 9, em: 34, em3: 28 },
 };
-/** 0.49.0: G's view for "Circle": the speed on the band left of the hole, bold, without its unit; no band strip on the right. */
-function gCircleView(v) {
-    const sp = v.gauges.speed;
-    return Object.assign({}, v, {
-        gauges: Object.assign({}, v.gauges, {
-            speed: Object.assign({}, sp, { box: { x: 1044, y: 665, w: 112, h: 48 }, num: { x: 1044, y: 665, w: 112, h: 48, align: 1, bold: true }, label: null,
-                idle: Object.assign({}, sp.idle, { x: 990, y: 676, w: 170, em: 22 }) }),
-        }),
-        turn: { x: GC.circle.x, y: GC.circle.y, w: GC.circle.d, h: GC.circle.d },
-    });
-}
-/*
- * 0.49.0: "Circle"'s map layout for CarPlay: the safe area right of the camera (x 740..1180) and of the circle, so the
- * phone centres the car and its route at x ~1350 ("masina cu ruta mai in dreapta, sa nu fie sub senzorul ala");
- * Android Auto keeps G's (its own card, ours is off).
- */
-const GC_MAP_CP = { name: 'gcc1', safe: { x: 940, y: 100, w: 820, h: 500 } };
-/** 0.49.0: Part + turn card (the circle on the stripes): the car and its route ~120 px further left than b8wl ("ruta cu
- *  masina mutate putin mai in stanga", the user's photo: the car at x ~780). */
-const PART_CIRCLE_MAP = { name: 'b8pc1', safe: { x: 80, y: 120, w: 840, h: 560 } };
+/** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
+ *  card and puts the car in the rest, so b8pc1 (wider to the left) moved the car right ("ai dat-o mai in dreapta"):
+ *  narrower from the right instead, a new name for the phone. */
+const PART_CIRCLE_MAP = { name: 'b8pc2', safe: { x: 200, y: 120, w: 600, h: 560 } };
 /** G's map layout for the phone kind ('carplay' / other). */
-function gMap(phone, circle) { return Object.assign({}, ONE.map, { layout: phone === 'carplay' ? (circle ? GC_MAP_CP : G_MAP_CP) : G_MAP }); }
+function gMap(phone) { return Object.assign({}, ONE.map, { layout: phone === 'carplay' ? G_MAP_CP : G_MAP }); }
 /** The map with the layout of `pos` (left / middle / whole; another, e.g. 0.29.3's right: the default) for `which` (b8 / full). */
 function cardPosMap(which, pos) {
     const P = CARD_POS[which], l = P[pos] || P[CARD_POS_DEFAULT[which]];
@@ -919,7 +899,6 @@ function mapLayouts() {
     }));
     out.push({ name: G_MAP.name, w: ONE.map.w, h: ONE.map.h, safe: G_MAP.safe });
     out.push({ name: G_MAP_CP.name, w: ONE.map.w, h: ONE.map.h, safe: G_MAP_CP.safe });
-    out.push({ name: GC_MAP_CP.name, w: ONE.map.w, h: ONE.map.h, safe: GC_MAP_CP.safe });   // 0.49.0
     out.push({ name: PART_CIRCLE_MAP.name, w: B8.map.w, h: B8.map.h, safe: PART_CIRCLE_MAP.safe });
     return out;
 }
@@ -1090,4 +1069,4 @@ function signTypesOf(v) {
     return list.map((s) => String((s && s.type) || '?'));
 }
 
-module.exports = { roadCode, ROAD_CODE_COLORS, B8, NONE, noneView, G, GC, gCircleView, GC_MAP_CP, PART_CIRCLE_MAP, gView, gMap, gSideView, gModuleCard, GCARD, gTurnCard, gCardAt, gBlueCard, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
+module.exports = { roadCode, ROAD_CODE_COLORS, B8, NONE, noneView, G, GC, PART_CIRCLE_MAP, gView, gMap, gSideView, gModuleCard, GCARD, gTurnCard, gCardAt, gBlueCard, gCardStack, gCardClean, gCardCentered, B8_WIDE, CIRCLES, ONE, CARD_POS, cardPosMap, zoomCrop, mapSize, TURN_CARD, signsBrief, limitOf, limitSeen, signTypesOf, TANK_L, TANKS, tankSize, tankOf, FUEL_K, FuelFlow, instCons, fmtInst, avgSpeedOf, tyresOf, tyreTemperaturesOf, tyreState, tyreStates, outsideOf, oilOf, fmtTemp, oilBar, rangeOf, slantU, slantX, CAMERA, turnCard, roundTurnCard, stripY, bcAvgOf, bcUnitOf, fmtCons, bottomText, bottomParts, rangeWarn, PANEL, MAP_SRC, STRIP_Y, BELT, HOOD, MIN_HOST, hoodY, srcCrop, hostOpts, mapLayouts, APP_ID, MAP_LOOKS, customLook, LOOK_FREE, withFree, fmtSpeed, fmtRpm };
