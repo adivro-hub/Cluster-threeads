@@ -82,7 +82,8 @@ function engine(ctx) {
         }
         /** The theme's card style: 'g' with the full map, else the part map's card (a stray 'g' read as the default). */
         // 0.42.0: Part's card is G's turn card ('card') or nothing ('none'); round / classic are gone (aliases to 'card')
-        const cardStyleOf = () => (settings.get('mapType') === 'full' ? 'g' : settings.get('cardStyle') === 'none' ? 'none' : 'card');
+        // 0.49.0: mapType 'circle': the map on the whole panel, the turn in a circle on the left (theme 'gc')
+        const cardStyleOf = () => (settings.get('mapType') === 'full' ? 'g' : settings.get('mapType') === 'circle' ? 'gc' : settings.get('cardStyle') === 'none' ? 'none' : 'card');
         // 0.13.0: data sharing, only with the driver's OK (setting "Data sharing"; telemetry.js). Every log line also goes to
         // telemetry, which keeps the lines before a warning / error (never the ones about media or the destination)
         const consent = () => settings.get('telemetry') || 'ask';

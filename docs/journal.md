@@ -2,6 +2,20 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.49.0, the turn in a circle: Part on the M stripes, and a new map "Circle"
+
+- Part + turn card: the turn card is now a circle centred on the M stripes halfway down ("Indicatiile le vreau ca cerc
+  pe jumatatea liniilor M"): the arrow, the distance (bold), the road number and the street, the next turn, the
+  arrival time and the time left; black at night, white by day ("Card colours"). Its map layout b8pc1: the car and the
+  route ~120 px further left ("ruta cu masina mutate putin mai in stanga").
+- New Map "Circle" (the user's Figma "BMW iX · B3"): the map on the whole panel, the same circle on the left (centred
+  between the panel's edge and the camera), one band at the bottom round the COMFORT / P hole: the song (title only),
+  the km left and the range at arrival, the limit and the speed (bold, no km/h), the values. Its CarPlay map layout
+  gcc1: the car right of the camera. With Android Auto its own card, ours off; the tyre card hides the circle.
+- Settings: four layouts as pictures (Full map, Circle, Part + circle, Part + song); the card colours as two circles.
+- theme.js: the circle module (_buildCircle / _circleTurn, 9 layers); layout.js GC, gCircleView, GC_MAP_CP,
+  PART_CIRCLE_MAP; a bold digits option (num.bold: the digits twice, 1 px apart). Tests for both.
+
 ## 0.48.0 (01.01.2027): over the limit: the sign flashes red, the card stays black
 
 - The user: "bg ramane negru, cercul cu limita devine rosu si palpaie 5 secunde. Atentie, daca intre timp viteza scade

@@ -2,7 +2,7 @@
   "id": "threeads_cluster",
   "title": "Cluster Threeads",
   "description": "Cluster theme on the panel (cluster-render) with the Maps on cluster map (CarPlay or Android Auto): B8, the map on the left 2/3 with the turn card, ETA and lanes, a slanted edge with M stripes, speed, rpm and range on the right; or two circles over a full-width map. Map style (BMW, custom) needs a Cluster renderer with host_look (adivro-hub/idrive-apps).",
-  "version": "0.48.0",
+  "version": "0.49.0",
   "vendor": "custom",
   "maxDiskUsage": 33554432,
   "loggingId": "OATC",
@@ -171,6 +171,10 @@
         [
           "part",
           "Part: the map between the gauges (B8)"
+        ],
+        [
+          "circle",
+          "Circle: the map on the whole screen, the turn in a circle on the left"
         ]
       ]
     },
@@ -199,7 +203,7 @@
       "options": [
         [
           "card",
-          "Turn card: as on the full map (the turn, the road number, the next turn)"
+          "Turn card: the turn in a circle on the M stripes (the road number, the next turn)"
         ],
         [
           "none",

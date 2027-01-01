@@ -14,14 +14,14 @@ function scaler(x, y, w, h) {
 }
 
 /** the phone's map at night: dark ground, blocks, streets, the route and the car */
-function map(r, P, x0, x1) {
+function map(r, P, x0, x1, carX) {
     r.fillRect(P.x(x0), P.y(0), P.s(x1 - x0), P.s(720), '#1f2833');
     [[120, 80, 260, 150], [520, 40, 220, 170], [900, 300, 240, 190], [260, 420, 300, 200], [1300, 60, 260, 120], [1560, 380, 260, 220]]
         .forEach((b) => { if (b[0] < x1) r.fillRect(P.x(b[0]), P.y(b[1]), P.s(Math.min(b[2], x1 - b[0])), P.s(b[3]), '#2a3441'); });
     const st = '#4a5566';
     [[x0, 260, x1, 170], [x0, 640, x1, 520]].forEach((l) => r.line(P.x(l[0]), P.y(l[1]), P.x(l[2]), P.y(l[3]), Math.max(1.5, P.s(14)), st));
     [420, 820, 1240, 1660].forEach((v) => { if (v < x1) r.line(P.x(v), P.y(0), P.x(v + 60), P.y(720), Math.max(1.5, P.s(12)), st); });
-    const cx = x0 + (x1 - x0) * 0.5;
+    const cx = carX || x0 + (x1 - x0) * 0.5;
     r.polyline([[P.x(cx), P.y(720)], [P.x(cx - 10), P.y(520)], [P.x(cx + 180), P.y(470)], [P.x(cx + 200), P.y(0)]], Math.max(3, P.s(30)), '#3f8cff');
     r.circle(P.x(cx - 8), P.y(570), Math.max(3, P.s(26)), '#ffffff');
 }
@@ -40,6 +40,32 @@ function turnCard(r, P, x, y, w, h) {
     bars(r, P, x + 110, y + 40, [[190, '#ffffff'], [100, '#1c69d4'], [260, '#c8ccd2']]);
     r.fillRect(P.x(x + 20), P.y(y + h - 60), P.s(w - 40), Math.max(1, P.s(2)), '#2a2f38');
     bars(r, P, x + 30, y + h - 40, [[w - 120, '#6b7078']]);
+}
+
+/** 0.49.0: the turn in a circle (the disc, the arrow, the distance, the street) at cx, cy (panel px), d wide */
+function turnCircle(r, P, cx, cy, d) {
+    r.circle(P.x(cx), P.y(cy), P.s(d / 2), '#0c1018');
+    r.arc(P.x(cx), P.y(cy), P.s(d / 2) - Math.max(1, P.s(3)), P.s(d / 2), 0, 360, '#3a414d');
+    const ax = cx - 10, ay = cy - 120;
+    r.line(P.x(ax), P.y(ay + 80), P.x(ax), P.y(ay + 18), Math.max(2, P.s(16)), '#ffffff');
+    r.quad([[P.x(ax - 24), P.y(ay + 28)], [P.x(ax), P.y(ay)], [P.x(ax + 24), P.y(ay + 28)], [P.x(ax), P.y(ay + 20)]], '#ffffff');
+    bars(r, P, cx - 110, cy - 10, [[220, '#ffffff']]);
+    bars(r, P, cx - 120, cy + 40, [[60, '#1c69d4']]);
+    bars(r, P, cx - 50, cy + 40, [[170, '#c8ccd2']]);
+    bars(r, P, cx - 80, cy + 100, [[160, '#6b7078']]);
+}
+
+/** 0.49.0: Circle: the map on the whole screen, the circle on the left, one band at the bottom */
+function circle(r, bx, by, bw, bh) {
+    const P = scaler(bx, by, bw, bh);
+    map(r, P, 0, 1920, 1350);   // the car right of the camera
+    turnCircle(r, P, 370, 324, 410);
+    r.fillRect(P.x(0), P.y(659), P.s(1920), P.s(61), '#05070b');
+    r.roundRect(P.x(60), P.y(670), P.s(40), P.s(40), P.s(6), '#8a3fd1');
+    bars(r, P, 120, 680, [[260, '#ffffff']]);
+    r.text('74', P.x(1150), P.y(708), Math.round(P.s(60)), '#ffffff', { literal: true, font: 'inter', align: 'right' });
+    r.fillRect(P.x(1172), P.y(659), P.s(296), P.s(61), '#11141a');
+    bars(r, P, 1520, 680, [[300, '#c8ccd2']]);
 }
 
 /** Full ("2027"): the map on the whole screen, the turn card and the speed on the right, the song bottom left */
@@ -64,7 +90,6 @@ function full(r, bx, by, bw, bh) {
 function part(r, bx, by, bw, bh, card) {
     const P = scaler(bx, by, bw, bh);
     map(r, P, 0, 1400);
-    if (card) turnCard(r, P, 70, 230, 455, 230);
     // the right panel behind the stripes
     r.quad([[P.x(1370), P.y(0)], [P.x(1920), P.y(0)], [P.x(1920), P.y(720)], [P.x(1180), P.y(720)]], '#2a1838');
     r.quad([[P.x(1338), P.y(0)], [P.x(1360), P.y(0)], [P.x(1172), P.y(720)], [P.x(1150), P.y(720)]], '#1c69d4');
@@ -74,30 +99,31 @@ function part(r, bx, by, bw, bh, card) {
     r.roundRect(P.x(1640), P.y(440), P.s(180), Math.max(2, P.s(12)), P.s(6), '#ffffff');
     bars(r, P, 1560, 500, [[200, '#c8ccd2'], [260, '#ffffff']]);
     r.fillRect(P.x(1190), P.y(660), P.s(730), P.s(60), '#000000');
+    if (card) turnCircle(r, P, 1266, 360, 400);   // 0.49.0: on the M stripes
 }
 
 
 /** a turn card alone, night (black) or day (white, the green ETA row) */
 function cardPic(r, x, y, w, h, day) {
-    const bg = day ? '#ffffff' : '#05070c', fg = day ? '#0a0c10' : '#ffffff', mid = day ? '#5b6270' : '#9aa1ad';
-    r.roundRect(x, y, w, h, 8, bg);
-    const k = h / 100, ax = x + 22 * k, ay = y + 14 * k;
-    r.line(ax, ay + 44 * k, ax, ay + 10 * k, Math.max(2, 6 * k), fg);
-    r.quad([[ax - 11 * k, ay + 14 * k], [ax, ay], [ax + 11 * k, ay + 14 * k], [ax, ay + 10 * k]], fg);
-    r.roundRect(x + 46 * k, y + 16 * k, 64 * k, 12 * k, 4 * k, fg);
-    r.roundRect(x + 46 * k, y + 34 * k, 34 * k, 9 * k, 3 * k, '#1c69d4');
-    r.roundRect(x + 84 * k, y + 34 * k, Math.min(w - 100 * k, 70 * k), 9 * k, 3 * k, mid);
-    // the ETA row: black at night, Google's green by day
-    r.roundRect(x, y + h - 28 * k, w, 28 * k, 8, day ? '#11966e' : '#05070c');
-    if (!day) r.fillRect(x + 10 * k, y + h - 29 * k, w - 20 * k, 1, '#2a2f38');
-    r.roundRect(x + 12 * k, y + h - 18 * k, w * 0.55, 8 * k, 3 * k, day ? '#ffffff' : '#6b7078');
+    // 0.49.0: the turn's circle in its night / day colours
+    const bg = day ? '#ffffff' : '#0c1018', fg = day ? '#0a0c10' : '#ffffff', mid = day ? '#5b6270' : '#9aa1ad';
+    const d = Math.min(w, h), cx = x + w / 2, cy = y + h / 2, k = d / 100;
+    r.circle(cx, cy, d / 2, bg);
+    if (!day) r.arc(cx, cy, d / 2 - 1.5, d / 2, 0, 360, '#3a414d');
+    const ax = cx - 2 * k, ay = cy - 36 * k;
+    r.line(ax, ay + 26 * k, ax, ay + 7 * k, Math.max(2, 5 * k), fg);
+    r.quad([[ax - 8 * k, ay + 9 * k], [ax, ay], [ax + 8 * k, ay + 9 * k], [ax, ay + 7 * k]], fg);
+    r.roundRect(cx - 26 * k, cy - 2 * k, 52 * k, 11 * k, 4 * k, fg);
+    r.roundRect(cx - 30 * k, cy + 15 * k, 18 * k, 8 * k, 3 * k, '#1c69d4');
+    r.roundRect(cx - 9 * k, cy + 15 * k, 39 * k, 8 * k, 3 * k, mid);
+    r.roundRect(cx - 18 * k, cy + 30 * k, 36 * k, 6 * k, 3 * k, mid);
 }
 
 // the texts in Romanian (Inter has the diacritics; Thai: English)
 const RO = {
     'Settings': 'Setări', 'More settings': 'Mai multe setări', 'Stop all': 'Stop tot', 'Stop theme': 'Oprește tema', 'Start theme': 'Pornește tema',
     'Stops every app\'s work on the car': 'Oprește lucrul tuturor aplicațiilor', 'Press again to stop every app': 'Apasă din nou ca să oprești tot',
-    'On the cluster': 'Pe bord', 'Full map': 'Hartă full', 'Part + turn card': 'Part + card viraj', 'Part + song': 'Part + melodie',
+    'On the cluster': 'Pe bord', 'Full map': 'Hartă full', 'Circle': 'Cerc', 'Part + circle': 'Part + cerc', 'Part + song': 'Part + melodie',
     'Card colours': 'Culori card', 'Night': 'Noapte', 'Day': 'Zi',
     'Google Maps in CarPlay (the only map with two modes now)': 'Google Maps în CarPlay (singura hartă cu 2 moduri acum)',
     'Set the mode in Google Maps first, then the same here': 'Alege întâi modul în Google Maps, apoi la fel aici',
@@ -110,7 +136,8 @@ const RO = {
 const ST = { bg: '#0a0d12', panel: '#131820', track: '#0b0f15', accent: '#1c69d4', text: '#ffffff', dim: '#8b94a3', faint: '#4a525e', line: '#222935' };
 const LAYOUTS = [
     { id: 'full', label: 'Full map', map: 'full', card: null },
-    { id: 'pcard', label: 'Part + turn card', map: 'part', card: 'card' },
+    { id: 'circle', label: 'Circle', map: 'circle', card: null },   // 0.49.0
+    { id: 'pcard', label: 'Part + circle', map: 'part', card: 'card' },
     { id: 'psong', label: 'Part + song', map: 'part', card: 'none' },
 ];
 const UNITS_SUB = { metric: 'km/h · km · °C', uk: 'mph · miles · °C', us: 'mph · miles · °F' };
@@ -132,7 +159,7 @@ function settingsSheet(k, o) {
         return s + '...';
     };
     const opts = (key) => { const s = settings.schema.find((x) => x.key === key); return s ? (s.options || []).map((v) => v[0]) : []; };
-    const layoutNow = () => (settings.get('mapType') === 'full' ? 'full' : settings.get('cardStyle') === 'none' ? 'psong' : 'pcard');
+    const layoutNow = () => (settings.get('mapType') === 'full' ? 'full' : settings.get('mapType') === 'circle' ? 'circle' : settings.get('cardStyle') === 'none' ? 'psong' : 'pcard');
     const hasCard = () => layoutNow() !== 'psong';
     const SEGS = [
         { key: 'speedLimit', label: 'Speed limit', names: { map: 'Camera + map', camera: 'Camera', off: 'Off' } },
@@ -172,12 +199,12 @@ function settingsSheet(k, o) {
             r.roundRect(LX, top, LW, bottom - top, 18, ST.panel);
             r.text(tx('On the cluster'), LX + 24, top + 40, 24, ST.text, T());
             r.text('Cluster Threeads ' + (k.version || ''), LX + LW - 24, top + 40, 17, ST.faint, T('right'));
-            // the three layouts
-            const pw = (LW - 48 - 2 * 20) / 3, ph = pw * 720 / 1920, py = top + 64, now = layoutNow();
+            // the layouts
+            const NL = LAYOUTS.length, pw = (LW - 48 - (NL - 1) * 16) / NL, ph = pw * 720 / 1920, py = top + 64, now = layoutNow();
             LAYOUTS.forEach((l, i) => {
-                const x = LX + 24 + i * (pw + 20), sel = l.id === now;
+                const x = LX + 24 + i * (pw + 16), sel = l.id === now;
                 r.clip(x, py, pw, ph);
-                try { if (l.id === 'full') full(r, x, py, pw, ph); else part(r, x, py, pw, ph, l.id === 'pcard'); } catch (e) { /* the label stays */ }
+                try { if (l.id === 'full') full(r, x, py, pw, ph); else if (l.id === 'circle') circle(r, x, py, pw, ph); else part(r, x, py, pw, ph, l.id === 'pcard'); } catch (e) { /* the label stays */ }
                 r.noclip();
                 r.strokeRoundRect(x, py, pw, ph, 6, sel ? 3 : 1, sel ? ST.accent : ST.line);
                 r.text(tx(l.label), x + pw / 2, py + ph + 32, 20, sel ? ST.text : ST.dim, T('center'));
@@ -274,4 +301,4 @@ function settingsSheet(k, o) {
     return sh;
 }
 
-module.exports = { settingsSheet, full, part, cardPic, RO, LAYOUTS };
+module.exports = { settingsSheet, full, circle, part, cardPic, RO, LAYOUTS };

@@ -160,17 +160,24 @@ class Theme extends EventEmitter {
         this.v = U.labels(L.B8, this.u);
         this.C = L.turnCard(this.v);
         // 0.27.0: the round card (setting "Turn and music card", B8 only): the turn and the song in one disc
-        this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' || o.cardStyle === 'g' || o.cardStyle === 'card' ? 'classic' : 'round';
+        this.cardStyle = o.cardStyle === 'classic' || o.cardStyle === 'none' || o.cardStyle === 'g' || o.cardStyle === 'gc' || o.cardStyle === 'card' ? 'classic' : 'round';
         // 0.29.0: "None": no turn card of ours (the phone's own on the sharp map, further right); the song on the right
         // 0.42.0: 'card' (Map Part): B8 "None" with G's turn card on the map ("Foloseste indicatiile asa cum sunt in harta full")
-        this.noCard = (o.cardStyle === 'none' || o.cardStyle === 'g' || o.cardStyle === 'card') && o.sharpMap !== 'off';
+        this.noCard = (o.cardStyle === 'none' || o.cardStyle === 'g' || o.cardStyle === 'gc' || o.cardStyle === 'card') && o.sharpMap !== 'off';
         this.partCard = this.noCard && o.cardStyle === 'card';
         // 0.33.0: layout G ("2027 (test)"): card "None" with its pieces moved (layout.js G, gView), the map on the whole panel
-        this.g = this.noCard && o.cardStyle === 'g';
+        this.g = this.noCard && (o.cardStyle === 'g' || o.cardStyle === 'gc');
+        // 0.49.0: layout "Circle" (layout.js GC): G's map and band, the turn in a round badge on the left
+        this.gCircle = this.noCard && o.cardStyle === 'gc';
+        // the circle (GC): on the left in Circle, on the M stripes in Part + turn card (this.circleAt: x, y, d)
+        this.circle = this.gCircle || (this.noCard && o.cardStyle === 'card');
+        const GP = L.GC.part;
+        this.circleAt = this.gCircle ? L.GC.circle : { x: GP.cx - GP.d / 2, y: GP.cy - GP.d / 2, d: GP.d };
         this.noneBare = this.partCard ? false : o.noneBare;
         this.NS = this.g ? L.G : L.NONE;
+        if (this.gCircle) this.NS = Object.assign({}, L.G, { limit: L.GC.limit, song: L.GC.song });   // (the band is dark by day too)
         this.dayLook = o.cardDay === 'day';
-        if (this.g && o.cardDay === 'day') {
+        if (this.g && !this.gCircle && o.cardDay === 'day') {
             // 0.39.0: the day look: the song (artist, title, time) and the volume black on the phone's light map
             // ("Textul la melodie, nu e negru")
             const SG = L.G.song, B = [0, 0, 0, 1];
@@ -181,6 +188,8 @@ class Theme extends EventEmitter {
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
             this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
             if (this.partCard) { const T = L.GCARD.turn; this.C = L.gBlueCard(T.x, T.y, L.G.cardTR.w, o.cardDay === 'day'); this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
+            // 0.49.0: Part + turn card: the circle on the stripes, the car further left
+            if (this.partCard) this.v = Object.assign({}, this.v, { map: Object.assign({}, this.v.map, { layout: L.PART_CIRCLE_MAP }) });
             // preview only (o.slantX): the slanted edge further left, a bigger right part
             if (o.slantX) {
                 const d = this.v.slant.x - o.slantX, M0 = this.v.media, B0 = M0.bg;   // the map narrower, the cover wider by d
@@ -191,10 +200,11 @@ class Theme extends EventEmitter {
             if (this.g) { this.gM = o.gM || 'off';   /* 0.35.0: no M stripes (removed in the user's Figma 315:60) */ this.gPhone = o.gPhone || null; this.v = L.gView(this.v, o.gTemp, this.gPhone); this.C = L.gModuleCard(this.gM === 'left' ? -L.G.m.left.shift : 0);   // 0.33.2: the M stripes left of the tower by default ('top' / 'band' / 'off' for previews)
 
                 // 0.34.0: the turn card top right, B8's colours (o.gCard 'module': the 0.33 module left of the tower)
-                this.gSide = o.gSide !== false;   // 0.35.5: the right strip by default (o.gSide false: the band of 0.35.4, previews)
+                this.gSide = o.gSide !== false && !this.gCircle;   // 0.49.0: Circle: the band, no strip   // 0.35.5: the right strip by default (o.gSide false: the band of 0.35.4, previews)
                 if (this.gSide) this.v = L.gSideView(this.v);   // 0.35.5: the right strip; the card as below
                 if ((o.gCard || 'tr') === 'tr') { const T = Object.assign({}, L.G.cardTR, o.gCardTR || {}); this.C = o.gCardBlue === false ? L.gCardAt(T.k, T.x, T.y) : L.gBlueCard(T.x, T.y, T.w, o.cardDay === 'day'); }   // 0.35.0: the Android Auto-like blue card
-                this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
+                this.v = Object.assign({}, this.v, { turn: this.C.turn });
+                if (this.gCircle) this.v = Object.assign({}, L.gCircleView(this.v), { map: L.gMap(this.gPhone, true) }); }
             // preview only (o.gPos { x, y }): the CarPlay card elsewhere, e.g. on the right left of the speed
             if (o.gPos) { const P = o.gPos; this.C = P.clean ? L.gCardClean(P.x, P.y) : P.stack ? L.gCardStack(P.x, P.y) : L.gCardAt(P.k || 1, P.x, P.y); this.v = Object.assign({}, this.v, { turn: this.C.turn });
                 const re = P.rpmX || P.x + this.C.bg.w + 25, rb = this.v.rpmBar;   // the rpm line starts right of the card
@@ -267,6 +277,11 @@ class Theme extends EventEmitter {
                 cr.bind(r.num, 'u_font', font);
                 cr.uniform(r.num, 'u_size', [n.w, n.h]);
                 cr.uniform(r.num, 'u_color', n.color || [1, 1, 1, 1]);
+                // 0.49.0: n.bold: the digits twice, the second 1 px to the right (the atlas has one weight)
+                if (n.bold) {
+                    r.num2 = cr.effect({ target: 'panel', klass: 'overlay', z: 2, x: n.x + 1, y: n.y, w: n.w, h: n.h, fs: S.DIGITS_FS });
+                    cr.bind(r.num2, 'u_font', font); cr.uniform(r.num2, 'u_size', [n.w, n.h]); cr.uniform(r.num2, 'u_color', n.color || [1, 1, 1, 1]);
+                }
             }
             // the unit ("km/h"): a small image sent once
             r.labels = (g.label ? [g.label] : []).map((lb) => {
@@ -342,7 +357,7 @@ class Theme extends EventEmitter {
     setGPhone(kind) {
         if (!this.g || !kind || kind === this.gPhone) return false;
         this.gPhone = kind;
-        this.v = Object.assign({}, this.v, { map: L.gMap(kind) });
+        this.v = Object.assign({}, this.v, { map: L.gMap(kind, this.gCircle) });
         this.cr.host('panel', L.hostOpts(this.v, true, this.mapSrc || null, this.mapLook, this.sharp));
         this.log.info('G: map layout ' + this.v.map.layout.name + ' for ' + kind + ' (from its next connection)');
         return true;
@@ -1345,7 +1360,8 @@ class Theme extends EventEmitter {
             // makes room for it
             const song = s.show && !this.sideShown;
             if (r.nc) {
-                set(r.nc.title, song); set(r.nc.artist, song && !s.radio && !!s.ncArtist); set(r.nc.time, song && !s.radio && !!s.ncTime);
+                const one = !!this.NS.song.oneRow;   // 0.49.0: Circle: the title alone, on the band
+                set(r.nc.title, song); set(r.nc.artist, !one && song && !s.radio && !!s.ncArtist); set(r.nc.time, !one && song && !s.radio && !!s.ncTime);
                 if (r.gCover) {
                     // 0.34.3: G: the cover left of the rows; without one the rows move to the left edge
                     const SG = this.NS.song, has = song && (cover || logo), tx = has ? SG.x : SG.noCoverX;
@@ -1537,7 +1553,7 @@ class Theme extends EventEmitter {
         let band = null;
         if (!this.gSide) {
             // 0.34.2: the band only from the tower (its M stripes included) to the panel's right edge
-            const bx = L.G.tower.x - (this.gM === 'left' ? L.G.m.left.w * 3 : 0);
+            const bx = this.gCircle ? 0 : L.G.tower.x - (this.gM === 'left' ? L.G.m.left.w * 3 : 0);   // 0.49.0: Circle: across the panel
             band = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: bx, y: Bd.y, w: PANEL_W - bx, h: Bd.h, iw: 4, ih: Bd.h, fps: 1, visible: true }); send(band, bc);
         }
         else {
@@ -1585,8 +1601,9 @@ class Theme extends EventEmitter {
             Mm.colors.forEach((c, i) => { for (let x = i * Mm.left.w; x < (i + 1) * Mm.left.w; x++) wc.fillRect(x, Math.round((SW - 1 - x) * Mm.left.slant), 1, Tw.h, c); });
             pic = wc; px = Tw.x - ML; pw = Tw.w + ML;
         }
-        const tower = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: px, y: Tw.y, w: pw, h: Tw.h, iw: pw, ih: Tw.h, fps: 1, visible: true });
-        send(tower, pic);
+        // 0.49.0: Circle: no tower (the speed is on the band)
+        const tower = this.gCircle ? null : cr.image({ target: 'panel', klass: 'overlay', z: 1, x: px, y: Tw.y, w: pw, h: Tw.h, iw: pw, ih: Tw.h, fps: 1, visible: true });
+        if (tower) send(tower, pic);
         // 0.35.3: the song's dark corner (shown with the song); 0.38.1: none when the layout has none (G.corner.off)
         let corner = null;
         if (!G.corner.off) {
@@ -1732,6 +1749,7 @@ class Theme extends EventEmitter {
         b.mode = mode;
         this._limitVis();   // 0.31.2: the speed limit sign hides under an open BC card
         this._mediaVis();
+        if (this.gCircle) this._turnAgain();   // 0.49.0: Circle: the tyre card sits where the circle is
         const card = mode === 1 || mode === 2, was = old === 1 || old === 2;
         const items = (m) => Object.keys(r.t[m]).map((k) => r.t[m][k]).concat(r.parts[m]);
         // 0.20.0 (Figma 137:244-137:420): the card fades in when it appears; going away it is hidden at once.
@@ -1864,6 +1882,7 @@ class Theme extends EventEmitter {
     }
 
     _buildTurn() {
+        if (this.circle) { this._buildCircle(); return; }   // 0.49.0
         const cr = this.cr, R = this.v.turn, C = this.C;
         const fr = this._fonts();
         if (!fr) return;
@@ -1966,6 +1985,134 @@ class Theme extends EventEmitter {
             .concat(Object.keys(refs.texts).map((k) => refs.texts[k])).filter((ref) => ref).forEach((ref) => { this.turnShown.vis[ref] = false; });
     }
 
+    /**
+     * 0.49.0: "Circle" (layout.js GC): the turn in a round badge: its picture (the disc, its ring and the fine line,
+     * black or white by "Card colours"), the arrow (a picture), the distance (bold: drawn twice, 1 px apart), the road
+     * number's badge and the street, the next turn (one picture), the arrival; the km left and the range at arrival on
+     * the band. 9 layers (G's card had 13, its tower 1).
+     */
+    _buildCircle() {
+        const cr = this.cr, fr = this._fonts();
+        if (!fr) return;
+        const K = L.GC, A0 = this.circleAt, D = A0.d, X = Math.round(A0.x), Y = Math.round(A0.y), col = this.dayLook ? K.circle.day : K.circle.night;
+        const Canvas = this.art.Canvas || require('./art').Canvas, f = this.fonts, refs = { font_big: fr.big, font_small: fr.small };
+        const img = (x, y, w, h, z) => cr.image({ target: 'panel', klass: 'overlay', z: z, x: x, y: y, w: w, h: h, iw: w, ih: h, fps: 1, visible: false });
+        const txt = (font, em, x, y, w, color, align, max) => {
+            const h = f[font].px(em);
+            return cr.text({ target: 'panel', klass: 'overlay', z: 3, x: x, y: y, w: w, h: h, font: refs['font_' + font], size: h, color: color, align: align, max: max || 48, text: '', visible: false });
+        };
+        // the disc: a soft shadow round it, the fill, a fine ring, the line above the next turn
+        const P = D + 24, cv = new Canvas(P, P), c0 = P / 2, rr = D / 2;
+        cv.clear([0, 0, 0, 0]);
+        for (let i = 12; i >= 1; i--) cv.circle(c0, c0 + 3, rr + i, [0, 0, 0, Math.round(10 * (13 - i) / 12)]);
+        cv.circle(c0, c0, rr, col.fill);
+        cv.arc(c0, c0, rr - 2, rr, 0, 360, col.ring);
+        cv.fillRect(Math.round(c0 - K.line.w / 2), 12 + K.line.y, K.line.w, 1, col.line);
+        refs.bg = img(X - 12, Y - 12, P, P, 2);
+        cr.pixels(refs.bg, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        refs.arrow = img(Math.round(X + D / 2 - K.arrow.w / 2), Y + K.arrow.y, K.arrow.w, K.arrow.w, 3);
+        const side = 40;
+        refs.dist = [0, 1].map((i) => txt('big', K.dist.em, X + side + i, Y + K.dist.y, D - 2 * side, col.text, 'center', 16));
+        refs.road = txt('small', K.road.em, X, Y + K.road.y, K.road.w, col.text, 'left');
+        refs.code = this.C.codes ? img(X, Y, this.C.codes.w, this.C.codes.h, 3) : null;
+        const N = K.next;
+        refs.next = img(Math.round(X + D / 2 - N.w / 2), Y + N.y, N.w, N.h, 3);
+        refs.eta = txt('small', K.eta.em, Math.round(X + D / 2 - K.eta.w / 2), Y + K.eta.y, K.eta.w, col.dim, 'center', 32);
+        // the band: "30 km · 581 km at arrival", right-aligned before the limit
+        const TP = K.trip;
+        refs.trip = !this.gCircle ? null : txt('small', TP.em, TP.right - 380, TP.y, 380, [1, 1, 1, 1], 'right', 48);
+        this.refs.turn = refs;
+        this.turnShown = { visible: false, vis: {}, texts: {} };
+        [refs.bg, refs.arrow, refs.dist[0], refs.dist[1], refs.road, refs.code, refs.next, refs.eta, refs.trip].filter((x) => x).forEach((x) => { this.turnShown.vis[x] = false; });
+    }
+
+    _circleTurn(m, dest) {
+        const r = this.refs.turn;
+        if (!r || !r.bg) return null;
+        this.lastTurn = [m, dest];
+        const K = L.GC, A0 = this.circleAt, D = A0.d, X = Math.round(A0.x), Y = Math.round(A0.y), cx = X + D / 2, col = this.dayLook ? K.circle.day : K.circle.night;
+        const small = this.fonts.small, sh = this.turnShown, C = this.C;
+        const off = this.carSt || (this.cardOff && this.etaOff);
+        const full = off ? null : T.cardView(m, dest, this.now(), null, 0, this.timeFormat);
+        const tyres = this.gCircle && this.bcState && this.bcState.mode === 1;   // (the tyre card in the circle's place)
+        const card = full && !this.cardOff && !tyres ? full : null, tripVis = !!full && !this.etaOff;
+        const vis = !!card;
+        sh.visible = vis;
+        [r.bg, r.arrow, r.dist[0], r.dist[1]].forEach((x) => this._vis(x, vis));
+        this.cardVis = vis; this._noPhoneVis();
+        // the band: the km left and the range at arrival
+        const km = full && full.distM != null && this.rangeKm != null ? this.rangeKm - full.distM / 1000 : null;
+        const trip = tripVis ? [full.km, km != null ? Math.round(U.dist(km, this.u)) + ' ' + this.u.dist + ' ' + this.tr('at arrival') : ''].filter(Boolean).join('  \u00b7  ') : '';
+        this._vis(r.trip, !!trip);
+        if (r.trip && trip && sh.trip !== trip) { sh.trip = trip; this.cr.setText(r.trip, trip); }
+        if (!card) {
+            [r.road, r.code, r.next, r.eta].forEach((x) => this._vis(x, false));
+            return full && tripVis ? full : null;
+        }
+        const Canvas = this.art.Canvas || require('./art').Canvas, A = this.art.drawTextIn ? this.art : require('./art');
+        const hex = (c) => '#' + c.slice(0, 3).map((v) => ('0' + Math.round(v * 255).toString(16)).slice(-2)).join('');
+        const arrowFit = { left: 8, box: 80, hole: this.dayLook ? [255, 255, 255, 255] : null, color: this.dayLook ? [10, 12, 16, 255] : null };
+        // the arrow
+        const a = card.arrow, ak = [a.mode, a.angle, a.side].join(',');
+        if (ak !== sh.arrow) {
+            sh.arrow = ak;
+            const d = TI.draw(Canvas, a, K.arrow.w, arrowFit);
+            this.cr.pixels(r.arrow, null, Buffer.from(d.buffer, d.byteOffset, d.length));
+        }
+        // the distance (bold); "toward X" with no distance: the street alone
+        if (sh.dist !== card.dist) { sh.dist = card.dist; r.dist.forEach((x) => this.cr.setText(x, card.dist || '')); }
+        // the street with its road number, centred on the circle's axis
+        const code = this._codeOf(card.road), Kc = C.codes, em = K.road.em, wf = (s) => small.width(s, em);
+        const bw = code && Kc ? this._codeW(code.code) : 0, gap = bw ? Kc.gap : 0;
+        const road = T.fit(code ? [code.before, code.after].filter(Boolean).join(' ') : card.road || '', K.road.w - bw - gap, wf);
+        const rw = Math.ceil(wf(road)), x0 = Math.round(cx - (bw + gap + rw) / 2), hr = small.px(em);
+        this._vis(r.road, !!road);
+        const rk = [road, x0 + bw + gap].join('|');
+        if (road && sh.road !== rk) { sh.road = rk; this.cr.setText(r.road, road); this.cr.set(r.road, { x: x0 + bw + gap }); }
+        this._vis(r.code, !!bw);
+        if (bw) {
+            if (sh.code !== code.code) {
+                sh.code = code.code;
+                const cv = new Canvas(Kc.w, Kc.h);
+                cv.clear([0, 0, 0, 0]);
+                this._codeDraw(cv, 0, 0, code, bw);
+                this.cr.pixels(r.code, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+            }
+            const at = x0 + ',' + (Y + K.road.y + Math.round((hr - Kc.h) / 2));
+            if (sh.codeAt !== at) { sh.codeAt = at; this.cr.set(r.code, { x: x0, y: Y + K.road.y + Math.round((hr - Kc.h) / 2) }); }
+        }
+        // the next turn: its arrow, the distance to it and its street, centred in one picture
+        const nx = card.next, N = K.next;
+        this._vis(r.next, !!nx);
+        if (nx) {
+            const nroad = this._codeOf(nx.road), ntxt = nroad ? [nroad.code, nroad.after || nroad.before].filter(Boolean).join(' ') : nx.road || '';
+            const key = [nx.arrow.mode, nx.arrow.angle, nx.arrow.side, nx.gap, ntxt].join('|');
+            if (sh.next !== key) {
+                sh.next = key;
+                const cv = new Canvas(N.w, N.h), nwf = (s) => small.width(s, N.em);
+                cv.clear([0, 0, 0, 0]);
+                const g1 = nx.gap || '', g1w = g1 ? Math.ceil(nwf(g1)) + 10 : 0;
+                const t2 = T.fit(ntxt, N.w - N.arrow - 10 - g1w, nwf), tw = N.arrow + 10 + g1w + Math.ceil(nwf(t2));
+                let x = Math.max(0, Math.round((N.w - tw) / 2));
+                const ar = TI.draw(Canvas, nx.arrow, N.arrow, { left: 8, box: 80, color: this.dayLook ? [60, 66, 76, 255] : [158, 168, 184, 255] }), ay = Math.round((N.h - N.arrow) / 2);
+                for (let yy = 0; yy < N.arrow; yy++) for (let xx = 0; xx < N.arrow; xx++) {
+                    const i = (yy * N.arrow + xx) * 4, o = ((ay + yy) * N.w + x + xx) * 4;
+                    if (ar[i + 3]) { cv.d[o] = ar[i]; cv.d[o + 1] = ar[i + 1]; cv.d[o + 2] = ar[i + 2]; cv.d[o + 3] = ar[i + 3]; }
+                }
+                x += N.arrow + 10;
+                const base = Math.round(N.h / 2 + N.em * 0.36);
+                if (g1) { A.drawTextIn('inter', cv, g1, x, base, N.em, hex(col.text), 'left'); x += g1w; }
+                A.drawTextIn('inter', cv, t2, x, base, N.em, hex(col.dim), 'left');
+                this.cr.pixels(r.next, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+            }
+        }
+        // the arrival: the time and the time left (the km and the range at arrival are on the band)
+        const eta = tripVis ? [full.eta, full.left].filter(Boolean).join('  \u00b7  ') : '';
+        this._vis(r.eta, !!eta);
+        if (eta && sh.eta !== eta) { sh.eta = eta; this.cr.setText(r.eta, eta); }
+        return card;
+    }
+
     /** Shows / hides a card layer, only on change. */
     _vis(ref, on) {
         if (!ref) return;
@@ -2045,6 +2192,7 @@ class Theme extends EventEmitter {
      * Sends only what changed: visibility, the arrow (one uniform), the strings.
      */
     setTurn(m, dest) {
+        if (this.circle) return this._circleTurn(m, dest);   // 0.49.0
         const r = this.refs.turn;
         if (!r) return null;
         const C = this.C, small = this.fonts.small;
@@ -2456,6 +2604,7 @@ class Theme extends EventEmitter {
             r.labels.forEach((lb) => this.cr.set(lb, { visible: !idle }));
         }
         if (r.num) this._text(r.num, idle ? '' : w.txt, g.num.align);
+        if (r.num2) this._text(r.num2, idle ? '' : w.txt, g.num.align);
         if (k === 'rpm') this._bottom({ rpm: w.known ? value : null });
         return true;
     }
