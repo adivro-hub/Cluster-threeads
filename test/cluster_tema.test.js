@@ -1749,7 +1749,7 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
     // 0.49.2: Part's map by the phone: CarPlay the circle's (b8pc2), Android Auto b8wl (its own card whole)
     const pa = new RoundTheme(new FakeCR(), { now: () => 0, timers: false, cardStyle: 'card', gPhone: 'aa' }).build();
     assert.strictEqual(pa.v.map.layout.name, 'b8wl');
-    assert.ok(pa.setGPhone('carplay') && pa.v.map.layout.name === 'b8pc2', 'CarPlay seen: the circle\'s map'); pa.stop();
+    assert.ok(pa.setGPhone('carplay') && pa.v.map.layout.name === 'b8pc3', 'CarPlay seen: the circle\'s map'); pa.stop();
     const all = require('../apps/threeads_cluster/app.json').settings, shown = all.filter((x) => !x.hidden).map((x) => x.key);
     assert.deepStrictEqual(shown, ['mapType', 'cardDay', 'speedLimit', 'units', 'cons', 'lang', 'telemetry'], '0.39.0: 8 settings shown; 0.49.2: 7 (one Part, no "Card")');
     assert.ok(/cardStyleOf\(\)/.test(require('fs').readFileSync(require.resolve('../apps/threeads_cluster/main.js'), 'utf8')), 'main.js passes it');
@@ -1757,7 +1757,7 @@ test('0.27.0: the round card (default): one disc with the turn on top and the so
 
 test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the map size, the crop kept for the usual map', () => {
     const ls = L.mapLayouts();
-    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc', 'gfull6', 'gcp5', 'b8pc2']);
+    assert.deepStrictEqual(ls.map((l) => l.name), ['b8', 'b8wl', 'b8wm', 'b8wc', 'fulll', 'full', 'fullc', 'gfull6', 'gcp5', 'b8pc3']);
     ls.forEach((l) => {
         assert.ok(/^[a-z0-9][a-z0-9_-]{0,31}$/.test(l.name));
         assert.ok(l.w >= 64 && l.w <= 1920 && l.w % 4 === 0, 'w: 64-1920, a multiple of 4');
@@ -1767,7 +1767,7 @@ test('0.28.0: the sharp map: B8 asks Maps on cluster for its map layout at the m
         if (/^b8w/.test(l.name)) assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720), 'b8w: left of the stripes');
         else if (l.name === 'b8') assert.ok(sf.x + sf.w <= L.slantX(L.B8, 720) - 100, 'safe left of the M stripes and the round card');
         else if (/^gfull/.test(l.name)) assert.ok(sf.y + sf.h <= 720, 'G: inside the panel (no band left of the tower since 0.34.2)');
-        else if (l.name === 'b8pc2') assert.ok(sf.x + sf.w <= L.GC.part.cx - L.GC.part.d / 2 && sf.x + sf.w < 820, '0.49.1 Part: left of the circle, narrower from the right than b8wl (the car further left)');
+        else if (l.name === 'b8pc3') assert.ok(sf.x + sf.w <= L.GC.part.cx - L.GC.part.d / 2 && sf.w < 760 && Math.abs(sf.x + sf.w / 2 - (40 + L.GC.part.cx - L.GC.part.d / 2) / 2) <= 4, '0.49.2 Part: narrow (centred by CarPlay), its middle midway between the map\'s edge and the circle');
         else assert.ok(sf.x + sf.w <= L.ONE.circles.L.cx - L.ONE.circles.L.r - 40, 'safe left of the circle');
     });
     assert.strictEqual(ls[0].w, L.B8.map.w); assert.strictEqual(ls[0].h, L.B8.map.h);
@@ -2213,7 +2213,7 @@ test('0.49.0: Part + turn card: the circle centred on the M stripes halfway down
     const realArt = require('../apps/threeads_cluster/art');
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'card', cardDay: 'day', art: realArt }).build();
     assert.ok(th.circle && !th.gCircle && th.partCard);
-    assert.strictEqual(th.v.map.layout.name, 'b8pc2');
+    assert.strictEqual(th.v.map.layout.name, 'b8pc3');
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' });
     const r = th.refs.turn, bg = cr.layers.get(r.bg).opts, cx = bg.x + bg.w / 2, cy = bg.y + bg.h / 2;

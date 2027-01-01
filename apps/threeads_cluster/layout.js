@@ -901,7 +901,10 @@ const GC = {
 /** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
  *  card and puts the car in the rest, so b8pc1 (wider to the left) moved the car right ("ai dat-o mai in dreapta"):
  *  narrower from the right instead, a new name for the phone. */
-const PART_CIRCLE_MAP = { name: 'b8pc2', safe: { x: 200, y: 120, w: 600, h: 560 } };
+// 0.49.2: a safe area under ~760 px wide is centred as it is (gcp4: the car in its middle), so b8pc2 (600) put the car at
+// ~500; the car midway between the map's left edge (~40) and the circle (x 1052): ~546 ("Rosu cu galben ar cam trebui sa
+// fie egale"): x 200..892, 692 wide, a new name
+const PART_CIRCLE_MAP = { name: 'b8pc3', safe: { x: 200, y: 120, w: 692, h: 560 } };
 /** G's map layout for the phone kind ('carplay' / other). */
 function gMap(phone) { return Object.assign({}, ONE.map, { layout: phone === 'carplay' ? G_MAP_CP : G_MAP }); }
 /** The map with the layout of `pos` (left / middle / whole; another, e.g. 0.29.3's right: the default) for `which` (b8 / full). */

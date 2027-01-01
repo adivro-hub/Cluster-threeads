@@ -7,7 +7,9 @@ Newest first. No personal data (the repo is becoming public).
 - "2 si 3 sunt acelasi ... Nu putem face o singura optiune?": the setting "Card" is gone (hidden; a saved "none" reads
   as the circle): Part shows our circle with CarPlay; with Android Auto ours is off (as before) and Google draws its own
   card in the map, at the safe area's right edge, centred up / down (~x 580-1040 by the stripes), the car left of it.
-- Part's map by the phone kind (as G's): CarPlay b8pc2 (the circle's, the car further left), Android Auto b8wl (Part +
+- Part's map by the phone kind (as G's): CarPlay b8pc3 (the circle's: x 200..892, narrow, so CarPlay centres the car at
+  ~546, midway between the map's left edge and the circle: "Rosu cu galben ar cam trebui sa fie egale"; b8pc2 of 0.49.1
+  put it at ~500), Android Auto b8wl (Part +
   song's of 0.48, its card whole); the phone last seen at build, setGPhone on a change (from its next connection).
 - Settings: two layouts (Full map, Part).
 - By day the map's vignette (110 px to black at the stripes and at the bottom) is 24 px: on the light map it was a dark
