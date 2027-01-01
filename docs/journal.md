@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.49.0, the turn in a circle: Part on the M stripes, and a new map "Circle"
+## 0.49.0 (01.01.2027): the turn in a circle: Part on the M stripes, and a new map "Circle"
 
 - Part + turn card: the turn card is now a circle centred on the M stripes halfway down ("Indicatiile le vreau ca cerc
   pe jumatatea liniilor M"): the arrow, the distance (bold), the road number and the street, the next turn, the
