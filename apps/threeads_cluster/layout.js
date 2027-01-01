@@ -893,7 +893,7 @@ const GC = {
     next: null,
     // 0.49.1: the rows 12 px higher: more room under the arrival ("Spatiul ... pare prea mic")
     // 0.49.2: 10 px more between the street and the arrival ("Mai pune 10px intre strada si rezumat"), the block centred
-    eta: { y: 233, em: 23, w: 240 },
+    eta: { y: 233, em: 23, w: 240, range: 32 },   // 0.49.2 range: the range at arrival's row, under the arrival
     // 0.49.1: a street on two lines: the sign smaller so both fit ("Daca sunt doua randuri, sa se faca si sageata mai mica")
     two: { arrow: { y: 58, w: 46, top: 0 }, dist: 106, road: 168, road2: 198, eta: 248, w2: 272 },
     // the speed limit beside the speed, 5 px right of NONE's

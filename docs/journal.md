@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.49.3, the range at arrival in Part's circle
+
+- "Pune autonomia la destinatie si in cercul din Part" ... "Nu, dedesubt, rand nou": the range at arrival (the car's
+  range less the way still to go) on its own row under the arrival time, centred: "515" and the pump, as Full's
+  (white-grey, yellow under 100 km, red under 50; the drawing shared, _arrivalDraw). GC.eta.range: 32 px under the
+  arrival. Hidden without a range or a destination. At least 30 px from the rim with one or two street lines.
+- preview.js: g-sim-* (the simulation on Full, night, day and the tyre card); pc-sim-* with a range.
+
 ## 0.49.2 (01.01.2027): one Part: the circle with CarPlay, Android Auto's own card
 
 - "2 si 3 sunt acelasi ... Nu putem face o singura optiune?": the setting "Card" is gone (hidden; a saved "none" reads

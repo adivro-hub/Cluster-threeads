@@ -2075,9 +2075,13 @@ class Theme extends EventEmitter {
         const N = K.next;
         refs.next = N ? img(Math.round(X + D / 2 - N.w / 2), Y + N.y, N.w, N.h, 3) : null;
         refs.eta = txt('small', K.eta.em, Math.round(X + D / 2 - K.eta.w / 2), Y + K.eta.y, K.eta.w, col.dim, 'center', 32);
+        // 0.49.2: the range at arrival on a row under it, as Full's ("Pune autonomia la destinatie si in cercul din Part",
+        // "dedesubt, rand nou")
+        const AR = this.C.arrival;
+        refs.arrival = AR ? img(X, Y, AR.w, AR.h, 3) : null;
         this.refs.turn = refs;
         this.turnShown = { visible: false, vis: {}, texts: {} };
-        [refs.bg, refs.arrow, refs.dist[0], refs.dist[1], refs.road, refs.road2, refs.code, refs.next, refs.eta].filter((x) => x).forEach((x) => { this.turnShown.vis[x] = false; });
+        [refs.bg, refs.arrow, refs.dist[0], refs.dist[1], refs.road, refs.road2, refs.code, refs.next, refs.eta, refs.arrival].filter((x) => x).forEach((x) => { this.turnShown.vis[x] = false; });
     }
 
     _circleTurn(m, dest) {
@@ -2096,7 +2100,7 @@ class Theme extends EventEmitter {
         [r.bg, r.arrow, r.dist[0], r.dist[1]].forEach((x) => this._vis(x, vis));
         this.cardVis = vis; this._noPhoneVis();
         if (!card) {
-            [r.road, r.road2, r.code, r.next, r.eta].forEach((x) => this._vis(x, false));
+            [r.road, r.road2, r.code, r.next, r.eta, r.arrival].forEach((x) => this._vis(x, false));
             return full && tripVis ? full : null;
         }
         const Canvas = this.art.Canvas || require('./art').Canvas, A = this.art.drawTextIn ? this.art : require('./art');
@@ -2193,6 +2197,25 @@ class Theme extends EventEmitter {
         const eta = tripVis ? [full.eta, full.left].filter(Boolean).join('  \u00b7  ') : '';
         this._vis(r.eta, !!eta);
         if (eta && sh.eta !== eta) { sh.eta = eta; this.cr.setText(r.eta, eta); }
+        // the range at arrival ("515" and the pump, coloured by its level) on its own row under it, centred
+        if (r.arrival) {
+            const AR = C.arrival, eem = K.eta.em, km = eta && full.distM != null && this.rangeKm != null ? this.rangeKm - full.distM / 1000 : null;
+            let ak = null, aw = 0;
+            if (km != null) {
+                const n = String(Math.round(U.dist(km, this.u))), lvl = km < AR.out ? 'out' : km < AR.low ? 'low' : 'ok';
+                const dimC = col.dim.map((v, k) => (k < 3 ? v * 255 : 255)), nw = Math.ceil(small.width(n, eem));
+                const PW = AR.pump || 0, PG = PW ? Math.ceil(small.width(' ', eem)) + 3 : 0;
+                aw = Math.min(AR.w, nw + PW + PG + 2);
+                ak = { txt: n, dot: '', em: eem, dw: 0, nw: nw, pad: 0, PW: PW, PG: PG, col: lvl === 'ok' ? dimC : AR.colors[lvl], sc: dimC, chip: null };
+            }
+            this._vis(r.arrival, !!ak);
+            if (ak) {
+                const key = [ak.txt, ak.col.join()].join('|');
+                if (sh.arrival !== key) { sh.arrival = key; this._arrivalDraw(r.arrival, ak); }
+                const hl = small.px(eem), at = [Math.round(cx - aw / 2), Y + rows.eta + K.eta.range + Math.round((hl - AR.h) / 2)].join(',');
+                if (sh.arrivalAt !== at) { sh.arrivalAt = at; const q = at.split(','); this.cr.set(r.arrival, { x: +q[0], y: +q[1] }); }
+            }
+        }
         return card;
     }
 
@@ -2497,6 +2520,26 @@ class Theme extends EventEmitter {
         }
     }
 
+    /** 0.49.2: the range at arrival's picture (C.arrival's size): "·  515" and the pump, from _gArrival (G) and the circle. */
+    _arrivalDraw(ref, o) {
+        const A = this.C.arrival, txt = o.txt, dot = o.dot, em = o.em, dw = o.dw, nw = o.nw, pad = o.pad, PW = o.PW, PG = o.PG, col = o.col, sc = o.sc, chip = o.chip;
+        const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(A.w, A.h), A2 = this.art.drawTextIn ? this.art : require('./art');
+        const hex = (c) => '#' + c.slice(0, 3).map((v) => ('0' + Math.round(v).toString(16)).slice(-2)).join('');
+        cv.clear([0, 0, 0, 0]);
+        const base = Math.round(A.h / 2 + em * 0.36);
+        if (dot) A2.drawTextIn('inter', cv, dot, 0, base, em, hex(sc), 'left');
+        if (chip) cv.roundRect(dw, 1, pad + PW + PG + nw + pad + 2, A.h - 2, 7, chip);
+        if (PW) {
+            // the pump: the body, its window cut out, the nozzle's hose; as tall as the digits; after the number ("Dupa")
+            const px = dw + pad + nw + PG, ph = Math.round(em * 0.75), k = ph / 18, py = base - ph, c4 = col.length === 4 ? col : col.concat([255]);
+            cv.roundRect(px, py, 10 * k, ph, 1.6 * k, c4);
+            for (let yy = Math.round(py + 2.4 * k); yy < Math.round(py + 7.2 * k); yy++) for (let xx = Math.round(px + 2.2 * k); xx < Math.round(px + 7.8 * k); xx++) { const o = (yy * A.w + xx) * 4 + 3; cv.d[o] = 0; }
+            if (cv.stroke) cv.stroke([[10, 5.6], [12.6, 8.2], [12.6, 13], [14.2, 14.6], [15.8, 13], [15.8, 5], [13.4, 2.6]].map((q) => [px + q[0] * k, py + q[1] * k]), 1.7 * k, c4);
+        }
+        A2.drawTextIn('inter', cv, txt, dw + pad, base, em, hex(col), 'left');
+        this.cr.pixels(ref, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+    }
+
     /**
      * 0.43.0: the range at arrival (C.arrival): the car's range less the way still to go, right in the arrival row;
      * hidden without either, or when the row's texts (tw px from its left) would reach it.
@@ -2527,21 +2570,7 @@ class Theme extends EventEmitter {
         const key = [txt, lvl, w, PW].join('|');
         if (sh.arrival !== key) {
             sh.arrival = key;
-            const Canvas = this.art.Canvas || require('./art').Canvas, cv = new Canvas(A.w, A.h), A2 = this.art.drawTextIn ? this.art : require('./art');
-            const hex = (c) => '#' + c.slice(0, 3).map((v) => ('0' + Math.round(v).toString(16)).slice(-2)).join('');
-            cv.clear([0, 0, 0, 0]);
-            const base = Math.round(A.h / 2 + em * 0.36), sc = E.sub.color.map((v, k) => (k < 3 ? v * 255 : v));
-            A2.drawTextIn('inter', cv, dot, 0, base, em, hex(sc), 'left');
-            if (chip) cv.roundRect(dw, 1, pad + PW + PG + nw + pad + 2, A.h - 2, 7, chip);
-            if (PW) {
-                // the pump: the body, its window cut out, the nozzle's hose; as tall as the digits; after the number ("Dupa")
-                const px = dw + pad + nw + PG, ph = Math.round(em * 0.75), k = ph / 18, py = base - ph, c4 = col.length === 4 ? col : col.concat([255]);
-                cv.roundRect(px, py, 10 * k, ph, 1.6 * k, c4);
-                for (let yy = Math.round(py + 2.4 * k); yy < Math.round(py + 7.2 * k); yy++) for (let xx = Math.round(px + 2.2 * k); xx < Math.round(px + 7.8 * k); xx++) { const o = (yy * A.w + xx) * 4 + 3; cv.d[o] = 0; }
-                if (cv.stroke) cv.stroke([[10, 5.6], [12.6, 8.2], [12.6, 13], [14.2, 14.6], [15.8, 13], [15.8, 5], [13.4, 2.6]].map((q) => [px + q[0] * k, py + q[1] * k]), 1.7 * k, c4);
-            }
-            A2.drawTextIn('inter', cv, txt, dw + pad, base, em, hex(col), 'left');
-            this.cr.pixels(r.arrival, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+            this._arrivalDraw(r.arrival, { txt: txt, dot: dot, em: em, dw: dw, nw: nw, pad: pad, PW: PW, PG: PG, col: col, sc: E.sub.color.map((v, k) => (k < 3 ? v * 255 : v)), chip: chip });
         }
         const at = x + ',' + y;
         if (sh.arrivalAt !== at) { sh.arrivalAt = at; this.cr.set(r.arrival, { x: x, y: y }); }

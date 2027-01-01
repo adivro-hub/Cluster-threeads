@@ -2269,5 +2269,23 @@ test('0.49.2: Part: the BC pressure in the turn\'s circle, the instant consumpti
     th.stop();
 });
 
+test('0.49.2: Part: the range at arrival on its own row under the arrival, centred on the circle; none without a range', () => {
+    const realArt = require('../apps/threeads_cluster/art');
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'card', art: realArt }).build();
+    th.setAaGuiding(false);
+    const vis = (ref) => !!(ref && cr.layers.get(ref).opts.visible);
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '2.4', unit: 'km', road: 'A1 spre Pitesti' }, { travelS: 4200, distM: 96000 });
+    const r = th.refs.turn;
+    assert.ok(r.arrival && !vis(r.arrival), 'no range: no row');
+    th.setRange(611);
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '2.4', unit: 'km', road: 'A1 spre Pitesti' }, { travelS: 4200, distM: 96000 });
+    const a = cr.layers.get(r.arrival).opts, e = cr.layers.get(r.eta).opts;
+    assert.ok(vis(r.arrival) && a.y >= e.y + e.h - 4, 'under the arrival: ' + a.y + ' vs ' + (e.y + e.h));
+    const A = th.circleAt, cx = A.x + A.d / 2, cy = A.y + A.d / 2;
+    assert.ok(Math.hypot(0, a.y + a.h - cy) < A.d / 2 - 30, 'inside, 30 px from the rim');
+    assert.ok(a.x < cx && a.x + 40 > cx - 60, 'about centred');
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');
 
