@@ -182,7 +182,13 @@ function compose(cr, mapCv, mapInPanel) {
     const host = cr.hosts.get('map');
     list.forEach((e, i) => {
         // the map: right under the anchor (our first layer covering the rectangle) = the background
-        if (i === 0 && host && mapInPanel) drawMap(cv, mapCv, host);
+        if (i === 0 && host && mapInPanel) {
+            // PREVIEW_PHOTO=<file.rgba>: a map photographed in the car (1920 x 720 RGBA, panel px) in the map's window
+            if (process.env.PREVIEW_PHOTO) {
+                const P = fs.readFileSync(process.env.PREVIEW_PHOTO), o = host.opts;
+                for (let y = Math.max(0, o.y); y < Math.min(720, o.y + o.h); y++) P.copy(cv.d, (y * 1920 + Math.max(0, o.x)) * 4, (y * 1920 + Math.max(0, o.x)) * 4, (y * 1920 + Math.min(1920, o.x + o.w)) * 4);
+            } else drawMap(cv, mapCv, host);
+        }
         if (e.l.kind === 'effect') drawEffect(cv, e.l, cr); else if (e.l.kind === 'text') drawText(cv, e.l, cr); else drawImage(cv, e.l);
     });
     // cutouts: what is under the panel shows through all our layers and through the map

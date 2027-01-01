@@ -10,6 +10,9 @@ Newest first. No personal data (the repo is becoming public).
 - Part's map by the phone kind (as G's): CarPlay b8pc2 (the circle's, the car further left), Android Auto b8wl (Part +
   song's of 0.48, its card whole); the phone last seen at build, setGPhone on a change (from its next connection).
 - Settings: two layouts (Full map, Part).
+- By day the map's vignette (110 px to black at the stripes and at the bottom) is 24 px: on the light map it was a dark
+  grey band ("pe alb, umbra aceea de pe harta ... este prea inchisa si vizibila", the user's photo).
+- preview.js: PREVIEW_PHOTO=<1920x720 RGBA> puts a map photographed in the car in the map's window.
 
 ## 0.49.1 (01.01.2027): Part's circle smaller on the speed's line, 35 px to the limit, the car further left; no "Circle"
 
