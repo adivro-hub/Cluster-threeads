@@ -8,8 +8,9 @@ Newest first. No personal data (the repo is becoming public).
   as Part (alias).
 - The car: CarPlay keeps the safe area's left for its card and puts the car in the rest, so 0.49.0's b8pc1 (wider to
   the left) moved it right ("Am impresia ca ai dat-o mai in dreapta"): b8pc2 is narrower from the right (x 200..800).
-- The speed limit was under the circle's right edge ("limita de viteza e bagata undeva"): now on the circle's rim, top
-  right, over its ring, clear of the speed's digits (GC.limit). The street 27 px (was 22: "Strada Plopilor poate fi
+- The speed limit was under the circle's right edge ("limita de viteza e bagata undeva"); tried on its rim, then ("Nu,
+  langa viteza, cercul mai mic.. fara urmatoarele viraje"): the limit back beside the speed, the circle 280 wide (ends
+  14 px before it), no next-turn row (GC.next null). The street 25 px in the smaller circle ("Strada Plopilor poate fi
   putin mai mare"). Preview part-card-limit.
 
 ## 0.49.0 (01.01.2027): the turn in a circle: Part on the M stripes, and a new map "Circle"

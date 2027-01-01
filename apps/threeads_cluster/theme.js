@@ -174,7 +174,6 @@ class Theme extends EventEmitter {
         this.circleAt = { x: GP.cx - GP.d / 2, y: GP.cy - GP.d / 2, d: GP.d };
         this.noneBare = this.partCard ? false : o.noneBare;
         this.NS = this.g ? L.G : L.NONE;
-        if (this.circle) this.NS = Object.assign({}, L.NONE, { limit: L.GC.limit });   // 0.49.1: the limit on the circle's rim
         this.dayLook = o.cardDay === 'day';
         if (this.g && o.cardDay === 'day') {
             // 0.39.0: the day look: the song (artist, title, time) and the volume black on the phone's light map
@@ -1979,7 +1978,7 @@ class Theme extends EventEmitter {
     /**
      * 0.49.0: Part + turn card (layout.js GC): the turn in a round badge on the M stripes: its picture (the disc, its
      * ring and the fine line, black or white by "Card colours"), the arrow (a picture), the distance (bold: drawn twice,
-     * 1 px apart), the road number's badge and the street, the next turn (one picture), the arrival. 8 layers.
+     * 1 px apart), the road number's badge and the street, the arrival (GC.next: the next turn, off since 0.49.1).
      */
     _buildCircle() {
         const cr = this.cr, fr = this._fonts();
@@ -2006,7 +2005,7 @@ class Theme extends EventEmitter {
         refs.road = txt('small', K.road.em, X, Y + K.road.y, K.road.w, col.text, 'left');
         refs.code = this.C.codes ? img(X, Y, this.C.codes.w, this.C.codes.h, 3) : null;
         const N = K.next;
-        refs.next = img(Math.round(X + D / 2 - N.w / 2), Y + N.y, N.w, N.h, 3);
+        refs.next = N ? img(Math.round(X + D / 2 - N.w / 2), Y + N.y, N.w, N.h, 3) : null;
         refs.eta = txt('small', K.eta.em, Math.round(X + D / 2 - K.eta.w / 2), Y + K.eta.y, K.eta.w, col.dim, 'center', 32);
         this.refs.turn = refs;
         this.turnShown = { visible: false, vis: {}, texts: {} };
@@ -2063,7 +2062,7 @@ class Theme extends EventEmitter {
             if (sh.codeAt !== at) { sh.codeAt = at; this.cr.set(r.code, { x: x0, y: Y + K.road.y + Math.round((hr - Kc.h) / 2) }); }
         }
         // the next turn: its arrow, the distance to it and its street, centred in one picture
-        const nx = card.next, N = K.next;
+        const N = K.next, nx = N ? card.next : null;   // (0.49.1: no next-turn row)
         this._vis(r.next, !!nx);
         if (nx) {
             const nroad = this._codeOf(nx.road), ntxt = nroad ? [nroad.code, nroad.after || nroad.before].filter(Boolean).join(' ') : nx.road || '';

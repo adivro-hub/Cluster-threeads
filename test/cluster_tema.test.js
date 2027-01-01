@@ -2214,10 +2214,11 @@ test('0.49.0: Part + turn card: the circle centred on the M stripes halfway down
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' });
     const r = th.refs.turn, bg = cr.layers.get(r.bg).opts, cx = bg.x + bg.w / 2, cy = bg.y + bg.h / 2;
     assert.ok(Math.abs(cx - L.slantX(L.B8, 360)) <= 8 && Math.abs(cy - 360) <= 1, 'on the stripes: ' + cx + ' vs ' + L.slantX(L.B8, 360));
-    // 0.49.1: the limit on the circle's rim (top right), not under its edge
+    // 0.49.1: the limit left of the speed as before, the circle (280) ends before it; no next-turn row
     th.setLimit(50);
-    const lo = cr.layers.get(th.refs.limit).opts, lc = [lo.x + lo.w / 2, lo.y + lo.h / 2], dc = Math.hypot(lc[0] - cx, lc[1] - cy);
-    assert.ok(Math.abs(dc - L.GC.part.d / 2) <= 4 && lc[0] > cx && lc[1] < cy, 'the limit on the rim, top right: ' + lc + ' at ' + Math.round(dc));
+    const lo = cr.layers.get(th.refs.limit).opts;
+    assert.ok(lo.x === L.NONE.limit.x && cx + L.GC.part.d / 2 <= lo.x - 10, 'the limit beside the speed, clear of the circle: ' + lo.x + ' vs ' + (cx + L.GC.part.d / 2));
+    assert.ok(!r.next, 'no next-turn row');
     const px = cr.layers.get(r.bg).pixels, w = bg.iw, mid = ((bg.ih >> 1) * w + (w >> 1)) * 4;
     assert.ok(px && px[mid] > 240 && px[mid + 1] > 240, 'day: white');
     th.stop();

@@ -861,23 +861,22 @@ function gSideView(v) {
  * row narrower towards the circle's bottom. (The map "Circle" of 0.49.0, with this circle on the left, is gone in 0.49.1:
  * "Nu imi place, nu o vreau".)
  */
-const GC_PART = { cx: Math.round(1378 - Math.tan(18 * Math.PI / 180) * 360 + 5), cy: 360, d: 400 };   // the stripes' x at y 360 (B8.slant)
+// 0.49.1: 280 wide ("cercul mai mic"): it ends 14 px before the speed limit left of the speed (NONE.limit, x 1420),
+// where the limit stays ("Nu, langa viteza"); no next-turn row ("fara urmatoarele viraje")
+const GC_PART = { cx: Math.round(1378 - Math.tan(18 * Math.PI / 180) * 360 + 5), cy: 360, d: 280 };   // the stripes' x at y 360 (B8.slant)
 const GC = {
     part: GC_PART,
     circle: {
         night: { fill: [12, 16, 24, 240], ring: [255, 255, 255, 46], text: [1, 1, 1, 1], dim: [0.62, 0.66, 0.72, 1], line: [255, 255, 255, 36] },
         day: { fill: [255, 255, 255, 250], ring: [0, 0, 0, 40], text: [0.04, 0.05, 0.06, 1], dim: [0.29, 0.32, 0.36, 1], line: [0, 0, 0, 40] } },
     // positions inside the circle (y: the top of each text layer)
-    arrow: { y: 54, w: 88 },
-    dist: { y: 142, em: 64 },
+    arrow: { y: 34, w: 64 },
+    dist: { y: 98, em: 48 },
     // 0.49.1: the street bigger ("Strada Plopilor poate fi putin mai mare")
-    road: { y: 226, em: 27, w: 310 },
-    line: { y: 280, w: 180 },
-    next: { y: 292, h: 32, em: 18, arrow: 26, w: 280 },
-    eta: { y: 330, em: 20, w: 220 },
-    // 0.49.1: the speed limit on the circle's rim, top right, over its ring (it was under the circle's right edge: "limita
-    // de viteza e bagata undeva"), clear of the speed's digits
-    limit: { x: Math.round(GC_PART.cx + 200 * Math.cos(Math.PI / 4) - 46), y: Math.round(GC_PART.cy - 200 * Math.sin(Math.PI / 4) - 46), w: 92, ring: 9, em: 34, em3: 28 },
+    road: { y: 160, em: 25, w: 220 },
+    line: { y: 204, w: 110 },
+    next: null,
+    eta: { y: 214, em: 18, w: 180 },
 };
 /** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
  *  card and puts the car in the rest, so b8pc1 (wider to the left) moved the car right ("ai dat-o mai in dreapta"):
