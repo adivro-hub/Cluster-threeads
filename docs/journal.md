@@ -10,7 +10,7 @@ Newest first. No personal data (the repo is becoming public).
   the left) moved it right ("Am impresia ca ai dat-o mai in dreapta"): b8pc2 is narrower from the right (x 200..800).
 - The speed limit was under the circle's right edge ("limita de viteza e bagata undeva"); tried on its rim, then ("Nu,
   langa viteza, cercul mai mic.. fara urmatoarele viraje"): the limit back beside the speed, the circle 280 wide (ends
-  14 px before it), no next-turn row (GC.next null), on the speed's line (y 334, 268 wide: "Cercul pe aceeasi linie cu viteza"), no line, the arrival 23 px ("Fara linie si ora si minutele mai mari"). The street 25 px in the smaller circle ("Strada Plopilor poate fi
+  14 px before it), no next-turn row (GC.next null), on the speed's line (y 334: "Cercul pe aceeasi linie cu viteza"), 298 wide, grown 30 px to the left ("Poti mari putin cercul spre stanga"), the arrow 54, no line, the arrival 23 px ("Fara linie si ora si minutele mai mari"). The street 25 px in the smaller circle ("Strada Plopilor poate fi
   putin mai mare"). Preview part-card-limit.
 
 ## 0.49.0 (01.01.2027): the turn in a circle: Part on the M stripes, and a new map "Circle"

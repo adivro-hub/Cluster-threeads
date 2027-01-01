@@ -866,21 +866,23 @@ function gSideView(v) {
 // 0.49.1: on the speed's line ("Cercul pe aceeasi linie cu viteza"): centred at the limit's middle (y 334), on the
 // stripes there; 268 wide so it still ends before the limit
 const GC_PART_Y = 284 + 50;   // NONE.limit: y 284, 100 high
-const GC_PART = { cx: Math.round(1378 - Math.tan(18 * Math.PI / 180) * GC_PART_Y + 5), cy: GC_PART_Y, d: 268 };   // the stripes' x there (B8.slant)
+// 0.49.1: 30 px bigger towards the left ("Poti mari putin cercul spre stanga. Cu vreo 30px"): the right edge where it
+// was (clear of the limit), the centre 15 px left, the texts as they were, centred in it; the arrow smaller (54)
+const GC_PART = { cx: Math.round(1378 - Math.tan(18 * Math.PI / 180) * GC_PART_Y + 5) - 15, cy: GC_PART_Y, d: 298 };   // on the stripes there (B8.slant)
 const GC = {
     part: GC_PART,
     circle: {
         night: { fill: [12, 16, 24, 240], ring: [255, 255, 255, 46], text: [1, 1, 1, 1], dim: [0.62, 0.66, 0.72, 1], line: [255, 255, 255, 36] },
         day: { fill: [255, 255, 255, 250], ring: [0, 0, 0, 40], text: [0.04, 0.05, 0.06, 1], dim: [0.29, 0.32, 0.36, 1], line: [0, 0, 0, 40] } },
     // positions inside the circle (y: the top of each text layer)
-    arrow: { y: 30, w: 64 },
-    dist: { y: 94, em: 48 },
+    arrow: { y: 53, w: 54 },
+    dist: { y: 111, em: 48 },
     // 0.49.1: the street bigger ("Strada Plopilor poate fi putin mai mare")
-    road: { y: 156, em: 25, w: 214 },
+    road: { y: 173, em: 25, w: 214 },
     // 0.49.1: no line, the arrival time and the time left bigger ("Fara linie si ora si minutele mai mari")
     line: null,
     next: null,
-    eta: { y: 198, em: 23, w: 210 },
+    eta: { y: 215, em: 23, w: 210 },
 };
 /** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
  *  card and puts the car in the rest, so b8pc1 (wider to the left) moved the car right ("ai dat-o mai in dreapta"):
