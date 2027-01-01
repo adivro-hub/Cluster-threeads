@@ -1996,7 +1996,7 @@ class Theme extends EventEmitter {
         for (let i = 12; i >= 1; i--) cv.circle(c0, c0 + 3, rr + i, [0, 0, 0, Math.round(10 * (13 - i) / 12)]);
         cv.circle(c0, c0, rr, col.fill);
         cv.arc(c0, c0, rr - 2, rr, 0, 360, col.ring);
-        cv.fillRect(Math.round(c0 - K.line.w / 2), 12 + K.line.y, K.line.w, 1, col.line);
+        if (K.line) cv.fillRect(Math.round(c0 - K.line.w / 2), 12 + K.line.y, K.line.w, 1, col.line);
         refs.bg = img(X - 12, Y - 12, P, P, 2);
         cr.pixels(refs.bg, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
         refs.arrow = img(Math.round(X + D / 2 - K.arrow.w / 2), Y + K.arrow.y, K.arrow.w, K.arrow.w, 3);

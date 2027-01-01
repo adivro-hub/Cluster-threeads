@@ -874,9 +874,10 @@ const GC = {
     dist: { y: 98, em: 48 },
     // 0.49.1: the street bigger ("Strada Plopilor poate fi putin mai mare")
     road: { y: 160, em: 25, w: 220 },
-    line: { y: 204, w: 110 },
+    // 0.49.1: no line, the arrival time and the time left bigger ("Fara linie si ora si minutele mai mari")
+    line: null,
     next: null,
-    eta: { y: 214, em: 18, w: 180 },
+    eta: { y: 204, em: 23, w: 220 },
 };
 /** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
  *  card and puts the car in the rest, so b8pc1 (wider to the left) moved the car right ("ai dat-o mai in dreapta"):
