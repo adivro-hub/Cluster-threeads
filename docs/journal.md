@@ -11,7 +11,7 @@ Newest first. No personal data (the repo is becoming public).
   button now goes pressure, instant consumption, back. The pressure shows in the turn's circle (GC.bc), dark as
   Full's tyre card: the car seen from above, the pressures and temperatures beside it, the wheel dots. It also shows
   with no route. The content is at least 30 px from the rim, as in the turn ("nu vreau padding interior mai mic de
-  20"). Step 2 keeps the turn and shows the instant consumption in the bottom row, in the average's place, as Full's
+  20"); the rear row 14 px closer to the front one ("pune cifrele de jos mai sus"). Step 2 keeps the turn and shows the instant consumption in the bottom row, in the average's place, as Full's
   strip ("Ala de consum nu imi place ... sa se schimbe cifrele din dreapta jos"). It is written like the average
   ("6.8 l", standing "0.9 l/h"): "6.8 l/100" took the row into BMW's COMFORT / P hole. On the third press the turn
   comes back, or nothing (Android Auto, no route). The speed limit stays beside the speed. Layers: 50 with the song.

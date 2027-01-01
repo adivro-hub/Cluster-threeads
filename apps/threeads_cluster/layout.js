@@ -903,7 +903,7 @@ const GC = {
     bc: { grey: [0.6, 0.64, 0.7, 1],
         // (the content at least GC.bc.pad from the rim, as the turn's: "nu vreau padding interior mai mic de 20")
         pad: 30,
-        tyre: { title: { y: -124, w: 200, em: 20 }, car: { dy: 10, h: 170 }, cellDx: 84, cellW: 96, rows: [-62, 36], pEm: 30, tEm: 20, tDy: 36,
+        tyre: { title: { y: -124, w: 200, em: 20 }, car: { dy: 10, h: 170 }, cellDx: 84, cellW: 96, rows: [-62, 22], pEm: 30, tEm: 20, tDy: 36,
             dotDx: 41, dotDy: 31, dot: 12 } },
 };
 /** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
