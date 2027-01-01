@@ -897,6 +897,15 @@ const GC = {
     two: { arrow: { y: 58, w: 46, top: 0 }, dist: 106, road: 168, road2: 198, eta: 248, w2: 272 },
     // the speed limit beside the speed, 5 px right of NONE's
     limit: { x: GC_LIMIT_X, y: 284, w: 100, ring: 10, em: 36, em3: 30 },
+    // 0.49.2: the BC button in the same circle (always dark, as Full's tyre card): y / dx from the circle's centre.
+    // tyre: Full's card (L.G.tyre) redrawn round: the car seen from above, the pressures and temperatures beside it
+    bc: { grey: [0.6, 0.64, 0.7, 1],
+        // (the content at least GC.bc.pad from the rim, as the turn's: "nu vreau padding interior mai mic de 20")
+        pad: 30,
+        tyre: { title: { y: -124, w: 200, em: 20 }, car: { dy: 10, h: 170 }, cellDx: 84, cellW: 96, rows: [-62, 36], pEm: 30, tEm: 20, tDy: 36,
+            dotDx: 41, dotDy: 31, dot: 12 },
+        cons: { title: { y: -122, w: 220, em: 20 }, cons: { y: -96, w: 260, em: 80 }, unit: { y: -12, w: 240, em: 22 },
+            colDx: 56, colW: 116, val: { y: 32, em: 30 }, lab: { y: 68, em: 18 } } },
 };
 /** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
  *  card and puts the car in the rest, so b8pc1 (wider to the left) moved the car right ("ai dat-o mai in dreapta"):

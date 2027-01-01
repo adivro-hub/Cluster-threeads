@@ -318,7 +318,7 @@ class Theme extends EventEmitter {
         this._buildRpmBar();
         this._buildClock(); this._clock();
         // 0.35.5: G has no BC cards ("scoatem cardurile BC ... le vom gandi in alta parte"); 0.36.0: only the tyre card
-        if (this.g) this._buildGTyre(); else this._buildBc();
+        if (this.g) this._buildGTyre(); else if (this.circle) this._buildCircleBc(); else this._buildBc();
         this._buildNoPhone();
         this._buildWarn();
         // (0.23.2: the side camera window is built on the first signal, not here: see setSide)
@@ -1527,7 +1527,7 @@ class Theme extends EventEmitter {
         if (!r || !r.card) return;
         this.bcCardBad = false;
         try { this.cr.drop(r.card); } catch (e) { /* gone */ }
-        r.card = this.g ? this._gTyreCard() : this.round ? this._discImage(5) : this._cardImage(this.v.bc.card, 5);
+        r.card = this.g ? this._gTyreCard() : this.circle ? this._circleBcDisc() : this.round ? this._discImage(5) : this._cardImage(this.v.bc.card, 5);
         this.cr.set(r.card, { visible: true, opacity: 1 });
         this.log.info('BC card: sent again');
     }
@@ -1755,7 +1755,7 @@ class Theme extends EventEmitter {
         b.mode = mode;
         this._limitVis();   // 0.31.2: the speed limit sign hides under an open BC card
         this._mediaVis();
-        if (this.circle) this._turnAgain();   // 0.49.2: Part's circle makes room for an open BC card (same place)
+        if (this.circle) this._turnAgain();   // 0.49.2: Part: the BC views in the turn's circle, the turn again after them
         const card = mode === 1 || mode === 2, was = old === 1 || old === 2;
         const items = (m) => Object.keys(r.t[m]).map((k) => r.t[m][k]).concat(r.parts[m]);
         // 0.20.0 (Figma 137:244-137:420): the card fades in when it appears; going away it is hidden at once.
@@ -1766,7 +1766,7 @@ class Theme extends EventEmitter {
             else items(old).forEach((ref) => this._fadeOff(ref));
         }
         if (card && r.card && this.bcCardBad && !this.bcRetryT) this._bcCardAgain();
-        if (card && !r.card) r.card = this.g ? this._gTyreCard() : (this.round ? this._discImage(5) : this.noCard ? this._cardImage(L.NONE.bc.card, 5, true) : this._cardImage(this.v.bc.card, 5));
+        if (card && !r.card) r.card = this.g ? this._gTyreCard() : this.circle ? this._circleBcDisc() : (this.round ? this._discImage(5) : this.noCard ? this._cardImage(L.NONE.bc.card, 5, true) : this._cardImage(this.v.bc.card, 5));
         if (r.card) {
             if (card && !was) this._fade([r.card], 1, BC_IN_MS, 0);
             else if (!card) this._fadeOff(r.card);
@@ -1864,7 +1864,7 @@ class Theme extends EventEmitter {
             : { cons: cu == null ? '--' : L.fmtCons(cu, null), inst: L.fmtInst(U.inst(b.inst, u)),
                 speed: (b.speed == null ? '--' : Math.round(U.speed(b.speed, u))) + ' ' + u.speed };
         // 0.36.0: G's card always has the temperatures (the car's °C unless the setting says °F); empty while unknown
-        const tu = this.g ? this.tyreTemperature || 'C' : this.tyreTemperature;
+        const tu = this.g || this.circle ? this.tyreTemperature || 'C' : this.tyreTemperature;   // 0.49.2: Part's circle as G
         if (b.mode === 1 && tu) {
             ['fl', 'fr', 'rl', 'rr'].forEach((wheel, i) => {
                 const t = b.tyreTemps[i];
@@ -1991,6 +1991,65 @@ class Theme extends EventEmitter {
             .concat(Object.keys(refs.texts).map((k) => refs.texts[k])).filter((ref) => ref).forEach((ref) => { this.turnShown.vis[ref] = false; });
     }
 
+    /** 0.49.2: the circle's picture (D + 24 square): a soft shadow round it, the fill, a fine ring; col = GC.circle.night / day. */
+    _circlePixels(col, line) {
+        const Canvas = this.art.Canvas || require('./art').Canvas, D = this.circleAt.d, P = D + 24, cv = new Canvas(P, P), c0 = P / 2, rr = D / 2;
+        cv.clear([0, 0, 0, 0]);
+        for (let i = 12; i >= 1; i--) cv.circle(c0, c0 + 3, rr + i, [0, 0, 0, Math.round(10 * (13 - i) / 12)]);
+        cv.circle(c0, c0, rr, col.fill);
+        cv.arc(c0, c0, rr - 2, rr, 0, 360, col.ring);
+        if (line) cv.fillRect(Math.round(c0 - line.w / 2), 12 + line.y, line.w, 1, col.line);
+        return Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length);
+    }
+
+    /**
+     * 0.49.2 (Part): the BC button in the turn's circle ("Vreau sa apara in acelasi cerc"), in refs.bc as B8's so
+     * _applyBc / _bcTexts drive it: 1 the tyre pressure as Full's card (the car seen from above, the pressures, the
+     * temperatures, the wheel dots), 2 the consumption (the average big, the instant one and the average speed). Always
+     * dark (the car picture is made for a dark ground); the disc itself on the first press (_circleBcDisc).
+     */
+    _buildCircleBc() {
+        const cr = this.cr, fr = this._fonts(), K = L.GC.bc, A0 = this.circleAt, cx = A0.x + A0.d / 2, cy = A0.y + A0.d / 2;
+        const r = { t: { 1: {}, 2: {} }, card: null }, TY = K.tyre, CO = K.cons, white = [1, 1, 1, 1];
+        r.dots = [];
+        [-1, 1].forEach((sy, j) => [-1, 1].forEach((sx) => {
+            r.dots.push(this._bar(Math.round(cx + sx * TY.dotDx - TY.dot / 2), Math.round(cy + TY.rows[j] + TY.dotDy - TY.dot / 2), TY.dot, TY.dot, 6, [0.6, 0.6, 0.6, 1]));
+        }));
+        const top = carTop(), CH = TY.car.h, CW = Math.round(CH * top.width / top.height);
+        r.car = cr.image({ target: 'panel', klass: 'overlay', z: 6, x: Math.round(cx - CW / 2), y: Math.round(cy + TY.car.dy - CH / 2), w: CW, h: CH, iw: CW, ih: CH, fps: 1, visible: false });
+        cr.pixels(r.car, null, carTopPixels(top, CW, CH));
+        r.parts = { 1: r.dots.concat([r.car]), 2: [] };
+        if (fr) {
+            const add = (m, k, dx, y, w, em, font, color, text) => {
+                const h = this.fonts[font].px(em);
+                r.t[m][k] = cr.text({ target: 'panel', klass: 'overlay', z: 7, x: Math.round(cx + dx - w / 2), y: Math.round(cy + y), w: w, h: h, font: fr[font], size: h,
+                    color: color, align: 'center', max: 32, text: text, visible: false });
+            };
+            add(1, 'title', 0, TY.title.y, TY.title.w, TY.title.em, 'small', K.grey, this.tr('PRESSURE'));
+            ['fl', 'fr', 'rl', 'rr'].forEach((k, i) => {
+                const dx = (i % 2 ? 1 : -1) * TY.cellDx, y = TY.rows[i >> 1];
+                add(1, k, dx, y, TY.cellW, TY.pEm, 'big', white, '');
+                add(1, k + 'Temp', dx, y + TY.tDy, TY.cellW, TY.tEm, 'small', K.grey, '');
+            });
+            add(2, 'title', 0, CO.title.y, CO.title.w, CO.title.em, 'small', K.grey, this.tr('CONSUMPTION'));
+            add(2, 'cons', 0, CO.cons.y, CO.cons.w, CO.cons.em, 'big', white, '');
+            add(2, 'consU', 0, CO.unit.y, CO.unit.w, CO.unit.em, 'small', K.grey, this.tr(this.u.consLabel));
+            add(2, 'inst', -CO.colDx, CO.val.y, CO.colW, CO.val.em, 'small', white, '');
+            add(2, 'speed', CO.colDx, CO.val.y, CO.colW, CO.val.em, 'small', white, '');
+            add(2, 'instU', -CO.colDx, CO.lab.y, CO.colW, CO.lab.em, 'small', K.grey, this.tr('instant'));
+            add(2, 'speedU', CO.colDx, CO.lab.y, CO.colW, CO.lab.em, 'small', K.grey, this.tr('avg speed'));
+        }
+        this.refs.bc = r;
+        this.bcState = { mode: 0, tyreTemps: [], tyres: [null, null, null, null], target: [null, null, null, null], cons: null, range: null, inst: null, speed: null, shown: {}, ty: '' };
+    }
+
+    _circleBcDisc() {
+        const A0 = this.circleAt, P = A0.d + 24, X = Math.round(A0.x), Y = Math.round(A0.y);
+        const ref = this.cr.image({ target: 'panel', klass: 'overlay', z: 5, x: X - 12, y: Y - 12, w: P, h: P, iw: P, ih: P, fps: 1, visible: false });
+        this.cr.pixels(ref, null, this._circlePixels(L.GC.circle.night));
+        return ref;
+    }
+
     /**
      * 0.49.0: Part + turn card (layout.js GC): the turn in a round badge on the M stripes: its picture (the disc, its
      * ring and the fine line, black or white by "Card colours"), the arrow (a picture), the distance (bold: drawn twice,
@@ -2007,14 +2066,9 @@ class Theme extends EventEmitter {
             return cr.text({ target: 'panel', klass: 'overlay', z: 3, x: x, y: y, w: w, h: h, font: refs['font_' + font], size: h, color: color, align: align, max: max || 48, text: '', visible: false });
         };
         // the disc: a soft shadow round it, the fill, a fine ring, the line above the next turn
-        const P = D + 24, cv = new Canvas(P, P), c0 = P / 2, rr = D / 2;
-        cv.clear([0, 0, 0, 0]);
-        for (let i = 12; i >= 1; i--) cv.circle(c0, c0 + 3, rr + i, [0, 0, 0, Math.round(10 * (13 - i) / 12)]);
-        cv.circle(c0, c0, rr, col.fill);
-        cv.arc(c0, c0, rr - 2, rr, 0, 360, col.ring);
-        if (K.line) cv.fillRect(Math.round(c0 - K.line.w / 2), 12 + K.line.y, K.line.w, 1, col.line);
+        const P = D + 24;
         refs.bg = img(X - 12, Y - 12, P, P, 2);
-        cr.pixels(refs.bg, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+        cr.pixels(refs.bg, null, this._circlePixels(col, K.line));
         refs.arrow = img(Math.round(X + D / 2 - K.arrow.w / 2), Y + K.arrow.y, K.arrow.w, K.arrow.w, 3);
         const side = 40;
         refs.dist = [0, 1].map((i) => txt('big', K.dist.em, X + side + i, Y + K.dist.y, D - 2 * side, col.text, 'center', 16));
@@ -2037,7 +2091,7 @@ class Theme extends EventEmitter {
         const small = this.fonts.small, sh = this.turnShown, C = this.C;
         const off = this.carSt || (this.cardOff && this.etaOff);
         const full = off ? null : T.cardView(m, dest, this.now(), null, 0, this.timeFormat);
-        // (0.49.2: hidden while a BC card is open: it sits where the circle is)
+        // (0.49.2: the turn gives the circle to the BC button while it shows the pressure / the consumption)
         const bcOpen = !!(this.bcState && (this.bcState.mode === 1 || this.bcState.mode === 2));
         const card = full && !this.cardOff && !bcOpen ? full : null, tripVis = !!full && !this.etaOff;
         const vis = !!card;
@@ -2748,7 +2802,7 @@ class Theme extends EventEmitter {
     _limitVis() {
         if (!this.refs.limit) return;
         // 0.36.0: G's tyre card is on the left, the limit stays in the tower
-        const on = !!this.limitN && this.limitT0 != null && !!this.limitLit && !(this.bcState && this.bcState.mode && !this.g);
+        const on = !!this.limitN && this.limitT0 != null && !!this.limitLit && !(this.bcState && this.bcState.mode && !this.g && !this.circle);   // 0.49.2: Part: beside the speed, not under the circle
         if (on !== this.limitOn) { this.limitOn = on; this.cr.set(this.refs.limit, { visible: on }); }
         const red = on && !!this.limitRed;
         if (this.refs.limitRed && red !== !!this.limitRedOn) { this.limitRedOn = red; this.cr.set(this.refs.limitRed, { visible: red }); }

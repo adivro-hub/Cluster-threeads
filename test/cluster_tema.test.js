@@ -2228,5 +2228,40 @@ test('0.49.0: Part + turn card: the circle centred on the M stripes halfway down
     th.stop();
 });
 
+test('0.49.2: Part: the BC button in the turn\'s circle (pressure, consumption, the turn again); with no route too; the limit stays', () => {
+    const realArt = require('../apps/threeads_cluster/art');
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'card', art: realArt }).build();
+    th.setAaGuiding(false);
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' });
+    th.setLimit(50);
+    const vis = (ref) => !!(ref && cr.layers.get(ref).opts.visible);
+    const r = th.refs.turn, b = th.refs.bc, A = th.circleAt, cx = A.x + A.d / 2, cy = A.y + A.d / 2;
+    assert.ok(vis(r.bg), 'the turn first');
+    th.setTyres([2.4, 2.4, 2.5, 2.2], [2.4, 2.4, 2.5, 2.5], [27, 27, 28, 26]);
+    th.setBc(1);
+    const disc = cr.layers.get(b.card).opts;
+    assert.ok(vis(b.card) && !vis(r.bg) && !vis(r.arrow), 'pressure: the BC disc, the turn hidden');
+    assert.ok(Math.abs(disc.x + disc.w / 2 - cx) <= 1 && Math.abs(disc.y + disc.h / 2 - cy) <= 1, 'the same circle');
+    assert.ok(vis(b.car) && b.dots.every(vis) && vis(b.t[1].fl) && cr.layers.get(b.t[1].flTemp).text === '27 \u00b0C', 'the car, the dots, the pressures and temperatures');
+    [b.car].concat(b.dots, Object.keys(b.t[1]).map((k) => b.t[1][k]), Object.keys(b.t[2]).map((k) => b.t[2][k])).forEach((ref) => {
+        const l = cr.layers.get(ref), o = l.opts, c = [[o.x, o.y], [o.x + o.w, o.y], [o.x, o.y + o.h], [o.x + o.w, o.y + o.h]];
+        // texts are centred in their boxes: their middle inside the circle, the car and the dots wholly
+        const mid = Math.hypot(o.x + o.w / 2 - cx, o.y + o.h / 2 - cy);
+        assert.ok(mid < A.d / 2 - 20, 'inside the circle: ' + JSON.stringify([o.x, o.y, o.w, o.h]));
+        if (l.kind !== 'text') c.forEach((p) => assert.ok(Math.hypot(p[0] - cx, p[1] - cy) < A.d / 2, 'wholly inside'));
+    });
+    assert.ok(vis(th.refs.limit), 'the limit beside the speed stays');
+    th.setBc(2);
+    assert.ok(vis(b.card) && vis(b.t[2].cons) && !vis(b.car) && !vis(b.t[1].fl) && !vis(r.bg), 'consumption in the same circle');
+    th.setBc(0);
+    assert.ok(!vis(b.card) && vis(r.bg) && vis(r.arrow), 'the turn again');
+    th.setTurn(null);
+    th.setBc(1);
+    assert.ok(vis(b.card) && vis(b.car), 'with no route too');
+    th.setBc(0);
+    assert.ok(!vis(b.card) && !vis(r.bg), 'then nothing');
+    th.stop();
+});
+
 console.log('\n' + n + ' tests OK');
 

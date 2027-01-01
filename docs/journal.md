@@ -7,13 +7,17 @@ Newest first. No personal data (the repo is becoming public).
 - "2 si 3 sunt acelasi ... Nu putem face o singura optiune?": the setting "Card" is gone (hidden; a saved "none" reads
   as the circle): Part shows our circle with CarPlay; with Android Auto ours is off (as before) and Google draws its own
   card in the map, at the safe area's right edge, centred up / down (~x 580-1040 by the stripes), the car left of it.
+- BC in Part ("Vreau sa apara in acelasi cerc ... A 3-a apasare revine la viraj sau dispare pe android"): the
+  button now goes pressure, consumption, back. Both show in the turn's circle (GC.bc), dark as Full's tyre card.
+  Pressure: the car seen from above, the pressures and temperatures beside it, the wheel dots. Consumption: the
+  average big, the instant one and the average speed. They also show with no route; on the third press the turn
+  comes back, or nothing (Android Auto, no route). The speed limit stays beside the speed. The content is at least
+  30 px from the rim, as in the turn ("nu vreau padding interior mai mic de 20"). Same layer count (57 with the song).
 - Part's map by the phone kind (as G's): CarPlay b8pc3 (the circle's: x 200..892, narrow, so CarPlay centres the car at
   ~546, midway between the map's left edge and the circle: "Rosu cu galben ar cam trebui sa fie egale"; b8pc2 of 0.49.1
   put it at ~500), Android Auto b8wl (Part +
   song's of 0.48, its card whole); the phone last seen at build, setGPhone on a change (from its next connection).
 - Settings: two layouts (Full map, Part).
-- Part's BC cards (consumption, pressure: NONE.bc.card, x 1060..1570) sit where the circle is: the circle hides while one
-  is open, back when it closes (previews pc-bc-cons, pc-bc-tyres).
 - By day the map's vignette (110 px to black at the stripes and at the bottom) is 12 px: on the light map it was a dark
   grey band ("pe alb, umbra aceea de pe harta ... este prea inchisa si vizibila", the user's photo).
 - Part: the speed's digits 104 px (were 128) and the circle bigger ("In part, vreau viteza font mai mic si cercul mai

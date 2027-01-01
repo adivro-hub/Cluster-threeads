@@ -640,7 +640,8 @@ function engine(ctx) {
             // 0.36.0: G: on / off of the tyre card, hidden by itself after BC_TYRE_MS
             // 0.44.0: G: average consumption -> the tyre card -> instant consumption on the strip -> average ("La o alta
             // apasare de BC, as vrea sa inlocuiesc consumul mediu cu instant")
-            const seq = theme && theme.g ? [0, 1, 2] : theme && theme.noCard ? [0, 2, 1] : [0, 1, 2, 3];
+            // 0.49.2: Part (the circle): pressure, consumption, the turn again ("A 3-a apasare revine la viraj")
+            const seq = theme && (theme.g || theme.circle) ? [0, 1, 2] : theme && theme.noCard ? [0, 2, 1] : [0, 1, 2, 3];
             st.bc = seq[(seq.indexOf(st.bc) + 1) % seq.length]; st.bcN++;
             log.info('BC pressed: ' + (theme && theme.g && st.bc === 2 ? 'instant consumption' : BC_NAMES[st.bc]));
             if (theme) bcApply();
