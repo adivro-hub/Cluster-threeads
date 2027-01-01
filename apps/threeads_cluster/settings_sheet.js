@@ -86,7 +86,7 @@ function part(r, bx, by, bw, bh, card) {
     r.roundRect(P.x(1640), P.y(440), P.s(180), Math.max(2, P.s(12)), P.s(6), '#ffffff');
     bars(r, P, 1560, 500, [[200, '#c8ccd2'], [260, '#ffffff']]);
     r.fillRect(P.x(1190), P.y(660), P.s(730), P.s(60), '#000000');
-    if (card) turnCircle(r, P, 1266, 360, 400);   // 0.49.0: on the M stripes
+    if (card) turnCircle(r, P, 1241, 334, 298);   // 0.49.0: on the M stripes (0.49.1: on the speed's line)
 }
 
 
@@ -110,7 +110,7 @@ function cardPic(r, x, y, w, h, day) {
 const RO = {
     'Settings': 'Setări', 'More settings': 'Mai multe setări', 'Stop all': 'Stop tot', 'Stop theme': 'Oprește tema', 'Start theme': 'Pornește tema',
     'Stops every app\'s work on the car': 'Oprește lucrul tuturor aplicațiilor', 'Press again to stop every app': 'Apasă din nou ca să oprești tot',
-    'On the cluster': 'Pe bord', 'Full map': 'Hartă full', 'Part + circle': 'Part + cerc', 'Part + song': 'Part + melodie',
+    'On the cluster': 'Pe bord', 'Full map': 'Hartă full', 'Part': 'Part', 'Part + song': 'Part + melodie',
     'Card colours': 'Culori card', 'Night': 'Noapte', 'Day': 'Zi',
     'Google Maps in CarPlay (the only map with two modes now)': 'Google Maps în CarPlay (singura hartă cu 2 moduri acum)',
     'Set the mode in Google Maps first, then the same here': 'Alege întâi modul în Google Maps, apoi la fel aici',
@@ -123,8 +123,7 @@ const RO = {
 const ST = { bg: '#0a0d12', panel: '#131820', track: '#0b0f15', accent: '#1c69d4', text: '#ffffff', dim: '#8b94a3', faint: '#4a525e', line: '#222935' };
 const LAYOUTS = [
     { id: 'full', label: 'Full map', map: 'full', card: null },
-    { id: 'pcard', label: 'Part + circle', map: 'part', card: 'card' },
-    { id: 'psong', label: 'Part + song', map: 'part', card: 'none' },
+    { id: 'pcard', label: 'Part', map: 'part', card: 'card' },   // 0.49.2: one Part (the circle with CarPlay)
 ];
 const UNITS_SUB = { metric: 'km/h · km · °C', uk: 'mph · miles · °C', us: 'mph · miles · °F' };
 
@@ -145,7 +144,7 @@ function settingsSheet(k, o) {
         return s + '...';
     };
     const opts = (key) => { const s = settings.schema.find((x) => x.key === key); return s ? (s.options || []).map((v) => v[0]) : []; };
-    const layoutNow = () => (settings.get('mapType') === 'full' ? 'full' : settings.get('cardStyle') === 'none' ? 'psong' : 'pcard');
+    const layoutNow = () => (settings.get('mapType') === 'full' ? 'full' : 'pcard');
     const hasCard = () => layoutNow() !== 'psong';
     const SEGS = [
         { key: 'speedLimit', label: 'Speed limit', names: { map: 'Camera + map', camera: 'Camera', off: 'Off' } },

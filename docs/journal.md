@@ -2,6 +2,15 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.49.2, one Part: the circle with CarPlay, Android Auto's own card
+
+- "2 si 3 sunt acelasi ... Nu putem face o singura optiune?": the setting "Card" is gone (hidden; a saved "none" reads
+  as the circle): Part shows our circle with CarPlay; with Android Auto ours is off (as before) and Google draws its own
+  card in the map, at the safe area's right edge, centred up / down (~x 580-1040 by the stripes), the car left of it.
+- Part's map by the phone kind (as G's): CarPlay b8pc2 (the circle's, the car further left), Android Auto b8wl (Part +
+  song's of 0.48, its card whole); the phone last seen at build, setGPhone on a change (from its next connection).
+- Settings: two layouts (Full map, Part).
+
 ## 0.49.1 (01.01.2027): Part's circle smaller on the speed's line, 35 px to the limit, the car further left; no "Circle"
 
 - The map "Circle" is gone ("Nu imi place, nu o vreau"): its layout, settings picture and code; a saved 'circle' reads

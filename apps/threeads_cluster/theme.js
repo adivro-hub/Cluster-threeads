@@ -187,8 +187,9 @@ class Theme extends EventEmitter {
         if (this.noCard) { this.v = Object.assign({}, L.noneView(this.v), { map: L.cardPosMap('b8', o.cardPos) }); this.aaGuides = true; this.cardOff = true; this.etaOff = true;
             this.C = L.gTurnCard(); this.v = Object.assign({}, this.v, { turn: L.GCARD.turn });   // 0.30.2: shown with CarPlay
             if (this.partCard) { const T = L.GCARD.turn; this.C = L.gBlueCard(T.x, T.y, L.G.cardTR.w, o.cardDay === 'day'); this.v = Object.assign({}, this.v, { turn: this.C.turn }); }
-            // 0.49.0: Part + turn card: the circle on the stripes, the car further left
-            if (this.partCard) this.v = Object.assign({}, this.v, { map: Object.assign({}, this.v.map, { layout: L.PART_CIRCLE_MAP }) });
+            // 0.49.0: Part + turn card: the circle on the stripes, the car further left (CarPlay); 0.49.2: Android Auto (its
+            // own card, ours off) keeps Part + song's map, b8wl: its card whole by the stripes
+            if (this.partCard) { this.gPhone = o.gPhone || null; this.v = Object.assign({}, this.v, { map: this._partMap(this.gPhone) }); }
             // preview only (o.slantX): the slanted edge further left, a bigger right part
             if (o.slantX) {
                 const d = this.v.slant.x - o.slantX, M0 = this.v.media, B0 = M0.bg;   // the map narrower, the cover wider by d
@@ -348,12 +349,15 @@ class Theme extends EventEmitter {
      * 0.33.6: G: the phone kind seen ('carplay' / 'aa'): its map layout named in the host (the phone takes it at its next
      * connection). Returns true when it changed.
      */
+    /** 0.49.2: Part's map for the phone kind: CarPlay the circle's (the car further left), Android Auto b8wl (its card). */
+    _partMap(kind) { return Object.assign({}, this.v.map, { layout: kind === 'aa' ? L.cardPosMap('b8', 'left').layout : L.PART_CIRCLE_MAP }); }
+
     setGPhone(kind) {
-        if (!this.g || !kind || kind === this.gPhone) return false;
+        if (!(this.g || this.partCard) || !kind || kind === this.gPhone) return false;
         this.gPhone = kind;
-        this.v = Object.assign({}, this.v, { map: L.gMap(kind) });
+        this.v = Object.assign({}, this.v, { map: this.g ? L.gMap(kind) : this._partMap(kind) });
         this.cr.host('panel', L.hostOpts(this.v, true, this.mapSrc || null, this.mapLook, this.sharp));
-        this.log.info('G: map layout ' + this.v.map.layout.name + ' for ' + kind + ' (from its next connection)');
+        this.log.info((this.g ? 'G' : 'Part') + ': map layout ' + this.v.map.layout.name + ' for ' + kind + ' (from its next connection)');
         return true;
     }
 
