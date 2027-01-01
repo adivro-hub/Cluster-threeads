@@ -325,6 +325,8 @@ function main() {
                 ['a-1', 'A1 spre Pitești', 'RIGHT'], ['a-2', 'A1 Autostrada București - Pitești spre Sibiu', 'RIGHT'],
                 ['dj-1', 'DJ401 Bulevardul 1 Mai', 'LEFT'], ['dj-2', 'DJ401 Șoseaua Olteniței spre Popești-Leordeni', 'LEFT']]
                 .map((e) => ['pc-sim-' + e[0], Object.assign({ turn: { kind: 'turn', dir: e[2], dist: '2.4', unit: 'km', road: e[1] }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 149 })]),
+            ['pc-sim-day-1', Object.assign({ cardDay: 'day', turn: { kind: 'turn', dir: 'RIGHT', dist: '2.4', unit: 'km', road: 'A1 spre Pitești' }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 149 })],
+            ['pc-sim-day-2', Object.assign({ cardDay: 'day', turn: { kind: 'turn', dir: 'LEFT', dist: '2.4', unit: 'km', road: 'DJ401 Șoseaua Olteniței spre Popești-Leordeni' }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 149 })],
             // 0.49.1: Part's circle with road numbers and a street on two lines
             ...[['code', 'DJ401 Bulevardul 1 Mai', 'RIGHT'], ['code-a', 'A1 spre Pitești', 'SLIGHT_RIGHT'], ['two', 'Bulevardul Regina Elisabeta spre Piața Universității', 'LEFT'],
                 ['two-code', 'DN7 Calea Bucureștilor spre Găești', 'RIGHT'], ['e-code', 'E81 Autostrada Soarelui', 'STRAIGHT_ON']]
