@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.48.0, over the limit: the sign flashes red, the card stays black
+## 0.48.0 (01.01.2027): over the limit: the sign flashes red, the card stays black
 
 - The user: "bg ramane negru, cercul cu limita devine rosu si palpaie 5 secunde. Atentie, daca intre timp viteza scade
   sub limita, atunci se opreste. Acum palpaitul continua." Over the limit the sign's red face (a red disc, the number in
