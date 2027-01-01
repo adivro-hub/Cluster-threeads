@@ -868,7 +868,10 @@ function gSideView(v) {
 const GC_PART_Y = 284 + 50;   // NONE.limit: y 284, 100 high
 // 0.49.1: 30 px bigger towards the left ("Poti mari putin cercul spre stanga. Cu vreo 30px"): the right edge where it
 // was (clear of the limit), the centre 15 px left, the texts as they were, centred in it; the arrow smaller (54)
-const GC_PART = { cx: Math.round(1378 - Math.tan(18 * Math.PI / 180) * GC_PART_Y + 5) - 15, cy: GC_PART_Y, d: 298 };   // on the stripes there (B8.slant)
+// 0.49.1: 35 px between the circle and the limit and between the limit and the speed's first digit (three digits: x
+// 1560; "35px la fiecare, cercul mai in stanga"): the limit at 1425 (NONE's 1420), the circle's right edge at 1390
+const GC_LIMIT_X = 1560 - 35 - 100;
+const GC_PART = { cx: GC_LIMIT_X - 35 - 149, cy: GC_PART_Y, d: 298 };
 const GC = {
     part: GC_PART,
     circle: {
@@ -886,6 +889,8 @@ const GC = {
     eta: { y: 203, em: 23, w: 210 },
     // 0.49.1: a street on two lines: the sign smaller so both fit ("Daca sunt doua randuri, sa se faca si sageata mai mica")
     two: { arrow: { y: 38, w: 46, top: 0 }, dist: 86, road: 148, road2: 178, eta: 218, w2: 236 },
+    // the speed limit beside the speed, 5 px right of NONE's
+    limit: { x: GC_LIMIT_X, y: 284, w: 100, ring: 10, em: 36, em3: 30 },
 };
 /** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
  *  card and puts the car in the rest, so b8pc1 (wider to the left) moved the car right ("ai dat-o mai in dreapta"):

@@ -174,6 +174,7 @@ class Theme extends EventEmitter {
         this.circleAt = { x: GP.cx - GP.d / 2, y: GP.cy - GP.d / 2, d: GP.d };
         this.noneBare = this.partCard ? false : o.noneBare;
         this.NS = this.g ? L.G : L.NONE;
+        if (this.circle) this.NS = Object.assign({}, L.NONE, { limit: L.GC.limit });   // 0.49.1: 35 px from the circle and from the speed
         this.dayLook = o.cardDay === 'day';
         if (this.g && o.cardDay === 'day') {
             // 0.39.0: the day look: the song (artist, title, time) and the volume black on the phone's light map
