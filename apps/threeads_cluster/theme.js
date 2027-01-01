@@ -199,7 +199,7 @@ class Theme extends EventEmitter {
             }
             // 0.49.2: by day the map's vignette (110 px to black at the stripes and at the bottom) a dark grey band on the
             // light map ("pe alb, umbra aceea ... este prea inchisa si vizibila"): a short one
-            if (this.noCard && !this.g && this.dayLook) this.v = Object.assign({}, this.v, { map: Object.assign({}, this.v.map, { vig: 24 }) });
+            if (this.noCard && !this.g && this.dayLook) this.v = Object.assign({}, this.v, { map: Object.assign({}, this.v.map, { vig: 12 }) });
             // preview only (o.slantX): the slanted edge further left, a bigger right part
             if (o.slantX) {
                 const d = this.v.slant.x - o.slantX, M0 = this.v.media, B0 = M0.bg;   // the map narrower, the cover wider by d
