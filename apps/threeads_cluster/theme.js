@@ -2003,13 +2003,14 @@ class Theme extends EventEmitter {
         const side = 40;
         refs.dist = [0, 1].map((i) => txt('big', K.dist.em, X + side + i, Y + K.dist.y, D - 2 * side, col.text, 'center', 16));
         refs.road = txt('small', K.road.em, X, Y + K.road.y, K.road.w, col.text, 'left');
+        refs.road2 = K.two ? txt('small', K.road.em, Math.round(X + D / 2 - K.two.w2 / 2), Y + K.two.road2, K.two.w2, col.text, 'center') : null;
         refs.code = this.C.codes ? img(X, Y, this.C.codes.w, this.C.codes.h, 3) : null;
         const N = K.next;
         refs.next = N ? img(Math.round(X + D / 2 - N.w / 2), Y + N.y, N.w, N.h, 3) : null;
         refs.eta = txt('small', K.eta.em, Math.round(X + D / 2 - K.eta.w / 2), Y + K.eta.y, K.eta.w, col.dim, 'center', 32);
         this.refs.turn = refs;
         this.turnShown = { visible: false, vis: {}, texts: {} };
-        [refs.bg, refs.arrow, refs.dist[0], refs.dist[1], refs.road, refs.code, refs.next, refs.eta].filter((x) => x).forEach((x) => { this.turnShown.vis[x] = false; });
+        [refs.bg, refs.arrow, refs.dist[0], refs.dist[1], refs.road, refs.road2, refs.code, refs.next, refs.eta].filter((x) => x).forEach((x) => { this.turnShown.vis[x] = false; });
     }
 
     _circleTurn(m, dest) {
@@ -2026,29 +2027,62 @@ class Theme extends EventEmitter {
         [r.bg, r.arrow, r.dist[0], r.dist[1]].forEach((x) => this._vis(x, vis));
         this.cardVis = vis; this._noPhoneVis();
         if (!card) {
-            [r.road, r.code, r.next, r.eta].forEach((x) => this._vis(x, false));
+            [r.road, r.road2, r.code, r.next, r.eta].forEach((x) => this._vis(x, false));
             return full && tripVis ? full : null;
         }
         const Canvas = this.art.Canvas || require('./art').Canvas, A = this.art.drawTextIn ? this.art : require('./art');
         const hex = (c) => '#' + c.slice(0, 3).map((v) => ('0' + Math.round(v * 255).toString(16)).slice(-2)).join('');
         const arrowFit = { left: 8, box: 80, hole: this.dayLook ? [255, 255, 255, 255] : null, color: this.dayLook ? [10, 12, 16, 255] : null };
-        // the arrow
-        const a = card.arrow, ak = [a.mode, a.angle, a.side].join(',');
+        // the street with its road number, centred on the circle's axis; on two lines when it needs them
+        const code = this._codeOf(card.road), Kc = C.codes, em = K.road.em, wf = (s) => small.width(s, em);
+        const bw = code && Kc ? this._codeW(code.code) : 0, gap = bw ? Kc.gap : 0;
+        const full0 = code ? [code.before, code.after].filter(Boolean).join(' ') : card.road || '', W1 = K.road.w - bw - gap;
+        let road = full0, road2 = '';
+        if (K.two && wf(full0) > W1) {
+            // two lines split where they are most even (no word left alone on the second): the first beside the badge,
+            // the second cut with "..." when it is still too long
+            const words = full0.split(/\s+/);
+            let best = -Infinity, bestK = 0;
+            for (let k = 1; k < words.length; k++) {
+                const a1 = wf(words.slice(0, k).join(' ')), a2 = wf(words.slice(k).join(' '));
+                if (a1 > W1) break;
+                const score = Math.min(a1 + bw + gap, a2) - (a2 > K.two.w2 ? a2 - K.two.w2 : 0);
+                if (score > best) { best = score; bestK = k; }
+            }
+            if (!bestK) { road = T.fit(full0, W1, wf); road2 = ''; }
+            else { road = words.slice(0, bestK).join(' '); road2 = T.fit(words.slice(bestK).join(' '), K.two.w2, wf); }
+        } else road = T.fit(full0, W1, wf);
+        const two = !!road2, RW = two ? K.two : null;
+        const rows = { arrow: two ? RW.arrow : K.arrow, dist: two ? RW.dist : K.dist.y, road: two ? RW.road : K.road.y, eta: two ? RW.eta : K.eta.y };
+        // the arrow, its drawn top at rows.arrow.y + top whatever its shape (the same room above every sign)
+        const a = card.arrow, AW = rows.arrow.w, ak = [a.mode, a.angle, a.side, AW].join(',');
         if (ak !== sh.arrow) {
             sh.arrow = ak;
-            const d = TI.draw(Canvas, a, K.arrow.w, arrowFit);
-            this.cr.pixels(r.arrow, null, Buffer.from(d.buffer, d.byteOffset, d.length));
+            const d = TI.draw(Canvas, a, AW, arrowFit), B = K.arrow.w, out = Buffer.alloc(B * B * 4);
+            // its drawn part: the top (for the room above it) and the left / right (centred on the circle's axis)
+            let y0 = -1, x0a = AW, x1a = -1;
+            for (let yy = 0; yy < AW; yy++) for (let xx = 0; xx < AW; xx++) if (d[(yy * AW + xx) * 4 + 3] > 128) { if (y0 < 0) y0 = yy; if (xx < x0a) x0a = xx; if (xx > x1a) x1a = xx; }
+            const ox = Math.max(0, Math.min(B - AW, Math.round(B / 2 - (x1a >= 0 ? (x0a + x1a + 1) / 2 : AW / 2))));
+            for (let yy = 0; yy < AW; yy++) for (let xx = 0; xx < AW; xx++) { const i = (yy * AW + xx) * 4, o = (yy * B + ox + xx) * 4; out[o] = d[i]; out[o + 1] = d[i + 1]; out[o + 2] = d[i + 2]; out[o + 3] = d[i + 3]; }
+            this.cr.pixels(r.arrow, null, out);
+            sh.arrowY = Y + rows.arrow.y + rows.arrow.top - Math.max(0, y0);
+        }
+        if (sh.arrowAt !== sh.arrowY) { sh.arrowAt = sh.arrowY; this.cr.set(r.arrow, { y: sh.arrowY }); }
+        // the rows' places (one street line or two)
+        if (sh.rowsTwo !== two) {
+            sh.rowsTwo = two;
+            r.dist.forEach((x) => this.cr.set(x, { y: Y + rows.dist }));
+            this.cr.set(r.eta, { y: Y + rows.eta });
+            sh.road = null; sh.codeAt = null;
         }
         // the distance (bold); "toward X" with no distance: the street alone
         if (sh.dist !== card.dist) { sh.dist = card.dist; r.dist.forEach((x) => this.cr.setText(x, card.dist || '')); }
-        // the street with its road number, centred on the circle's axis
-        const code = this._codeOf(card.road), Kc = C.codes, em = K.road.em, wf = (s) => small.width(s, em);
-        const bw = code && Kc ? this._codeW(code.code) : 0, gap = bw ? Kc.gap : 0;
-        const road = T.fit(code ? [code.before, code.after].filter(Boolean).join(' ') : card.road || '', K.road.w - bw - gap, wf);
         const rw = Math.ceil(wf(road)), x0 = Math.round(cx - (bw + gap + rw) / 2), hr = small.px(em);
         this._vis(r.road, !!road);
-        const rk = [road, x0 + bw + gap].join('|');
-        if (road && sh.road !== rk) { sh.road = rk; this.cr.setText(r.road, road); this.cr.set(r.road, { x: x0 + bw + gap }); }
+        const rk = [road, x0 + bw + gap, rows.road].join('|');
+        if (road && sh.road !== rk) { sh.road = rk; this.cr.setText(r.road, road); this.cr.set(r.road, { x: x0 + bw + gap, y: Y + rows.road }); }
+        this._vis(r.road2, two);
+        if (two && sh.road2 !== road2) { sh.road2 = road2; this.cr.setText(r.road2, road2); }
         this._vis(r.code, !!bw);
         if (bw) {
             if (sh.code !== code.code) {
@@ -2058,8 +2092,8 @@ class Theme extends EventEmitter {
                 this._codeDraw(cv, 0, 0, code, bw);
                 this.cr.pixels(r.code, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
             }
-            const at = x0 + ',' + (Y + K.road.y + Math.round((hr - Kc.h) / 2));
-            if (sh.codeAt !== at) { sh.codeAt = at; this.cr.set(r.code, { x: x0, y: Y + K.road.y + Math.round((hr - Kc.h) / 2) }); }
+            const cy0 = Y + rows.road + Math.round((hr - Kc.h) / 2), at = x0 + ',' + cy0;
+            if (sh.codeAt !== at) { sh.codeAt = at; this.cr.set(r.code, { x: x0, y: cy0 }); }
         }
         // the next turn: its arrow, the distance to it and its street, centred in one picture
         const N = K.next, nx = N ? card.next : null;   // (0.49.1: no next-turn row)

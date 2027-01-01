@@ -874,16 +874,18 @@ const GC = {
     circle: {
         night: { fill: [12, 16, 24, 240], ring: [255, 255, 255, 46], text: [1, 1, 1, 1], dim: [0.62, 0.66, 0.72, 1], line: [255, 255, 255, 36] },
         day: { fill: [255, 255, 255, 250], ring: [0, 0, 0, 40], text: [0.04, 0.05, 0.06, 1], dim: [0.29, 0.32, 0.36, 1], line: [0, 0, 0, 40] } },
-    // positions inside the circle (y: the top of each text layer)
-    arrow: { y: 41, w: 54 },
+    // positions inside the circle (y: the top of each text layer); the sign's top (its drawn part) at arrow.y + arrow.top
+    // whatever its shape (0.49.1: "Verifica paddingul si la alte indicatoare de viraj")
+    arrow: { y: 41, w: 54, top: 0 },
     dist: { y: 99, em: 48 },
     // 0.49.1: the street bigger ("Strada Plopilor poate fi putin mai mare")
-    road: { y: 161, em: 25, w: 214 },
-    // 0.49.1: no line, the arrival time and the time left bigger ("Fara linie si ora si minutele mai mari")
+    road: { y: 161, em: 25, w: 250 },
     line: null,
     next: null,
     // 0.49.1: the rows 12 px higher: more room under the arrival ("Spatiul ... pare prea mic")
     eta: { y: 203, em: 23, w: 210 },
+    // 0.49.1: a street on two lines: the sign smaller so both fit ("Daca sunt doua randuri, sa se faca si sageata mai mica")
+    two: { arrow: { y: 38, w: 46, top: 0 }, dist: 86, road: 148, road2: 178, eta: 218, w2: 236 },
 };
 /** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
  *  card and puts the car in the rest, so b8pc1 (wider to the left) moved the car right ("ai dat-o mai in dreapta"):

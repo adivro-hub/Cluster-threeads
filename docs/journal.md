@@ -11,7 +11,7 @@ Newest first. No personal data (the repo is becoming public).
 - The speed limit was under the circle's right edge ("limita de viteza e bagata undeva"); tried on its rim, then ("Nu,
   langa viteza, cercul mai mic.. fara urmatoarele viraje"): the limit back beside the speed, the circle 280 wide (ends
   14 px before it), no next-turn row (GC.next null), on the speed's line (y 334: "Cercul pe aceeasi linie cu viteza"), 298 wide, grown 30 px to the left ("Poti mari putin cercul spre stanga"), the arrow 54, the rows 12 px higher ("Spatiul ... pare prea mic" under the arrival), no line, the arrival 23 px ("Fara linie si ora si minutele mai mari"). The street 25 px in the smaller circle ("Strada Plopilor poate fi
-  putin mai mare"). Preview part-card-limit.
+  putin mai mare"). The sign's drawn top at one height and centred on the axis for every sign; a street on two lines (split evenly) with the sign smaller (46): "Daca sunt doua randuri, sa se faca si sageata mai mica". Previews part-card-limit, pc-sign-*, pc-road-*, pc-sim-* (149 km/h, DN / A / DJ, one and two lines).
 
 ## 0.49.0 (01.01.2027): the turn in a circle: Part on the M stripes, and a new map "Circle"
 

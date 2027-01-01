@@ -320,6 +320,21 @@ function main() {
                 ['uturn-left', { kind: 'turn', dir: 'UTURN_LEFT' }], ['roundabout', { kind: 'roundabout', exit: 1, exitAngle: 90, side: 'right' }],
                 ['roundabout-left', { kind: 'roundabout', exit: 3, exitAngle: 270, side: 'right' }], ['destination', { kind: 'destination' }]]
                 .map((e) => ['b8-none-sign-' + e[0], Object.assign({ turn: Object.assign({ dist: '300', unit: 'm', road: 'Calea Victoriei' }, e[1]), cardStyle: 'none', carplay: true, lang: 'ro' }, sg)]),
+            // 0.49.1: the user's simulation: 149 km/h, a national road, a motorway, a county road; one address line and two
+            ...[['dn-1', 'DN1 Calea Bucureștilor', 'SLIGHT_RIGHT'], ['dn-2', 'DN1 Calea Bucureștilor spre Ploiești și Brașov', 'SLIGHT_RIGHT'],
+                ['a-1', 'A1 spre Pitești', 'RIGHT'], ['a-2', 'A1 Autostrada București - Pitești spre Sibiu', 'RIGHT'],
+                ['dj-1', 'DJ401 Bulevardul 1 Mai', 'LEFT'], ['dj-2', 'DJ401 Șoseaua Olteniței spre Popești-Leordeni', 'LEFT']]
+                .map((e) => ['pc-sim-' + e[0], Object.assign({ turn: { kind: 'turn', dir: e[2], dist: '2.4', unit: 'km', road: e[1] }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 149 })]),
+            // 0.49.1: Part's circle with road numbers and a street on two lines
+            ...[['code', 'DJ401 Bulevardul 1 Mai', 'RIGHT'], ['code-a', 'A1 spre Pitești', 'SLIGHT_RIGHT'], ['two', 'Bulevardul Regina Elisabeta spre Piața Universității', 'LEFT'],
+                ['two-code', 'DN7 Calea Bucureștilor spre Găești', 'RIGHT'], ['e-code', 'E81 Autostrada Soarelui', 'STRAIGHT_ON']]
+                .map((e) => ['pc-road-' + e[0], Object.assign({ turn: { kind: 'turn', dir: e[2], dist: '1.2', unit: 'km', road: e[1] }, dest: { travelS: 2100, distM: 30000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 90 }, sg, { speed: 84 })]),
+            // 0.49.1: every sign in Part's circle (the same room above the sign and under the arrival)
+            ...[['straight', { kind: 'turn', dir: 'STRAIGHT_ON' }], ['slight-right', { kind: 'turn', dir: 'SLIGHT_RIGHT' }], ['right', { kind: 'turn', dir: 'RIGHT' }],
+                ['left', { kind: 'turn', dir: 'LEFT' }], ['sharp-left', { kind: 'turn', dir: 'HARD_LEFT' }], ['keep-right', { kind: 'keep', dir: 'RIGHT' }],
+                ['uturn-left', { kind: 'turn', dir: 'UTURN_LEFT' }], ['roundabout', { kind: 'roundabout', exit: 1, exitAngle: 90, side: 'right' }],
+                ['roundabout-left', { kind: 'roundabout', exit: 3, exitAngle: 270, side: 'right' }], ['destination', { kind: 'destination' }]]
+                .map((e) => ['pc-sign-' + e[0], Object.assign({ turn: Object.assign({ dist: '300', unit: 'm', road: 'Strada Plopilor' }, e[1]), dest: { travelS: 2100, distM: 30000 }, cardStyle: 'card', carplay: true, lang: 'ro' }, sg)]),
             ['b8-none-limit', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 138 })],
             ['b8-none-limit-50', Object.assign({ turn: rt, cardStyle: 'none', carplay: true, lang: 'ro', limit: 50 }, sg, { speed: 49 })],
             ['b8-none-thai', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'ถนนสุขุมวิท' }, cardStyle: 'none', carplay: true, lang: 'en' }, sg,
