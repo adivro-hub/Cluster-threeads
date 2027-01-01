@@ -875,14 +875,15 @@ const GC = {
         night: { fill: [12, 16, 24, 240], ring: [255, 255, 255, 46], text: [1, 1, 1, 1], dim: [0.62, 0.66, 0.72, 1], line: [255, 255, 255, 36] },
         day: { fill: [255, 255, 255, 250], ring: [0, 0, 0, 40], text: [0.04, 0.05, 0.06, 1], dim: [0.29, 0.32, 0.36, 1], line: [0, 0, 0, 40] } },
     // positions inside the circle (y: the top of each text layer)
-    arrow: { y: 53, w: 54 },
-    dist: { y: 111, em: 48 },
+    arrow: { y: 41, w: 54 },
+    dist: { y: 99, em: 48 },
     // 0.49.1: the street bigger ("Strada Plopilor poate fi putin mai mare")
-    road: { y: 173, em: 25, w: 214 },
+    road: { y: 161, em: 25, w: 214 },
     // 0.49.1: no line, the arrival time and the time left bigger ("Fara linie si ora si minutele mai mari")
     line: null,
     next: null,
-    eta: { y: 215, em: 23, w: 210 },
+    // 0.49.1: the rows 12 px higher: more room under the arrival ("Spatiul ... pare prea mic")
+    eta: { y: 203, em: 23, w: 210 },
 };
 /** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
  *  card and puts the car in the rest, so b8pc1 (wider to the left) moved the car right ("ai dat-o mai in dreapta"):
