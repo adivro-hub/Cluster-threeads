@@ -2,6 +2,14 @@
 
 Newest first. No personal data (the repo is becoming public).
 
+## Unreleased: 0.48.0, over the limit: the sign flashes red, the card stays black
+
+- The user: "bg ramane negru, cercul cu limita devine rosu si palpaie 5 secunde. Atentie, daca intre timp viteza scade
+  sub limita, atunci se opreste. Acum palpaitul continua." Over the limit the sign's red face (a red disc, the number in
+  white; its own layer over the sign, refs.limitRed) flashes twice a second for 5 s (ALERT_MS), every layout; the
+  sign itself stays on. Under the limit again: it stops at once (it went on to its end before).
+- The red card of 0.41-0.47 is gone (its picture, G.tower.red), the speed stays white.
+
 ## 0.47.0 (31.12.2026): over the limit: the card red, the speed blinking
 
 - The user: "N-as vrea sa mai palpaie tot ala, este static, dar sa palpaie viteza si sa se coloreze toata cu rosu, cu

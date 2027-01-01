@@ -39,11 +39,12 @@ const LIMIT = { x: 1468, y: 317, w: 100, ring: 10, em: 36, em3: 30 };
 // 0.31.4: a camera sign stays on to LIMIT_MS, then goes away by itself (a map limit stays: steady)
 // 0.35.8: it blinks (1 s period) only when the speed goes over it, for LIMIT_OVER_MS ("blincane doar daca am viteza mai
 // mare ca limita. Doar 3 secunde"); a new sign no longer blinks
-const LIMIT_BLINK_MS = 3000, LIMIT_MS = 10000;
-// 0.47.0: G, over the limit: the speed's card red, still, for RED_MS; the speed in black on it blinks twice a second
-// (RED_BLINK_MS a period); the sign stays on ("N-as vrea sa mai palpaie tot ala ... sa palpaie viteza ... 5 secunde de
-// 2 ori pe secunda")
-const RED_MS = 5000, RED_BLINK_MS = 500;
+const LIMIT_MS = 10000;
+// 0.48.0: over the limit the sign flashes red (a red disc, the number in white, and back) twice a second for ALERT_MS,
+// in every layout; the card stays black (0.41-0.47's red card is gone); it stops at once when the speed is under the
+// limit again ("bg ramane negru, cercul cu limita devine rosu si palpaie 5 secunde ... daca ... viteza scade sub
+// limita, atunci se opreste")
+const ALERT_MS = 5000, ALERT_BLINK_MS = 500;
 
 const GRACE_MS = 8000;
 /** At most this many value updates per second (the rest are folded into the last one). */
@@ -1586,15 +1587,6 @@ class Theme extends EventEmitter {
         }
         const tower = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: px, y: Tw.y, w: pw, h: Tw.h, iw: pw, ih: Tw.h, fps: 1, visible: true });
         send(tower, pic);
-        // 0.41.0: the tower in red, over it while the speed is over the limit ("cand viteza e depasita ... acel card sa
-        // palpaie totul in rosu, cateva secunde"): the same shape (outline, the foot down to the bottom), shown with the
-        // sign's blink (limitStep)
-        const RED = G.tower.red;
-        // 0.41.1: only the card itself, not its foot down beside COMFORT / P ("Nu vreau partea de jos in rosu")
-        const RH = Tw.top - 1, rc = new Canvas(Tw.w, RH);
-        for (let i = 0; i < RH * Tw.w * 4; i += 4) if (tc.d[i + 3]) { rc.d[i] = RED[0]; rc.d[i + 1] = RED[1]; rc.d[i + 2] = RED[2]; rc.d[i + 3] = tc.d[i + 3]; }
-        const towerRed = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: Tw.x, y: Tw.y, w: Tw.w, h: RH, iw: Tw.w, ih: RH, fps: 1, visible: false });
-        send(towerRed, rc);
         // 0.35.3: the song's dark corner (shown with the song); 0.38.1: none when the layout has none (G.corner.off)
         let corner = null;
         if (!G.corner.off) {
@@ -1608,7 +1600,7 @@ class Theme extends EventEmitter {
         corner = cr.image({ target: 'panel', klass: 'overlay', z: 1, x: CO.x, y: CO.y, w: CO.w, h: CO.h, iw: cw, ih: ch, fps: 1, visible: false });
         send(corner, cc);
         }
-        this.refs.g = { fade: fade, band: band, tower: tower, towerRed: towerRed, corner: corner };
+        this.refs.g = { fade: fade, band: band, tower: tower, corner: corner };
         if (this.gSide && G.side.gauges) {
             // 0.35.5: two upright gauges (tank, oil) on the strip, each a picture sent on change; their icons once
             const GG = G.side.gauges, mk = (x) => cr.image({ target: 'panel', klass: 'overlay', z: 2, x: x, y: GG.y, w: GG.w, h: GG.h, iw: GG.w, ih: GG.h, fps: 1, visible: false });
@@ -2502,7 +2494,7 @@ class Theme extends EventEmitter {
     /**
      * 0.31.2: the speed limit the front camera read (the user's Figma 290:581: a red ring, a white disc, the number;
      * left of the speed). 0.31.4 (the user: the last value stayed, "chiar si cand camera nu mai vede nimica"): each new
-     * sign blinks LIMIT_BLINK_MS, stays on to LIMIT_MS, then goes by itself; n 0 / null (the limit's end): hidden now.
+     * sign stays on to LIMIT_MS, then goes by itself; n 0 / null (the limit's end): hidden now.
      * One picture with the number drawn in (one layer), redrawn when the number changes. Hidden while a BC card is open.
      */
     setLimit(n, steady) {
@@ -2524,6 +2516,13 @@ class Theme extends EventEmitter {
             [0, 1].forEach((dx) => A.drawTextIn('inter', cv, String(n), r - 0.5 + dx, Math.round(r + size * 0.36), size, '#141414', 'center'));
             if (!this.refs.limit) this.refs.limit = this.cr.image({ target: 'panel', klass: 'overlay', z: 6, x: P.x, y: P.y, w: P.w, h: P.w, iw: P.w, ih: P.w, fps: 1, visible: false });
             this.cr.pixels(this.refs.limit, null, Buffer.from(cv.d.buffer, cv.d.byteOffset, cv.d.length));
+            // 0.48.0: its red face over it, shown while it flashes: a red disc, the number in white
+            const rv = new Canvas(P.w, P.w);
+            rv.clear([0, 0, 0, 0]);
+            rv.circle(r, r, r, [219, 33, 28, 255]);
+            [0, 1].forEach((dx) => A.drawTextIn('inter', rv, String(n), r - 0.5 + dx, Math.round(r + size * 0.36), size, '#ffffff', 'center'));
+            if (!this.refs.limitRed) { this.refs.limitRed = this.cr.image({ target: 'panel', klass: 'overlay', z: 7, x: P.x, y: P.y, w: P.w, h: P.w, iw: P.w, ih: P.w, fps: 1, visible: false }); this.limitRedOn = false; }
+            this.cr.pixels(this.refs.limitRed, null, Buffer.from(rv.d.buffer, rv.d.byteOffset, rv.d.length));
         }
         if (n !== this.limitN) this.limitOver = false;   // a new limit: compared afresh
         this.limitN = n; this.limitT0 = this.now();
@@ -2537,45 +2536,18 @@ class Theme extends EventEmitter {
 
     /** One step of the limit's blink (the timer, every 100 ms; tests call it with at). */
     limitStep(at) {
-        if (this.limitT0 == null) { this._limitVis(); this._towerRed(false); this._speedAlert(null); return; }
+        if (this.limitT0 == null) { this.limitRed = false; this._limitVis(); return; }
         const t = at === undefined ? this.now() : at, e = t - this.limitT0;
-        // (G: the red card with the speed blinking, RED_MS; the other layouts: the sign blinks, LIMIT_BLINK_MS)
-        const red = !!(this.refs.g && this.refs.g.towerRed);
-        const be = this.limitBlinkT0 == null ? null : t - this.limitBlinkT0, blinking = be != null && be >= 0 && be < (red ? RED_MS : LIMIT_BLINK_MS);
-        this._towerRed(blinking);
-        this._speedAlert(red && blinking ? ((be % RED_BLINK_MS) < RED_BLINK_MS / 2 ? 'on' : 'off') : null);
-        this.limitLit = e >= 0 && (this.limitSteady || e < LIMIT_MS) && (red || !blinking || (be % 1000) < 500);
+        const be = this.limitBlinkT0 == null ? null : t - this.limitBlinkT0, blinking = be != null && be >= 0 && be < ALERT_MS;
+        this.limitRed = blinking && (be % ALERT_BLINK_MS) < ALERT_BLINK_MS / 2;
+        this.limitLit = e >= 0 && (this.limitSteady || e < LIMIT_MS);
         if (e >= LIMIT_MS && !this.limitSteady) { this.limitN = 0; this.limitT0 = null; }
         this._limitVis();
         // steady: the timer is only needed while it blinks
         if ((this.limitT0 == null || (this.limitSteady && !blinking)) && this.limitTick) { clearInterval(this.limitTick); this.limitTick = null; }
     }
 
-    /** 0.47.0: the speed on the red card: 'on' black, 'off' hidden (its blink), null as always (white, shown). */
-    _speedAlert(state) {
-        if ((this.speedAlertOn || null) === state) return;
-        const was = this.speedAlertOn || null;
-        this.speedAlertOn = state;
-        const r = this.refs.speed, g = this.v.gauges && this.v.gauges.speed;
-        if (!r || !g) return;
-        const black = state !== null;
-        if ((was !== null) !== black) {
-            if (r.num) this.cr.uniform(r.num, 'u_color', black ? [0, 0, 0, 1] : g.num.color || [1, 1, 1, 1]);
-            // the unit in black too, sent again (a small image)
-            (g.label ? [g.label] : []).forEach((lb, i) => { if (r.labels[i]) this.cr.pixels(r.labels[i], null, this.art.label(lb.text, lb.w, lb.h, black ? '#000000' : lb.color, lb.align)); });
-        }
-        if (r.num) this.cr.set(r.num, { visible: state !== 'off' });
-    }
-
-    /** 0.41.0: G's speed card red (over the limit) or not; only on change. */
-    _towerRed(on) {
-        const ref = this.refs.g && this.refs.g.towerRed;
-        if (!ref || !!this.towerRedOn === on) return;
-        this.towerRedOn = on;
-        this.cr.set(ref, { visible: on });
-    }
-
-    /** 0.35.8: the speed (shown units) against the limit: going over it starts LIMIT_BLINK_MS of blinking, once per crossing. */
+    /** 0.35.8: the speed (shown units) against the limit: going over it starts ALERT_MS of the red flashing, once per crossing. */
     _limitOver(speed) {
         if (speed == null || !isFinite(speed)) return;
         this.speedShown = speed;
@@ -2583,7 +2555,8 @@ class Theme extends EventEmitter {
         const over = Math.round(speed) > this.limitN;
         if (over === !!this.limitOver) return;
         this.limitOver = over;
-        if (!over) return;
+        // under the limit again: the flashing stops at once
+        if (!over) { if (this.limitBlinkT0 != null) { this.limitBlinkT0 = null; this.limitStep(); } return; }
         this.limitBlinkT0 = this.now();
         this.limitStep();
         if (this.timers && !this.limitTick) {
@@ -2597,6 +2570,8 @@ class Theme extends EventEmitter {
         // 0.36.0: G's tyre card is on the left, the limit stays in the tower
         const on = !!this.limitN && this.limitT0 != null && !!this.limitLit && !(this.bcState && this.bcState.mode && !this.g);
         if (on !== this.limitOn) { this.limitOn = on; this.cr.set(this.refs.limit, { visible: on }); }
+        const red = on && !!this.limitRed;
+        if (this.refs.limitRed && red !== !!this.limitRedOn) { this.limitRedOn = red; this.cr.set(this.refs.limitRed, { visible: red }); }
     }
 
     /** One step of the sign (the timer, every 100 ms; tests call it). */

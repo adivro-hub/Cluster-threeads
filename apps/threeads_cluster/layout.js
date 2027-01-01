@@ -674,7 +674,7 @@ const G = {
     // 0.35.0 (the user's Figma 314:727): no oil / rpm lines, so 35 px lower (y 498)
     // 0.41.0: red: the card blinking over the speed limit
     // 0.41.1: pure black, opaque (was [5, 7, 12, 240])
-    tower: { x: 1189, y: 498, w: 292, h: 223, top: 162, r: 18, color: [0, 0, 0, 255], line: [255, 255, 255, 40], red: [214, 32, 28] },
+    tower: { x: 1189, y: 498, w: 292, h: 223, top: 162, r: 18, color: [0, 0, 0, 255], line: [255, 255, 255, 40] },
     // 0.34.3: no band on the left: the time under the title; the cover square left of the three rows ("in stanga lor,
     // cover-ul"); without a cover the rows start at noCoverX
     // 0.35.0 (the user's Figma 315:60): the cover 132 px, the rows at x 220

@@ -1926,14 +1926,14 @@ test('0.31.2: the camera speed limit: shown with a limit, hidden at its end and 
     th.setBc(1); assert.ok(!vis(), 'the BC card open: hidden');
     th.setBc(0); assert.ok(vis(), 'the BC card closed: back');
     th.setLimit(0); assert.ok(!vis(), 'the end of the limit: hidden');
-    // 0.35.8: a new sign no longer blinks; it blinks (1 s period) for 3 s only when the speed goes over it; on to 10 s
-    th.setLimit(90); const t0 = th.limitT0;
-    th.limitStep(t0 + 700); assert.ok(vis(), 'a new sign: on, no blink');
-    th.setValues(85, 1500); th.limitStep(t0 + 700); assert.ok(vis(), 'under the limit: no blink');
+    // 0.35.8: a new sign no longer blinks; 0.48.0: over it, its red face flashes (the sign itself stays on); on to 10 s
+    th.setLimit(90); const t0 = th.limitT0, redVis = () => cr.layers.get(th.refs.limitRed).opts.visible;
+    th.limitStep(t0 + 700); assert.ok(vis() && !redVis(), 'a new sign: on, no flash');
+    th.setValues(85, 1500); th.limitStep(t0 + 700); assert.ok(vis() && !redVis(), 'under the limit: no flash');
     th.setValues(97, 1500);
-    th.limitStep(t0 + 200); assert.ok(vis(), 'over the limit: blink on');
-    th.limitStep(t0 + 700); assert.ok(!vis(), 'blink off');
-    th.limitStep(t0 + 3500); assert.ok(vis(), 'after 3 s: on');
+    th.limitStep(t0 + 200); assert.ok(vis() && redVis(), 'over the limit: red');
+    th.limitStep(t0 + 300); assert.ok(vis() && !redVis(), 'flash off, the sign on');
+    th.limitStep(t0 + 5500); assert.ok(vis() && !redVis(), 'after 5 s: on');
     th.setValues(97, 1500); th.limitStep(t0 + 4700); assert.ok(vis(), 'still over: no new blink');
     th.limitStep(t0 + 10000); assert.ok(!vis(), 'after 10 s: gone');
     th.limitStep(t0 + 12000); assert.ok(!vis(), 'stays gone');
@@ -2065,23 +2065,23 @@ test('0.39.4: G with no distance: "toward" on one line, the street on the next, 
     th.stop();
 });
 
-test('0.47.0: over the limit G\'s speed card is red, still, for 5 s; the speed on it black, blinking twice a second; the sign on', () => {
-    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'g' }).build();
-    const red = th.refs.g.towerRed, vis = () => cr.layers.get(red).opts.visible !== false;
-    const num = th.refs.speed.num, numVis = () => cr.layers.get(num).opts.visible !== false, numCol = () => cr.layers.get(num).uniforms.u_color.join(',');
-    const sign = () => !!th.limitLit;
-    const O = cr.layers.get(red).opts, T = L.G.tower;
-    assert.ok(O.x === T.x && O.y === T.y && O.w === T.w && O.h === T.top - 1 && !vis(), 'over the card only (0.41.1: not its foot beside COMFORT), hidden');
-    th.setLimit(50); const t0 = th.limitT0;
-    th.setValues(45, 1500); th.limitStep(t0 + 200); assert.ok(!vis() && numVis(), 'under the limit: black card, the speed shown');
-    const white = numCol();
-    th.setValues(60, 1500); th.limitStep(t0 + 200);
-    assert.ok(vis() && numVis() && numCol() === '0,0,0,1' && sign(), 'over: red, the speed black, the sign on');
-    th.limitStep(t0 + 300); assert.ok(vis() && !numVis() && sign(), 'the speed blinks off, the card stays red, the sign on');
-    th.limitStep(t0 + 550); assert.ok(vis() && numVis(), 'on again half a second after it came on');
-    th.limitStep(t0 + 4900); assert.ok(vis(), 'still red near 5 s');
-    th.limitStep(t0 + 5300); assert.ok(!vis() && numVis() && numCol() === white && sign(), 'after 5 s: black, the speed white again, though still over');
-    th.setLimit(0); assert.ok(!vis() && numVis() && numCol() === white, 'no limit: as always');
+test('0.48.0: over the limit the sign flashes red twice a second for 5 s, the card stays black; under the limit it stops', () => {
+    let T = 0;
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => T, timers: false, cardStyle: 'g' }).build();
+    assert.ok(!th.refs.g.towerRed, 'no red card any more');
+    th.setLimit(50);
+    const red = th.refs.limitRed, sign = th.refs.limit, vis = (ref) => cr.layers.get(ref).opts.visible !== false;
+    th.setValues(45, 1500); th.limitStep(200); assert.ok(vis(sign) && !vis(red), 'under the limit: the sign as always');
+    T = 1000; th.setValues(60, 1500);
+    th.limitStep(1100); assert.ok(vis(sign) && vis(red), 'over: red');
+    th.limitStep(1300); assert.ok(vis(sign) && !vis(red), 'back to white a quarter second later');
+    th.limitStep(1550); assert.ok(vis(red), 'red again');
+    th.limitStep(5700); assert.ok(vis(red), 'still flashing near 5 s');
+    th.limitStep(6100); assert.ok(vis(sign) && !vis(red), 'after 5 s: as always, though still over');
+    T = 7000; th.setValues(45, 1500); T = 8000; th.setValues(70, 1500); th.limitStep(8100); assert.ok(vis(red), 'a new crossing: it flashes again');
+    T = 9000; th.setValues(48, 1500); assert.ok(vis(sign) && !vis(red), 'under the limit in the middle of it: stops at once');
+    th.limitStep(9100); assert.ok(!vis(red), 'and stays stopped');
+    th.setLimit(0); assert.ok(!vis(sign) && !vis(red), 'no limit: hidden');
     th.stop();
 });
 
