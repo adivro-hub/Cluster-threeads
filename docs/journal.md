@@ -2,7 +2,7 @@
 
 Newest first. No personal data (the repo is becoming public).
 
-## Unreleased: 0.49.2, one Part: the circle with CarPlay, Android Auto's own card
+## 0.49.2 (01.01.2027): one Part: the circle with CarPlay, Android Auto's own card
 
 - "2 si 3 sunt acelasi ... Nu putem face o singura optiune?": the setting "Card" is gone (hidden; a saved "none" reads
   as the circle): Part shows our circle with CarPlay; with Android Auto ours is off (as before) and Google draws its own
