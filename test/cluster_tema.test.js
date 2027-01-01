@@ -2213,7 +2213,7 @@ test('0.49.0: Part + turn card: the circle centred on the M stripes halfway down
     th.setAaGuiding(false);
     th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm', road: 'Calea Victoriei' });
     const r = th.refs.turn, bg = cr.layers.get(r.bg).opts, cx = bg.x + bg.w / 2, cy = bg.y + bg.h / 2;
-    assert.ok(Math.abs(cx - L.slantX(L.B8, 360)) <= 8 && Math.abs(cy - 360) <= 1, 'on the stripes: ' + cx + ' vs ' + L.slantX(L.B8, 360));
+    assert.ok(Math.abs(cx - L.slantX(L.B8, cy)) <= 8 && Math.abs(cy - (L.NONE.limit.y + L.NONE.limit.w / 2)) <= 1, 'on the stripes, on the speed\'s line: ' + cx + ',' + cy);
     // 0.49.1: the limit left of the speed as before, the circle (280) ends before it; no next-turn row
     th.setLimit(50);
     const lo = cr.layers.get(th.refs.limit).opts;
