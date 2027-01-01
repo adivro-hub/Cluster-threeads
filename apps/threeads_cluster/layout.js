@@ -884,16 +884,17 @@ const GC = {
         day: { fill: [255, 255, 255, 250], ring: [0, 0, 0, 40], text: [0.04, 0.05, 0.06, 1], dim: [0.29, 0.32, 0.36, 1], line: [0, 0, 0, 40] } },
     // positions inside the circle (y: the top of each text layer); the sign's top (its drawn part) at arrow.y + arrow.top
     // whatever its shape (0.49.1: "Verifica paddingul si la alte indicatoare de viraj")
-    arrow: { y: 66, w: 54, top: 0 },
-    dist: { y: 124, em: 48 },
+    arrow: { y: 61, w: 54, top: 0 },
+    dist: { y: 119, em: 48 },
     // 0.49.1: the street bigger ("Strada Plopilor poate fi putin mai mare")
-    road: { y: 186, em: 25, w: 290 },
+    road: { y: 181, em: 25, w: 290 },
     line: null,
     next: null,
     // 0.49.1: the rows 12 px higher: more room under the arrival ("Spatiul ... pare prea mic")
-    eta: { y: 228, em: 23, w: 240 },
+    // 0.49.2: 10 px more between the street and the arrival ("Mai pune 10px intre strada si rezumat"), the block centred
+    eta: { y: 233, em: 23, w: 240 },
     // 0.49.1: a street on two lines: the sign smaller so both fit ("Daca sunt doua randuri, sa se faca si sageata mai mica")
-    two: { arrow: { y: 63, w: 46, top: 0 }, dist: 111, road: 173, road2: 203, eta: 243, w2: 272 },
+    two: { arrow: { y: 58, w: 46, top: 0 }, dist: 106, road: 168, road2: 198, eta: 248, w2: 272 },
     // the speed limit beside the speed, 5 px right of NONE's
     limit: { x: GC_LIMIT_X, y: 284, w: 100, ring: 10, em: 36, em3: 30 },
 };

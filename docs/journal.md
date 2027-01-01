@@ -17,6 +17,7 @@ Newest first. No personal data (the repo is becoming public).
   "149" (x ~1609); the rows moved down with it, the street 290 wide. "km/h" under the smaller digits.
   Then 40 px further left ("Cercul mai in stanga", three renders, "40 px mai in stanga"): the stripes through its
   right half, 75 px to the limit.
+  10 px more between the street and the arrival ("Mai pune 10px intre strada si rezumat"), the block centred.
 - preview.js: PREVIEW_PHOTO=<1920x720 RGBA> puts a map photographed in the car in the map's window.
 
 ## 0.49.1 (01.01.2027): Part's circle smaller on the speed's line, 35 px to the limit, the car further left; no "Circle"
