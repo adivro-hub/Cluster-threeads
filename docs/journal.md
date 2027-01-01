@@ -12,6 +12,8 @@ Newest first. No personal data (the repo is becoming public).
   put it at ~500), Android Auto b8wl (Part +
   song's of 0.48, its card whole); the phone last seen at build, setGPhone on a change (from its next connection).
 - Settings: two layouts (Full map, Part).
+- Part's BC cards (consumption, pressure: NONE.bc.card, x 1060..1570) sit where the circle is: the circle hides while one
+  is open, back when it closes (previews pc-bc-cons, pc-bc-tyres).
 - By day the map's vignette (110 px to black at the stripes and at the bottom) is 12 px: on the light map it was a dark
   grey band ("pe alb, umbra aceea de pe harta ... este prea inchisa si vizibila", the user's photo).
 - Part: the speed's digits 104 px (were 128) and the circle bigger ("In part, vreau viteza font mai mic si cercul mai

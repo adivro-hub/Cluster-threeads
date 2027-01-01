@@ -1755,6 +1755,7 @@ class Theme extends EventEmitter {
         b.mode = mode;
         this._limitVis();   // 0.31.2: the speed limit sign hides under an open BC card
         this._mediaVis();
+        if (this.circle) this._turnAgain();   // 0.49.2: Part's circle makes room for an open BC card (same place)
         const card = mode === 1 || mode === 2, was = old === 1 || old === 2;
         const items = (m) => Object.keys(r.t[m]).map((k) => r.t[m][k]).concat(r.parts[m]);
         // 0.20.0 (Figma 137:244-137:420): the card fades in when it appears; going away it is hidden at once.
@@ -2036,7 +2037,9 @@ class Theme extends EventEmitter {
         const small = this.fonts.small, sh = this.turnShown, C = this.C;
         const off = this.carSt || (this.cardOff && this.etaOff);
         const full = off ? null : T.cardView(m, dest, this.now(), null, 0, this.timeFormat);
-        const card = full && !this.cardOff ? full : null, tripVis = !!full && !this.etaOff;
+        // (0.49.2: hidden while a BC card is open: it sits where the circle is)
+        const bcOpen = !!(this.bcState && (this.bcState.mode === 1 || this.bcState.mode === 2));
+        const card = full && !this.cardOff && !bcOpen ? full : null, tripVis = !!full && !this.etaOff;
         const vis = !!card;
         sh.visible = vis;
         [r.bg, r.arrow, r.dist[0], r.dist[1]].forEach((x) => this._vis(x, vis));
