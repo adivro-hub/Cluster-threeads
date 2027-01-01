@@ -868,27 +868,31 @@ function gSideView(v) {
 const GC_PART_Y = 284 + 50;   // NONE.limit: y 284, 100 high
 // 0.49.1: 30 px bigger towards the left ("Poti mari putin cercul spre stanga. Cu vreo 30px"): the right edge where it
 // was (clear of the limit), the centre 15 px left, the texts as they were, centred in it; the arrow smaller (54)
-// 0.49.1: 35 px between the circle and the limit and between the limit and the speed's first digit (three digits: x
-// 1560; "35px la fiecare, cercul mai in stanga"): the limit at 1425 (NONE's 1420), the circle's right edge at 1390
-const GC_LIMIT_X = 1560 - 35 - 100;
-const GC_PART = { cx: GC_LIMIT_X - 35 - 149, cy: GC_PART_Y, d: 298 };
+// 0.49.1: 35 px between the circle and the limit and between the limit and the speed's first digit (three digits;
+// "35px la fiecare, cercul mai in stanga"). 0.49.2: the speed's digits 104 px (were 128: "viteza font mai mic si cercul
+// mai mare"): "149" from x ~1609, so the limit at 1474 and the circle, its left edge kept (1092), 347 wide to 1439
+const GC_SPEED = { h: 104, firstX: 1609 };
+const GC_LIMIT_X = GC_SPEED.firstX - 35 - 100;
+const GC_PART_D = GC_LIMIT_X - 35 - 1092;
+const GC_PART = { cx: 1092 + GC_PART_D / 2, cy: GC_PART_Y, d: GC_PART_D };
 const GC = {
     part: GC_PART,
+    speed: GC_SPEED,
     circle: {
         night: { fill: [12, 16, 24, 240], ring: [255, 255, 255, 46], text: [1, 1, 1, 1], dim: [0.62, 0.66, 0.72, 1], line: [255, 255, 255, 36] },
         day: { fill: [255, 255, 255, 250], ring: [0, 0, 0, 40], text: [0.04, 0.05, 0.06, 1], dim: [0.29, 0.32, 0.36, 1], line: [0, 0, 0, 40] } },
     // positions inside the circle (y: the top of each text layer); the sign's top (its drawn part) at arrow.y + arrow.top
     // whatever its shape (0.49.1: "Verifica paddingul si la alte indicatoare de viraj")
-    arrow: { y: 41, w: 54, top: 0 },
-    dist: { y: 99, em: 48 },
+    arrow: { y: 66, w: 54, top: 0 },
+    dist: { y: 124, em: 48 },
     // 0.49.1: the street bigger ("Strada Plopilor poate fi putin mai mare")
-    road: { y: 161, em: 25, w: 250 },
+    road: { y: 186, em: 25, w: 290 },
     line: null,
     next: null,
     // 0.49.1: the rows 12 px higher: more room under the arrival ("Spatiul ... pare prea mic")
-    eta: { y: 203, em: 23, w: 210 },
+    eta: { y: 228, em: 23, w: 240 },
     // 0.49.1: a street on two lines: the sign smaller so both fit ("Daca sunt doua randuri, sa se faca si sageata mai mica")
-    two: { arrow: { y: 38, w: 46, top: 0 }, dist: 86, road: 148, road2: 178, eta: 218, w2: 236 },
+    two: { arrow: { y: 63, w: 46, top: 0 }, dist: 111, road: 173, road2: 203, eta: 243, w2: 272 },
     // the speed limit beside the speed, 5 px right of NONE's
     limit: { x: GC_LIMIT_X, y: 284, w: 100, ring: 10, em: 36, em3: 30 },
 };

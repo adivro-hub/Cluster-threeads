@@ -12,6 +12,9 @@ Newest first. No personal data (the repo is becoming public).
 - Settings: two layouts (Full map, Part).
 - By day the map's vignette (110 px to black at the stripes and at the bottom) is 24 px: on the light map it was a dark
   grey band ("pe alb, umbra aceea de pe harta ... este prea inchisa si vizibila", the user's photo).
+- Part: the speed's digits 104 px (were 128) and the circle bigger ("In part, vreau viteza font mai mic si cercul mai
+  mare"): the circle's left edge kept (1092), 347 wide to 35 px before the limit (x 1474), the limit 35 px before
+  "149" (x ~1609); the rows moved down with it, the street 290 wide. "km/h" under the smaller digits.
 - preview.js: PREVIEW_PHOTO=<1920x720 RGBA> puts a map photographed in the car in the map's window.
 
 ## 0.49.1 (01.01.2027): Part's circle smaller on the speed's line, 35 px to the limit, the car further left; no "Circle"

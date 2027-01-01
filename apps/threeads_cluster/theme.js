@@ -190,6 +190,13 @@ class Theme extends EventEmitter {
             // 0.49.0: Part + turn card: the circle on the stripes, the car further left (CarPlay); 0.49.2: Android Auto (its
             // own card, ours off) keeps Part + song's map, b8wl: its card whole by the stripes
             if (this.partCard) { this.gPhone = o.gPhone || null; this.v = Object.assign({}, this.v, { map: this._partMap(this.gPhone) }); }
+            // 0.49.2: the speed's digits smaller beside the circle (GC.speed: right edge and middle kept), "km/h" under them
+            if (this.partCard) {
+                const sp = this.v.gauges.speed, H = L.GC.speed.h, ny = Math.round(sp.num.y + (sp.num.h - H) / 2), dy = ny + H - (sp.num.y + sp.num.h);
+                this.v = Object.assign({}, this.v, { gauges: Object.assign({}, this.v.gauges, { speed: Object.assign({}, sp, {
+                    box: Object.assign({}, sp.box, { y: ny, h: H }), num: Object.assign({}, sp.num, { y: ny, h: H }),
+                    label: sp.label ? Object.assign({}, sp.label, { y: sp.label.y + dy + 6 }) : sp.label }) }) });
+            }
             // 0.49.2: by day the map's vignette (110 px to black at the stripes and at the bottom) a dark grey band on the
             // light map ("pe alb, umbra aceea ... este prea inchisa si vizibila"): a short one
             if (this.noCard && !this.g && this.dayLook) this.v = Object.assign({}, this.v, { map: Object.assign({}, this.v.map, { vig: 24 }) });
