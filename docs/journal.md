@@ -8,11 +8,13 @@ Newest first. No personal data (the repo is becoming public).
   as the circle): Part shows our circle with CarPlay; with Android Auto ours is off (as before) and Google draws its own
   card in the map, at the safe area's right edge, centred up / down (~x 580-1040 by the stripes), the car left of it.
 - BC in Part ("Vreau sa apara in acelasi cerc ... A 3-a apasare revine la viraj sau dispare pe android"): the
-  button now goes pressure, consumption, back. Both show in the turn's circle (GC.bc), dark as Full's tyre card.
-  Pressure: the car seen from above, the pressures and temperatures beside it, the wheel dots. Consumption: the
-  average big, the instant one and the average speed. They also show with no route; on the third press the turn
-  comes back, or nothing (Android Auto, no route). The speed limit stays beside the speed. The content is at least
-  30 px from the rim, as in the turn ("nu vreau padding interior mai mic de 20"). Same layer count (57 with the song).
+  button now goes pressure, instant consumption, back. The pressure shows in the turn's circle (GC.bc), dark as
+  Full's tyre card: the car seen from above, the pressures and temperatures beside it, the wheel dots. It also shows
+  with no route. The content is at least 30 px from the rim, as in the turn ("nu vreau padding interior mai mic de
+  20"). Step 2 keeps the turn and shows the instant consumption in the bottom row, in the average's place, as Full's
+  strip ("Ala de consum nu imi place ... sa se schimbe cifrele din dreapta jos"). It is written like the average
+  ("6.8 l", standing "0.9 l/h"): "6.8 l/100" took the row into BMW's COMFORT / P hole. On the third press the turn
+  comes back, or nothing (Android Auto, no route). The speed limit stays beside the speed. Layers: 50 with the song.
 - Part's map by the phone kind (as G's): CarPlay b8pc3 (the circle's: x 200..892, narrow, so CarPlay centres the car at
   ~546, midway between the map's left edge and the circle: "Rosu cu galben ar cam trebui sa fie egale"; b8pc2 of 0.49.1
   put it at ~500), Android Auto b8wl (Part +

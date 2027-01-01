@@ -331,7 +331,8 @@ function main() {
                 ['a-1', 'A1 spre Pitești', 'RIGHT'], ['a-2', 'A1 Autostrada București - Pitești spre Sibiu', 'RIGHT'],
                 ['dj-1', 'DJ401 Bulevardul 1 Mai', 'LEFT'], ['dj-2', 'DJ401 Șoseaua Olteniței spre Popești-Leordeni', 'LEFT']]
                 .map((e) => ['pc-sim-' + e[0], Object.assign({ turn: { kind: 'turn', dir: e[2], dist: '2.4', unit: 'km', road: e[1] }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 149 })]),
-            ['pc-bc-cons', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '2.4', unit: 'km', road: 'A1 spre Pitești' }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130, bc: 2, tank: 52, temps: [4, 92], range: 611, cons: [7.4, null], avgSpeed: 58, inst: { n: 6.8, u: 'l/100' }, tyres: [[2.4, 2.4, 2.5, 2.5], [2.4, 2.4, 2.5, 2.5]] }, sg, { speed: 124 })],   // 0.49.2: the circle makes room
+            ['pc-bc-cons', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '2.4', unit: 'km', road: 'A1 spre Pitești' }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130, bc: 2, tank: 52, temps: [4, 92], range: 611, cons: [7.4, null], avgSpeed: 58, inst: { n: 6.8, u: 'l/100' }, tyres: [[2.4, 2.4, 2.5, 2.5], [2.4, 2.4, 2.5, 2.5]] }, sg, { speed: 124 })],   // 0.49.2: the instant consumption bottom right, the turn stays
+            ['pc-bc-cons-stop', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '2.4', unit: 'km', road: 'A1 spre Pitești' }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130, bc: 2, tank: 52, temps: [4, 92], range: 611, cons: [7.4, null], avgSpeed: 58, inst: { n: 0.9, u: 'l/h' }, tyres: [[2.4, 2.4, 2.5, 2.5], [2.4, 2.4, 2.5, 2.5]] }, sg, { speed: 0 })],   // 0.49.2: the instant consumption bottom right, the turn stays
             ['pc-bc-tyres', Object.assign({ turn: { kind: 'turn', dir: 'RIGHT', dist: '2.4', unit: 'km', road: 'A1 spre Pitești' }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130, bc: 1, tank: 52, temps: [4, 92], range: 611, cons: [7.4, null], tyres: [[2.4, 2.4, 2.5, 2.2], [2.4, 2.4, 2.5, 2.5], [27, 27, 28, 26]] }, sg, { speed: 124 })],
             ['pc-sim-day-1', Object.assign({ cardDay: 'day', turn: { kind: 'turn', dir: 'RIGHT', dist: '2.4', unit: 'km', road: 'A1 spre Pitești' }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 149 })],
             ['pc-sim-day-2', Object.assign({ cardDay: 'day', turn: { kind: 'turn', dir: 'LEFT', dist: '2.4', unit: 'km', road: 'DJ401 Șoseaua Olteniței spre Popești-Leordeni' }, dest: { travelS: 4200, distM: 96000 }, cardStyle: 'card', carplay: true, lang: 'ro', limit: 130 }, sg, { speed: 149 })],
@@ -433,7 +434,7 @@ function main() {
         if (s.tank != null) th.setTank(s.tank);
         if (s.tyres) th.setTyres(s.tyres[0], s.tyres[1], s.tyres[2]);
         if (s.avgSpeed != null) th.setAvgSpeed(s.avgSpeed);
-        if (s.bc) th.setBc(s.bc);
+        if (s.bc) th.setBc(th.circle && s.bc === 2 ? 0 : s.bc);   // 0.49.2: Part's step 2 is the bottom row (main.js bcApply)
         if (s.temps) th.setTemps(s.temps[0], s.temps[1]);
         if (s.inst) th.setInstCons(s.inst);
         if (s.warn) th.setWarn(s.warn);
@@ -447,7 +448,7 @@ function main() {
             th.setCover({ width: W, height: W, data: d });
         }
         if (s.volume !== undefined) th.setVolume(s.volume);   // 0.22.10
-        if (s.inst) { th.setInstCons(s.inst); th.setConsInst(true); }   // 0.44.0
+        if (s.inst) { th.setInstCons(s.inst); if (th.g || (th.circle && s.bc === 2)) th.setConsInst(true); }   // 0.44.0 (0.49.2: Part's BC step 2)
         if (s.limit !== undefined) { th.setLimit(s.limit); th.limitStep(th.limitT0 + (s.blink ? (typeof s.blink === 'number' ? s.blink : 200) : 6000)); }   // 0.31.2; 0.31.4: past the blink; 0.41.0: s.blink, in it
         if (s.progress) th.setProgress(s.progress);
         if (s.drive) th.setDrive(s.drive);

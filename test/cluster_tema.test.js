@@ -2228,7 +2228,7 @@ test('0.49.0: Part + turn card: the circle centred on the M stripes halfway down
     th.stop();
 });
 
-test('0.49.2: Part: the BC button in the turn\'s circle (pressure, consumption, the turn again); with no route too; the limit stays', () => {
+test('0.49.2: Part: the BC pressure in the turn\'s circle, the instant consumption bottom right, the turn again; with no route too; the limit stays', () => {
     const realArt = require('../apps/threeads_cluster/art');
     const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'card', art: realArt }).build();
     th.setAaGuiding(false);
@@ -2251,10 +2251,16 @@ test('0.49.2: Part: the BC button in the turn\'s circle (pressure, consumption, 
         if (l.kind !== 'text') c.forEach((p) => assert.ok(Math.hypot(p[0] - cx, p[1] - cy) < A.d / 2, 'wholly inside'));
     });
     assert.ok(vis(th.refs.limit), 'the limit beside the speed stays');
-    th.setBc(2);
-    assert.ok(vis(b.card) && vis(b.t[2].cons) && !vis(b.car) && !vis(b.t[1].fl) && !vis(r.bg), 'consumption in the same circle');
-    th.setBc(0);
+    // step 2 (main.js bcApply): the circle gives back the turn, the bottom row's consumption is the instant one
+    assert.deepStrictEqual(Object.keys(b.t[2]), [], 'no consumption in the circle ("Ala de consum nu imi place")');
+    th.setRange(611); th.setTank(52); th.setCons(7.4);
+    const row = () => JSON.stringify(th.bot.text);
+    const avg = row();
+    th.setInstCons({ n: 6.8, u: 'l/100' }); th.setBc(0); th.setConsInst(true);
     assert.ok(!vis(b.card) && vis(r.bg) && vis(r.arrow), 'the turn again');
+    assert.ok(row().indexOf('6.8 l') >= 0 && row() !== avg, 'the instant one bottom right: ' + row() + ' (was ' + avg + ')');
+    th.setConsInst(false);
+    assert.strictEqual(row(), avg, 'the average again'); assert.ok(avg.indexOf('7.4 l') >= 0, avg);
     th.setTurn(null);
     th.setBc(1);
     assert.ok(vis(b.card) && vis(b.car), 'with no route too');

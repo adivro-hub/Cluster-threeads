@@ -571,8 +571,8 @@ function fmtCons(avg, cur) {
 
 /** The bottom row on the right: "2.2   611 km  52%   7.4 l" (rpm in thousands with one decimal, range, tank, average
  *  consumption); what is missing is skipped, '' if all are missing. No gear or mode: the car shows them right there. */
-function bottomText(range, rpm, cons, tank, units, soc) {
-    const p = bottomParts(range, rpm, cons, tank, units, soc);
+function bottomText(range, rpm, cons, tank, units, soc, inst) {
+    const p = bottomParts(range, rpm, cons, tank, units, soc, inst);
     return p.mid ? p.pre + p.preSep + p.mid + p.postSep + p.post : p.pre;
 }
 
@@ -580,7 +580,7 @@ function bottomText(range, rpm, cons, tank, units, soc) {
  * 0.8.14: the bottom row in three pieces, so the range ("126 km") can have its own color: { pre, preSep, mid, postSep, post }.
  * No range: all the text in `pre`, the rest ''. Separators are kept apart (no spaces at the ends of the texts).
  */
-function bottomParts(range, rpm, cons, tank, units, soc) {
+function bottomParts(range, rpm, cons, tank, units, soc, inst) {
     const un = units || { dist: 'km', cons: 'l' };   // 0.12.0: already converted (units.js); these are the labels
     const before = [], after = [], r = rpm != null ? (Math.round(rpm / 100) / 10).toFixed(1) : null;
     // 0.12.0: mpg is longer than "l": whole mpg and tighter spaces, so the row still ends right of x 1450 (the free zone)
@@ -595,6 +595,7 @@ function bottomParts(range, rpm, cons, tank, units, soc) {
     // 0.22.17: km/l whole as well ("30 km/l", at most 99), so the row still ends right of x 1450
     // 0.23.2: a plug-in hybrid's battery ("E 62%", from the kit's eDrive app) in the consumption's place: the row stays as long
     if (soc != null && isFinite(soc)) rest.push('E ' + Math.round(Math.max(0, Math.min(100, soc))) + '%');
+    else if (inst) rest.push(inst);   // 0.49.2 (Part, BC step 2): the instant consumption in the average's place
     else if (cons != null) rest.push((un.cons !== 'l' ? String(Math.round(Math.min(cons, mpg ? 999 : 99))) : fmtCons(cons, null)) + ' ' + un.cons);
     if (!mid) return { pre: before.concat(rest).join(sep), preSep: '', mid: '', postSep: '', post: '' };
     const post = (tk ? tk + (rest.length ? sep : '') : '') + rest.join(sep);
@@ -897,15 +898,13 @@ const GC = {
     two: { arrow: { y: 58, w: 46, top: 0 }, dist: 106, road: 168, road2: 198, eta: 248, w2: 272 },
     // the speed limit beside the speed, 5 px right of NONE's
     limit: { x: GC_LIMIT_X, y: 284, w: 100, ring: 10, em: 36, em3: 30 },
-    // 0.49.2: the BC button in the same circle (always dark, as Full's tyre card): y / dx from the circle's centre.
-    // tyre: Full's card (L.G.tyre) redrawn round: the car seen from above, the pressures and temperatures beside it
+    // 0.49.2: the BC button's tyre pressure in the same circle (always dark, as Full's tyre card), y / dx from the
+    // circle's centre: Full's card (L.G.tyre) redrawn round, the car seen from above, the pressures and temperatures
     bc: { grey: [0.6, 0.64, 0.7, 1],
         // (the content at least GC.bc.pad from the rim, as the turn's: "nu vreau padding interior mai mic de 20")
         pad: 30,
         tyre: { title: { y: -124, w: 200, em: 20 }, car: { dy: 10, h: 170 }, cellDx: 84, cellW: 96, rows: [-62, 36], pEm: 30, tEm: 20, tDy: 36,
-            dotDx: 41, dotDy: 31, dot: 12 },
-        cons: { title: { y: -122, w: 220, em: 20 }, cons: { y: -96, w: 260, em: 80 }, unit: { y: -12, w: 240, em: 22 },
-            colDx: 56, colW: 116, val: { y: 32, em: 30 }, lab: { y: 68, em: 18 } } },
+            dotDx: 41, dotDy: 31, dot: 12 } },
 };
 /** 0.49.0: Part + turn card's map: the car and its route further left. 0.49.1: CarPlay keeps the safe area's left for its
  *  card and puts the car in the rest, so b8pc1 (wider to the left) moved the car right ("ai dat-o mai in dreapta"):

@@ -525,11 +525,15 @@ class Theme extends EventEmitter {
         const OK = this.v.info.oilTank || this.v.info.gauges, OT = this.v.temps.oil, hasO = this.v.info.oilTank && !this.v.info.gauges && b.oil != null && isFinite(b.oil);
         if (this.v.info.gauges) this._gGauges(b);   // 0.35.5: the tank and the oil upright
         b.oilText = hasO ? Math.round(U.temp(b.oil, u)) + '°' : ''; b.oilLvl = hasO ? (b.oil < OT.cold ? 1 : b.oil >= OT.hot ? 2 : 0) : 0;
-        const t = L.bottomText(ru, b.rpm, cu, OK ? null : b.tank, un, b.soc) + (OK ? '|' + b.oilText + b.oilLvl : '');
+        // 0.49.2 (Part, BC step 2: "sa se schimbe cifrele din dreapta jos"): the instant consumption in the average's
+        // place, as G's strip writes it ("6.8 l", standing "0.9 l/h"); a longer unit reached BMW's COMFORT / P hole
+        const ci = this.consInst ? U.inst(this.instCons, u) : null;
+        const inst = this.consInst ? (ci ? L.fmtInst(ci) + (ci.u === 'l/h' || ci.u === 'gal/h' ? '' : ' ' + u.cons) : '--') : null;
+        const t = L.bottomText(ru, b.rpm, cu, OK ? null : b.tank, un, b.soc, inst) + (OK ? '|' + b.oilText + b.oilLvl : '');
         const w = L.rangeWarn(b.range);
         if (t === b.text && w === b.warn) return;
         b.text = t; b.warn = w;
-        const parts = L.bottomParts(ru, b.rpm, cu, OK ? null : b.tank, un, b.soc);
+        const parts = L.bottomParts(ru, b.rpm, cu, OK ? null : b.tank, un, b.soc, inst);
         if (this.v.info.noUnit && parts.mid) parts.mid = parts.mid.replace(/\s*\S+$/, '');   // "611" (0.35.5)
         this._bottomSplit(parts, w);
     }
@@ -1840,10 +1844,10 @@ class Theme extends EventEmitter {
     setInstCons(c) {
         this.instCons = c || null;
         if (this.bcState) { this.bcState.inst = c; this._bcTexts(); }
-        if (this.consInst) this._bottom({});   // 0.44.0: G's strip shows it
+        if (this.consInst) this._bottom({});   // 0.44.0: G's strip shows it (0.49.2: Part's bottom row)
     }
 
-    /** 0.44.0: G's strip: the instant consumption in place of the average (BC button, step 2) or not. */
+    /** 0.44.0: G's strip (0.49.2: and Part's bottom row): the instant consumption in place of the average (BC step 2) or not. */
     setConsInst(on) {
         on = !!on;
         if (on === !!this.consInst) return;
@@ -2003,14 +2007,14 @@ class Theme extends EventEmitter {
     }
 
     /**
-     * 0.49.2 (Part): the BC button in the turn's circle ("Vreau sa apara in acelasi cerc"), in refs.bc as B8's so
-     * _applyBc / _bcTexts drive it: 1 the tyre pressure as Full's card (the car seen from above, the pressures, the
-     * temperatures, the wheel dots), 2 the consumption (the average big, the instant one and the average speed). Always
-     * dark (the car picture is made for a dark ground); the disc itself on the first press (_circleBcDisc).
+     * 0.49.2 (Part): the BC button's tyre pressure in the turn's circle ("Vreau sa apara in acelasi cerc"), in refs.bc as
+     * B8's so _applyBc / _bcTexts drive it: Full's card (the car seen from above, the pressures, the temperatures, the
+     * wheel dots). Always dark (the car picture is made for a dark ground); the disc itself on the first press. Step 2
+     * is the instant consumption in the bottom row (setConsInst), as G's strip ("Ala de consum nu imi place").
      */
     _buildCircleBc() {
         const cr = this.cr, fr = this._fonts(), K = L.GC.bc, A0 = this.circleAt, cx = A0.x + A0.d / 2, cy = A0.y + A0.d / 2;
-        const r = { t: { 1: {}, 2: {} }, card: null }, TY = K.tyre, CO = K.cons, white = [1, 1, 1, 1];
+        const r = { t: { 1: {}, 2: {} }, card: null }, TY = K.tyre, white = [1, 1, 1, 1];
         r.dots = [];
         [-1, 1].forEach((sy, j) => [-1, 1].forEach((sx) => {
             r.dots.push(this._bar(Math.round(cx + sx * TY.dotDx - TY.dot / 2), Math.round(cy + TY.rows[j] + TY.dotDy - TY.dot / 2), TY.dot, TY.dot, 6, [0.6, 0.6, 0.6, 1]));
@@ -2031,13 +2035,6 @@ class Theme extends EventEmitter {
                 add(1, k, dx, y, TY.cellW, TY.pEm, 'big', white, '');
                 add(1, k + 'Temp', dx, y + TY.tDy, TY.cellW, TY.tEm, 'small', K.grey, '');
             });
-            add(2, 'title', 0, CO.title.y, CO.title.w, CO.title.em, 'small', K.grey, this.tr('CONSUMPTION'));
-            add(2, 'cons', 0, CO.cons.y, CO.cons.w, CO.cons.em, 'big', white, '');
-            add(2, 'consU', 0, CO.unit.y, CO.unit.w, CO.unit.em, 'small', K.grey, this.tr(this.u.consLabel));
-            add(2, 'inst', -CO.colDx, CO.val.y, CO.colW, CO.val.em, 'small', white, '');
-            add(2, 'speed', CO.colDx, CO.val.y, CO.colW, CO.val.em, 'small', white, '');
-            add(2, 'instU', -CO.colDx, CO.lab.y, CO.colW, CO.lab.em, 'small', K.grey, this.tr('instant'));
-            add(2, 'speedU', CO.colDx, CO.lab.y, CO.colW, CO.lab.em, 'small', K.grey, this.tr('avg speed'));
         }
         this.refs.bc = r;
         this.bcState = { mode: 0, tyreTemps: [], tyres: [null, null, null, null], target: [null, null, null, null], cons: null, range: null, inst: null, speed: null, shown: {}, ty: '' };
