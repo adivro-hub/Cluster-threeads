@@ -170,6 +170,17 @@ function destinationOf(v) {
         if (isFinite(d) && d >= 0 && d < 5e6 && d !== NONE_U32) { out.distM = d; return true; }
         return false;
     });
+    // 0.49.4: the way left comes as text only (Road 0.6.4, seen in the car 14.12.2026 with Google
+    // Maps over Android Auto): formattedDistance { distance: "54", unit: KM (CommonTypes.DistanceUnit, its name or number) }
+    const f = v.formattedDistance;
+    if (out.distM == null && f && typeof f === 'object') {
+        const U = { KM: 1000, MILE_UK: 1609.344, MILE_US: 1609.344, METER: 1, YARD: 0.9144, FEET: 0.3048 };
+        const NAMES = ['NONE', 'KM', 'MILE_UK', 'MILE_US', 'METER', 'YARD', 'FEET'];
+        const un = typeof f.unit === 'number' ? NAMES[f.unit] : String(f.unit || '').toUpperCase();
+        const t = String(f.distance == null ? '' : f.distance).trim();
+        const n = parseFloat(/^\d{1,3}([, ]\d{3})+$/.test(t) ? t.replace(/[, ]/g, '') : t.replace(',', '.'));
+        if (U[un] && isFinite(n) && n >= 0) out.distM = n * U[un];
+    }
     return out;
 }
 
@@ -258,13 +269,14 @@ function cardView(m, dest, now, width, roadW, etaFormat) {
     const sure = (x) => typeof x === 'number' && x >= 0 && !(x < 50 && d.travelS > 60);
     const toTurn = m.dist ? Number(String(m.dist).replace(',', '.')) * ({ km: 1000, m: 1, mi: 1609.344, ft: 0.3048, yd: 0.9144 }[m.unit] || NaN) : null;
     const own = m.kind === 'destination' ? toTurn : null;
-    // 0.49.4: a manoeuvre's distanceToDestination is from the manoeuvre to the destination, not from the car: it stays
-    // the same while the car comes to the turn (the CarPlay drive in kit/tools/fixtures, 09.11.2026: 8985 m at "1 km",
-    // "900 m", "700 m"; the destination's own is 0). The way left is the way to the turn plus that. Alone it was short
-    // by the way to the turn, and under the turn's own distance the floor below showed only that (the user: "distanta
-    // totala nu este corecta ... uneori avea pana la primul viraj"); the range at arrival took it too
+    // 0.49.4: first the destination info's own (its formattedDistance, as Road reads it: right in the car); else a
+    // manoeuvre's distanceToDestination, which is from the manoeuvre to the destination, not from the car: it stays the
+    // same while the car comes to the turn (the CarPlay drive in kit/tools/fixtures, 09.11.2026: 8985 m at "1 km",
+    // "900 m", "700 m"; the destination's own is 0), so the way to the turn is added. Alone it was short by the way to
+    // the turn, and under the turn's own distance the floor below showed only that (the user: "distanta totala nu este
+    // corecta ... uneori avea pana la primul viraj"); the range at arrival took it too
     const viaTurn = m.dtd != null && toTurn != null && isFinite(toTurn) && toTurn >= 0 ? m.dtd + toTurn : null;
-    let distM = [viaTurn, d.distM, m.dtd, own].filter(sure)[0];
+    let distM = [d.distM, viaTurn, own].filter(sure)[0];
     // 0.37.1: never less than the way to the turn itself (the user's photo: "300 m Home" over "1 min · 0 m": the
     // destination info said 0 with a minute left, under the 60 s that sure() lets through)
     if (distM != null && toTurn > 0 && distM < toTurn) distM = toTurn;

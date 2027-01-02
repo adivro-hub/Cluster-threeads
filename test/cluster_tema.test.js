@@ -2287,6 +2287,16 @@ test('0.49.2: Part: the range at arrival on its own row under the arrival, centr
     th.stop();
 });
 
+test('0.49.4: finalDestinationInfo\'s formattedDistance (as Road 0.6.4 reads it) comes first', () => {
+    const d = T.destinationOf({ travelTime: 2338, formattedDistance: { distance: '54', unit: 'KM' } });
+    assert.deepStrictEqual(d, { travelS: 2338, distM: 54000 });
+    assert.strictEqual(T.destinationOf({ travelTime: 60, formattedDistance: { distance: '850', unit: 4 } }).distM, 850, 'the unit as a number (METER)');
+    assert.strictEqual(T.destinationOf({ travelTime: 60, formattedDistance: { distance: '1,5', unit: 'KM' } }).distM, 1500, 'a decimal comma');
+    assert.strictEqual(T.destinationOf({ travelTime: 60, formattedDistance: { distance: ' ', unit: 'NONE' } }).distM, null, 'none');
+    // over the manoeuvre's sum: the destination info is the car's own way left
+    assert.strictEqual(T.cardView({ kind: 'turn', dir: 'RIGHT', dist: '5.1', unit: 'km', dtd: 3505 }, d, 0).km, '54 km');
+});
+
 test('0.49.4: the km left = the way to the turn + the turn\'s distanceToDestination (the CarPlay fixture of 09.11.2026)', () => {
     const km = (m, d) => T.cardView(m, d, 0), dest = { travelS: 900, distM: null };
     // the turn's distanceToDestination stays while the car comes to it: 8985 at 1 km, 8984 at 900 m, 8985 at 700 m

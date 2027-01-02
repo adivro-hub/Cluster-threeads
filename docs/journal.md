@@ -9,9 +9,12 @@ Newest first. No personal data (the repo is becoming public).
   the destination, not from the car. In the CarPlay drive of kit/tools/fixtures (09.11.2026) it stays 8985 while the
   turn comes from 1 km to 700 m, drops only after the turn, and is 0 on the destination itself. turn.cardView used it
   as the way left: short by the way to the turn, and with the turn further than what is left after it (5.1 km, then
-  3505 m) the 0.37.1 floor showed only the way to the turn. Now the way left is the way to the turn plus it, before
-  finalDestinationInfo's distance (its field is still not confirmed on the car). The range at arrival (Full's row,
-  Part's circle) uses the same number.
+  3505 m) the 0.37.1 floor showed only the way to the turn.
+- "Verifica ce apare in road - acolo era corect": Road (the user's own app, its 0.6.4 of 14.12.2026)
+  reads finalDestinationInfo's formattedDistance ({ distance: "54", unit: KM }): the car sends the way left only as
+  that text, so the theme's destinationOf found no distance. It reads it now, first; then the way to the turn plus the
+  turn's distanceToDestination; the manoeuvre's distanceToDestination alone is no longer used. The range at arrival
+  (Full's row, Part's circle) uses the same number.
 
 ## 0.49.3 (01.01.2027): the range at arrival in Part's circle
 
