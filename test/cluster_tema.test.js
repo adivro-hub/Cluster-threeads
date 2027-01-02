@@ -1108,7 +1108,7 @@ test('0.8.35: remaining distance 0 m with minutes left is not shown (seen in the
     const km = (m, d) => T.cardView(m, d, now).km;
     const dest = { kind: 'destination', dist: '1,3', unit: 'km', road: 'Kindergarten' };
     assert.strictEqual(km(dest, { travelS: 540, distM: 0 }), '1.3 km', 'photo: 9 min and 0 m -> distance of the destination maneuver');
-    assert.strictEqual(km(Object.assign({ dtd: 4200 }, dest), { travelS: 540, distM: 0 }), '4.2 km', 'distanceToDestination of the maneuver');
+    assert.strictEqual(km(Object.assign({ dtd: 4200 }, dest), { travelS: 540, distM: 0 }), '5.5 km', 'the manoeuvre\'s distanceToDestination plus the way to it (0.49.4)');
     assert.strictEqual(km({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm' }, { travelS: 540, distM: 0 }), '', 'no other source: empty, not 0 m');
     assert.strictEqual(km({ kind: 'turn', dir: 'RIGHT', dist: '300', unit: 'm' }, { travelS: 1560, distM: 8000 }), '8.0 km', 'normal');
     assert.strictEqual(km(Object.assign({}, dest, { dist: '0', unit: 'm' }), { travelS: 30, distM: 0 }), '0 m', 'on arrival 0 stays');
@@ -2284,6 +2284,24 @@ test('0.49.2: Part: the range at arrival on its own row under the arrival, centr
     const A = th.circleAt, cx = A.x + A.d / 2, cy = A.y + A.d / 2;
     assert.ok(Math.hypot(0, a.y + a.h - cy) < A.d / 2 - 30, 'inside, 30 px from the rim');
     assert.ok(a.x < cx && a.x + 40 > cx - 60, 'about centred');
+    th.stop();
+});
+
+test('0.49.4: the km left = the way to the turn + the turn\'s distanceToDestination (the CarPlay fixture of 09.11.2026)', () => {
+    const km = (m, d) => T.cardView(m, d, 0), dest = { travelS: 900, distM: null };
+    // the turn's distanceToDestination stays while the car comes to it: 8985 at 1 km, 8984 at 900 m, 8985 at 700 m
+    assert.strictEqual(km({ kind: 'turn', dir: 'LEFT', dist: '1', unit: 'km', dtd: 8985 }, dest).distM, 9985);
+    assert.strictEqual(km({ kind: 'turn', dir: 'LEFT', dist: '700', unit: 'm', dtd: 8985 }, dest).distM, 9685);
+    // a turn further away than what is left after it: 5.1 km to it, 3505 m after it (0.49.3 showed "5.1 km")
+    const b = km({ kind: 'turn', dir: 'RIGHT', dist: '5.1', unit: 'km', dtd: 3505 }, dest);
+    assert.strictEqual(b.km, '8.6 km'); assert.strictEqual(b.distM, 8605);
+    // the destination itself: its distanceToDestination is 0, the way left is the way to it
+    assert.strictEqual(km({ kind: 'destination', dist: '250', unit: 'm', dtd: 0 }, { travelS: 60, distM: null }).km, '250 m');
+    // the range at arrival follows: 611 km less 8.6
+    const cr = new FakeCR(), th = new RoundTheme(cr, { now: () => 0, timers: false, cardStyle: 'card', art: require('../apps/threeads_cluster/art') }).build();
+    th.setAaGuiding(false); th.setRange(611);
+    th.setTurn({ kind: 'turn', dir: 'RIGHT', dist: '5.1', unit: 'km', road: 'A1', dtd: 3505 }, dest);
+    assert.strictEqual(th.turnShown.arrival.split('|')[0], '602', 'ajungi cu 602 (611 - 8.6)');
     th.stop();
 });
 

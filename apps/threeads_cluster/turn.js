@@ -258,7 +258,13 @@ function cardView(m, dest, now, width, roadW, etaFormat) {
     const sure = (x) => typeof x === 'number' && x >= 0 && !(x < 50 && d.travelS > 60);
     const toTurn = m.dist ? Number(String(m.dist).replace(',', '.')) * ({ km: 1000, m: 1, mi: 1609.344, ft: 0.3048, yd: 0.9144 }[m.unit] || NaN) : null;
     const own = m.kind === 'destination' ? toTurn : null;
-    let distM = [d.distM, m.dtd, own].filter(sure)[0];
+    // 0.49.4: a manoeuvre's distanceToDestination is from the manoeuvre to the destination, not from the car: it stays
+    // the same while the car comes to the turn (the CarPlay drive in kit/tools/fixtures, 09.11.2026: 8985 m at "1 km",
+    // "900 m", "700 m"; the destination's own is 0). The way left is the way to the turn plus that. Alone it was short
+    // by the way to the turn, and under the turn's own distance the floor below showed only that (the user: "distanta
+    // totala nu este corecta ... uneori avea pana la primul viraj"); the range at arrival took it too
+    const viaTurn = m.dtd != null && toTurn != null && isFinite(toTurn) && toTurn >= 0 ? m.dtd + toTurn : null;
+    let distM = [viaTurn, d.distM, m.dtd, own].filter(sure)[0];
     // 0.37.1: never less than the way to the turn itself (the user's photo: "300 m Home" over "1 min · 0 m": the
     // destination info said 0 with a minute left, under the 60 s that sure() lets through)
     if (distM != null && toTurn > 0 && distM < toTurn) distM = toTurn;
